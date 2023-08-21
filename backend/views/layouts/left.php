@@ -13,36 +13,23 @@
                 [
                     'options' => ['class' => 'nav nav-pills nav-sidebar flex-column', 'data-widget' => 'treeview'],
                     'items' => [
-                        ['label' => 'Menu Yii2', 'header' => true],
-                        ['label' => 'Gii', 'iconType' => 'far', 'icon' => 'file-code', 'url' => ['/gii']],
-                        ['label' => 'Debug', 'icon' => 'tachometer-alt', 'url' => ['/debug']],
+                        ['label' => 'Menu', 'header' => true],
+                        // ['label' => 'Gii', 'iconType' => 'far', 'icon' => 'file-code', 'url' => ['/gii']],
+                        // ['label' => 'Debug', 'icon' => 'tachometer-alt', 'url' => ['/debug']],
                         ['label' => 'Login', 'url' => ['site/login'], 'visible' => Yii::$app->user->isGuest],
                         [
-                            'label' => 'Some tools',
-                            'icon' => 'share',
+                            'label' => 'Разделы',
+                            'icon' => 'th-large ',
                             'url' => '#',
                             'items' => [
-                                ['label' => 'Gii', 'iconType' => 'far', 'icon' => 'file-code', 'url' => ['/gii'],],
-                                ['label' => 'Debug', 'icon' => 'tachometer-alt', 'url' => ['/debug'],],
-                                [
-                                    'label' => 'Level One',
-                                    'iconType' => 'far',
-                                    'icon' => 'circle',
-                                    'url' => '#',
-                                    'items' => [
-                                        ['label' => 'Level Two', 'iconType' => 'far', 'icon' => 'dot-circle', 'url' => '#',],
-                                        [
-                                            'label' => 'Level Two',
-                                            'iconType' => 'far',
-                                            'icon' => 'dot-circle',
-                                            'url' => '#',
-                                            'items' => [
-                                                ['label' => 'Level Three', 'icon' => 'dot-circle', 'url' => '#',],
-                                                ['label' => 'Level Three', 'icon' => 'dot-circle', 'url' => '#',],
-                                            ],
-                                        ],
-                                    ],
-                                ],
+                                ['label' => 'Функции', 'url' => ['/functions'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Журналы', 'url' => ['/journal'], 'icon' => 'book', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Установки', 'url' => ['/preset'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Справочники', 'url' => ['/reference'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Отчеты', 'url' => ['/report'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Сервис', 'url' => ['/service'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Настройки', 'url' => ['/settings'], 'icon' => 'cogs', 'visible' => !Yii::$app->user->isGuest],
+
                             ],
                         ],
                     ],
