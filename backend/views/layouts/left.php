@@ -25,7 +25,7 @@
                             'items' => [
                                 ['label' => 'Стекла', 'url' => ['/glass'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Рамки', 'url' => ['/functions'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Расклад', 'url' => ['/functions'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Расклад', 'url' => ['/apportion'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Прочие материалы', 'url' => ['/functions'], '' => 'cog', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Клиенты', 'url' => ['/functions'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Услуги', 'url' => ['/functions'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
