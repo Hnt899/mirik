@@ -7,7 +7,8 @@ $params = array_merge(
 );
 
 return [
-    'id' => 'app-backend',
+    'id' => 'Расчет стеклопакета',
+    'language' => 'ru-RU',
     'name' => 'Glass packet',
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'backend\controllers',
