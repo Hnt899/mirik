@@ -30,7 +30,13 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
             'name',
-            'unit',
+            [
+                'attribute' => 'unit',
+                'content' => function ($model) {
+                    $unit = $model->getUnitList();
+                    return $unit[$model->unit];
+                }
+            ],
             'cost',
             [
                 'class' => 'yii\grid\ActionColumn',

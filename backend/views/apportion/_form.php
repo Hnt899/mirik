@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use kartik\select2\Select2;
 use yii\widgets\ActiveForm;
 
 /** @var yii\web\View $this */
@@ -14,7 +15,16 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
-    <?= $form->field($model, 'unit')->textInput(['maxlength' => true]) ?>
+    <?= $form->field($model, 'unit')->widget(Select2::class, [
+        'data' => $model->getUnitList(),
+        'options' => ['multiple' => false],
+        'pluginOptions' => [
+            'tags' => false,
+            'tokenSeparators' => [',', ' '],
+            'hideSearch' => true,
+            'maximumInputLength' => 10
+        ],
+    ]) ?>
 
     <?= $form->field($model, 'cost')->textInput() ?>
 

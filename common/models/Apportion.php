@@ -14,6 +14,9 @@ use Yii;
  */
 class Apportion extends \yii\db\ActiveRecord
 {
+    const ONE_PIECE = 1;
+    const ONE_PAIR = 2;
+    const RUNNING_METER = 3;
     /**
      * {@inheritdoc}
      */
@@ -41,9 +44,18 @@ class Apportion extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'name' => 'Name',
-            'unit' => 'Unit',
-            'cost' => 'Cost',
+            'name' => 'Наименование',
+            'unit' => 'Ед. изм. ',
+            'cost' => 'Цена',
+        ];
+    }
+
+    public static function getUnitList()
+    {
+        return [
+            self::ONE_PIECE => 'шт',
+            self::ONE_PAIR => 'пара',
+            self::RUNNING_METER => 'погонный метр',
         ];
     }
 }
