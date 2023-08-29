@@ -17,15 +17,24 @@ use kartik\switchinput\SwitchInput;
         <div class="col-md-6">
             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
-            <?= $form->field($model, 'thickness')->textInput() ?>
+            <?= $form->field($model, 'thickness')->textInput([
+                'type' => 'number',
+                'step' => "any"
+            ]) ?>
 
-            <?= $form->field($model, 'weight')->textInput() ?>
+            <?= $form->field($model, 'weight')->textInput([
+                'type' => 'number',
+                'step' => "any"
+            ]) ?>
 
             <?= $form->field($model, 'li_opt_name')->textInput(['maxlength' => true]) ?>
         </div>
         <div class="col-md-6">
 
-            <?= $form->field($model, 'waste_ratio')->textInput() ?>
+            <?= $form->field($model, 'waste_ratio')->textInput([
+                'type' => 'number',
+                'step' => "any"
+            ]) ?>
 
             <?= $form->field($model, 'triplex')->widget(SwitchInput::class, [
                 'pluginOptions' => [

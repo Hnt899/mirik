@@ -10,7 +10,7 @@ use yii\grid\GridView;
 /** @var common\models\search\ApportionSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Apportions';
+$this->title = 'Расклад';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="apportion-index">

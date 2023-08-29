@@ -5,10 +5,10 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\Apportion $model */
 
-$this->title = 'Update Apportion: ' . $model->name;
-$this->params['breadcrumbs'][] = ['label' => 'Apportions', 'url' => ['index']];
+$this->title = 'Редактирование расклада: ' . $model->name;
+$this->params['breadcrumbs'][] = ['label' => 'Расклад', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->name, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="apportion-update">
 

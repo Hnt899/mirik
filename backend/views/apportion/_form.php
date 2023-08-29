@@ -12,26 +12,39 @@ use yii\widgets\ActiveForm;
 <div class="apportion-form">
 
     <?php $form = ActiveForm::begin(); ?>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="box">
 
-    <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
+                <div class="box-body col-md-6">
+                    <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
-    <?= $form->field($model, 'unit')->widget(Select2::class, [
-        'data' => $model->getUnitList(),
-        'options' => ['multiple' => false],
-        'pluginOptions' => [
-            'tags' => false,
-            'tokenSeparators' => [',', ' '],
-            'hideSearch' => true,
-            'maximumInputLength' => 10
-        ],
-    ]) ?>
+                    <?= $form->field($model, 'unit')->widget(Select2::class, [
+                        'data' => $model->getUnitList(),
+                        'options' => ['multiple' => false],
+                        'pluginOptions' => [
+                            'tags' => false,
+                            'tokenSeparators' => [',', ' '],
+                            'hideSearch' => true,
+                            'maximumInputLength' => 10
+                        ],
+                    ]) ?>
 
-    <?= $form->field($model, 'cost')->textInput() ?>
+                    <?= $form->field($model, 'cost')->textInput([
+                        'type' => 'number',
+                        'step' => "any"
+                    ]) ?>
 
-    <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+
+                </div>
+                <div class="form-group">
+                    <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+                </div>
+
+            </div>
+
+        </div>
     </div>
-
     <?php ActiveForm::end(); ?>
 
 </div>

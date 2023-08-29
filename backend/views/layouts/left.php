@@ -23,32 +23,18 @@
                         [
                             'label' => 'Справочники', 'url' => '#', 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest,
                             'items' => [
-                                ['label' => 'Стекла', 'url' => ['/glass'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Рамки', 'url' => ['/frame'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Расклад', 'url' => ['/apportion'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Прочие материалы', 'url' => ['/functions'], '' => 'cog', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Клиенты', 'url' => ['/functions'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Услуги', 'url' => ['/functions'], 'icon' => '', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Стекла', 'url' => ['/glass'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Рамки', 'url' => ['/frame'], 'icon' => 'window-restore', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Расклад', 'url' => ['/apportion'], 'icon' => 'archive', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Прочие материалы', 'url' => ['/functions'], 'icon' => 'th', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Клиенты', 'url' => ['/functions'], 'icon' => 'users', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Услуги', 'url' => ['/functions'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
                             ]
                         ],
                         ['label' => 'Отчеты', 'url' => ['/report'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
                         ['label' => 'Сервис', 'url' => ['/service'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
                         ['label' => 'Настройки', 'url' => ['/settings'], 'icon' => 'cogs', 'visible' => !Yii::$app->user->isGuest],
-                        // [
-                        //     'label' => 'Разделы',
-                        //     'icon' => 'th-large ',
-                        //     'url' => '#',
-                        //     'items' => [
-                        //         ['label' => 'Функции', 'url' => ['/functions'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
-                        //         ['label' => 'Журналы', 'url' => ['/journal'], 'icon' => 'book', 'visible' => !Yii::$app->user->isGuest],
-                        //         ['label' => 'Установки', 'url' => ['/preset'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
-                        //         ['label' => 'Справочники', 'url' => ['/reference'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
-                        //         ['label' => 'Отчеты', 'url' => ['/report'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
-                        //         ['label' => 'Сервис', 'url' => ['/service'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
-                        //         ['label' => 'Настройки', 'url' => ['/settings'], 'icon' => 'cogs', 'visible' => !Yii::$app->user->isGuest],
 
-                        //     ],
-                        // ],
                     ],
                 ]
             ) ?>

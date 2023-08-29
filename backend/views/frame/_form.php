@@ -9,21 +9,48 @@ use yii\widgets\ActiveForm;
 ?>
 
 <div class="frame-form">
-
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="box">
 
-    <?= $form->field($model, 'thickness')->textInput() ?>
+                <div class="box-body row">
 
-    <?= $form->field($model, 'weight')->textInput() ?>
+                    <div class="col-md-6">
+                        <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
-    <?= $form->field($model, 'sieve')->textInput() ?>
+                        <?= $form->field($model, 'thickness')->textInput([
+                            'type' => 'number',
+                            'step' => "any"
+                        ]) ?>
 
-    <?= $form->field($model, 'theokol')->textInput() ?>
+                        <?= $form->field($model, 'weight')->textInput([
+                            'type' => 'number',
+                            'step' => "any"
+                        ]) ?>
+                    </div>
 
-    <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+                    <div class="col-md-6">
+                        <?= $form->field($model, 'sieve')->textInput([
+                            'type' => 'number',
+                            'step' => "any"
+                        ]) ?>
+
+                        <?= $form->field($model, 'theokol')->textInput([
+                            'type' => 'number',
+                            'step' => "any"
+                        ]) ?>
+                    </div>
+
+                </div>
+                <div class="form-group">
+                    <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+                </div>
+
+            </div>
+
+        </div>
     </div>
 
     <?php ActiveForm::end(); ?>

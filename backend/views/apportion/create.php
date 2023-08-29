@@ -5,8 +5,8 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\Apportion $model */
 
-$this->title = 'Create Apportion';
-$this->params['breadcrumbs'][] = ['label' => 'Apportions', 'url' => ['index']];
+$this->title = 'Добавить запись';
+$this->params['breadcrumbs'][] = ['label' => 'Расклад', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="apportion-create">
