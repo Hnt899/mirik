@@ -1,0 +1,53 @@
+<?php
+
+namespace common\models;
+
+use Yii;
+
+/**
+ * This is the model class for table "frames".
+ *
+ * @property int $id
+ * @property string $name
+ * @property float|null $thickness
+ * @property float|null $weight
+ * @property float|null $sieve
+ * @property float|null $theokol
+ */
+class Frame extends \yii\db\ActiveRecord
+{
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'frames';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['name'], 'required'],
+            [['thickness', 'weight', 'sieve', 'theokol'], 'number'],
+            [['name'], 'string', 'max' => 255],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'name' => 'Наименование',
+            'thickness' => 'Толщина',
+            'weight' => 'Вес',
+            'sieve' => 'Сито',
+            'theokol' => 'Теокол',
+        ];
+    }
+}
