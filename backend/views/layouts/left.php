@@ -27,7 +27,7 @@
                                 ['label' => 'Рамки', 'url' => ['/frame'], 'icon' => 'window-restore', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Расклад', 'url' => ['/apportion'], 'icon' => 'archive', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Прочие материалы', 'url' => ['/functions'], 'icon' => 'th', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Клиенты', 'url' => ['/functions'], 'icon' => 'users', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Клиенты', 'url' => ['/client'], 'icon' => 'users', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Услуги', 'url' => ['/functions'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
                             ]
                         ],

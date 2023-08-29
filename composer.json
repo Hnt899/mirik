@@ -21,7 +21,9 @@
         "2amigos/yii2-usuario": "~1.0",
         "dmstr/yii2-adminlte-asset": "^3.0",
         "kartik-v/yii2-widget-switchinput": "*",
-        "kartik-v/yii2-widget-select2": "^2.2@dev"
+        "kartik-v/yii2-widget-select2": "^2.2@dev",
+        "kartik-v/yii2-widget-datepicker": "dev-master",
+        "kartik-v/yii2-tabs-x": "dev-master"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

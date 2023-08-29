@@ -1,0 +1,137 @@
+<?php
+
+namespace common\models;
+
+use Yii;
+use yii\behaviors\AttributeBehavior;
+use yii\behaviors\TimestampBehavior;
+use yii\db\ActiveRecord as ActiveRecord;
+
+/**
+ * This is the model class for table "clients".
+ *
+ * @property int $id
+ * @property string $client
+ * @property string|null $address
+ * @property string|null $birthday
+ * @property string|null $email
+ * @property string|null $delivery_address
+ * @property string|null $phonenumber
+ * @property string|null $name_mark
+ * @property string|null $address_mark
+ * @property string|null $name_cutting
+ * @property float|null $credit
+ * @property string|null $okpo
+ * @property string|null $kpp
+ * @property string|null $okonth
+ * @property string|null $inn
+ * @property string|null $main_accountant
+ * @property string|null $manager_fio_im
+ * @property string|null $manager_position_im
+ * @property string|null $manager_fio_ro
+ * @property string|null $manager_position_ro
+ * @property string|null $manager_document
+ * @property string|null $name_bank
+ * @property string|null $payment_account
+ * @property string|null $сorrespondent_account
+ * @property string|null $bic
+ * @property string|null $city_bank
+ * @property string|null $edo_operator_code
+ * @property string|null $edo_id
+ * @property string|null $edo_region
+ * @property string|null $number_attorney
+ * @property string|null $date_attorney
+ * @property string|null $contract_number
+ * @property string|null $contract_date
+ * @property string|null $contract_coefficeient
+ * @property string|null $contract_comment
+ * @property string|null $remains_type_one
+ * @property string|null $remains_type_two
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property string|null $deleted_at
+ */
+class Client extends ActiveRecord
+{
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'clients';
+    }
+    public function behaviors()
+    {
+        return [
+            [
+                'class' => TimestampBehavior::class,
+                'createdAtAttribute' => 'created_at',
+                'updatedAtAttribute' => 'updated_at',
+                'value' => date('Y-m-d H:i:s')
+            ],
+
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['client'], 'required'],
+            [['birthday', 'date_attorney', 'contract_date', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
+            [['credit'], 'number'],
+            [['client', 'address', 'email', 'delivery_address', 'phonenumber', 'name_mark', 'address_mark', 'name_cutting', 'okpo', 'kpp', 'okonth', 'inn', 'main_accountant', 'manager_fio_im', 'manager_position_im', 'manager_fio_ro', 'manager_position_ro', 'manager_document', 'name_bank', 'payment_account', 'сorrespondent_account', 'bic', 'city_bank', 'edo_operator_code', 'edo_id', 'edo_region', 'number_attorney', 'contract_number', 'contract_coefficeient', 'contract_comment', 'remains_type_one', 'remains_type_two'], 'string', 'max' => 255],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'client' => 'Клиент',
+            'address' => 'Адрес',
+            'birthday' => 'День рождения',
+            'email' => 'Email',
+            'delivery_address' => 'Адрес доставки',
+            'phonenumber' => 'Номер телефона',
+            'name_mark' => 'Имя для этикеток',
+            'address_mark' => 'Адрес для этикеток',
+            'name_cutting' => 'Имя для раскроя',
+            'credit' => 'Кредитная линия',
+            'okpo' => 'ОКПО',
+            'kpp' => 'КПП',
+            'okonth' => 'ОКОНХ',
+            'inn' => 'ИНН',
+            'main_accountant' => 'Главный Бухгалтер',
+            'manager_fio_im' => 'ФИО руководителя в Им. падеже',
+            'manager_position_im' => 'Должность в Им. падеже',
+            'manager_fio_ro' => 'ФИО руководителя в Ро. падеже',
+            'manager_position_ro' => 'Должность в Ро. падеже',
+            'manager_document' => 'Руководитель действует на основании',
+            'name_bank' => 'Наименование банка',
+            'payment_account' => 'Рассчетный счет',
+            'сorrespondent_account' => 'Корреспондентский счет',
+            'bic' => 'БИК',
+            'city_bank' => 'Город банка',
+            'edo_operator_code' => 'Код оператора ЭДО',
+            'edo_id' => 'Идентификатор участника ЭДО',
+            'edo_region' => 'Регион',
+            'number_attorney' => 'Доверенность',
+            'date_attorney' => 'От',
+            'contract_number' => '№ договора',
+            'contract_date' => 'От',
+            'contract_coefficeient' => 'Коэффициент',
+            'contract_comment' => 'Комменатрий',
+            'remains_type_one' => 'типа 0',
+            'remains_type_two' => 'типа 1',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'deleted_at' => 'Deleted At',
+        ];
+    }
+}
