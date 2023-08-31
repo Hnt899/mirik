@@ -7,7 +7,7 @@ use kartik\date\DatePicker;
 /** @var yii\widgets\ActiveForm $form */
 ?>
 
-<div class="row">
+<div class="row mt-3">
 
     <div class="row col-md-8 mt-3">
         <?= $form->field($model, 'client')->label('ФИО') ?>
@@ -27,13 +27,14 @@ use kartik\date\DatePicker;
     </div>
 
     <div class="col-md-4 mt-3">
+
         <?= $form->field($model, 'birthday')->widget(DatePicker::class, [
             'options' => ['placeholder' => 'Введите дату'],
             'name' => 'birthday_modal',
             'type' => DatePicker::TYPE_COMPONENT_PREPEND,
             'pluginOptions' => [
                 'autoclose' => true,
-                'format' => 'dd.mm.yyyy'
+                'todayHighlight' => true,
             ]
         ]); ?>
         <?= $form->field($model, 'phonenumber')->textInput(['maxlength' => true]) ?>

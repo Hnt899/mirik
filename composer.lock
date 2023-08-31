@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "817eef4544678723ae14419b4e6a30ef",
+    "content-hash": "1da02a7db4c08698db6649fc8ae3cb24",
     "packages": [
         {
             "name": "2amigos/yii2-selectize-widget",
@@ -576,12 +576,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/egulias/EmailValidator.git",
-                "reference": "36233f59187ed7367833eac634ebeed078a959de"
+                "reference": "d11195e1179b8ccb68eb0ec9437d95691f00a41b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/36233f59187ed7367833eac634ebeed078a959de",
-                "reference": "36233f59187ed7367833eac634ebeed078a959de",
+                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/d11195e1179b8ccb68eb0ec9437d95691f00a41b",
+                "reference": "d11195e1179b8ccb68eb0ec9437d95691f00a41b",
                 "shasum": ""
             },
             "require": {
@@ -636,7 +636,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2023-07-28T18:33:18+00:00"
+            "time": "2023-08-28T16:30:37+00:00"
         },
         {
             "name": "ezyang/htmlpurifier",
@@ -752,6 +752,117 @@
                 "source": "https://github.com/kartik-v/bootstrap-tabs-x/tree/master"
             },
             "time": "2021-09-21T06:30:48+00:00"
+        },
+        {
+            "name": "kartik-v/php-date-formatter",
+            "version": "dev-master",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/kartik-v/php-date-formatter.git",
+                "reference": "514a53660b0d69439236fd3cbc3f41512adb00a0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/kartik-v/php-date-formatter/zipball/514a53660b0d69439236fd3cbc3f41512adb00a0",
+                "reference": "514a53660b0d69439236fd3cbc3f41512adb00a0",
+                "shasum": ""
+            },
+            "default-branch": true,
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "kartik\\plugins\\dateformatter\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Kartik Visweswaran",
+                    "email": "kartikv2@gmail.com",
+                    "homepage": "http://www.krajee.com/"
+                }
+            ],
+            "description": "A Javascript datetime formatting and manipulation library using PHP date-time formats.",
+            "homepage": "https://github.com/kartik-v/php-date-formatter",
+            "keywords": [
+                "date",
+                "datetime",
+                "formatter",
+                "javascript",
+                "php",
+                "php-date-formatter.js",
+                "time"
+            ],
+            "support": {
+                "issues": "https://github.com/kartik-v/php-date-formatter/issues",
+                "source": "https://github.com/kartik-v/php-date-formatter/tree/v1.3.6"
+            },
+            "time": "2020-04-14T10:16:32+00:00"
+        },
+        {
+            "name": "kartik-v/yii2-datecontrol",
+            "version": "dev-master",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/kartik-v/yii2-datecontrol.git",
+                "reference": "88ac2401ce1858b0da98b498197373691953c3d6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/kartik-v/yii2-datecontrol/zipball/88ac2401ce1858b0da98b498197373691953c3d6",
+                "reference": "88ac2401ce1858b0da98b498197373691953c3d6",
+                "shasum": ""
+            },
+            "require": {
+                "kartik-v/php-date-formatter": ">1.3",
+                "kartik-v/yii2-krajee-base": ">=3.0.4"
+            },
+            "default-branch": true,
+            "type": "yii2-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.9.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "kartik\\datecontrol\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Kartik Visweswaran",
+                    "email": "kartikv2@gmail.com",
+                    "homepage": "http://www.krajee.com/"
+                }
+            ],
+            "description": "Date control module allowing separation of formats for View and Model for Yii Framework 2.0",
+            "homepage": "https://github.com/kartik-v/yii2-datecontrol",
+            "keywords": [
+                "control",
+                "date",
+                "extension",
+                "format",
+                "yii",
+                "yii2"
+            ],
+            "support": {
+                "issues": "https://github.com/kartik-v/yii2-datecontrol/issues",
+                "source": "https://github.com/kartik-v/yii2-datecontrol/tree/v1.9.9"
+            },
+            "time": "2022-03-04T09:47:47+00:00"
         },
         {
             "name": "kartik-v/yii2-krajee-base",
@@ -1489,12 +1600,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mailer.git",
-                "reference": "e7a6e9180a57ced148807114108758ce6ec7f0c6"
+                "reference": "7e4269961ff056a466e48e5d3dc184fe878928ad"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mailer/zipball/e7a6e9180a57ced148807114108758ce6ec7f0c6",
-                "reference": "e7a6e9180a57ced148807114108758ce6ec7f0c6",
+                "url": "https://api.github.com/repos/symfony/mailer/zipball/7e4269961ff056a466e48e5d3dc184fe878928ad",
+                "reference": "7e4269961ff056a466e48e5d3dc184fe878928ad",
                 "shasum": ""
             },
             "require": {
@@ -1561,7 +1672,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2023-08-01T15:58:38+00:00"
+            "time": "2023-08-30T15:00:02+00:00"
         },
         {
             "name": "symfony/mime",
@@ -2160,12 +2271,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/yiisoft/yii2-framework.git",
-                "reference": "9012581e1d2d603055bd2ccc9b1172983cf30404"
+                "reference": "f3c5893b9c58edd57566b5620aebcdff8dad0458"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yiisoft/yii2-framework/zipball/9012581e1d2d603055bd2ccc9b1172983cf30404",
-                "reference": "9012581e1d2d603055bd2ccc9b1172983cf30404",
+                "url": "https://api.github.com/repos/yiisoft/yii2-framework/zipball/f3c5893b9c58edd57566b5620aebcdff8dad0458",
+                "reference": "f3c5893b9c58edd57566b5620aebcdff8dad0458",
                 "shasum": ""
             },
             "require": {
@@ -2275,7 +2386,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2023-08-26T03:06:41+00:00"
+            "time": "2023-08-30T12:14:12+00:00"
         },
         {
             "name": "yiisoft/yii2-authclient",
@@ -4053,12 +4164,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                "reference": "a74e6341296fe533cb69c8c94193afc7537443ec"
+                "reference": "fe53daa0f3542d22cff8336de5d15ba1213ea66f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/a74e6341296fe533cb69c8c94193afc7537443ec",
-                "reference": "a74e6341296fe533cb69c8c94193afc7537443ec",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/fe53daa0f3542d22cff8336de5d15ba1213ea66f",
+                "reference": "fe53daa0f3542d22cff8336de5d15ba1213ea66f",
                 "shasum": ""
             },
             "require": {
@@ -4123,7 +4234,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2023-08-21T05:57:35+00:00"
+            "time": "2023-08-30T13:01:43+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -5741,12 +5852,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/console.git",
-                "reference": "0870356afcf5ca95010d74f36e6a0b41a5c3a875"
+                "reference": "934459feb26b3ddfa49ab61efe26292a8dd47ca6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/console/zipball/0870356afcf5ca95010d74f36e6a0b41a5c3a875",
-                "reference": "0870356afcf5ca95010d74f36e6a0b41a5c3a875",
+                "url": "https://api.github.com/repos/symfony/console/zipball/934459feb26b3ddfa49ab61efe26292a8dd47ca6",
+                "reference": "934459feb26b3ddfa49ab61efe26292a8dd47ca6",
                 "shasum": ""
             },
             "require": {
@@ -5824,7 +5935,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2023-08-17T15:49:45+00:00"
+            "time": "2023-08-25T16:27:31+00:00"
         },
         {
             "name": "symfony/css-selector",
@@ -6347,12 +6458,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/var-dumper.git",
-                "reference": "23c7dd6bd0616d6e706af1353373bc28d633cd8e"
+                "reference": "eafcac5f19cfacbf6e42db86a1bd1d6b8635c7fe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/var-dumper/zipball/23c7dd6bd0616d6e706af1353373bc28d633cd8e",
-                "reference": "23c7dd6bd0616d6e706af1353373bc28d633cd8e",
+                "url": "https://api.github.com/repos/symfony/var-dumper/zipball/eafcac5f19cfacbf6e42db86a1bd1d6b8635c7fe",
+                "reference": "eafcac5f19cfacbf6e42db86a1bd1d6b8635c7fe",
                 "shasum": ""
             },
             "require": {
@@ -6424,7 +6535,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2023-07-31T07:16:29+00:00"
+            "time": "2023-08-29T06:53:47+00:00"
         },
         {
             "name": "symfony/yaml",
@@ -6813,7 +6924,7 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "kartik-v/yii2-widget-select2": 20,
-        "kartik-v/yii2-widget-datepicker": 20,
+        "kartik-v/yii2-datecontrol": 20,
         "kartik-v/yii2-tabs-x": 20
     },
     "prefer-stable": false,

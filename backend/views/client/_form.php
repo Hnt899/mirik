@@ -11,37 +11,39 @@ use yii\widgets\ActiveForm;
 /** @var yii\widgets\ActiveForm $form */
 ?>
 
-<div class="client-form">
+<div class="client-form mt-5">
 
     <?php $form = ActiveForm::begin(); ?>
+    <div class="card">
+        <div class="card-body mt-3">
+            <?= Tabs::widget([
+                'items' => [
+                    [
+                        'label' => ' Информация о клиенте',
+                        'content' => $this->render('partials-client/_client-form', ['model' => $model, 'form' => $form]),
+                        'active' => true
+                    ],
+                    [
+                        'label' => ' Информация о руководителе ',
+                        'content' => $this->render('partials-client/_company-form', ['model' => $model, 'form' => $form]),
+                    ],
+                    [
+                        'label' => ' Информация о банке ',
+                        'content' => $this->render('partials-client/_bank-form', ['model' => $model, 'form' => $form]),
+                    ],
+                    [
+                        'label' => ' Остатки ',
+                        'content' => $this->render('partials-client/_remains-form', ['model' => $model, 'form' => $form]),
+                    ],
+                ]
+            ]);
+            ?>
 
-    <?= Tabs::widget([
-        'items' => [
-            [
-                'label' => ' Информация о клиенте',
-                'content' => $this->render('partials-client/_client-form', ['model' => $model, 'form' => $form]),
-                'active' => true
-            ],
-            [
-                'label' => ' Информация о руководителе ',
-                'content' => $this->render('partials-client/_company-form', ['model' => $model, 'form' => $form]),
-            ],
-            [
-                'label' => ' Информация о банке ',
-                'content' => $this->render('partials-client/_bank-form', ['model' => $model, 'form' => $form]),
-            ],
-            [
-                'label' => ' Остатки ',
-                'content' => $this->render('partials-client/_remains-form', ['model' => $model, 'form' => $form]),
-            ],
-        ]
-    ]);
-    ?>
-
-    <div class="form-group">
-        <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+            <div class="form-group">
+                <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+            </div>
+        </div>
     </div>
-
     <?php ActiveForm::end(); ?>
 
 </div>

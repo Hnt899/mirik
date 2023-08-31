@@ -7,7 +7,6 @@ use yii\helpers\Html;
 
 $this->title = 'Редактировать карточку клиента: ' . $model->client;
 $this->params['breadcrumbs'][] = ['label' => 'Клиенты', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="client-update">

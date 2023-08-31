@@ -7,7 +7,7 @@ use kartik\date\DatePicker;
 /** @var yii\widgets\ActiveForm $form */
 ?>
 
-<div class="row mt-3">
+<div class="row mt-3" id="bank-tab">
 
     <div class="col-md-12 row">
         <div class="col-md-8 row">
@@ -29,20 +29,21 @@ use kartik\date\DatePicker;
         </div>
     </div>
 
-    <div class="col-md-12">
+    <div class="col-md-12 row">
         <div class="col-md-8 row">
-            <div class="col-md-4">
-                <?= $form->field($model, 'edo_operator_code')->textInput(['maxlength' => true]) ?>
-            </div>
+            <div class="col-md-12 row">
+                <div class="col-md-4">
+                    <?= $form->field($model, 'edo_operator_code')->textInput(['maxlength' => true]) ?>
+                </div>
 
-            <div class="col-md-4">
-                <?= $form->field($model, 'edo_id')->textInput(['maxlength' => true]) ?>
-            </div>
+                <div class="col-md-4">
+                    <?= $form->field($model, 'edo_id')->textInput(['maxlength' => true]) ?>
+                </div>
 
-            <div class="col-md-4">
-                <?= $form->field($model, 'edo_region')->textInput(['maxlength' => true]) ?>
+                <div class="col-md-4">
+                    <?= $form->field($model, 'edo_region')->textInput(['maxlength' => true]) ?>
+                </div>
             </div>
-
         </div>
     </div>
 
@@ -58,9 +59,8 @@ use kartik\date\DatePicker;
                         'name' => 'date_attorney',
                         'pluginOptions' => [
                             'autoclose' => true,
-                            'format' => 'dd.mm.yyyy'
-
-
+                            'format' => 'dd.mm.yyyy',
+                            'todayHighlight' => true,
                         ]
                     ]); ?>
                 </div>
@@ -77,9 +77,8 @@ use kartik\date\DatePicker;
                         'name' => 'contract_date',
                         'pluginOptions' => [
                             'autoclose' => true,
-                            'format' => 'dd.mm.yyyy'
-
-                        ]
+                            'format' => 'dd.mm.yyyy',
+                            'todayHighlight' => true,                        ]
                     ]); ?>
                 </div>
 

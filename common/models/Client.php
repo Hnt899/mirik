@@ -79,12 +79,30 @@ class Client extends ActiveRecord
     public function rules()
     {
         return [
-            [['client'], 'required'],
+            [['client', 'birthday'], 'required'],
             [['birthday', 'date_attorney', 'contract_date', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['credit'], 'number'],
             [['client', 'address', 'email', 'delivery_address', 'phonenumber', 'name_mark', 'address_mark', 'name_cutting', 'okpo', 'kpp', 'okonth', 'inn', 'main_accountant', 'manager_fio_im', 'manager_position_im', 'manager_fio_ro', 'manager_position_ro', 'manager_document', 'name_bank', 'payment_account', 'сorrespondent_account', 'bic', 'city_bank', 'edo_operator_code', 'edo_id', 'edo_region', 'number_attorney', 'contract_number', 'contract_coefficeient', 'contract_comment', 'remains_type_one', 'remains_type_two'], 'string', 'max' => 255],
         ];
     }
+
+    public function afterFind()
+    {
+        $this->birthday = date('d.m.Y', strtotime($this->birthday));
+        $this->date_attorney = date('d.m.Y', strtotime($this->date_attorney));
+        $this->contract_date = date('d.m.Y', strtotime($this->contract_date));
+    }
+
+    public function beforeSave($insert)
+    {
+        parent::beforeSave($insert);
+
+        $this->birthday = date('Y-m-d', strtotime($this->birthday));
+        $this->date_attorney = date('Y-m-d', strtotime($this->date_attorney));
+        $this->contract_date = date('Y-m-d', strtotime($this->contract_date));
+        return parent::beforeSave($insert);
+    }
+
 
     /**
      * {@inheritdoc}
