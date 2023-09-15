@@ -18,8 +18,19 @@
                         // ['label' => 'Debug', 'icon' => 'tachometer-alt', 'url' => ['/debug']],
                         ['label' => 'Login', 'url' => ['site/login'], 'visible' => Yii::$app->user->isGuest],
                         ['label' => 'Функции', 'url' => ['/functions'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
-                        ['label' => 'Журналы', 'url' => ['/journal'], 'icon' => 'book', 'visible' => !Yii::$app->user->isGuest],
-                        ['label' => 'Установки', 'url' => ['/preset'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
+                        [
+                            'label' => 'Журналы', 'url' => '#', 'icon' => 'book', 'visible' => !Yii::$app->user->isGuest,
+                            'items' => [
+                                ['label' => 'Заказы', 'url' => ['/order'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
+
+                            ]
+                        ],
+                        [
+                            'label' => 'Установки', 'url' => '#', 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest,
+                            'items' => [
+                                ['label' => 'Прайс-лист', 'url' => ['/price-list'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
+                            ]
+                        ],
                         [
                             'label' => 'Справочники', 'url' => '#', 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest,
                             'items' => [
@@ -33,7 +44,7 @@
                         ],
                         ['label' => 'Отчеты', 'url' => ['/report'], 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest],
                         ['label' => 'Сервис', 'url' => ['/service'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
-                        ['label' => 'Настройки', 'url' => ['/settings'], 'icon' => 'cogs', 'visible' => !Yii::$app->user->isGuest],
+                        ['label' => 'Настройки', 'url' => ['/user/admin/index'], 'icon' => 'cogs', 'visible' => !Yii::$app->user->isGuest],
 
                     ],
                 ]

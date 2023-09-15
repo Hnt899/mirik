@@ -25,14 +25,23 @@ return [
                     'class' => 'dektrium\user\controllers\RegistrationController',
                     'layout' => '@backend/views/layouts/main-login',
                 ],
+
             ],
         ],
     ],
     'components' => [
+        'assetManager' => [
+            'bundles' => [
+                'yii\bootstrap\BootstrapAsset' => [
+                    'css' => [],
+                ],
+            ],
+        ],
         'view' => [
             'theme' => [
                 'pathMap' => [
-                    '@Da/User/resources/views/security' => '@backend/views/security'
+                    '@Da/User/resources/views/security' => '@backend/views/security',
+                    '@Da/User/resources/views/admin' => '@backend/views/admin'
                 ]
             ]
         ],

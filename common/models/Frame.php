@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use yii\helpers\ArrayHelper;
 
 /**
  * This is the model class for table "frames".
@@ -34,6 +35,11 @@ class Frame extends \yii\db\ActiveRecord
             [['thickness', 'weight', 'sieve', 'theokol'], 'number'],
             [['name'], 'string', 'max' => 255],
         ];
+    }
+
+    public static function getFramesList()
+    {
+        return ArrayHelper::map(self::find()->all(), 'id', 'name');
     }
 
     /**

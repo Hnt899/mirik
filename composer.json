@@ -28,7 +28,9 @@
         "kartik-v/yii2-widget-switchinput": "*",
         "kartik-v/yii2-widget-select2": "^2.2@dev",
         "kartik-v/yii2-tabs-x": "dev-master",
-        "kartik-v/yii2-widget-datepicker": "^1.4@dev"
+        "kartik-v/yii2-widget-datepicker": "^1.4@dev",
+        "unclead/yii2-multiple-input": "~2.0",
+        "loveorigami/yii2-modal-ajax": "@dev"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
