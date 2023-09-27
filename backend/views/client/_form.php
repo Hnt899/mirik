@@ -13,7 +13,7 @@ use yii\widgets\ActiveForm;
 
 <div class="client-form mt-5">
 
-    <?php $form = ActiveForm::begin(); ?>
+    <?php $form = ActiveForm::begin(['id' => 'client_form']); ?>
     <div class="card">
         <div class="card-body mt-3">
             <?= Tabs::widget([
@@ -38,11 +38,11 @@ use yii\widgets\ActiveForm;
                 ]
             ]);
             ?>
-
             <div class="form-group">
                 <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
             </div>
         </div>
+
     </div>
     <?php ActiveForm::end(); ?>
 

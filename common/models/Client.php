@@ -74,6 +74,16 @@ class Client extends ActiveRecord
     }
 
     /**
+     * Gets query for [[Contract]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getContract()
+    {
+        return $this->hasOne(Contract::class, ['client_id' => 'id']);
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function rules()

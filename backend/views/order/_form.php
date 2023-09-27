@@ -11,9 +11,7 @@ use backend\widgets\orderwidget\OrderWidget;
 /** @var yii\widgets\ActiveForm $form */
 ?>
 
-<div class="order-form">
-    <?= OrderWidget::widget([
-    ]) ?>
+
 
     <?php $form = ActiveForm::begin(); ?>
     <div class="card mt-3 ">

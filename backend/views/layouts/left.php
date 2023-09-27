@@ -29,6 +29,7 @@
                             'label' => 'Установки', 'url' => '#', 'icon' => 'cog', 'visible' => !Yii::$app->user->isGuest,
                             'items' => [
                                 ['label' => 'Прайс-лист', 'url' => ['/price-list'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Реквизиты', 'url' => ['/props-organization/update?id=1'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
                             ]
                         ],
                         [
@@ -37,7 +38,7 @@
                                 ['label' => 'Стекла', 'url' => ['/glass'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Рамки', 'url' => ['/frame'], 'icon' => 'window-restore', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Расклад', 'url' => ['/apportion'], 'icon' => 'archive', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Прочие материалы', 'url' => ['/functions'], 'icon' => 'th', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Прочие материалы', 'url' => ['/other-material'], 'icon' => 'th', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Клиенты', 'url' => ['/client'], 'icon' => 'users', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Услуги', 'url' => ['/functions'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
                             ]

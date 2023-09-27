@@ -9,6 +9,7 @@ use common\models\Frame;
 use common\models\Glass;
 use common\models\PriceList;
 use common\models\ProductInOrder;
+use backend\widgets\orderwidget\OrderWidgetAsset;
 
 class OrderWidget extends Widget
 {
@@ -28,6 +29,9 @@ class OrderWidget extends Widget
         $modelProductOrder = new ProductInOrder();
         $glass = Glass::getGlassList();
         $frames = Frame::getFramesList();
+
+
+        OrderWidgetAsset::register($this->getView());
 
         return $this->render('order', [
             'products' => $this->products,
