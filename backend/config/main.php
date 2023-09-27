@@ -28,6 +28,10 @@ return [
 
             ],
         ],
+        'gridview' => [
+            'class' => 'kartik\grid\Module',
+            // other module settings
+        ]
     ],
     'components' => [
         'assetManager' => [

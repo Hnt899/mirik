@@ -1,65 +1,63 @@
 <?php
 
-use yii\helpers\Html;
-use yii\widgets\Pjax;
-use yii\bootstrap4\Modal;
-use kartik\select2\Select2;
-use yii\widgets\ActiveForm;
-
 ?>
 
-<?php
-
-Modal::begin([
-    'title' => '<h2>Добавить товар</h2>',
-    'toggleButton' => [
-        'label' => 'Добавить товар',
-        'tag' => 'button',
-        'class' => 'btn btn-success',
-    ],
-    'options' => [
-        'class' => 'row col-md-12',
-        'data-pjax' => true
-    ],
-]); ?>
-
-
-<?php $form = ActiveForm::begin(['id' => 'add-product-order']); ?>
-<div class="col-md-12 d-flex flex-wrap">
+<div class="container-fluid row card pt-3">
+    <h2>Товары</h2>
     <div class="col-md-12">
-        <?= $form->field($modelProductOrder, 'product_id')->widget(Select2::class, [
-            'data' => $products,
-            'options' => ['placeholder' => 'Выберите формулу'],
-            'pluginOptions' => [
-                'allowClear' => false
-            ],
-        ]); ?>
+        <table class="table table-striped" id = "porduct-order-table">
+            <thead class="thead">
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">First</th>
+                    <th scope="col">Last</th>
+                    <th scope="col">Handle</th>
+                    <th scope="col">Handle</th>
+                    <th scope="col">Handle</th>
+                    <th scope="col">Handle</th>
+                    <th scope="col">Handle</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">1</th>
+                    <td>Mark</td>
+                    <td>Otto</td>
+                    <td>@mdo</td>
+                    <td>@mdo</td>
+                    <td>@mdo</td>
+                    <td>@mdo</td>
+                    <td>@mdo</td>
+                </tr>
+                <tr>
+                    <th scope="row">2</th>
+                    <td>Jacob</td>
+                    <td>Thornton</td>
+                    <td>@fat</td>
+                    <td>@fat</td>
+                    <td>@fat</td>
+                    <td>@fat</td>
+                    <td>@fat</td>
+                </tr>
+                <tr>
+                    <th scope="row">3</th>
+                    <td>Larry</td>
+                    <td>the Bird</td>
+                    <td>@twitter</td>
+                    <td>@twitter</td>
+                    <td>@twitter</td>
+                    <td>@twitter</td>
+                    <td>@twitter</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
-    <div class="col-md-6">
-        <?= $form->field($modelProductOrder, 'price')->textInput(['maxlength' => true]) ?>
+
+    <div class="add-product-section col-md-12 pb-4">
+        <?= $this->render('partials/_add-product-form.php', [
+            'modelProductOrder' => $modelProductOrder,
+            'products' => $products,
+        ]) ?>
     </div>
-    <div class="col-md-6">
-        <?= $form->field($modelProductOrder, 'count')->textInput(['maxlength' => true]) ?>
-    </div>
-    <div class="col-md-6">
-        <?= $form->field($modelProductOrder, 'width')->textInput(['maxlength' => true]) ?>
-    </div>
-    <div class="col-md-6">
-        <?= $form->field($modelProductOrder, 'heigth')->textInput(['maxlength' => true]) ?>
-    </div>
-    <div class="col-md-6">
-        <?= $form->field($modelProductOrder, 'square')->textInput(['maxlength' => true]) ?>
-    </div>
-    <div class="col-md-10">
-        <?= $form->field($modelProductOrder, 'comment')->textInput(['maxlength' => true]) ?>
-    </div>
-    <div class="form-group col-md-12">
-        <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success', 'id' => 'save-product-order']) ?>
-        <?= Html::resetButton('Отмена', ['class' => 'btn btn-danger reset', 'id' => 'cancel-save-product-order']) ?>
-    </div>
+
 </div>
-<?php ActiveForm::end(); ?>
-
-
-
-<?php Modal::end(); ?>

@@ -2,11 +2,13 @@
 
 namespace backend\controllers;
 
-use common\models\Client;
-use common\models\search\ClientSearch;
+use Yii;
 use yii\web\Controller;
-use yii\web\NotFoundHttpException;
+use common\models\Client;
+use common\models\Contract;
 use yii\filters\VerbFilter;
+use yii\web\NotFoundHttpException;
+use common\models\search\ClientSearch;
 
 /**
  * ClientController implements the CRUD actions for Client model.
@@ -22,7 +24,7 @@ class ClientController extends Controller
             parent::behaviors(),
             [
                 'verbs' => [
-                    'class' => VerbFilter::className(),
+                    'class' => VerbFilter::class,
                     'actions' => [
                         'delete' => ['POST'],
                     ],
@@ -68,6 +70,7 @@ class ClientController extends Controller
     public function actionCreate()
     {
         $model = new Client();
+        $contractModel = new Contract();
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
@@ -79,7 +82,19 @@ class ClientController extends Controller
 
         return $this->render('create', [
             'model' => $model,
+            'success' => $model,
+            'contractModel' => $contractModel,
         ]);
+    }
+
+    public function actionAjaxSaveContract()
+    {
+        $contractModel = new Contract();
+
+        if (Yii::$app->request->isAjax && $contractModel->load($this->request->post())) {
+            $contractModel->save();
+            return $contractModel->id;
+        }
     }
 
     /**
@@ -99,6 +114,7 @@ class ClientController extends Controller
 
         return $this->render('update', [
             'model' => $model,
+            'contractModel' => $model->contract,
         ]);
     }
 
