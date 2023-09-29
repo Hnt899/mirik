@@ -44,10 +44,35 @@ class PropsOrganization extends \yii\db\ActiveRecord
     {
         return [
             [['name_organization'], 'required'],
-            [['inn', 'kpp', 'okpo', 'serial_number', 'bic', 'сorrespondent_account', 'payment_account', 'edo_id'], 'integer'],
+            [['edo_id'], 'integer'],
+            [['inn', 'kpp', 'okpo', 'serial_number', 'bic', 'сorrespondent_account', 'payment_account'], 'string'],
+            [['edo_id'],  'string', 'length' => 11],
+            [['inn'],  'string', 'length' => 12],
+            [['inn'],  'match', 'pattern' => '/^[0-9]{12}$/'],
+            [
+                ['inn', 'kpp'], 'unique', 'targetAttribute' => ['inn', 'kpp'],
+                'message' => 'Значения ИНН + КПП должны быть уникальными.'
+                    . '  Указанные вами значения уже заняты в другими организациях.'
+            ],
+            [['okpo'], 'string', 'length' => 8, 'max' => 8],
+            [['kpp'], 'string', 'length' => 9],
             [['date_signing'], 'safe'],
             [['short_name_organization', 'name_organization', 'address_organization', 'head_name', 'chief_accountant_name', 'authorized_person_name', 'bank_name', 'bank_city', 'edo_operator_code'], 'string', 'max' => 255],
         ];
+    }
+
+    public function afterFind()
+    {
+        $this->date_signing = date('d.m.Y', strtotime($this->date_signing));
+    }
+
+    public function beforeSave($insert)
+    {
+        parent::beforeSave($insert);
+
+        $this->date_signing = date('Y-m-d', strtotime($this->date_signing));
+
+        return parent::beforeSave($insert);
     }
 
     /**
@@ -62,7 +87,7 @@ class PropsOrganization extends \yii\db\ActiveRecord
             'address_organization' => 'Адрес организации',
             'inn' => 'ИНН',
             'kpp' => 'КПП',
-            'okpo' => 'ОКПЛ',
+            'okpo' => 'ОКПО',
             'head_name' => 'Руководитель',
             'chief_accountant_name' => 'Главный бухгалтер',
             'authorized_person_name' => 'Уполномоченное лицо',
