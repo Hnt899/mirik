@@ -1,0 +1,90 @@
+$(document).ready(function () {
+    let priceResponse = null;
+    let square = null;
+
+    $(document).on("change", '#price-list-id', function (e) {
+        let id = $("#price-list-id").select2("data")[0].id;
+
+        $.ajax({
+            url: 'price-list-price',
+            type: 'POST',
+            data: {
+                id: id
+            },
+            success: function (response) {
+                // Обработка успешного ответа от сервера
+                if (response) {
+                    priceResponse = response;
+
+                    if ($('#price-id').val() && square) {
+                        $('#price-id').val(priceResponse * square);
+                    }
+
+                }
+            },
+            error: function (xhr, status, error) {
+                // Обработка ошибки
+                console.log(xhr.responseText);
+            }
+        });
+
+    });
+
+    $(document).on("input", '#width, #height', function () {
+        let width = parseFloat($('#width').val());
+        let height = parseFloat($('#height').val());
+
+        if (!isNaN(width) && !isNaN(height)) {
+            square = (width - 2) * (height - 2) / 1000;
+            $('#square').val(square.toFixed(2));
+            $('#price-id').val(square * priceResponse);
+
+        } else {
+            $('#square').val(0);
+        }
+
+    });
+
+    $(document).on('submit', '#add-product-form', function (event) {
+        event.preventDefault();
+
+        $.pjax.reload({ container: '#add-to-order' });
+
+        $('#modal-add-product').modal('hide');
+
+        $.ajax({
+            url: 'add-to-order',
+            type: 'POST',
+            data: $(this).serialize(),
+            success: function (response) {
+                alert('Товар успешно добавлен!!!');
+
+                getSummaryAjax();
+                $.pjax.reload({ container: '#order-products' });
+            },
+            error: function (xhr, status, error) {
+                // Обработка ошибки
+                console.log(xhr.responseText);
+            }
+        });
+
+    });
+});
+
+function getSummaryAjax() {
+    let id = $('#oirder-id').val();
+    $.ajax({
+        url: 'get-summary',
+        method: 'get',
+        data: {
+            id: id
+        },
+        success: function (response) {
+            $('#summary-id').val(response);
+        },
+        error: function (xhr, status, error) {
+            // Обработка ошибки
+            console.log(xhr.responseText);
+        }
+    });
+}

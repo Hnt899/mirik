@@ -146,11 +146,11 @@ class Order extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[PriceList]].
+     * Gets query for [[ProductInOrder]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getPriceLists()
+    public function getProductInOrder()
     {
         return $this->hasMany(ProductInOrder::class, ['order_id' => 'id']);
     }
@@ -158,5 +158,12 @@ class Order extends \yii\db\ActiveRecord
     public static function getClientsList()
     {
         return ArrayHelper::map(Client::find()->all(), 'id', 'client');
+    }
+
+    public function getSummary()
+    {
+        return $summary = array_sum( ArrayHelper::getColumn($this->productInOrder, function ($element) {
+            return $element['price'];
+        }));
     }
 }

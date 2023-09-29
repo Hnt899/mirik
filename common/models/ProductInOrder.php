@@ -54,11 +54,11 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'id' => 'ID',
             'order_id' => 'Заказ',
             'product_id' => 'Формула',
-            'price' => 'Цена',
+            'price' => 'Цена, ₽',
             'count' => 'Кол-во',
-            'width' => 'Ширина',
-            'heigth' => 'Высота',
-            'square' => 'Площадь',
+            'width' => 'Ширина, См',
+            'heigth' => 'Высота, См',
+            'square' => 'Площадь, м²',
             'comment' => 'Комментарий',
         ];
     }

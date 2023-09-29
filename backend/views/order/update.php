@@ -16,7 +16,7 @@ $this->params['breadcrumbs'][] = 'Update';
 
     <?= $this->render('_form', [
         'model' => $model,
-        'dataProvider' => $dataProvider,
+        'modelProductInOrder' => $modelProductInOrder,
     ]) ?>
 
 </div>

@@ -57,6 +57,11 @@ class PriceList extends \yii\db\ActiveRecord
     {
         return ArrayHelper::map(self::find()->all(), 'id', 'title');
     }
+    public static function getPricePerMeterById($id)
+    {
+        $priceList = self::find()->select('price_per_metr')->where(['id' => $id])->one();
+        return $priceList->price_per_metr;
+    }
 
     /**
      * {@inheritdoc}

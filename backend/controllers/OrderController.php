@@ -2,10 +2,13 @@
 
 namespace backend\controllers;
 
+use Yii;
 use Carbon\Carbon;
 use yii\web\Controller;
 use common\models\Order;
 use yii\filters\VerbFilter;
+use common\models\PriceList;
+use common\models\ProductInOrder;
 use yii\web\NotFoundHttpException;
 use common\models\search\OrderSearch;
 use common\models\search\ProductInOrderSearch;
@@ -84,7 +87,7 @@ class OrderController extends Controller
     public function actionCreate()
     {
         $model = new Order();
-        
+
         $this->autoGenerateIdOrder($model);
 
         return $this->redirect(['update', 'id' => $model->id]);
@@ -100,16 +103,32 @@ class OrderController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $modelProductInOrder = new ProductInOrder();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect('index');
         }
-        $dataProviderProdyctInOrder = $this->getDataProviderProductInOrder($id);
 
         return $this->render('update', [
             'model' => $model,
-            'dataProvider' => $dataProviderProdyctInOrder,
+            'modelProductInOrder' => $modelProductInOrder
         ]);
+    }
+
+    public function actionAddToOrder()
+    {
+        $model = new ProductInOrder();
+        $postData = Yii::$app->request->post();
+        if ($model->load($postData)) {
+            $model->save();
+        }
+        return true;
+    }
+
+    public function actionGetSummary($id)
+    {
+        $model = $this->findModel($id);
+        return $model->getSummary();
     }
 
     /**
@@ -140,6 +159,12 @@ class OrderController extends Controller
         }
 
         throw new NotFoundHttpException('The requested page does not exist.');
+    }
+
+    public function actionPriceListPrice()
+    {
+        $id = Yii::$app->request->post('id');
+        return PriceList::getPricePerMeterById($id);
     }
 
     public function autoGenerateIdOrder(Order $model)
