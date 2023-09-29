@@ -32,10 +32,28 @@ $this->params['breadcrumbs'][] = $this->title;
 
             'title',
             'account',
-            'client_id',
+            [
+                'attribute' => 'client_id',
+                'filter' => Html::activeDropDownList(
+                    $searchModel,
+                    'client_id',
+                    Order::getClientsList(),
+                    [
+                        'class' => 'form-control',
+                        'prompt' => 'Все клиенты'
+                    ]
+                ),
+                'content' => function ($model) {
+                    $clients = $model->getClientsList();
+
+                    if (key_exists($model->client_id, $clients)) {
+                   
+                        return $clients[$model->client_id];
+                    }
+                }
+            ],
             'comment',
             'date_admission',
-            'all_total',
 
             [
                 'class' => 'yii\grid\ActionColumn',
