@@ -13,76 +13,76 @@ use backend\widgets\orderwidget\OrderWidget;
 
 
 
-    <?php $form = ActiveForm::begin(); ?>
-    <div class="card mt-3 ">
+<?php $form = ActiveForm::begin(); ?>
+<div class="card mt-3 ">
 
-        <div class="card-body mt-3">
+    <div class="card-body mt-3">
 
-            <div class="row cold-md-12">
-                <div class="col-md-9">
-                    <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
-                    <?= $form->field($model, 'account')->textInput(['maxlength' => true]) ?>
-                    <?= $form->field($model, 'client_id')->widget(Select2::class, [
-                        'data' => $model->getClientsList(),
-                        'options' => ['placeholder' => 'Клиент'],
-                        'pluginOptions' => [
-                            'allowClear' => false
-                        ],
-                    ]); ?>
+        <div class="row cold-md-12">
+            <div class="col-md-9">
+                <?= $form->field($model, 'title')->textInput(['maxlength' => true, 'disabled' => true]) ?>
+                <?= $form->field($model, 'account')->textInput(['maxlength' => true, 'disabled' => true]) ?>
+                <?= $form->field($model, 'client_id')->widget(Select2::class, [
+                    'data' => $model->getClientsList(),
+                    'options' => ['placeholder' => 'Клиент'],
+                    'pluginOptions' => [
+                        'allowClear' => false
+                    ],
+                ]); ?>
 
-                    <?= $form->field($model, 'delivery')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'delivery')->textInput(['maxlength' => true]) ?>
 
-                    <?= $form->field($model, 'comment')->textarea(['maxlength' => true, 'rows' => '5']) ?>
+                <?= $form->field($model, 'comment')->textarea(['maxlength' => true, 'rows' => '5']) ?>
 
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'date_admission')->widget(DatePicker::class, [
-                        'options' => ['placeholder' => 'Введите дату', 'value' => date("d.m.Y"),],
-                        'name' => 'date_admission',
-                        'pluginOptions' => [
-                            'autoclose' => true,
-                            'todayHighlight' => true,
-                            'format' => 'd.m.yyyy'
-                        ]
-                    ]); ?>
-                    <?= $form->field($model, 'date_shipment')->widget(DatePicker::class, [
-                        'options' => ['placeholder' => 'Введите дату'],
-                        'name' => 'date_shipment',
-                        'type' => DatePicker::TYPE_COMPONENT_PREPEND,
-                        'pluginOptions' => [
-                            'autoclose' => true,
-                            'todayHighlight' => true,
-                        ]
-                    ]); ?>
-
-                    <?= $form->field($model, 'status')->widget(Select2::class, [
-                        'data' => $model->getStatusList(),
-                        'options' => ['placeholder' => 'Статус'],
-                        'hideSearch' => true,
-                        'pluginOptions' => [
-                            'allowClear' => false
-                        ],
-                    ]); ?>
-
-                    <?= $form->field($model, 'coefficient')->textInput(['maxlength' => true]) ?>
-
-                    <?= $form->field($model, 'currency')->widget(Select2::class, [
-                        'data' => $model->getCurrencyList(),
-                        'options' => ['placeholder' => 'Клиент'],
-                        'pluginOptions' => [
-                            'allowClear' => true
-                        ],
-                    ]); ?>
-                    <?= $form->field($model, 'all_total')->textInput() ?>
-                </div>
             </div>
+            <div class="col-md-3">
+                <?= $form->field($model, 'date_admission')->widget(DatePicker::class, [
+                    'options' => ['placeholder' => 'Введите дату', 'value' => date("d.m.Y"),],
+                    'name' => 'date_admission',
+                    'pluginOptions' => [
+                        'autoclose' => true,
+                        'todayHighlight' => true,
+                        'format' => 'd.m.yyyy'
+                    ]
+                ]); ?>
+                <?= $form->field($model, 'date_shipment')->widget(DatePicker::class, [
+                    'options' => ['placeholder' => 'Введите дату'],
+                    'name' => 'date_shipment',
+                    'type' => DatePicker::TYPE_COMPONENT_PREPEND,
+                    'pluginOptions' => [
+                        'autoclose' => true,
+                        'todayHighlight' => true,
+                    ]
+                ]); ?>
 
-            <div class="form-group">
-                <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+                <?= $form->field($model, 'status')->widget(Select2::class, [
+                    'data' => $model->getStatusList(),
+                    'options' => ['placeholder' => 'Статус'],
+                    'hideSearch' => true,
+                    'pluginOptions' => [
+                        'allowClear' => false
+                    ],
+                ]); ?>
+
+                <?= $form->field($model, 'coefficient')->textInput(['maxlength' => true]) ?>
+
+                <?= $form->field($model, 'currency')->widget(Select2::class, [
+                    'data' => $model->getCurrencyList(),
+                    'options' => ['placeholder' => 'Клиент'],
+                    'pluginOptions' => [
+                        'allowClear' => true
+                    ],
+                ]); ?>
+                <?= $form->field($model, 'all_total')->textInput() ?>
             </div>
         </div>
+
+        <div class="form-group">
+            <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+        </div>
     </div>
-    <?php ActiveForm::end(); ?>
+</div>
+<?php ActiveForm::end(); ?>
 
 
 

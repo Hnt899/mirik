@@ -69,7 +69,7 @@ class Order extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['title', 'client_id', 'date_shipment'], 'required'],
+            [['date_shipment'], 'required'],
             [['client_id', 'currency', 'created_by', 'updated_by'], 'integer'],
             [['date_admission', 'date_shipment', 'created_at', 'updated_at'], 'safe'],
             [['all_total', 'coefficient'], 'number'],

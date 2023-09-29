@@ -2,12 +2,13 @@
 
 namespace backend\controllers;
 
+use Carbon\Carbon;
+use yii\web\Controller;
 use common\models\Order;
+use yii\filters\VerbFilter;
+use yii\web\NotFoundHttpException;
 use common\models\search\OrderSearch;
 use common\models\search\ProductInOrderSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 
 /**
  * OrderController implements the CRUD actions for Order model.
@@ -61,6 +62,7 @@ class OrderController extends Controller
 
         return $dataProvider;
     }
+
     /**
      * Displays a single Order model.
      * @param int $id ID
@@ -82,21 +84,10 @@ class OrderController extends Controller
     public function actionCreate()
     {
         $model = new Order();
+        
+        $this->autoGenerateIdOrder($model);
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect('index');
-            }
-        } else {
-            $model->loadDefaultValues();
-        }
-
-        $dataProviderProdyctInOrder = $this->getDataProviderProductInOrder();
-
-        return $this->render('create', [
-            'model' => $model,
-            'dataProvider' => $dataProviderProdyctInOrder,
-        ]);
+        return $this->redirect(['update', 'id' => $model->id]);
     }
 
     /**
@@ -149,5 +140,17 @@ class OrderController extends Controller
         }
 
         throw new NotFoundHttpException('The requested page does not exist.');
+    }
+
+    public function autoGenerateIdOrder(Order $model)
+    {
+        $model->date_shipment = Carbon::tomorrow();
+        $model->date_admission = Carbon::today();
+        $model->save();
+        $model->title = $model->id;
+        $model->account = $model->id;
+        $model->save(false);
+
+        return $model;
     }
 }
