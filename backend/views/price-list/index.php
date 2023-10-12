@@ -1,7 +1,7 @@
 <?php
 
 use yii\helpers\Url;
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 use yii\widgets\Pjax;
 use yii\grid\GridView;
 

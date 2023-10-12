@@ -8,6 +8,7 @@ use common\models\Client;
 use common\models\Contract;
 use yii\filters\VerbFilter;
 use yii\web\NotFoundHttpException;
+use common\models\ContractToClient;
 use common\models\search\ClientSearch;
 
 /**
@@ -71,9 +72,27 @@ class ClientController extends Controller
     {
         $model = new Client();
         $contractModel = new Contract();
-
+        $contractToClient = new ContractToClient;
         if ($this->request->isPost) {
+
             if ($model->load($this->request->post()) && $model->save()) {
+
+                $transaction = Yii::$app->db->beginTransaction();
+
+                try {
+                    $values = [
+                        ['John', 'Doe'],
+                        ['Jane', 'Doe'],
+                        ['Bob', 'Smith'],
+                    ];
+
+                    Yii::$app->db->createCommand()->batchInsert('user', ['first_name', 'last_name'], $values)->execute();
+
+                    $transaction->commit();
+                } catch (\Exception $e) {
+                    $transaction->rollBack();
+                }
+
                 return $this->redirect(['index']);
             }
         } else {

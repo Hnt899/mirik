@@ -44,6 +44,16 @@ $(document).ready(function () {
         }
 
     });
+    $(document).on('click', '.reset', function (event) {
+        let modal = $(this).closest('.modal');
+        modal.modal('toggle');
+    });
+    $(document).on('click', '#report-act-button', function (event) {
+        event.preventDefault();
+        let modal = $(this).closest('.modal');
+        modal.modal('toggle');
+
+    });
 
     $(document).on('submit', '#add-product-form', function (event) {
         event.preventDefault();

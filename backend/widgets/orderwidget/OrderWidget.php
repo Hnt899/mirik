@@ -4,7 +4,7 @@ namespace backend\widgets\orderwidget;
 
 use Yii;
 use yii\base\Widget;
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 use common\models\Frame;
 use common\models\Glass;
 use common\models\PriceList;

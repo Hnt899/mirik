@@ -1,37 +1,25 @@
 <?php
 
-use common\models\Report;
-use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use yii\bootstrap4\Html;
 use yii\grid\GridView;
+use common\models\Report;
+use yii\grid\ActionColumn;
+use kartik\date\DatePicker;
+use kartik\form\ActiveForm;
 
 /** @var yii\web\View $this */
 /** @var common\models\search\ReportSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
 $this->title = 'Отчеты';
+
 ?>
-<div class="report-index">
 
+<div class="report-index row">
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-
-            'id',
-            [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Report $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id' => $model->id]);
-                 }
-            ],
-        ],
-    ]); ?>
-
+    <div class="col-4">
+        <?= $this->render('_reports/_all-orders', []) ?>
+    </div>
 
 </div>

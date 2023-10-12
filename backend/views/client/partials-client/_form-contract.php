@@ -3,6 +3,7 @@
 use yii\widgets\Pjax;
 use yii\bootstrap4\Html;
 use yii\bootstrap4\Modal;
+use kartik\date\DatePicker;
 use yii\bootstrap4\ActiveForm;
 
 ?>
@@ -59,15 +60,28 @@ Modal::begin([
 
 ]); ?>
 
-<?= $contractForm->field($contractModel, 'date_start')->textInput() ?>
+<?= $contractForm->field($contractModel, 'date_start')->widget(DatePicker::class, [
+    'options' => ['placeholder' => 'Выберите дату'],
+    'pluginOptions' => [
+        'autoclose' => true,
+        'format' => 'dd.mm.yyyy',
+        'todayHighlight' => true,
+    ]
+]); ?>
 
-<?= $contractForm->field($contractModel, 'date_end')->textInput() ?>
+<?= $contractForm->field($contractModel, 'date_end')->widget(DatePicker::class, [
+    'options' => ['placeholder' => 'Выберите дату'],
+    'pluginOptions' => [
+        'autoclose' => true,
+        'format' => 'dd.mm.yyyy',
+        'todayHighlight' => true,
+    ]
+]); ?>
 
 <?= $contractForm->field($contractModel, 'cash')->textInput() ?>
 
 <?= $contractForm->field($contractModel, 'summary_cash')->textInput() ?>
 
-<?= $contractForm->field($contractModel, 'client_id')->textInput() ?>
 
 <div class="form-group">
     <?= Html::submitButton('Добавить', ['class' => 'btn btn-success', 'id' => 'saveContract']) ?>

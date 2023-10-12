@@ -1,6 +1,6 @@
 <?php
 
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 use common\models\Frame;
 use common\models\Glass;
 use kartik\select2\Select2;

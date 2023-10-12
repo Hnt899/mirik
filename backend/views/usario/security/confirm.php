@@ -10,7 +10,7 @@
  */
 
 use Da\User\Widget\ConnectWidget;
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 use yii\widgets\ActiveForm;
 
 /**
@@ -26,9 +26,11 @@ $this->params['breadcrumbs'][] = $this->title;
 <?= $this->render('/shared/_alert', ['module' => Yii::$app->getModule('user')]) ?>
 
 <div class="row">
-    <div class="col-md-12 col-md-offset-4 col-sm-6 col-sm-offset-3">
+    <div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3">
         <div class="panel panel-default">
-   
+            <div class="panel-heading">
+                <h3 class="panel-title"><?= Html::encode($this->title) ?></h3>
+            </div>
             <div class="panel-body">
                 <?php $form = ActiveForm::begin(
                     [
@@ -42,33 +44,26 @@ $this->params['breadcrumbs'][] = $this->title;
                 ) ?>
                 <?= $form->field(
                     $model,
-                    'login',
+                    'twoFactorAuthenticationCode',
                     ['inputOptions' => ['autofocus' => 'autofocus', 'class' => 'form-control', 'tabindex' => '1']]
                 ) ?>
-
-                <?= $form
-                    ->field(
-                        $model,
-                        'password',
-                        ['inputOptions' => ['class' => 'form-control', 'tabindex' => '2']]
-                    )
-                    ->passwordInput()
-                    ->label(
-                        Yii::t('usuario', 'Password')
-                    ) ?>
-
-                <?= $form->field($model, 'rememberMe')->checkbox(['tabindex' => '4']) ?>
-
-                <?= Html::submitButton(
-                    Yii::t('usuario', 'Sign in'),
-                    ['class' => 'btn btn-primary btn-block', 'tabindex' => '3']
-                ) ?>
-
+                <div class="row">
+                    <div class="col-md-6">
+                        <?= Html::a(
+                            Yii::t('usuario', 'Cancel'),
+                            ['login'],
+                            ['class' => 'btn btn-default btn-block', 'tabindex' => '3']
+                        ) ?>
+                    </div>
+                    <div class="col-md-6">
+                        <?= Html::submitButton(
+                            Yii::t('usuario', 'Confirm'),
+                            ['class' => 'btn btn-primary btn-block', 'tabindex' => '3']
+                        ) ?>
+                    </div>
+                </div>
                 <?php ActiveForm::end(); ?>
             </div>
         </div>
-
-
-
     </div>
 </div>

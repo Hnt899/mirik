@@ -1,6 +1,6 @@
 <?php
 
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 use kartik\select2\Select2;
 use yii\widgets\ActiveForm;
 

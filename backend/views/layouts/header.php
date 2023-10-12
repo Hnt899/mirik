@@ -3,7 +3,7 @@
 /** @var \yii\web\View $this */
 /** @var string $directoryAsset */
 
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 ?>
 
 <nav class="main-header navbar navbar-expand navbar-white navbar-light">

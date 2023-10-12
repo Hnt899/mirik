@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use yii\helpers\ArrayHelper;
 use yii\behaviors\AttributeBehavior;
 use yii\behaviors\TimestampBehavior;
 use yii\db\ActiveRecord as ActiveRecord;
@@ -81,6 +82,11 @@ class Client extends ActiveRecord
     public function getContract()
     {
         return $this->hasOne(Contract::class, ['client_id' => 'id']);
+    }
+
+    public static function getClientsList()
+    {
+        return ArrayHelper::map(self::find()->all(), 'id', 'client');
     }
 
     /**

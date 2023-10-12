@@ -1,7 +1,7 @@
 <?php
 
 use common\models\PropsOrganization;
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;

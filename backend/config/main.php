@@ -34,18 +34,22 @@ return [
         ]
     ],
     'components' => [
-        'assetManager' => [
-            'bundles' => [
-                'yii\bootstrap\BootstrapAsset' => [
-                    'css' => [],
-                ],
-            ],
-        ],
+
         'view' => [
             'theme' => [
                 'pathMap' => [
-                    '@Da/User/resources/views/security' => '@backend/views/security',
-                    '@Da/User/resources/views/admin' => '@backend/views/admin'
+                    '@Da/User/resources/views/security' => '@backend/views/usario/security',
+                    '@Da/User/resources/views/admin' => '@backend/views/usario/admin',
+                    '@Da/User/resources/views/shared' => '@backend/views/usario/shared',
+                    '@Da/User/resources/views/profile' => '@backend/views/usario/profile',
+                    '@Da/User/resources/views/role' => '@backend/views/usario/role',
+                    '@Da/User/resources/views/widgets' => '@backend/views/usario/widgets',
+                    '@Da/User/resources/views/settings' => '@backend/views/usario/settings',
+                    '@Da/User/resources/views/mail' => '@backend/views/usario/mail',
+                    '@Da/User/resources/views/recovery' => '@backend/views/usario/recovery',
+                    '@Da/User/resources/views/registration' => '@backend/views/usario/registration',
+                    '@Da/User/resources/views/rule' => '@backend/views/usario/rule',
+                    '@Da/User/resources/views/permission' => '@backend/views/usario/permission'
                 ]
             ]
         ],

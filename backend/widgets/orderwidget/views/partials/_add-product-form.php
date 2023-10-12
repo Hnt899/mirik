@@ -1,6 +1,6 @@
 <?php
 
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 use yii\widgets\Pjax;
 use yii\bootstrap4\Modal;
 use kartik\select2\Select2;

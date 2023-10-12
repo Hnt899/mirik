@@ -10,9 +10,9 @@ use kartik\date\DatePicker;
 <div class="row mt-3">
 
     <div class="row col-md-8 mt-3">
-        <?= $form->field($model, 'client')->label('ФИО') ?>
-        <?= $form->field($model, 'address')->textInput() ?>
         <div class="group-field col-md-6">
+            <?= $form->field($model, 'client')->label('ФИО') ?>
+            <?= $form->field($model, 'address')->textInput() ?>
             <?= $form->field($model, 'delivery_address')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'name_mark')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'address_mark')->textInput(['maxlength' => true]) ?>

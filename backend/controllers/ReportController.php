@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use common\models\Order;
 use common\models\Report;
 use common\models\search\ReportSearch;
 use yii\web\Controller;
@@ -22,7 +23,7 @@ class ReportController extends Controller
             parent::behaviors(),
             [
                 'verbs' => [
-                    'class' => VerbFilter::className(),
+                    'class' => VerbFilter::class,
                     'actions' => [
                         'delete' => ['POST'],
                     ],
@@ -38,12 +39,10 @@ class ReportController extends Controller
      */
     public function actionIndex()
     {
-        $searchModel = new ReportSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
+        $modelOrder = new Order();
 
         return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
+            'modelOrder' => $modelOrder,
         ]);
     }
 

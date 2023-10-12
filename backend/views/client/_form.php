@@ -13,7 +13,11 @@ use yii\widgets\ActiveForm;
 
 <div class="client-form mt-5">
 
+    <div class="col-12"> <?= $this->render('partials-client/_form-contract', ['contractModel' => $contractModel]) ?></div>
+
     <?php $form = ActiveForm::begin(['id' => 'client_form']); ?>
+
+
     <div class="card">
         <div class="card-body mt-3">
             <?= Tabs::widget([

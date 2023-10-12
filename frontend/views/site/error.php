@@ -5,7 +5,7 @@
 /** @var string $message */
 /** @var Exception $exception */
 
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 
 $this->title = $name;
 ?>

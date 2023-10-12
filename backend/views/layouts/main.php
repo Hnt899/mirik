@@ -1,6 +1,6 @@
 <?php
 
-use yii\helpers\Html;
+use yii\bootstrap4\Html;
 use backend\assets\AppAsset;
 use backend\assets\AdminLtePluginAsset;
 

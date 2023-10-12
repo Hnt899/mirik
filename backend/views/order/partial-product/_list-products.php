@@ -3,9 +3,9 @@
 use yii\helpers\Url;
 use yii\widgets\Pjax;
 use yii\grid\GridView;
-use yii\bootstrap5\Html;
-use yii\bootstrap5\Modal;
-use yii\bootstrap5\ActiveForm;
+use yii\bootstrap4\Html;
+use yii\bootstrap4\Modal;
+use yii\bootstrap4\ActiveForm;
 use lo\widgets\modal\ModalAjax;
 
 ?>
