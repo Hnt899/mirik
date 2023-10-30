@@ -43,15 +43,7 @@
                                 ['label' => 'Услуги', 'url' => ['/functions'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
                             ]
                         ],
-                        [
-                            'label' => 'Отчеты', 'url' => ['/report'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest,
-                            'items' => [
-                                ['label' => 'Задания в цех', 'url' => ['/report/order'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Материалы на список заданий', 'url' => ['/report/materials'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
-                                ['label' => 'Доставка', 'url' => ['/report/delivery'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
-
-                            ]
-                        ],
+                        ['label' => 'Отчеты', 'url' => ['/report'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
                         ['label' => 'Сервис', 'url' => ['/service'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
                         ['label' => 'Настройки', 'url' => ['/user/admin/index'], 'icon' => 'cogs', 'visible' => !Yii::$app->user->isGuest],
 
