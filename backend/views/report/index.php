@@ -21,5 +21,13 @@ $this->title = 'Отчеты';
     <div class="col-4">
         <?= $this->render('_reports/_all-orders', []) ?>
     </div>
-
+    <div class="col-4">
+        <?= $this->render('_reports/_delivery', []) ?>
+    </div>
+    <div class="col-4">
+        <?= $this->render('_reports/_material', []) ?>
+    </div>
+    <div class="col-4">
+        <?= $this->render('_reports/_reconciliation_report', []) ?>
+    </div>
 </div>

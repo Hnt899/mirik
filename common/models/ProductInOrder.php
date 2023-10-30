@@ -73,6 +73,41 @@ class ProductInOrder extends \yii\db\ActiveRecord
         return $this->hasOne(Order::class, ['id' => 'order_id']);
     }
 
+    public function getGlass()
+    {
+        $glass_ids = $this->product->glass_ids;
+        $models = [];
+
+        foreach ($glass_ids as $glass_id) {
+            $model = Glass::find()->where(['id' => $glass_id])->one();
+
+            if ($model) {
+                $models[] = $model;
+            }
+        }
+
+        return $models;
+    }
+
+    public function getConsumables() {
+        return true;
+    }
+
+    public function getFrames()
+    {
+        $frames_ids = $this->product->frame_ids;
+        $models = [];
+
+        foreach ($frames_ids as $frame_id) {
+            $model = Frame::find()->where(['id' => $frame_id])->one();
+
+            if ($model) {
+                $models[] = $model;
+            }
+        }
+
+        return $models;
+    }
     /**
      * Gets query for [[Product]].
      *

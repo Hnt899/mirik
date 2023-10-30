@@ -1,10 +1,11 @@
 <?php
 
+use yii\helpers\Url;
+use yii\grid\GridView;
 use common\models\Order;
 use yii\bootstrap4\Html;
-use yii\helpers\Url;
 use yii\grid\ActionColumn;
-use yii\grid\GridView;
+use kartik\date\DatePicker;
 
 /** @var yii\web\View $this */
 /** @var common\models\search\OrderSearch $searchModel */
@@ -47,13 +48,25 @@ $this->params['breadcrumbs'][] = $this->title;
                     $clients = $model->getClientsList();
 
                     if (key_exists($model->client_id, $clients)) {
-                   
+
                         return $clients[$model->client_id];
                     }
                 }
             ],
             'comment',
-            'date_admission',
+            [
+                'attribute' => 'date_admission',
+                'value' => 'date_admission',
+                'filter' => DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'date_admission',
+                    'pluginOptions' => [
+                        'autoclose' => true,
+                        'format' => 'd.m.yyyy'
+                    ]
+                ]),
+                'format' => 'html',
+            ],
 
             [
                 'class' => 'yii\grid\ActionColumn',

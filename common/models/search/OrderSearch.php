@@ -61,8 +61,6 @@ class OrderSearch extends Order
         $query->andFilterWhere([
             'id' => $this->id,
             'client_id' => $this->client_id,
-            'date_admission' => $this->date_admission,
-            'date_shipment' => $this->date_shipment,
             'all_total' => $this->all_total,
             'currency' => $this->currency,
             'created_at' => $this->created_at,
@@ -70,6 +68,15 @@ class OrderSearch extends Order
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
         ]);
+
+        if ($this->date_admission) {
+            $query->andFilterWhere(['like', 'date_admission', date('Y-m-d', strtotime($this->date_admission))]);
+        }
+
+        if ($this->date_shipment) {
+            $query->andFilterWhere(['like', 'date_shipment', date('Y-m-d', strtotime($this->date_shipment))]);
+        }
+
 
         $query->andFilterWhere(['like', 'title', $this->title])
             ->andFilterWhere(['like', 'account', $this->account])

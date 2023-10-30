@@ -2,12 +2,17 @@
 
 namespace backend\controllers;
 
+use Yii;
+use yii\helpers\Json;
+use yii\web\Controller;
 use common\models\Order;
 use common\models\Report;
-use common\models\search\ReportSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\NotFoundHttpException;
+use common\models\search\OrderSearch;
+use common\models\search\ReportSearch;
+use yii\web\Response;
+
 
 /**
  * ReportController implements the CRUD actions for Report model.
@@ -46,6 +51,80 @@ class ReportController extends Controller
         ]);
     }
 
+
+    public function actionOrder()
+    {
+        $postData = Yii::$app->request->post();
+
+        if (!empty($postData)) {
+
+            $data = Order::exportWord($postData['client_id'], date('Y-m-d', strtotime($postData['from_date'])));
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+
+    public function actionMaterials()
+    {
+        $postData = Yii::$app->request->post();
+
+        if (!empty($postData)) {
+
+            $data = Order::exportWordMaterial(
+                date('Y-m-d', strtotime($postData['from_date_material'])),
+                date('Y-m-d', strtotime($postData['to_date_material'])),
+                $postData['client_id_material'],
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+    public function actionReconciliationReport()
+    {
+        $postData = Yii::$app->request->post();
+
+        if (!empty($postData)) {
+
+            $data = Order::exportWordMaterialReconciliationReport(
+                date('Y-m-d', strtotime($postData['from_date_reconciliation_report'])),
+                date('Y-m-d', strtotime($postData['to_date_reconciliation_report'])),
+                $postData['client_id_reconciliation_report'],
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+
+    public function actionDelivery()
+    {
+        $postData = Yii::$app->request->post();
+
+        if (!empty($postData)) {
+
+            $data = Order::exportWordDelivery(
+                date('Y-m-d', strtotime($postData['delivery_from_date'])),
+                date('Y-m-d', strtotime($postData['delivery_to_date']))
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
     /**
      * Displays a single Report model.
      * @param int $id ID

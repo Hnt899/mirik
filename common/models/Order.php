@@ -3,10 +3,19 @@
 namespace common\models;
 
 use Yii;
+use yii\helpers\FileHelper;
 use yii\helpers\ArrayHelper;
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\IOFactory;
 use common\models\ProductInOrder;
+use PhpOffice\PhpWord\Shared\Html;
+use PhpOffice\PhpWord\Element\Table;
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
+use PhpOffice\PhpSpreadsheet\Style\Font;
+use PhpOffice\PhpWord\TemplateProcessor;
+use PhpOffice\PhpWord\SimpleType\JcTable;
+use PhpOffice\PhpWord\SimpleType\TblWidth;
 
 /**
  * This is the model class for table "orders".
@@ -70,7 +79,7 @@ class Order extends \yii\db\ActiveRecord
     {
         return [
             [['date_shipment'], 'required'],
-            [['client_id', 'currency', 'created_by', 'updated_by'], 'integer'],
+            [['client_id', 'currency', 'created_by', 'updated_by', 'upd'], 'integer'],
             [['date_admission', 'date_shipment', 'created_at', 'updated_at'], 'safe'],
             [['all_total', 'coefficient'], 'number'],
             [['title', 'account', 'comment', 'delivery'], 'string', 'max' => 255],
@@ -82,6 +91,7 @@ class Order extends \yii\db\ActiveRecord
     {
         $this->date_admission = date('d.m.Y', strtotime($this->date_admission));
         $this->date_shipment = date('d.m.Y', strtotime($this->date_shipment));
+        $this->created_at = date('d.m.Y', strtotime($this->created_at));
     }
 
     public function beforeSave($insert)
@@ -121,6 +131,7 @@ class Order extends \yii\db\ActiveRecord
             'account' => 'Счет',
             'client_id' => 'Клиент',
             'comment' => 'Комментарий',
+            'upd' => '№ УПД',
             'delivery' => 'Доставка',
             'date_admission' => 'Дата Приема',
             'date_shipment' => 'Дата Отгрузки',
@@ -144,7 +155,288 @@ class Order extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Client::class, ['id' => 'client_id']);
     }
+    public static function exportWord($client_id, $date_admission)
+    {
+        $countOrder = self::find()->where(['client_id' => $client_id])
+            ->andWhere(['like', 'date_admission', $date_admission])->count();
 
+        if ($countOrder > 1 && !empty($countOrder)) {
+
+            $orders = self::find()->where(['client_id' => $client_id])
+                ->andWhere(['like', 'date_admission', $date_admission])->all();
+            $fileName = 'Export-order-' . date('Y-m-d-H-i') . '.docx';
+            $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/orders_in_work_multipy.docx'));
+
+            $templateProcessor = new TemplateProcessor($filePathTemplate);
+            $templateProcessor->cloneBlock('block_name', count($orders), true, true);
+            $i = 1;
+
+            foreach ($orders as $key => $order) {
+                $templateProcessor->setValue('d_order#' . $i, $order->id); //номер договора
+                $templateProcessor->setValue('d_order_title#' . $i, $order->id); //номер договора
+                $templateProcessor->setValue('d_client_name#' . $i, $order->client->client); //дата договора
+                $templateProcessor->setValue('d_client_name_title#' . $i, $order->client->client); //дата договора
+                $templateProcessor->setValue('d_date#' . $i, date('d.m.Y', strtotime($order->date_admission)));
+                $templateProcessor->setValue('all_count#' . $i, $order->countProductsInOrder);
+                $templateProcessor->setValue('all_square_per_one#' . $i, $order->squareProductsInOrder);
+                $templateProcessor->setValue('all_squaer_per_metr#' . $i, $order->squareProductsInOrder);
+
+                $values = [];
+
+                foreach ($order->productInOrder as $product) {
+                    $glass = $product->glass;
+                    $frames = $product->frames;
+                    $glassArr = ['first_glass#' . $i, 'second_glass#' . $i, 'third_glass#' . $i];
+                    $framesArr = ['first_frame#' . $i, 'second_frame#' . $i];
+
+                    $row = [
+                        'order_id#' . $i => $product->id,
+                        'comment#' . $i => $product->comment,
+                        'width#' . $i => $product->width,
+                        'height#' . $i => $product->heigth,
+                        'count#' . $i => $product->count,
+                        'square_per_one#' . $i => $product->square,
+                        'square_per_meter#' . $i => $product->square,
+                    ];
+
+                    foreach ($glass as $key => $glassModel) {
+                        $row[$glassArr[$key]] = !empty($glassModel->name) ? $glassModel->name : '-';
+                    }
+
+                    foreach ($frames as $key => $frameModel) {
+                        $row[$framesArr[$key]] = !empty($frameModel->name) ? $glassModel->name : '-';
+                    }
+
+                    $values[] = $row;
+                }
+
+                $templateProcessor->setValue('pageBreakHere#' . $i, '<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+
+                $templateProcessor->cloneRowAndSetValues('order_id#' . $i, $values);
+                $i++;
+            }
+            header("Content-Disposition: attachment; filename='.$fileName.'");
+
+            $templateProcessor->saveAs($filePath);
+        } else if (!empty($countOrder) && $countOrder == 1) {
+
+            $order = self::find()->where(['client_id' => $client_id])
+                ->andWhere(['like', 'date_admission', $date_admission])->one();
+            $fileName = 'Export-order-' . date('Y-m-d-H-i') . '.docx';
+            $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/orders_in_work.docx'));
+            $templateProcessor = new TemplateProcessor($filePathTemplate);
+            $templateProcessor->setValue('d_order', $order->id); //номер договора
+            $templateProcessor->setValue('d_client_name', $order->client->client); //дата договора
+            $templateProcessor->setValue('d_date', date('d.m.Y', strtotime($order->date_admission)));
+            $values = [];
+
+            foreach ($order->productInOrder as $product) {
+                $glass = $product->glass;
+                $frames = $product->frames;
+                $glassArr = ['first_glass', 'second_glass', 'third_glass'];
+                $framesArr = ['first_frame', 'second_frame'];
+
+                $row = [
+                    'order_id' => $product->id,
+                    'comment' => $product->comment,
+                    'width' => $product->width,
+                    'height' => $product->heigth,
+                    'count' => $product->count,
+                    'square_per_one' => $product->square,
+                    'square_per_meter' => $product->square,
+                ];
+
+                foreach ($glass as $key => $glassModel) {
+                    $row[$glassArr[$key]] = $glassModel->name;
+                }
+
+                foreach ($frames as $key => $frameModel) {
+                    $row[$framesArr[$key]] = $frameModel->name;
+                }
+
+                $values[] = $row;
+            }
+
+            $templateProcessor->cloneRowAndSetValues('order_id', $values);
+            $templateProcessor->setValue('all_count', $order->countProductsInOrder);
+            $templateProcessor->setValue('all_square_per_one', $order->squareProductsInOrder);
+            $templateProcessor->setValue('all_squaer_per_metr', $order->squareProductsInOrder);
+
+            header("Content-Disposition: attachment; filename='.$fileName.'");
+            $templateProcessor->saveAs($filePath);
+        }
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+    public static function exportWordDelivery($date_admission_from, $date_admission_to)
+    {
+        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->all();
+        $fileName = 'Export-delivery-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/delivery.docx'));
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+
+        $result = array_reduce($orders, function ($acc, $curr) {
+            $acc[$curr->date_shipment][] = $curr;
+
+            return $acc;
+        }, []);
+
+        $i = 1;
+        $templateProcessor->cloneBlock('block_name', count($result), true, true);
+        foreach ($result as $key => $orders) {
+            $values = [];
+            $j = 1;
+            $all_total_count = 0;
+
+            foreach ($orders as $order) {
+
+                $all_total_count += $order->countProductsInOrder;
+                $row = [
+                    'number#' . $i => $j,
+                    'order_id#' . $i => $order->id,
+                    'date_order#' . $i => $order->date_shipment,
+                    'client_name#' . $i => $order->client->client,
+                    'comment#' . $i => $order->delivery,
+                    'count#' . $i => $order->countProductsInOrder,
+                ];
+                $values[] = $row;
+                $j++;
+            }
+
+            $templateProcessor->setValue('all_count#' . $i, $all_total_count);
+            $templateProcessor->cloneRowAndSetValues('number#' . $i, $values);
+            $i++;
+        };
+
+        $templateProcessor->setValue('date_admission_from', date('d.m.Y', strtotime($date_admission_from)));
+        $templateProcessor->setValue('date_admission_to', date('d.m.Y', strtotime($date_admission_to)));
+
+        header("Content-Disposition: attachment; filename='.$fileName.'");
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+    public static function exportWordMaterial($from_date, $to_date, $client_id = null)
+    {
+        if (!$client_id) {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->all();
+        } else {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id])->all();
+        }
+        $fileName = 'Export-material-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials.docx'));
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $i = 1;
+
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($from_date)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
+        $products = Order::getAllProductsInOrderByDate($from_date, $to_date);
+
+        foreach ($products as $key => $product) {
+            $rowProduct = [
+                'number' => $key + 1,
+                'name_product' => '',
+                'count' => $product->count,
+            ];
+            $valuesProducts[] = $rowProduct;
+        }
+        $templateProcessor->cloneRowAndSetValues('number', $valuesProducts);
+
+        foreach ($orders as $order) {
+
+            $row = [
+                'order_id' => $order->id,
+                'client' => $order->client->client,
+                'date_order' => $order->date_shipment,
+                'count_order' => $order->countProductsInOrder,
+                'square_order' => $order->squareProductsInOrder,
+            ];
+            $values[] = $row;
+        }
+
+        $templateProcessor->cloneRowAndSetValues('order_id', $values);
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+    public static function exportWordMaterialReconciliationReport($from_date, $to_date, $client_id = null)
+    {
+        if (!$client_id) {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->all();
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/reconciliation_report_all.docx'));
+        } else {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id])->all();
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/reconciliation_report.docx'));
+        }
+        $fileName = 'Export-reconciliation_report-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($from_date)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
+
+        $result = array_reduce($orders, function ($acc, $curr) {
+            $acc[$curr->client_id][] = $curr;
+
+            return $acc;
+        }, []);
+
+        $templateProcessor->cloneBlock('orders', count($result), true, true);
+        $i = 1;
+        $total_summary_all = 0;
+
+        foreach ($result as $key => $orders) {
+            $total_summary = 0;
+            $square_all = 0;
+            $values = [];
+            $j = 1;
+            
+            foreach ($orders as $order) {
+                $templateProcessor->setValue('client_name#' . $i, $order->client->client);
+                $total_summary += $order->summary;
+                $square_all +=  $order->squareProductsInOrder;
+                $total_summary_all += $order->summary;
+
+                $row = [
+                    'num#' . $i => $j,
+                    'order_id#' . $i => $order->id,
+                    'order_upd#' . $i => $order->upd,
+                    'date_shipment#' . $i => $order->date_shipment,
+                    'summary#' . $i => $order->summary,
+                    'square#' . $i => $order->squareProductsInOrder,
+                ];
+
+                $j++;
+                $values[] = $row;
+            }
+
+            $templateProcessor->cloneRowAndSetValues('num#' . $i, $values);
+            $templateProcessor->setValue('total_summary#' . $i, $total_summary);
+            $templateProcessor->setValue('square_all#' . $i, $square_all);
+            $i++;
+        }
+
+        $templateProcessor->setValue('total_summary', $total_summary_all);
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
     /**
      * Gets query for [[ProductInOrder]].
      *
@@ -155,6 +447,49 @@ class Order extends \yii\db\ActiveRecord
         return $this->hasMany(ProductInOrder::class, ['order_id' => 'id']);
     }
 
+    /**
+     * Gets query for [[ProductInOrder]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCountProductsInOrder()
+    {
+        $products = $this->productInOrder;
+        $countProductsArray = ArrayHelper::getColumn($products, 'count');
+
+        return array_sum($countProductsArray);
+    }
+    public function getAllCountProductsInOrder($date_shipment)
+    {
+        $products = ProductInOrder::find()->where(['date_shipment' => $date_shipment])->all();
+        $countProductsArray = ArrayHelper::getColumn($products, 'count');
+
+        return array_sum($countProductsArray);
+    }
+    public static function getAllProductsInOrderByDate($from_date, $to_date)
+    {
+        $products = ProductInOrder::find()
+            ->select('products_in_order.*')
+            ->distinct()
+            ->leftJoin('orders', 'products_in_order.order_id = orders.id')
+            ->where(['between', 'orders.date_shipment', $from_date, $to_date])
+            ->all();
+
+        return $products;
+    }
+    /**
+     * Gets query for [[ProductInOrder]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSquareProductsInOrder()
+    {
+        $products = $this->productInOrder;
+        $squareProductsArray = ArrayHelper::getColumn($products, 'square');
+
+        return array_sum($squareProductsArray);
+    }
+
     public static function getClientsList()
     {
         return ArrayHelper::map(Client::find()->all(), 'id', 'client');
@@ -162,7 +497,7 @@ class Order extends \yii\db\ActiveRecord
 
     public function getSummary()
     {
-        return $summary = array_sum( ArrayHelper::getColumn($this->productInOrder, function ($element) {
+        return $summary = array_sum(ArrayHelper::getColumn($this->productInOrder, function ($element) {
             return $element['price'];
         }));
     }

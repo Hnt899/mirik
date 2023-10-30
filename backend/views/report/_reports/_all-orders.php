@@ -31,7 +31,7 @@ HTML;
             'class' => 'btn btn-success',
         ],
     ]); ?>
-    <?php $form = ActiveForm::begin(); ?>
+    <?php $form = ActiveForm::begin(['action' => '/admin/report/order', 'method' => 'post']); ?>
     <div class="row">
         <div class="card-title">
             <h3>Задание в цех (на список) </h3>
@@ -47,6 +47,9 @@ HTML;
                     'autoclose' => true,
                     'format' => 'dd.mm.yyyy',
                     'todayHighlight' => true,
+                ],
+                'options' => [
+                    'required' => true
                 ]
             ]); ?>
         </div>
@@ -60,7 +63,8 @@ HTML;
                     'data' => Client::getClientsList(),
                     'options' => [
                         'placeholder' => 'Выберите клиента',
-                        'multiple' => false
+                        'multiple' => false,
+                        'required' => true
                     ],
                 ]); ?>
             </div>

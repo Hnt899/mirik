@@ -172,6 +172,7 @@ class OrderController extends Controller
         $model->date_shipment = Carbon::tomorrow();
         $model->date_admission = Carbon::today();
         $model->save();
+        $model->upd = $model->id;
         $model->title = $model->id;
         $model->account = $model->id;
         $model->save(false);

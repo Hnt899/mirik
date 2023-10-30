@@ -48,12 +48,40 @@ $(document).ready(function () {
         let modal = $(this).closest('.modal');
         modal.modal('toggle');
     });
-    $(document).on('click', '#report-act-button', function (event) {
-        event.preventDefault();
-        let modal = $(this).closest('.modal');
-        modal.modal('toggle');
 
-    });
+    // $(document).on('click', '#report-act-button', function (event) {
+    //     event.preventDefault();
+    //     let form = $(this).closest('form');
+    //     $.ajax({
+    //         url: '/admin/report/order',
+    //         method: 'post',
+    //         data: form.serialize(),
+    //         success: function (data) {
+    //             data = JSON.parse(data)
+    //             urlDownload = data.filePath;
+    //             fileName = data.fileName;
+
+    //         }
+    //     });
+
+
+    // });
+
+    // $(document).on('click', '#report-delivery-button', function (event) {
+    //     event.preventDefault();
+    //     let form = $(this).closest('form');
+    //     console.log(form.serialize())
+    //     $.ajax({
+    //         url: '/admin/report/delivery',
+    //         method: 'post',
+    //         data: form.serialize(),
+    //         success: function (data) {
+
+    //         }
+    //     });
+
+
+    // });
 
     $(document).on('submit', '#add-product-form', function (event) {
         event.preventDefault();
