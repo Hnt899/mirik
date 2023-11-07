@@ -1,8 +1,9 @@
 <?php
 
+use yii\helpers\Url;
 use yii\helpers\Html;
-use yii\bootstrap4\Modal;
 use yii\bootstrap4\Tabs;
+use yii\bootstrap4\Modal;
 use kartik\date\DatePicker;
 use yii\widgets\ActiveForm;
 
@@ -12,14 +13,42 @@ use yii\widgets\ActiveForm;
 ?>
 
 <div class="client-form mt-5">
-
-    <div class="col-12"> <?= $this->render('partials-client/_form-contract', ['contractModel' => $contractModel]) ?></div>
-
-    <?php $form = ActiveForm::begin(['id' => 'client_form']); ?>
-
-
     <div class="card">
-        <div class="card-body mt-3">
+        <div class="card-body">
+            <div class="col-12 pb-3">
+                <?= Tabs::widget([
+                    'items' => [
+                        [
+                            'label' => 'Договоры',
+                            'content' => $this->render('partials-client/_contracts-form', [
+                                'model' => $model,
+                                'contractDataProvider' => $contractDataProvider,
+                                'contractModel' => $contractModel,
+                            ]),
+                            'active' => false
+                        ],
+                        [
+                            'label' => 'Платежи',
+                            'content' => $this->render('partials-client/_payments-form', [
+                                'model' => $model,
+                                'paymentDataProvider' => $paymentDataProvider,
+                            ]),
+                            'active' => false
+
+                        ],
+                        [
+                            'label' => 'Реквизиты',
+                            'active' => true,
+                            'linkOptions' => ['data-url' => Url::to(['/site/fetch-tab?tab=1'])]
+                        ],
+
+                    ]
+                ]);
+                ?>
+            </div>
+
+            <?php $form = ActiveForm::begin(['id' => 'client_form']); ?>
+
             <?= Tabs::widget([
                 'items' => [
                     [
@@ -39,15 +68,16 @@ use yii\widgets\ActiveForm;
                         'label' => ' Остатки ',
                         'content' => $this->render('partials-client/_remains-form', ['model' => $model, 'form' => $form]),
                     ],
+
                 ]
             ]);
             ?>
             <div class="form-group">
                 <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
             </div>
+            <?php ActiveForm::end(); ?>
         </div>
 
     </div>
-    <?php ActiveForm::end(); ?>
 
 </div>

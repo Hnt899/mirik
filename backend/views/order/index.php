@@ -6,6 +6,7 @@ use common\models\Order;
 use yii\bootstrap4\Html;
 use yii\grid\ActionColumn;
 use kartik\date\DatePicker;
+use kartik\select2\Select2;
 
 /** @var yii\web\View $this */
 /** @var common\models\search\OrderSearch $searchModel */
@@ -32,18 +33,17 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'title',
-            'account',
             [
                 'attribute' => 'client_id',
-                'filter' => Html::activeDropDownList(
-                    $searchModel,
-                    'client_id',
-                    Order::getClientsList(),
-                    [
-                        'class' => 'form-control',
-                        'prompt' => 'Все клиенты'
-                    ]
-                ),
+                'filter' => Select2::widget([
+                    'name' => 'state_10',
+                    'data' => Order::getClientsList(),
+                    'options' => [
+                        'placeholder' => 'Клиент',
+                        'multiple' => false,
+                        'width' => '200px',
+                    ],
+                ]),
                 'content' => function ($model) {
                     $clients = $model->getClientsList();
 
@@ -54,6 +54,13 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
             ],
             'comment',
+            [
+                'attribute' => 'Кол-во',
+                'content' => function ($model) {
+
+                    return $model->countProductsInOrder;
+                }
+            ],
             [
                 'attribute' => 'date_admission',
                 'value' => 'date_admission',
@@ -66,6 +73,26 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]
                 ]),
                 'format' => 'html',
+            ],
+            [
+                'attribute' => 'date_shipment',
+                'value' => 'date_shipment',
+                'filter' => DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'date_shipment',
+                    'pluginOptions' => [
+                        'autoclose' => true,
+                        'format' => 'd.m.yyyy'
+                    ]
+                ]),
+                'format' => 'html',
+            ],
+            [
+                'attribute' => 'Площадь',
+                'content' => function ($model) {
+
+                    return $model->squareProductsInOrder;
+                }
             ],
 
             [

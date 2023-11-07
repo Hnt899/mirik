@@ -5,11 +5,14 @@ namespace backend\controllers;
 use Yii;
 use yii\web\Controller;
 use common\models\Client;
+use common\models\Payment;
 use common\models\Contract;
 use yii\filters\VerbFilter;
 use yii\web\NotFoundHttpException;
 use common\models\ContractToClient;
 use common\models\search\ClientSearch;
+use common\models\search\PaymentSearch;
+use common\models\search\ContractSearch;
 
 /**
  * ClientController implements the CRUD actions for Client model.
@@ -72,26 +75,9 @@ class ClientController extends Controller
     {
         $model = new Client();
         $contractModel = new Contract();
-        $contractToClient = new ContractToClient;
         if ($this->request->isPost) {
 
             if ($model->load($this->request->post()) && $model->save()) {
-
-                $transaction = Yii::$app->db->beginTransaction();
-
-                try {
-                    $values = [
-                        ['John', 'Doe'],
-                        ['Jane', 'Doe'],
-                        ['Bob', 'Smith'],
-                    ];
-
-                    Yii::$app->db->createCommand()->batchInsert('user', ['first_name', 'last_name'], $values)->execute();
-
-                    $transaction->commit();
-                } catch (\Exception $e) {
-                    $transaction->rollBack();
-                }
 
                 return $this->redirect(['index']);
             }
@@ -101,18 +87,15 @@ class ClientController extends Controller
 
         return $this->render('create', [
             'model' => $model,
-            'success' => $model,
-            'contractModel' => $contractModel,
         ]);
     }
 
     public function actionAjaxSaveContract()
     {
         $contractModel = new Contract();
-
         if (Yii::$app->request->isAjax && $contractModel->load($this->request->post())) {
             $contractModel->save();
-            return $contractModel->id;
+            return true;
         }
     }
 
@@ -131,9 +114,17 @@ class ClientController extends Controller
             return $this->redirect(['index']);
         }
 
+        $contractModel = new Contract();
+        $searchModel = new ContractSearch();
+        $paymentSearchModel = new PaymentSearch();
+        $contractDataProvider = $searchModel->search($this->request->queryParams);
+        $paymentDataProvider = $paymentSearchModel->search($this->request->queryParams);
+
         return $this->render('update', [
             'model' => $model,
-            'contractModel' => $model->contract,
+            'contractModel' => $contractModel,
+            'contractDataProvider' => $contractDataProvider,
+            'paymentDataProvider' => $paymentDataProvider,
         ]);
     }
 
@@ -149,6 +140,52 @@ class ClientController extends Controller
         $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
+    }
+
+    public function actionDeleteContract($id)
+    {
+        if (($contract = Contract::findOne($id)) !== null) {
+            $contract->delete();
+        }
+    }
+    public function actionDeletePayment($id)
+    {
+        if (($payment = Payment::findOne($id)) !== null) {
+            $payment->delete();
+        }
+    }
+
+    public function actionEditPayment($id = null, $client_id = null)
+    {
+        if ($this->request->post()) {
+            $postData = $this->request->post('Payment');
+
+            if (($payment = Payment::findOne($postData['id'])) && $payment->load($this->request->post()) && $payment->save()) {
+                var_dump('asdasd');
+                die;
+            } else {
+                $payment = new Payment();
+
+                if ($payment->load($this->request->post()) && $payment->save()) {
+                    var_dump('zxc');
+                    die;
+                }
+            }
+
+        }
+
+        if (($paymentModel = Payment::findOne($id)) === null && $client_id !== null) {
+            $paymentModel = new Payment();
+            $paymentModel->client_id = $client_id;
+
+            return $this->renderAjax('partials-client\_form-add-payment.php', [
+                'paymentModel' => $paymentModel,
+            ]);
+        }
+
+        return $this->renderAjax('partials-client\_form-add-payment.php', [
+            'paymentModel' => $paymentModel,
+        ]);
     }
 
     /**

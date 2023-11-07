@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use yii\helpers\ArrayHelper;
 
 /**
  * This is the model class for table "contracts".
@@ -15,9 +16,13 @@ use Yii;
  * @property int|null $client_id
  *
  * @property Client $client
+ * @property Payment[] $payments
  */
 class Contract extends \yii\db\ActiveRecord
 {
+    const STATUS_CASH = 0;
+    const STATUS_СASHLESSL = 1;
+
     /**
      * {@inheritdoc}
      */
@@ -33,7 +38,31 @@ class Contract extends \yii\db\ActiveRecord
     {
         return [
             [['date_start', 'date_end'], 'safe'],
-            [['cash', 'summary_cash'], 'integer'],
+            [['cash', 'summary_cash', 'client_id'], 'integer'],
+            [['client_id'], 'exist', 'skipOnError' => true, 'targetClass' => Client::class, 'targetAttribute' => ['client_id' => 'id']],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'Номер',
+            'date_start' => 'Дата начала',
+            'date_end' => 'Дата окончания ',
+            'cash' => 'Нал/безнал',
+            'summary_cash' => 'Сумма',
+            'client_id' => 'Client ID',
+
+        ];
+    }
+    public static function getCashList()
+    {
+        return [
+            self::STATUS_CASH => 'НАЛ',
+            self::STATUS_СASHLESSL => 'БЕЗНАЛ',
         ];
     }
 
@@ -52,18 +81,36 @@ class Contract extends \yii\db\ActiveRecord
 
         return parent::beforeSave($insert);
     }
+    public static function getContractsList()
+    {
+        return ArrayHelper::map(self::find()->all(), 'id', 'id');
+    }
+    /**
+     * Gets query for [[Client]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getClient()
+    {
+        return $this->hasOne(Client::class, ['id' => 'client_id']);
+    }
+    /**
+     * Gets query for [[Client]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getClientName()
+    {
+        return $this->client->client;
+    }
 
     /**
-     * {@inheritdoc}
+     * Gets query for [[Payments]].
+     *
+     * @return \yii\db\ActiveQuery
      */
-    public function attributeLabels()
+    public function getPayments()
     {
-        return [
-            'id' => 'ID',
-            'date_start' => 'Дата начала',
-            'date_end' => 'Дата окончания ',
-            'cash' => 'Нал/безнал',
-            'summary_cash' => 'Сумма',
-        ];
+        return $this->hasMany(Payment::class, ['contract_id' => 'id']);
     }
 }

@@ -11,7 +11,16 @@ use kartik\date\DatePicker;
 
     <div class="col-md-12 row">
         <div class="col-md-8 row">
-            <?= $form->field($model, 'name_bank')->textInput(['maxlength' => true]) ?>
+            <div class="row col-md-12">
+                <div class="col-md-8">
+                    <?= $form->field($model, 'name_bank')->textInput(['maxlength' => true]) ?>
+
+                </div>
+                <div class="col-md-4">
+                    <?= $form->field($model, 'city_bank')->textInput(['maxlength' => true]) ?>
+                </div>
+            </div>
+
             <div class="col-md-12 row">
                 <div class="col-md-4">
                     <?= $form->field($model, 'payment_account')->textInput(['maxlength' => true]) ?>
@@ -24,8 +33,18 @@ use kartik\date\DatePicker;
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <?= $form->field($model, 'city_bank')->textInput(['maxlength' => true]) ?>
+        <div class="row col-md-4">
+            <div class="d-grid col-md-12">
+                <div class="col-md-12">
+                    <?= $form->field($model, 'contract_coefficeient')->textInput(['maxlength' => true]) ?>
+                </div>
+
+                <div class="col-md-12">
+                    <?= $form->field($model, 'contract_comment')->textarea(['maxlength' => true]) ?>
+                </div>
+
+            </div>
+
         </div>
     </div>
 
@@ -78,7 +97,8 @@ use kartik\date\DatePicker;
                         'pluginOptions' => [
                             'autoclose' => true,
                             'format' => 'dd.mm.yyyy',
-                            'todayHighlight' => true,                        ]
+                            'todayHighlight' => true,
+                        ]
                     ]); ?>
                 </div>
 
@@ -86,10 +106,7 @@ use kartik\date\DatePicker;
 
 
         </div>
-        <div class="row col-md-4">
-            <?= $form->field($model, 'contract_coefficeient')->textInput(['maxlength' => true]) ?>
 
-            <?= $form->field($model, 'contract_comment')->textarea(['maxlength' => true]) ?>
-        </div>
     </div>
+
 </div>

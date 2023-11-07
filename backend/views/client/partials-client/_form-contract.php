@@ -4,14 +4,14 @@ use yii\widgets\Pjax;
 use yii\bootstrap4\Html;
 use yii\bootstrap4\Modal;
 use kartik\date\DatePicker;
+use kartik\select2\Select2;
 use yii\bootstrap4\ActiveForm;
 
 ?>
 
-
 <?php
 $this->registerJs(
-    '$("document").ready(function(){            
+    '$("document").ready(function(){
 
         $("#saveContract").on("click", function(e) {
             e.preventDefault();
@@ -21,7 +21,7 @@ $this->registerJs(
                 method: "post",
                 data: $("#contractForm").serialize() ,
                 success: function(data){
-                    $("#client_form").append("<input type=hidden class=contacts_ids name=contracts_ids[] value="+data+">")
+                    $.pjax.reload({container:"#contracts-grid"});  //Reload GridView
                     $("#contractFormModal").modal("hide");
                 }
             });
@@ -31,12 +31,6 @@ $this->registerJs(
 );
 ?>
 
-<?php Pjax::begin(
-    [
-        'id' => 'new_contract',
-        'enablePushState' => false
-    ]
-) ?>
 
 <?php
 Modal::begin([
@@ -62,6 +56,7 @@ Modal::begin([
 
 <?= $contractForm->field($contractModel, 'date_start')->widget(DatePicker::class, [
     'options' => ['placeholder' => 'Выберите дату'],
+    'name' => 'date_start',
     'pluginOptions' => [
         'autoclose' => true,
         'format' => 'dd.mm.yyyy',
@@ -71,6 +66,7 @@ Modal::begin([
 
 <?= $contractForm->field($contractModel, 'date_end')->widget(DatePicker::class, [
     'options' => ['placeholder' => 'Выберите дату'],
+    'name' => 'date_end',
     'pluginOptions' => [
         'autoclose' => true,
         'format' => 'dd.mm.yyyy',
@@ -78,7 +74,14 @@ Modal::begin([
     ]
 ]); ?>
 
-<?= $contractForm->field($contractModel, 'cash')->textInput() ?>
+<?= $contractForm->field($contractModel, 'cash')->widget(Select2::class, [
+    'data' => $contractModel::getCashList(),
+    'options' => ['placeholder' => 'Способ оплаты'],
+    'pluginOptions' => [
+        'allowClear' => false
+    ],
+]); ?>
+<?= $contractForm->field($contractModel, 'client_id')->hiddenInput(['value' => $model->id])->label(false); ?>
 
 <?= $contractForm->field($contractModel, 'summary_cash')->textInput() ?>
 
@@ -90,5 +93,3 @@ Modal::begin([
 <?php ActiveForm::end(); ?>
 
 <?php Modal::end(); ?>
-
-<?php Pjax::end(); ?>

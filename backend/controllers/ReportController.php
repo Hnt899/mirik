@@ -57,8 +57,11 @@ class ReportController extends Controller
         $postData = Yii::$app->request->post();
 
         if (!empty($postData)) {
-
-            $data = Order::exportWord($postData['client_id'], date('Y-m-d', strtotime($postData['from_date'])));
+            $data = Order::exportWord(
+                $postData['client_id'],
+                date('Y-m-d', strtotime($postData['from_date'])),
+                date('Y-m-d', strtotime($postData['to_date']))
+            );
 
             return $this->response
                 ->sendFile($data['filePath'])
@@ -116,6 +119,78 @@ class ReportController extends Controller
             $data = Order::exportWordDelivery(
                 date('Y-m-d', strtotime($postData['delivery_from_date'])),
                 date('Y-m-d', strtotime($postData['delivery_to_date']))
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+    public function actionRegisterInvoicest()
+    {
+        $postData = Yii::$app->request->post();
+
+        if (!empty($postData)) {
+
+            $data = Order::exportWordRegisterInvoicest(
+                date('Y-m-d', strtotime($postData['register_invoicest_from_date'])),
+                date('Y-m-d', strtotime($postData['register_invoicest_to_date']))
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+    public function actionContracts()
+    {
+        $postData = Yii::$app->request->post();
+
+        if (!empty($postData)) {
+
+            $data = Order::exportWordContracts(
+                date('Y-m-d', strtotime($postData['contracts_from_date'])),
+                date('Y-m-d', strtotime($postData['contracts_to_date']))
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+    public function actionVolumnProdaction()
+    {
+        $postData = Yii::$app->request->post();
+
+        if (!empty($postData)) {
+            $data = Order::exportWordVolumnProduction(
+                date('Y-m-d', strtotime($postData['volumn_prodaction_from_date'])),
+                date('Y-m-d', strtotime($postData['volumn_prodaction_to_date'])),
+                $postData['client_id_volumn_producation'],
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+    public function actionVolumnProdactionTypeTwo()
+    {
+        $postData = Yii::$app->request->post();
+
+        if (!empty($postData)) {
+            $data = Order::exportWordVolumnProductionTypeTwo(
+                date('Y-m-d', strtotime($postData['volumn_prodaction_typ_two_from_date'])),
+                date('Y-m-d', strtotime($postData['volumn-prodaction_type_two_to_date'])),
+                $postData['client_id_volumn_producation_type_two'],
             );
 
             return $this->response

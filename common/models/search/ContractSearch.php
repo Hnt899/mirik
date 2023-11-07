@@ -55,6 +55,11 @@ class ContractSearch extends Contract
             // $query->where('0=1');
             return $dataProvider;
         }
+        if (array_key_exists('id', $params)) {
+            $query->andFilterWhere([
+                'client_id' => $params['id'],
+            ]);
+        }
 
         // grid filtering conditions
         $query->andFilterWhere([

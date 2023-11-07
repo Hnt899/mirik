@@ -15,7 +15,9 @@ $this->params['breadcrumbs'][] = 'Редактирование';
 
     <?= $this->render('_form', [
         'model' => $model,
+        'contractDataProvider' => $contractDataProvider,
         'contractModel' => $contractModel,
+        'paymentDataProvider' => $paymentDataProvider,
     ]) ?>
 
 </div>

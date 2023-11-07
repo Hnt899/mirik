@@ -22,7 +22,7 @@ use yii\bootstrap4\ActiveForm;
     <?php $form = ActiveForm::begin(['action' => '/admin/report/materials', 'method' => 'post']); ?>
     <div class="row">
         <div class="card-title">
-            <h3>Доставка </h3>
+            <h3>Материалы</h3>
         </div>
         <div class="card-body col-12">
             <?= DatePicker::widget([
@@ -52,6 +52,22 @@ use yii\bootstrap4\ActiveForm;
                     'data' => Client::getClientsList(),
                     'options' => [
                         'placeholder' => 'Выберите клиента',
+                        'multiple' => false
+
+                    ],
+                ]); ?>
+            </div>
+        </div>
+        <div class="col-12 row d-flex align-items-end">
+            <div class="col-3">
+                <label for="client_id_material"> По номеру заказа</label>
+            </div>
+            <div class="col-9">
+                <?= Select2::widget([
+                    'name' => 'client_id_material',
+                    'data' => Client::getClientsList(),
+                    'options' => [
+                        'placeholder' => '№ заказа',
                         'multiple' => false
 
                     ],

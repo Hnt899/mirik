@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use common\models\Contract;
 use yii\helpers\FileHelper;
 use yii\helpers\ArrayHelper;
 use PhpOffice\PhpWord\PhpWord;
@@ -87,13 +88,6 @@ class Order extends \yii\db\ActiveRecord
             [['client_id'], 'exist', 'skipOnError' => true, 'targetClass' => Client::class, 'targetAttribute' => ['client_id' => 'id']],
         ];
     }
-    public function afterFind()
-    {
-        $this->date_admission = date('d.m.Y', strtotime($this->date_admission));
-        $this->date_shipment = date('d.m.Y', strtotime($this->date_shipment));
-        $this->created_at = date('d.m.Y', strtotime($this->created_at));
-    }
-
     public function beforeSave($insert)
     {
         parent::beforeSave($insert);
@@ -155,17 +149,18 @@ class Order extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Client::class, ['id' => 'client_id']);
     }
-    public static function exportWord($client_id, $date_admission)
+    public static function exportWord($client_id, $date_admission, $date_shipment)
     {
         $countOrder = self::find()->where(['client_id' => $client_id])
-            ->andWhere(['like', 'date_admission', $date_admission])->count();
+            ->andWhere(['between', 'date_admission', $date_admission, $date_shipment])->count();
+        $fileName = 'Export-order-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
 
         if ($countOrder > 1 && !empty($countOrder)) {
 
             $orders = self::find()->where(['client_id' => $client_id])
-                ->andWhere(['like', 'date_admission', $date_admission])->all();
-            $fileName = 'Export-order-' . date('Y-m-d-H-i') . '.docx';
-            $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+                ->andWhere(['between', 'date_admission', $date_admission, $date_shipment])->all();
+
             $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/orders_in_work_multipy.docx'));
 
             $templateProcessor = new TemplateProcessor($filePathTemplate);
@@ -216,15 +211,14 @@ class Order extends \yii\db\ActiveRecord
                 $templateProcessor->cloneRowAndSetValues('order_id#' . $i, $values);
                 $i++;
             }
+
             header("Content-Disposition: attachment; filename='.$fileName.'");
 
             $templateProcessor->saveAs($filePath);
         } else if (!empty($countOrder) && $countOrder == 1) {
 
             $order = self::find()->where(['client_id' => $client_id])
-                ->andWhere(['like', 'date_admission', $date_admission])->one();
-            $fileName = 'Export-order-' . date('Y-m-d-H-i') . '.docx';
-            $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+                ->andWhere(['between', 'date_admission', $date_admission, $date_shipment])->one();
             $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/orders_in_work.docx'));
             $templateProcessor = new TemplateProcessor($filePathTemplate);
             $templateProcessor->setValue('d_order', $order->id); //номер договора
@@ -265,10 +259,13 @@ class Order extends \yii\db\ActiveRecord
             $templateProcessor->setValue('all_squaer_per_metr', $order->squareProductsInOrder);
 
             header("Content-Disposition: attachment; filename='.$fileName.'");
+
             $templateProcessor->saveAs($filePath);
         }
+
         $file['filePath'] = $filePath;
         $file['fileName'] = $fileName;
+
         return $file;
     }
 
@@ -315,6 +312,256 @@ class Order extends \yii\db\ActiveRecord
 
         $templateProcessor->setValue('date_admission_from', date('d.m.Y', strtotime($date_admission_from)));
         $templateProcessor->setValue('date_admission_to', date('d.m.Y', strtotime($date_admission_to)));
+
+        header("Content-Disposition: attachment; filename='.$fileName.'");
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+    public static function exportWordRegisterInvoicest($date_admission_from, $date_admission_to)
+    {
+        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->all();
+        $fileName = 'Export-register-invoicest-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/register_invoicest.docx'));
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+
+        $values = [];
+        $i = 1;
+        $total_all_summary = 0;
+        $total_all_square = 0;
+
+        foreach ($orders as $order) {
+
+            $total_all_summary += $order->summary;
+            $total_all_square += $order->squareProductsInOrder;
+            $row = [
+                'number' => $i,
+                'account' => $order->account,
+                'order_id' => $order->id,
+                'date_shipmment' => $order->date_shipment,
+                'client' => $order->client->client,
+                'summary' => $order->summary,
+                'order_square' => $order->squareProductsInOrder,
+            ];
+            $values[] = $row;
+            $i++;
+        }
+
+        $templateProcessor->setValue('total_all', $total_all_summary);
+        $templateProcessor->setValue('total_square', $total_all_square);
+        $templateProcessor->cloneRowAndSetValues('number', $values);
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($date_admission_from)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($date_admission_to)));
+
+        header("Content-Disposition: attachment; filename='.$fileName.'");
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+    public static function exportWordVolumnProduction($date_admission_from, $date_admission_to, $client_id = null)
+    {
+        $ordersNotBilocular = self::find()
+            ->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])
+            ->joinWith('priceList')
+            ->andWhere(['price_lists.is_bilocular' => 0]);
+
+        $ordersBilocular = self::find()
+            ->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])
+            ->joinWith('priceList')
+            ->andWhere(['price_lists.is_bilocular' => 1]);
+
+        if ($client_id !== null) {
+            $ordersNotBilocular->andWhere(['client_id' => $client_id]);
+            $ordersBilocular->andWhere(['client_id' => $client_id]);
+        }
+
+        $resultOrdersNotBilocular = $ordersNotBilocular->all();
+        $resultOrdersBilocular = $ordersBilocular->all();
+
+        $fileName = 'Export-volumn-prodaction-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/volume_production.docx'));
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+
+        $values = [];
+        $i = 1;
+        $j = 1;
+        $total_all_square = 0;
+        $total_all_count = 0;
+        $all_square_one = 0;
+        $all_count_one = 0;
+
+
+        foreach ($resultOrdersBilocular as $order) {
+
+            $total_all_square += $order->squareProductsInOrder;
+            $total_all_count += $order->countProductsInOrder;
+
+            $row = [
+                'num' => $i,
+                'client' => $order->client->client,
+                'square' => $order->squareProductsInOrder,
+                'count' => $order->countProductsInOrder,
+            ];
+
+            $valuesBilocular[] = $row;
+            $i++;
+        }
+
+        foreach ($resultOrdersNotBilocular as $order) {
+
+            $all_square_one += $order->squareProductsInOrder;
+            $all_count_one += $order->countProductsInOrder;
+
+            $row = [
+                'num_one' => $j,
+                'client_one' => $order->client->client,
+                'square_one' => $order->squareProductsInOrder,
+                'count_one' => $order->countProductsInOrder,
+            ];
+
+            $values[] = $row;
+            $j++;
+        }
+
+        $templateProcessor->setValue('all_square', $total_all_square);
+        $templateProcessor->setValue('all_count', $total_all_count);
+        $templateProcessor->setValue('all_square_one', $all_square_one);
+        $templateProcessor->setValue('all_count_one', $all_count_one);
+        $templateProcessor->cloneRowAndSetValues('num', $valuesBilocular);
+        $templateProcessor->cloneRowAndSetValues('num_one', $values);
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($date_admission_from)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($date_admission_to)));
+
+        header("Content-Disposition: attachment; filename='.$fileName.'");
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+    public static function exportWordVolumnProductionTypeTwo($date_admission_from, $date_admission_to, $client_id = null)
+    {
+        $whereCondition = ['between', 'date_shipment', $date_admission_from, $date_admission_to];
+
+        $orders = self::find()
+            ->select([
+                'price_lists.title',
+                'clients.client as fio',
+                'SUM(products_in_order.count) AS count',
+                'SUM(products_in_order.square) AS square',
+            ])
+            ->joinWith('priceList')
+            ->joinWith('client')
+            ->where($whereCondition)
+            ->groupBy(['price_lists.title', 'fio']);
+
+        if (!empty($client_id)) {
+            $orders->andWhere(['client_id' => $client_id]);
+        }
+
+        $resultOrders = $orders->asArray()->all();
+
+        $resultOrders = array_reduce($resultOrders, function ($acc, $curr) {
+            $acc[$curr['fio']][] = $curr;
+
+            return $acc;
+        }, []);
+
+        $fileName = 'Export-volumn-prodaction-type-2' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/volume_production_type_two.docx'));
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $i = 1;
+
+        $templateProcessor->cloneBlock('price_list_block', count($resultOrders), true, true);
+
+        foreach ($resultOrders as $orders) {
+            $values = [];
+            $total_all_square = 0;
+            $total_all_count = 0;
+
+            foreach ($orders as $client) {
+                $templateProcessor->setValue('client#' . $i, $client['fio']);
+                $total_all_square += $client['square'];
+                $total_all_count += $client['count'];
+                $row = [
+                    'price-list#' . $i => $client['title'],
+                    'square#' . $i => $client['square'],
+                    'count#' . $i =>  $client['count'],
+                ];
+                $values[] = $row;
+            }
+            
+            $templateProcessor->cloneRowAndSetValues('price-list#' . $i, $values);
+            $templateProcessor->setValue('all_square#' . $i, $total_all_square);
+            $templateProcessor->setValue('all_count#' . $i, $total_all_count);
+
+            $i++;
+        }
+
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($date_admission_from)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($date_admission_to)));
+
+        header("Content-Disposition: attachment; filename='.$fileName.'");
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+    public static function exportWordContracts($date_from, $date_to)
+    {
+        $contracts = Contract::find()->where(['between', 'date_start', $date_from, $date_to])->all();
+        $fileName = 'Export-contracts' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/contracts.docx'));
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $values = [];
+        $i = 1;
+
+        $total = 0;
+        foreach ($contracts as $contract) {
+
+            $row = [
+                'number' => $i,
+                'client' => $contract->clientName,
+                'contract_id' => $contract->id,
+                'date_start' => $contract->date_start,
+                'date_end' => $contract->date_end,
+                'type' => $contract->cash,
+            ];
+
+            if ($contract->cash === 0) {
+                $row += [
+                    'sum' => $contract->summary_cash,
+                ];
+                $total += $contract->summary_cash;
+            } else {
+                $row += [
+                    'sum' => 0,
+                ];
+            }
+
+            $values[] = $row;
+            $i++;
+        }
+
+        $templateProcessor->cloneRowAndSetValues('number', $values);
+        $templateProcessor->setValue('total', $total);
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($date_from)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($date_to)));
 
         header("Content-Disposition: attachment; filename='.$fileName.'");
 
@@ -403,7 +650,7 @@ class Order extends \yii\db\ActiveRecord
             $square_all = 0;
             $values = [];
             $j = 1;
-            
+
             foreach ($orders as $order) {
                 $templateProcessor->setValue('client_name#' . $i, $order->client->client);
                 $total_summary += $order->summary;
@@ -447,6 +694,15 @@ class Order extends \yii\db\ActiveRecord
         return $this->hasMany(ProductInOrder::class, ['order_id' => 'id']);
     }
 
+    /**
+     * Gets query for [[ProductInOrder]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPriceList()
+    {
+        return $this->hasMany(ProductInOrder::class, ['order_id' => 'id'])->joinWith('product');
+    }
     /**
      * Gets query for [[ProductInOrder]].
      *

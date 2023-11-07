@@ -3,10 +3,12 @@
 namespace backend\controllers;
 
 use Yii;
+use Exception;
 use Carbon\Carbon;
 use yii\web\Controller;
 use common\models\Order;
 use yii\filters\VerbFilter;
+use yii\helpers\FileHelper;
 use common\models\PriceList;
 use common\models\ProductInOrder;
 use yii\web\NotFoundHttpException;
@@ -115,6 +117,51 @@ class OrderController extends Controller
         ]);
     }
 
+    public function actionImportOrderExel()
+    {
+        $file = FileHelper::normalizePath(Yii::getAlias('@backend/web/importExel/import.xls'));
+        $inputFileType = \PhpOffice\PhpSpreadsheet\IOFactory::identify($file);
+        $objReader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader($inputFileType);
+        $objPHPExcel = $objReader->load($file);
+
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            $num = $objPHPExcel->getSheetCount(); //get number of sheets
+            $sheetnames = $objPHPExcel->getSheetNames(); //get sheet names
+            for ($i = 0; $i < $num; $i++) {
+                $sheet = $objPHPExcel->getSheet($i);
+                $highestRow = $sheet->getHighestRow();
+                $highestColumn = $sheet->getHighestColumn();
+
+                //$row is start 2 because first row assigned for heading.         
+                for ($row = 2; $row <= $highestRow; ++$row) {
+                    $rowData = $sheet->rangeToArray('A' . $row . ':' . $highestColumn . $row, NULL, TRUE, FALSE);
+                    $emptyRow = true;
+                    foreach ($rowData as $k => $v) {
+                        if ($v) {
+                            $emptyRow = false;
+                        }
+                    }
+                    if ($emptyRow) {
+                        break; //this can be changed to continute to allow blank row in the excelsheet, otherwise loop will be terminated if blank row is found.
+                    }
+
+                    //save to branch table.
+                    $model = new ProductInOrder;
+                    $model->order_id = 30;
+                    $model->product_id = 99;
+                    $model->width = $rowData[0][0];
+                    $model->heigth = $rowData[0][1];
+                    $model->square = $rowData[0][2];
+                    $model->count = $rowData[0][3];
+                    $model->save();
+                }
+            }
+            $transaction->commit();
+        } catch (Exception $e) {
+            $transaction->rollBack();
+        }
+    }
     public function actionAddToOrder()
     {
         $model = new ProductInOrder();

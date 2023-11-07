@@ -23,6 +23,8 @@ use Yii;
  */
 class Payment extends \yii\db\ActiveRecord
 {
+    const TYPE_CASH = 0;
+    const TYPE_СASHLESSL = 1;
     /**
      * {@inheritdoc}
      */
@@ -64,7 +66,33 @@ class Payment extends \yii\db\ActiveRecord
             'client_id' => 'Клиент',
         ];
     }
+    public function afterFind()
+    {
+        $this->date = date('d.m.Y', strtotime($this->date));
+    }
 
+    public function beforeSave($insert)
+    {
+        parent::beforeSave($insert);
+
+        $this->date = date('Y-m-d', strtotime($this->date));
+
+        return parent::beforeSave($insert);
+    }
+    public static function getTypeList()
+    {
+        return [
+            self::TYPE_CASH => 'НАЛ',
+            self::TYPE_СASHLESSL => 'БЕЗНАЛ',
+        ];
+    }
+    public static function getContractsList()
+    {
+        return [
+            self::TYPE_CASH => 'НАЛ',
+            self::TYPE_СASHLESSL => 'БЕЗНАЛ',
+        ];
+    }
     /**
      * Gets query for [[Client]].
      *

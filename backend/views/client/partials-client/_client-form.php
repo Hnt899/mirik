@@ -37,9 +37,7 @@ use kartik\date\DatePicker;
                 'todayHighlight' => true,
             ]
         ]); ?>
-        <?= $form->field($model, 'phonenumber')->widget(\yii\widgets\MaskedInput::class, [
-            'mask' => '+7 (999)-999-99-99',
-        ]) ?>
+
         <?= $form->field($model, 'email')->textInput(['maxlength' => true]) ?>
         <?= $form->field($model, 'name_cutting')->textInput(['maxlength' => true]) ?>
         <?= $form->field($model, 'credit')->textInput() ?>

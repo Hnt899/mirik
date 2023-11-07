@@ -22,7 +22,7 @@ use yii\bootstrap4\ActiveForm;
     <?php $form = ActiveForm::begin(['action' => '/admin/report/reconciliation-report', 'method' => 'post']); ?>
     <div class="row">
         <div class="card-title">
-            <h3>Доставка </h3>
+            <h3>Акт сверки </h3>
         </div>
         <div class="card-body col-12">
             <?= DatePicker::widget([

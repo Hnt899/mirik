@@ -22,6 +22,7 @@ use unclead\multipleinput\MultipleInput;
                     <div class="col-md-8">
                         <?= $form->field($model, 'glass_ids')->widget(MultipleInput::class, [
                             'max' => 3,
+                            'min' => 2,
                             'columns' => [
                                 [
                                     'name'  => 'glass_ids',

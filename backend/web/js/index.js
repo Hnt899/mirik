@@ -1,4 +1,52 @@
 $(document).ready(function () {
+
+    $("#contracts_show").on("click", function (e) {
+        $(".contracts_container").toggleClass("d-none");
+    });
+
+    $("#payments_show").on("click", function (e) {
+        $(".payments_container").toggleClass("d-none");
+    });
+
+    $(document).on("click", ".update-payment", function (e) {
+        let payment_id = $(this).data('attr-payment_id');
+
+        $.ajax({
+            url: 'edit-payment?id=' + payment_id,
+            success: function (response) {
+                $("#paymentFormModal").modal("show")
+                    .find(".modal-contain-payment")
+                    .html(response);
+            }
+        })
+    });
+
+    document.getElementById('modal-add-product').onkeydown = function (e) {
+        if (e.keyCode == 13) {
+            e.preventDefault();
+
+            $.pjax.reload({ container: '#add-to-order' });
+
+            $.ajax({
+                url: 'add-to-order',
+                type: 'POST',
+                data: $('#add-product-form').serialize(),
+                success: function (response) {
+                    alert('Товар успешно добавлен!!!');
+
+                    getSummaryAjax();
+                    $.pjax.reload({ container: '#order-products' });
+                },
+                error: function (xhr, status, error) {
+                    // Обработка ошибки
+                    console.log(xhr.responseText);
+                }
+            });
+
+        }
+    };
+
+
     let priceResponse = null;
     let square = null;
 
@@ -35,7 +83,7 @@ $(document).ready(function () {
         let height = parseFloat($('#height').val());
 
         if (!isNaN(width) && !isNaN(height)) {
-            square = (width - 2) * (height - 2) / 1000;
+            square = (width) * (height) / 1000000;
             $('#square').val(square.toFixed(2));
             $('#price-id').val(square * priceResponse);
 
