@@ -54,7 +54,10 @@ Modal::begin([
 ]); ?>
 
 <?= $contractForm->field($contractModel, 'date_start')->widget(DatePicker::class, [
-    'options' => ['placeholder' => 'Выберите дату'],
+    'options' => [
+        'placeholder' => 'Выберите дату',
+        'required' => true
+    ],
     'name' => 'date_start',
     'pluginOptions' => [
         'autoclose' => true,
@@ -64,7 +67,10 @@ Modal::begin([
 ]); ?>
 
 <?= $contractForm->field($contractModel, 'date_end')->widget(DatePicker::class, [
-    'options' => ['placeholder' => 'Выберите дату'],
+    'options' => [
+        'placeholder' => 'Выберите дату',
+        'required' => true
+    ],
     'name' => 'date_end',
     'pluginOptions' => [
         'autoclose' => true,

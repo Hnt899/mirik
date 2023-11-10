@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use Carbon\Carbon;
 use yii\helpers\ArrayHelper;
 
 /**
@@ -76,8 +77,18 @@ class Contract extends \yii\db\ActiveRecord
     {
         parent::beforeSave($insert);
 
-        $this->date_start = date('Y-m-d', strtotime($this->date_start));
-        $this->date_end = date('Y-m-d', strtotime($this->date_end));
+        if (!empty($this->date_start)) {
+            $this->date_start = date('Y-m-d', strtotime($this->date_start));
+        } else {
+            $this->date_start = date("Y-m-d H:i:s");
+        }
+
+        if (!empty($this->date_end)) {
+            $this->date_end = date('Y-m-d', strtotime($this->date_end));
+        } else {
+            $carbon = new Carbon();
+            $this->date_end = $carbon->addMonth();
+        }
 
         return parent::beforeSave($insert);
     }

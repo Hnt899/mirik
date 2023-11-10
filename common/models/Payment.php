@@ -75,7 +75,11 @@ class Payment extends \yii\db\ActiveRecord
     {
         parent::beforeSave($insert);
 
-        $this->date = date('Y-m-d', strtotime($this->date));
+        if (!empty($this->date)) {
+            $this->date = date('Y-m-d', strtotime($this->date));
+        }else {
+            $this->date = date("Y-m-d H:i:s");
+        }
 
         return parent::beforeSave($insert);
     }
