@@ -55,6 +55,7 @@ $this->registerJs(
 ]); ?>
 <?= $paymentForm->field($paymentModel, 'comment_order')->textInput(['maxlength' => true]) ?>
 <?= $paymentForm->field($paymentModel, 'summary')->textInput(['maxlength' => true]) ?>
+
 <?= $paymentForm->field($paymentModel, 'type')->widget(Select2::class, [
     'data' => $paymentModel::getTypeList(),
     'pluginOptions' => [
@@ -62,10 +63,14 @@ $this->registerJs(
         'hideSearch' => true,
     ],
 ]); ?>
+
 <?= $paymentForm->field($paymentModel, 'contract_id')->widget(Select2::class, [
     'data' => Contract::getContractsList(),
+    'language' => 'ru',
+    'options' => ['placeholder' => 'Выберите договор ...'],
     'pluginOptions' => [
         'allowClear' => true,
+        'hideSearch' => true,
     ],
 ]); ?>
 

@@ -21,7 +21,7 @@ $(document).ready(function () {
         })
     });
 
-    document.getElementById('modal-add-product').onkeydown = function (e) {
+    $('#modal-add-product').keydown(function (e) {
         if (e.keyCode == 13) {
             e.preventDefault();
 
@@ -42,9 +42,8 @@ $(document).ready(function () {
                     console.log(xhr.responseText);
                 }
             });
-
         }
-    };
+    });
 
 
     let priceResponse = null;

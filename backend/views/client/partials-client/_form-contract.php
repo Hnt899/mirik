@@ -31,7 +31,6 @@ $this->registerJs(
 );
 ?>
 
-
 <?php
 Modal::begin([
     'title' => '<h2>Договор</h2>',
@@ -76,7 +75,6 @@ Modal::begin([
 
 <?= $contractForm->field($contractModel, 'cash')->widget(Select2::class, [
     'data' => $contractModel::getCashList(),
-    'options' => ['placeholder' => 'Способ оплаты'],
     'pluginOptions' => [
         'allowClear' => false
     ],
