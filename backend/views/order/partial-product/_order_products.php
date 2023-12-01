@@ -30,7 +30,7 @@ use yii\bootstrap4\Html;
                 ['class' => 'yii\grid\SerialColumn'],
 
                 [
-                    'attribute' => 'width',
+                    'attribute' => 'product_id',
                     'content' => function ($model) {
                         return $model->product->title;
                     }
