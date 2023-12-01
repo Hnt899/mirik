@@ -1,5 +1,18 @@
 $(document).ready(function () {
 
+    $('table').on('dblclick', 'tr', function () {
+        var editButton = $(this).find('a.btn.btn-outline-primary');
+
+        if (editButton.length > 0) {
+
+            if (editButton.href != '#') {
+                window.location.href = editButton[0].href;
+            }
+            
+            editButton.click();
+        }
+    });
+
     $("#contracts_show").on("click", function (e) {
         $(".contracts_container").toggleClass("d-none");
     });
