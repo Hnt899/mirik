@@ -42,7 +42,7 @@ use yii\widgets\ActiveForm;
                 ]
             ]);
             ?>
-            <div class="form-group">
+            <div class="form-group d-none">
                 <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
             </div>
             <?php ActiveForm::end(); ?>

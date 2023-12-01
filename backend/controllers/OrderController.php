@@ -111,9 +111,13 @@ class OrderController extends Controller
             return $this->redirect('index');
         }
 
+        $productsSearchModel = new ProductInOrderSearch();
+        $productsDataProvider = $productsSearchModel->search($this->request->queryParams);
+
         return $this->render('update', [
             'model' => $model,
-            'modelProductInOrder' => $modelProductInOrder
+            'modelProductInOrder' => $modelProductInOrder,
+            'productsDataProvider' => $productsDataProvider,
         ]);
     }
 
@@ -124,6 +128,10 @@ class OrderController extends Controller
         $objReader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader($inputFileType);
         $objPHPExcel = $objReader->load($file);
 
+        $sheetData = $objPHPExcel->getActiveSheet()->toArray(null, true, true, true);
+        echo "<pre>";
+        var_dump($sheetData);
+        die;
         $transaction = Yii::$app->db->beginTransaction();
         try {
             $num = $objPHPExcel->getSheetCount(); //get number of sheets
@@ -160,6 +168,44 @@ class OrderController extends Controller
             $transaction->commit();
         } catch (Exception $e) {
             $transaction->rollBack();
+        }
+    }
+
+    public function actionEditProduct($id = null, $order_id = null)
+    {
+        if ($this->request->post()) {
+            $postData = $this->request->post('ProductInOrder');
+            
+            if (($productInOrder = ProductInOrder::findOne($postData['id'])) && $productInOrder->load($this->request->post()) && $productInOrder->save()) {
+                return true;
+            } else {
+                $productInOrder = new ProductInOrder();
+
+                if ($productInOrder->load($this->request->post()) && $productInOrder->save()) {
+                    return true;
+                }
+            }
+
+        }
+
+        if (($productInOrderModel = ProductInOrder::findOne($id)) === null && $order_id !== null) {
+            $productInOrderModel = new ProductInOrder();
+            $productInOrderModel->order_id = $order_id;
+
+            return $this->renderAjax('partial-product\_add-product-modal.php', [
+                'model' => $productInOrderModel,
+            ]);
+        }
+
+        return $this->renderAjax('partial-product\_add-product-modal.php', [
+            'model' => $productInOrderModel,
+        ]);
+    }
+
+    public function actionDeleteProduct($id)
+    {
+        if (($contract = ProductInOrder::findOne($id)) !== null) {
+            $contract->delete();
         }
     }
     public function actionAddToOrder()

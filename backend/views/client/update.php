@@ -12,10 +12,17 @@ $this->params['breadcrumbs'][] = ['label' => 'Клиенты', 'url' => ['index'
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="client-update">
+    <div class="form-group float-right ">
+        <?= Html::submitButton('Сохранить карточку', ['class' => 'btn btn-success', 'id' => 'formSubmit']) ?>
+        <?= Html::a('Закрыть карточку', ['/client/index'], ['class' => 'btn btn-danger']) ?>
 
+    </div>
     <h1><?= Html::encode($this->title) ?></h1>
+
     <div class="card pt-3">
+
         <div class="card-body">
+
             <div class="col-12 pb-3">
                 <?= Tabs::widget([
                     'items' => [
@@ -33,20 +40,18 @@ $this->params['breadcrumbs'][] = 'Редактирование';
                             'content' => $this->render('partials-client/_payments-form', [
                                 'model' => $model,
                                 'paymentDataProvider' => $paymentDataProvider,
+                                'paymentSearchModel' => $paymentSearchModel,
                             ]),
                             'active' => false
 
                         ],
-                        [
-                            'label' => 'Реквизиты',
-                            'active' => true,
-                            'linkOptions' => ['data-url' => Url::to(['/site/fetch-tab?tab=1'])]
-                        ],
+
 
                     ]
                 ]);
                 ?>
             </div>
+
         </div>
     </div>
     <?= $this->render('_form', [

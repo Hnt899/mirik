@@ -7,16 +7,30 @@ use kartik\select2\Select2;
 use common\models\PriceList;
 use yii\bootstrap4\ActiveForm;
 ?>
-<?php
-Modal::begin([
-    'title' => '<h4>Добавить товар в заказ</h4>',
-    'toggleButton' => ['label' => 'Добавить товар', 'class' => 'btn btn-primary'],
-    'options' => [
-        'id' => 'modal-add-product'
-    ],
-]); ?>
 
-<?php Pjax::begin(['id' => 'add-to-order']); ?>
+
+<?php
+$this->registerJs(
+    '$("document").ready(function(){
+
+        $("#update-product-btn").on("click", function(e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: "edit-product",
+                method: "post",
+                data: $("#add-product-form").serialize() ,
+                success: function(data){
+                    $.pjax.reload({container:"#products-grid"});  //Reload GridView
+                    $("#productFormModal").modal("hide");
+                }
+            });
+
+        });
+        
+    });'
+);
+?>
 
 <?php $form = ActiveForm::begin(['id' => 'add-product-form', 'options' => ['data-pjax' => true]]); ?>
 
@@ -27,7 +41,10 @@ Modal::begin([
         'allowClear' => true
     ],
 ]); ?>
-<?= $form->field($model, 'order_id')->hiddenInput(['value' => $order->id, 'id' => 'oirder-id'])->label(false); ?>
+
+<?= $form->field($model, 'order_id')->hiddenInput([])->label(false); ?>
+
+<?= $form->field($model, 'id')->hiddenInput([])->label(false); ?>
 
 <?= $form->field($model, 'width')->textInput(['maxlength' => true, 'id' => 'width']); ?>
 
@@ -41,10 +58,6 @@ Modal::begin([
 
  <?= $form->field($model, 'comment')->textarea(['maxlength' => true]); ?>
 
-<?= Html::submitButton('Добавить', ['class' => 'btn btn-success']); ?>
+<?= Html::submitButton('Добавить', ['class' => 'btn btn-success', 'id' => 'update-product-btn']); ?>
 
 <?php ActiveForm::end(); ?>
-
-<?php Pjax::end(); ?>
-
-<?php Modal::end(); ?>

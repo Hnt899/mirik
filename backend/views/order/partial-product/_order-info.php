@@ -1,8 +1,9 @@
 <?php
 
+use yii\widgets\Pjax;
+use common\models\Contract;
 use kartik\date\DatePicker;
 use kartik\select2\Select2;
-use yii\widgets\Pjax;
 
 ?>
 <div class="row cold-md-12">
@@ -11,12 +12,18 @@ use yii\widgets\Pjax;
         <?= $form->field($model, 'account')->textInput(['maxlength' => true, 'disabled' => true]) ?>
         <?= $form->field($model, 'client_id')->widget(Select2::class, [
             'data' => $model->getClientsList(),
-            'options' => ['placeholder' => 'Клиент'],
+            'options' => ['placeholder' => 'Клиент', 'required' => true],
             'pluginOptions' => [
                 'allowClear' => false
             ],
         ]); ?>
-
+        <?= $form->field($model, 'contract_id')->widget(Select2::class, [
+            'data' => Contract::getContractsList(),
+            'options' => ['placeholder' => 'Договор'],
+            'pluginOptions' => [
+                'allowClear' => false
+            ],
+        ]); ?>
         <?= $form->field($model, 'delivery')->textInput(['maxlength' => true]) ?>
 
         <?= $form->field($model, 'comment')->textarea(['maxlength' => true, 'rows' => '5']) ?>
@@ -51,7 +58,7 @@ use yii\widgets\Pjax;
             ],
         ]); ?>
 
-        <?= $form->field($model, 'coefficient')->textInput(['maxlength' => true]) ?>
+        <?= $form->field($model, 'coefficient')->textInput(['maxlength' => true, 'value' => !empty($model->client->coefficient) ? $model->client->coefficient : '']) ?>
 
         <?= $form->field($model, 'currency')->widget(Select2::class, [
             'data' => $model->getCurrencyList(),

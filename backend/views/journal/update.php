@@ -8,7 +8,7 @@ use yii\bootstrap4\Html;
 $this->title = 'Update Journal: ' . $model->id;
 $this->params['breadcrumbs'][] = ['label' => 'Journals', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="journal-update">
 

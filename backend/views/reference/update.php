@@ -8,7 +8,7 @@ use yii\bootstrap4\Html;
 $this->title = 'Update Reference: ' . $model->id;
 $this->params['breadcrumbs'][] = ['label' => 'References', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="reference-update">
 

@@ -21,6 +21,19 @@ $(document).ready(function () {
         })
     });
 
+    $(document).on("click", ".update-product", function (e) {
+        let payment_id = $(this).data('attr-product_id');
+
+        $.ajax({
+            url: 'edit-product?id=' + payment_id,
+            success: function (response) {
+                $("#productFormModal").modal("show")
+                    .find(".modal-contain-product")
+                    .html(response);
+            }
+        })
+    });
+
     $('#modal-add-product').keydown(function (e) {
         if (e.keyCode == 13) {
             e.preventDefault();
@@ -154,7 +167,43 @@ $(document).ready(function () {
         });
 
     });
+    autoGenerateNamePriceList();
+    $('.multiple-input-list select').on('change', function (e) {
+        autoGenerateNamePriceList();
+    });
+
+    $(".js-input-plus").click(function () {
+        autoGenerateNamePriceList();
+    });
+    $("#formSubmit").click(function () {
+        $('#client_form').submit();
+    });
+
+    $(".js-input-remove").click(function () {
+        autoGenerateNamePriceList();
+    });
+
 });
+
+const autoGenerateNamePriceList = () => {
+    let namePriceList = '';
+    $('#pricelist-title').val();
+    $('.list-cell__glass_ids select').each((key, select) => {
+        const glass = $(select).find('option:selected').text();
+        const frame = $(`#pricelist-frame_ids-${key} option:selected`).text();
+
+        if (glass) {
+            namePriceList += glass;
+
+            if (frame !== '') {
+                namePriceList += `-${frame}-`;
+            }
+        }
+    });
+
+    $('#pricelist-title').val(namePriceList);
+
+};
 
 function getSummaryAjax() {
     let id = $('#oirder-id').val();

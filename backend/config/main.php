@@ -33,6 +33,15 @@ return [
             // other module settings
         ]
     ],
+    'container' => [
+        'definitions' => [
+            \yii\widgets\LinkPager::class => \yii\bootstrap4\LinkPager::class,
+            'yii\bootstrap4\LinkPager' => [
+                'firstPageLabel' => 'Первая',
+                'lastPageLabel'  => 'Последняя'
+            ]
+        ],
+    ],
     'components' => [
 
         'view' => [

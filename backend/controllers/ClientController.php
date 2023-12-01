@@ -123,6 +123,7 @@ class ClientController extends Controller
         return $this->render('update', [
             'model' => $model,
             'contractModel' => $contractModel,
+            'paymentSearchModel' => $paymentSearchModel,
             'contractDataProvider' => $contractDataProvider,
             'paymentDataProvider' => $paymentDataProvider,
         ]);
@@ -168,7 +169,6 @@ class ClientController extends Controller
                 if ($payment->load($this->request->post()) && $payment->save()) {
                     return true;
                 }
-                
             }
         }
 

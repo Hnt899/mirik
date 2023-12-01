@@ -10,28 +10,6 @@ use yii\bootstrap4\ActiveForm;
 
 ?>
 
-
-<?php
-$this->registerJs(
-    '$("document").ready(function(){
-
-        $("#saveContract").on("click", function(e) {
-            e.preventDefault();
-
-            $.ajax({
-                url: "ajax-save-contract",
-                method: "post",
-                data: $("#paymentForm").serialize() ,
-                success: function(data){
-                    $.pjax.reload({container:"#contracts-grid"});  //Reload GridView
-                    $("#paymentFormModal").modal("hide");
-                }
-            });
-
-        })
-    });'
-);
-?>
 <?php
 echo Html::button('Добавить', [
     'class' => 'btn btn-success',

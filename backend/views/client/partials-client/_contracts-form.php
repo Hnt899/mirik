@@ -31,13 +31,7 @@ use yii\bootstrap4\Html;
                     'attribute' => 'date_end',
                     'format' =>  ['date', 'dd.MM.YYYY'],
                 ],
-                [
-                    'attribute' => 'cash',
-                    'content' => function ($model) {
-
-                        return $model->cashList[$model->cash];
-                    }
-                ],
+ 
 
                 [
                     'attribute' => 'summary_cash',

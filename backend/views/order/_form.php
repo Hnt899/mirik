@@ -19,9 +19,7 @@ use backend\widgets\orderwidget\OrderWidget;
     <div class="card mt-3 ">
         <div class="card-body ">
             <div class="col-md-3 row d-flex align-items-end">
-                <div class="p-3 col-md-6">
-                    <?= $this->render('partial-product/_add-product-modal', ['model' => $modelProductInOrder, 'order' => $model]) ?>
-                </div>
+
                 <div class="col-md-6">
                     <?php
                     Modal::begin([
@@ -44,7 +42,7 @@ use backend\widgets\orderwidget\OrderWidget;
                         <?= Html::submitButton('Импортировать', ['class' => 'btn btn-primary', 'name' => 'contact-button']) ?>
                         <?= Html::submitButton('Применить для всех подобных строк', ['class' => 'btn btn-primary', 'name' => 'contact-button']) ?>
                     </div>
-                    
+
 
                     <?php ActiveForm::end(); ?>
 
@@ -64,7 +62,7 @@ use backend\widgets\orderwidget\OrderWidget;
                     ],
                     [
                         'label' => 'Товары в заказе',
-                        'content' => $this->render('partial-product/_order_products', ['order' => $model]),
+                        'content' => $this->render('partial-product/_order_products', ['order' => $model, 'productsDataProvider' => $productsDataProvider]),
                     ],
                 ]
             ]);

@@ -35,15 +35,6 @@ $this->params['breadcrumbs'][] = $this->title;
             'title',
             [
                 'attribute' => 'client_id',
-                'filter' => Select2::widget([
-                    'name' => 'state_10',
-                    'data' => Order::getClientsList(),
-                    'options' => [
-                        'placeholder' => 'Клиент',
-                        'multiple' => false,
-                        'width' => '200px',
-                    ],
-                ]),
                 'content' => function ($model) {
                     $clients = $model->getClientsList();
 

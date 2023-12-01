@@ -1,30 +1,99 @@
 <?php
 
 use yii\widgets\Pjax;
+use yii\grid\GridView;
+use yii\bootstrap4\Html;
+
 ?>
-<?php Pjax::begin(['id' => 'order-products']); ?>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th scope="col">#</th>
-            <th scope="col">Цена</th>
-            <th scope="col">Площадь</th>
-            <th scope="col">Кол-во</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php
-        foreach ($order->productInOrder as $key => $product) { ?>
-            <tr>
-                <th scope="row"> <?= $key + 1 ?></th>
-                <th scope="row"> <?= $product->price ?></th>
-                <td><?= $product->square ?></td>
-                <td><?= $product->count ?></td>
-            </tr>
-        <?php  } ?>
+<div class="card pt-3">
 
+    <div class="card-title pl-3">
+        <h3>Товары :</h3>
+    </div>
+    <div class="col-1 m-3 ">
+        <?= Html::button('+ Добавить', [
+            'class' => 'btn btn-outline-success',
+            'id' => 'productFormModalBtn',
+        ]);
+        ?>
+    </div>
+    <div class="card-body pt-0">
 
-    </tbody>
-</table>
-<?php Pjax::end(); ?>
+        <?php Pjax::begin(['id' => 'products-grid']) ?>
+        <?= GridView::widget([
+            'dataProvider' => $productsDataProvider,
+            'tableOptions' => [
+                'class' => 'table table-striped table-condensed'
+            ],
+            'columns' => [
+                ['class' => 'yii\grid\SerialColumn'],
+
+                [
+                    'attribute' => 'width',
+                    'content' => function ($model) {
+                        return $model->product->title;
+                    }
+                ],
+                [
+                    'attribute' => 'width',
+                ],
+                [
+                    'attribute' => 'heigth',
+                ],
+                [
+                    'attribute' => 'price',
+                ],
+                [
+                    'attribute' => 'square',
+                ],
+                [
+                    'attribute' => 'count',
+                ],
+
+                [
+                    'attribute' => 'comment',
+                ],
+                [
+                    'class' => 'yii\grid\ActionColumn',
+                    'template' => '{update} {delete}',
+                    'buttons' => [
+                        'delete' => function ($url, $model, $key) {
+                            return Html::a(
+                                '<span class="btn btn-outline-danger">
+                            <i class="fa fa-times" aria-hidden="true"></i></span>',
+                                'delete-product?id=' . $model->id,
+                                [
+                                    'title' => 'Удаление',
+                                    'onclick' => "if (confirm('Вы уверены?')) {
+                                        $.ajax('delete-product?id=$model->id', {
+                                            type: 'GET'
+                                        }).done(function(data) {
+                                            $.pjax.reload({container: '#products-grid'});
+                                        });
+                                    }
+                                    return false;
+                                    ",
+                                ]
+                            );
+                        },
+                        'update' => function ($url, $model, $key) {
+                            return Html::a(
+                                '<svg aria-hidden="true" style="display:inline-block;font-size:inherit;height:1em;overflow:visible;vertical-align:-.125em;width:1em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M498 142l-46 46c-5 5-13 5-17 0L324 77c-5-5-5-12 0-17l46-46c19-19 49-19 68 0l60 60c19 19 19 49 0 68zm-214-42L22 362 0 484c-3 16 12 30 28 28l122-22 262-262c5-5 5-13 0-17L301 100c-4-5-12-5-17 0zM124 340c-5-6-5-14 0-20l154-154c6-5 14-5 20 0s5 14 0 20L144 340c-6 5-14 5-20 0zm-36 84h48v36l-64 12-32-31 12-65h36v48z"></path></svg>',
+                                '#',
+                                [
+                                    'class' => 'btn btn-outline-primary update-product',
+                                    'data-attr-product_id' => $model->id
+                                ]
+                            );
+                        },
+                    ],
+                    'buttonOptions' => ['class' => 'btn btn-outline-primary']
+                ],
+            ],
+        ]); ?>
+
+        <?php Pjax::end() ?>
+    </div>
+
+</div>

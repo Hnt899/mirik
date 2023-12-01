@@ -3,6 +3,7 @@
 use yii\widgets\Pjax;
 use yii\grid\GridView;
 use yii\bootstrap4\Html;
+use kartik\date\DatePicker;
 
 ?>
 
@@ -17,6 +18,7 @@ use yii\bootstrap4\Html;
         <?php Pjax::begin(['id' => 'payments-grid']) ?>
         <?= GridView::widget([
             'dataProvider' => $paymentDataProvider,
+            'filterModel' => $paymentSearchModel,
             'tableOptions' => [
                 'class' => 'table table-striped table-condensed'
             ],
@@ -25,7 +27,15 @@ use yii\bootstrap4\Html;
 
                 [
                     'attribute' => 'date',
-                    'format' =>  ['date', 'dd.MM.YYYY'],
+                    'value' => 'date',
+                    'filter' => DatePicker::widget([
+                        'model' => $paymentSearchModel,
+                        'attribute' => 'date',
+                        'pluginOptions' => [
+                            'autoclose' => true,
+                            'format' => 'd.m.yyyy'
+                        ]
+                    ]),
                 ],
                 [
                     'attribute' => 'comment_order',
@@ -35,10 +45,7 @@ use yii\bootstrap4\Html;
                 ],
                 [
                     'attribute' => 'type',
-                    'content' => function ($model) {
 
-                        return $model->typeList[$model->type];
-                    }
                 ],
                 [
                     'attribute' => 'contract_id',

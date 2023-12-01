@@ -47,6 +47,16 @@ class PaymentSearch extends Payment
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'pagination' => [
+                'forcePageParam' => false,
+                'pageSizeParam' => false,
+                'pageSize' => 20
+            ],
+            'sort' => [
+                'defaultOrder' => [
+                    'date' => SORT_ASC,
+                ],
+            ],
         ]);
 
         $this->load($params);

@@ -45,6 +45,11 @@ class ServiceSearch extends Service
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'pagination' => [
+                'forcePageParam' => false,
+                'pageSizeParam' => false,
+                'pageSize' => 20
+            ]
         ]);
 
         $this->load($params);

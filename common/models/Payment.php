@@ -56,12 +56,12 @@ class Payment extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'date' => 'Дата',
-            'type' => 'Тип платежа (нал/безнал)',
+            'type' => 'Статус',
             'summary' => 'Сумма',
             'contract_id' => 'Договор',
             'status' => 'Статус',
             'comment' => 'Комментарий',
-            'comment_order' => 'Комментарий - № заказа',
+            'comment_order' => '№ документа',
             'what_way' => 'Каким образом проводилась оплата',
             'client_id' => 'Клиент',
         ];

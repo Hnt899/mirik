@@ -37,6 +37,7 @@ use PhpOffice\PhpWord\SimpleType\TblWidth;
  * @property string $updated_at
  * @property int $created_by
  * @property int $updated_by
+ * @property int $contract_id
  *
  * @property Client $client
  */
@@ -80,7 +81,7 @@ class Order extends \yii\db\ActiveRecord
     {
         return [
             [['date_shipment'], 'required'],
-            [['client_id', 'currency', 'created_by', 'updated_by', 'upd'], 'integer'],
+            [['client_id', 'currency', 'created_by', 'updated_by', 'upd', 'contract_id'], 'integer'],
             [['date_admission', 'date_shipment', 'created_at', 'updated_at'], 'safe'],
             [['all_total', 'coefficient'], 'number'],
             [['title', 'account', 'comment', 'delivery'], 'string', 'max' => 255],
@@ -137,6 +138,7 @@ class Order extends \yii\db\ActiveRecord
             'updated_at' => 'Дата обновления',
             'created_by' => 'Автор',
             'updated_by' => 'Редактор',
+            'contract_id' => 'Договор',
         ];
     }
 
@@ -501,7 +503,7 @@ class Order extends \yii\db\ActiveRecord
                 ];
                 $values[] = $row;
             }
-            
+
             $templateProcessor->cloneRowAndSetValues('price-list#' . $i, $values);
             $templateProcessor->setValue('all_square#' . $i, $total_all_square);
             $templateProcessor->setValue('all_count#' . $i, $total_all_count);
@@ -702,6 +704,15 @@ class Order extends \yii\db\ActiveRecord
     public function getPriceList()
     {
         return $this->hasMany(ProductInOrder::class, ['order_id' => 'id'])->joinWith('product');
+    }
+    /**
+     * Gets query for [[Contract]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getContract()
+    {
+        return $this->hasOne(Contract::class, ['id' => 'contract_id']);
     }
     /**
      * Gets query for [[ProductInOrder]].

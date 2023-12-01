@@ -16,13 +16,10 @@ use kartik\date\DatePicker;
             <?= $form->field($model, 'delivery_address')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'name_mark')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'address_mark')->textInput(['maxlength' => true]) ?>
-            <?= $form->field($model, 'okpo')->textInput(['maxlength' => true]) ?>
         </div>
         <div class="group-field col-md-6">
             <?= $form->field($model, 'kpp')->textInput(['maxlength' => true]) ?>
-            <?= $form->field($model, 'okonth')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'inn')->textInput(['maxlength' => true]) ?>
-            <?= $form->field($model, 'main_accountant')->textInput(['maxlength' => true]) ?>
         </div>
     </div>
 
@@ -41,6 +38,7 @@ use kartik\date\DatePicker;
         <?= $form->field($model, 'email')->textInput(['maxlength' => true]) ?>
         <?= $form->field($model, 'name_cutting')->textInput(['maxlength' => true]) ?>
         <?= $form->field($model, 'credit')->textInput() ?>
+        <?= $form->field($model, 'coefficient')->textInput() ?>
     </div>
 
 </div>

@@ -34,6 +34,7 @@ use yii\db\ActiveRecord as ActiveRecord;
  * @property string|null $manager_document
  * @property string|null $name_bank
  * @property string|null $payment_account
+ * @property float|null $coefficient
  * @property string|null $сorrespondent_account
  * @property string|null $bic
  * @property string|null $city_bank
@@ -98,7 +99,7 @@ class Client extends ActiveRecord
             [['client', 'birthday'], 'required'],
             [['birthday', 'date_attorney', 'contract_date', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['client', 'email', 'phonenumber'], 'string', 'max' => 50],
-            [['credit'], 'number'],
+            [['credit', 'coefficient'], 'number'],
             [
                 [
                     'address',
@@ -198,6 +199,7 @@ class Client extends ActiveRecord
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
             'deleted_at' => 'Deleted At',
+            'coefficient' => 'Коэффициент',
         ];
     }
 }

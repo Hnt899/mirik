@@ -46,6 +46,11 @@ class ContractSearch extends Contract
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'pagination' => [
+                'forcePageParam' => false,
+                'pageSizeParam' => false,
+                'pageSize' => 20
+            ]
         ]);
 
         $this->load($params);
@@ -55,6 +60,7 @@ class ContractSearch extends Contract
             // $query->where('0=1');
             return $dataProvider;
         }
+
         if (array_key_exists('id', $params)) {
             $query->andFilterWhere([
                 'client_id' => $params['id'],
