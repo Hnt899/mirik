@@ -14,7 +14,7 @@ $this->registerJs(
             e.preventDefault();
 
             $.ajax({
-                url: "ajax-save-contract",
+                url: "edit-contract",
                 method: "post",
                 data: $("#contractForm").serialize() ,
                 success: function(data){
@@ -72,6 +72,7 @@ $this->registerJs(
 <?= $contractForm->field($contractModel, 'client_id')->hiddenInput()->label(false); ?>
 
 <?= $contractForm->field($contractModel, 'summary_cash')->textInput() ?>
+<?= $contractForm->field($contractModel, 'id')->hiddenInput()->label(false); ?>
 
 
 <div class="form-group">
