@@ -185,6 +185,35 @@ class ClientController extends Controller
             'paymentModel' => $paymentModel,
         ]);
     }
+    public function actionEditContract($id = null, $client_id = null)
+    {
+        if ($this->request->post()) {
+            $postData = $this->request->post('Contract');
+
+            if (($contract = Contract::findOne($postData['id'])) && $contract->load($this->request->post()) && $contract->save()) {
+                return true;
+            } else {
+                $contract = new Contract();
+
+                if ($contract->load($this->request->post()) && $contract->save()) {
+                    return true;
+                }
+            }
+        }
+
+        if (($contractModel = Contract::findOne($id)) === null && $client_id !== null) {
+            $contractModel = new Contract();
+            $contractModel->client_id = $client_id;
+
+            return $this->renderAjax('partials-client\_form-add-contract.php', [
+                'contractModel' => $contractModel,
+            ]);
+        }
+
+        return $this->renderAjax('partials-client\_form-add-contract.php', [
+            'contractModel' => $contractModel,
+        ]);
+    }
 
     /**
      * Finds the Client model based on its primary key value.

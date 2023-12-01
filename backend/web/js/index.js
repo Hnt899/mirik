@@ -20,6 +20,18 @@ $(document).ready(function () {
             }
         })
     });
+    $(document).on("click", ".update-contract", function (e) {
+        let contract_id = $(this).data('attr-contract_id');
+
+        $.ajax({
+            url: 'edit-contract?id=' + contract_id,
+            success: function (response) {
+                $("#contractFormModal").modal("show")
+                    .find(".modal-contain-contract")
+                    .html(response);
+            }
+        })
+    });
 
     $(document).on("click", ".update-product", function (e) {
         let payment_id = $(this).data('attr-product_id');
