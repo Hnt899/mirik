@@ -3,9 +3,13 @@
 namespace common\models;
 
 use Yii;
+use yii\helpers\FileHelper;
 use yii\helpers\ArrayHelper;
 use yii\behaviors\AttributeBehavior;
 use yii\behaviors\TimestampBehavior;
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\TemplateProcessor;
 use yii\db\ActiveRecord as ActiveRecord;
 
 /**
@@ -52,9 +56,15 @@ use yii\db\ActiveRecord as ActiveRecord;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property string|null $deleted_at
+ * @property int $client_type
+ * 
  */
 class Client extends ActiveRecord
 {
+
+    const TYPE_IP = 0;
+    const TYPE_LLC = 1;
+    const TYPE_physical = 2;
     /**
      * {@inheritdoc}
      */
@@ -90,6 +100,15 @@ class Client extends ActiveRecord
         return ArrayHelper::map(self::find()->all(), 'id', 'client');
     }
 
+    public static function getTypeList()
+    {
+        return [
+            self::TYPE_IP => 'ИП',
+            self::TYPE_LLC => 'ООО',
+            self::TYPE_physical => 'Физическое лицо',
+        ];
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -99,6 +118,7 @@ class Client extends ActiveRecord
             [['client', 'birthday'], 'required'],
             [['birthday', 'date_attorney', 'contract_date', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['client', 'email', 'phonenumber'], 'string', 'max' => 50],
+            [['client_type'], 'integer', 'max' => 11],
             [['credit', 'coefficient'], 'number'],
             [
                 [
@@ -200,6 +220,7 @@ class Client extends ActiveRecord
             'updated_at' => 'Updated At',
             'deleted_at' => 'Deleted At',
             'coefficient' => 'Коэффициент',
+            'client_type' => 'Тип клиента',
         ];
     }
 }

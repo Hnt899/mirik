@@ -13,6 +13,8 @@ use common\models\ContractToClient;
 use common\models\search\ClientSearch;
 use common\models\search\PaymentSearch;
 use common\models\search\ContractSearch;
+use yii\web\Response;
+
 
 /**
  * ClientController implements the CRUD actions for Client model.
@@ -213,6 +215,17 @@ class ClientController extends Controller
         return $this->renderAjax('partials-client\_form-add-contract.php', [
             'contractModel' => $contractModel,
         ]);
+    }
+
+    public function actionExportContract($contract_id = null)
+    {
+        $data = Contract::exportContract($contract_id);
+        
+        return $this->response
+            ->sendFile($data['filePath'])
+            ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                unlink($event->data);
+            }, $data['filePath']);
     }
 
     /**

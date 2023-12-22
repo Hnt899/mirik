@@ -8,7 +8,7 @@ $(document).ready(function () {
             if (editButton.href != '#') {
                 window.location.href = editButton[0].href;
             }
-            
+
             editButton.click();
         }
     });

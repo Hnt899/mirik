@@ -4,7 +4,9 @@ namespace common\models;
 
 use Yii;
 use Carbon\Carbon;
+use yii\helpers\FileHelper;
 use yii\helpers\ArrayHelper;
+use PhpOffice\PhpWord\TemplateProcessor;
 
 /**
  * This is the model class for table "contracts".
@@ -92,6 +94,33 @@ class Contract extends \yii\db\ActiveRecord
 
         return parent::beforeSave($insert);
     }
+    public static function exportContract($contract_id)
+    {
+        $contract = self::find()->where(['id' => $contract_id])->one();
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/contract_client.docx'));
+        $fileName = 'Export-contract-client' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $templateProcessor->setValue('date', $contract->date_start);
+        $templateProcessor->setValue('num', $contract->id);
+        $templateProcessor->setValue('client', $contract->client->client);
+        $templateProcessor->setValue('client_rp', $contract->client->manager_fio_im);
+        $templateProcessor->setValue('osnov', $contract->client->manager_document);
+        $templateProcessor->setValue('adress', $contract->client->address);
+        $templateProcessor->setValue('inn', $contract->client->inn);
+        $templateProcessor->setValue('kpp', $contract->client->kpp);
+        $templateProcessor->setValue('rs', $contract->client->payment_account);
+        $templateProcessor->setValue('bank', $contract->client->name_bank);
+        $templateProcessor->setValue('bik', $contract->client->bic);
+        $templateProcessor->setValue('ks', $contract->client->сorrespondent_account);
+        $templateProcessor->setValue('phone', $contract->client->phonenumber);
+        $templateProcessor->saveAs($filePath);
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+
+        return $file;
+    }
+    
     public static function getContractsList()
     {
         return ArrayHelper::map(self::find()->all(), 'id', 'id');

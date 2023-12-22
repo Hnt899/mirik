@@ -38,7 +38,7 @@ use yii\bootstrap4\Html;
                 ],
                 [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '{update} {delete}',
+                    'template' => '{update} {export} {delete} ',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a(
@@ -66,6 +66,17 @@ use yii\bootstrap4\Html;
                                 [
                                     'class' => 'btn btn-outline-primary update-contract',
                                     'data-attr-contract_id' => $model->id
+                                ]
+                            );
+                        },
+                        'export' => function ($url, $model, $key) {
+                            return Html::a(
+                                'W',
+                                'export-contract?contract_id=' . $model->id,
+                                [
+                                    'class' => 'btn btn-outline-primary export-contract',
+                                    'data-attr-contract_id' => $model->id,
+                                    'data-pjax' => '0'
                                 ]
                             );
                         },
