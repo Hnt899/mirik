@@ -19,7 +19,7 @@ use yii\bootstrap4\Html;
         ?>
     </div>
     <div class="card-body pt-0">
-
+<pre>
         <?php Pjax::begin(['id' => 'products-grid']) ?>
         <?= GridView::widget([
             'dataProvider' => $productsDataProvider,
@@ -32,6 +32,7 @@ use yii\bootstrap4\Html;
                 [
                     'attribute' => 'product_id',
                     'content' => function ($model) {
+                        var_dump($model->allocations);die;
                         return $model->product->title;
                     }
                 ],
@@ -55,8 +56,20 @@ use yii\bootstrap4\Html;
                     'attribute' => 'comment',
                 ],
                 [
+                    'attribute' => 'item',
+                ],
+                [
+                    'attribute' => 'allocation',
+                    'content' => function ($model) {
+                        return $model->product->title;
+                    }
+                ],
+                [
+                    'attribute' => 'total',
+                ],
+                [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '{update} {delete}',
+                    'template' => '{update} {delete} {allocation}',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a(
@@ -83,6 +96,16 @@ use yii\bootstrap4\Html;
                                 '#',
                                 [
                                     'class' => 'btn btn-outline-primary update-product',
+                                    'data-attr-product_id' => $model->id
+                                ]
+                            );
+                        },
+                        'allocation' => function ($url, $model, $key) {
+                            return Html::a(
+                                'Расклад',
+                                '#',
+                                [
+                                    'class' => 'btn btn-outline-primary',
                                     'data-attr-product_id' => $model->id
                                 ]
                             );

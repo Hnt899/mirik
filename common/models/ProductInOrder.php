@@ -60,6 +60,9 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'heigth' => 'Высота, ММ',
             'square' => 'Площадь, м²',
             'comment' => 'Комментарий',
+            'item' => 'Изделие',
+            'allocation' => 'Расклад',
+            'total' => 'Итого',
         ];
     }
 
@@ -89,7 +92,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
         return $models;
     }
 
-    public function getConsumables() {
+    public function getConsumables()
+    {
         return true;
     }
 
@@ -116,5 +120,18 @@ class ProductInOrder extends \yii\db\ActiveRecord
     public function getProduct()
     {
         return $this->hasOne(PriceList::class, ['id' => 'product_id']);
+    }
+    /**
+     * Gets query for [[allocations_in_product]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAllocations()
+    {
+        return $this->hasMany(AllocationInProduct::class, ['product_id' => 'id']);
+    }
+
+    public function getApportionSummary()
+    {
     }
 }
