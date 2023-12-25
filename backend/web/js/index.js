@@ -88,7 +88,7 @@ $(document).ready(function () {
     let square = null;
 
     $(document).on("change", '#price-list-id', function (e) {
-        let id = $("#price-list-id").select2("data")[0].id;
+        let id = $(this).select2("data")[0].id;
 
         $.ajax({
             url: 'price-list-price',
@@ -129,6 +129,7 @@ $(document).ready(function () {
         }
 
     });
+    
     $(document).on('click', '.reset', function (event) {
         let modal = $(this).closest('.modal');
         modal.modal('toggle');

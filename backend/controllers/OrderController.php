@@ -114,6 +114,8 @@ class OrderController extends Controller
         $productsSearchModel = new ProductInOrderSearch();
         $productsDataProvider = $productsSearchModel->search($this->request->queryParams);
 
+        $allocations = [];
+
         return $this->render('update', [
             'model' => $model,
             'modelProductInOrder' => $modelProductInOrder,
@@ -175,7 +177,7 @@ class OrderController extends Controller
     {
         if ($this->request->post()) {
             $postData = $this->request->post('ProductInOrder');
-            
+
             if (($productInOrder = ProductInOrder::findOne($postData['id'])) && $productInOrder->load($this->request->post()) && $productInOrder->save()) {
                 return true;
             } else {
@@ -185,7 +187,6 @@ class OrderController extends Controller
                     return true;
                 }
             }
-
         }
 
         if (($productInOrderModel = ProductInOrder::findOne($id)) === null && $order_id !== null) {
@@ -200,6 +201,23 @@ class OrderController extends Controller
         return $this->renderAjax('partial-product\_add-product-modal.php', [
             'model' => $productInOrderModel,
         ]);
+    }
+    public function actionAddAllocation()
+    {
+        $product_id = Yii::$app->request->post('product_id');
+
+        return $this->renderAjax('partial-product\_add-allocation-modal.php', [
+            'product_id' => $product_id
+        ]);
+    }
+
+    public function actionCreateUpdateAllocation()
+    {
+        $productData = Yii::$app->request->post();
+
+        if () {
+            
+        }
     }
 
     public function actionDeleteProduct($id)

@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use yii\helpers\ArrayHelper;
 
 /**
  * This is the model class for table "apportion".
@@ -37,6 +38,11 @@ class Apportion extends \yii\db\ActiveRecord
         ];
     }
 
+    public static function getApportionsList()
+    {
+        return self::find()->all();
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -48,6 +54,12 @@ class Apportion extends \yii\db\ActiveRecord
             'unit' => 'Ед. изм. ',
             'cost' => 'Цена',
         ];
+    }
+    
+    public function getUnitName()
+    {
+        $unitList = $this->getUnitList();
+        return $unitList[$this->unit];
     }
 
     public static function getUnitList()

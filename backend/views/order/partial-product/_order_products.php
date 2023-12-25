@@ -19,7 +19,6 @@ use yii\bootstrap4\Html;
         ?>
     </div>
     <div class="card-body pt-0">
-<pre>
         <?php Pjax::begin(['id' => 'products-grid']) ?>
         <?= GridView::widget([
             'dataProvider' => $productsDataProvider,
@@ -32,7 +31,6 @@ use yii\bootstrap4\Html;
                 [
                     'attribute' => 'product_id',
                     'content' => function ($model) {
-                        var_dump($model->allocations);die;
                         return $model->product->title;
                     }
                 ],
@@ -105,7 +103,7 @@ use yii\bootstrap4\Html;
                                 'Расклад',
                                 '#',
                                 [
-                                    'class' => 'btn btn-outline-primary',
+                                    'class' => 'btn btn-outline-primary allocation-btn',
                                     'data-attr-product_id' => $model->id
                                 ]
                             );

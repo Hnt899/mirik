@@ -12,7 +12,7 @@ $this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'i
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="order-update">
-    
+
     <?= $this->render('_form', [
         'model' => $model,
         'modelProductInOrder' => $modelProductInOrder,
@@ -30,7 +30,21 @@ Modal::begin([
 <div class="col-12 modal-contain-product">
 
 </div>
+<?php
+Modal::end();
+
+Modal::begin([
+    'title' => '<h4>Добавить раскладку в заказ</h4>',
+    'toggleButton' => ['label' => 'click me'],
+    'options' => [
+        'id' => 'allocationFormModal'
+    ],
+]); ?>
+<div class="col-12 modal-contain-allocations">
+
+</div>
 <?php Modal::end(); ?>
+
 
 <!-- подключение скриптов от Yii -->
 <?php $this->registerJs(
@@ -44,7 +58,21 @@ Modal::begin([
                     .find(".modal-contain-product")
                     .html(response);
             }
-        })
-
-}) });'
+        });
+        
+});
+$(".allocation-btn").click(function(){
+    let product_id = $(this).data("attr-product_id");
+        $.ajax({
+            url: "' . \Yii::$app->urlManager->createUrl(['order/add-allocation']).'" ,
+            method: "post" ,
+            data: {product_id: product_id},
+            success: function(response){
+                $("#allocationFormModal").modal("show")
+                .find(".modal-contain-allocations")
+                .html(response);
+            }
+        });
+    })
+});'
 ) ?>
