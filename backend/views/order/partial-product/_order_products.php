@@ -59,7 +59,7 @@ use yii\bootstrap4\Html;
                 [
                     'attribute' => 'allocation',
                     'content' => function ($model) {
-                        return $model->product->title;
+                        return $model->allocationSummary;
                     }
                 ],
                 [

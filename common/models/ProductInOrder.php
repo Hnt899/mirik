@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use yii\helpers\ArrayHelper;
 
 /**
  * This is the model class for table "products_in_order".
@@ -131,7 +132,11 @@ class ProductInOrder extends \yii\db\ActiveRecord
         return $this->hasMany(AllocationInProduct::class, ['product_id' => 'id']);
     }
 
-    public function getApportionSummary()
+    public function getAllocationSummary()
     {
+        $allocations = $this->allocations;
+        $countAllocations = ArrayHelper::getColumn($allocations, 'count');
+
+        return array_sum($countAllocations);
     }
 }

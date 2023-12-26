@@ -1,7 +1,7 @@
 $(document).ready(function () {
 
     $('table').on('dblclick', 'tr', function () {
-        var editButton = $(this).find('a.btn.btn-outline-primary');
+        var editButton = $(this).find('a.btn.btn-outline-primary').not(".allocation-btn");
 
         if (editButton.length > 0) {
 
@@ -129,7 +129,7 @@ $(document).ready(function () {
         }
 
     });
-    
+
     $(document).on('click', '.reset', function (event) {
         let modal = $(this).closest('.modal');
         modal.modal('toggle');

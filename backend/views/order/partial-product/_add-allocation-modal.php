@@ -22,7 +22,8 @@ $this->registerJs(
                 method: "post",
                 data: $("#add-allocation-form").serialize() ,
                 success: function(data){
-                    console.log("asdas");
+                    $.pjax.reload({container:"#products-grid"});  //Reload GridView
+                    $("#allocationFormModal").modal("hide");
                 }
             });
 

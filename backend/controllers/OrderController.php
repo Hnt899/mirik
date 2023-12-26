@@ -13,6 +13,7 @@ use common\models\PriceList;
 use common\models\ProductInOrder;
 use yii\web\NotFoundHttpException;
 use common\models\search\OrderSearch;
+use common\models\AllocationInProduct;
 use common\models\search\ProductInOrderSearch;
 
 /**
@@ -215,7 +216,19 @@ class OrderController extends Controller
     {
         $productData = Yii::$app->request->post();
 
-        if () {
+        foreach ($productData['allocationid'] as $key => $allocation) {
+
+            if ($allocationInProduct = AllocationInProduct::find()->where(['allocation_id' => $key])->andWhere(['product_id' => $productData['product_id']])->one()) {
+                $allocationInProduct->count = (int) $allocation;
+                $allocationInProduct->save();
+                
+            } else {
+                $allocationInProduct = new AllocationInProduct();
+                $allocationInProduct->allocation_id = $key;
+                $allocationInProduct->product_id = $productData['product_id'];
+                $allocationInProduct->count = $allocation;
+                $allocationInProduct->save();
+            }
             
         }
     }
