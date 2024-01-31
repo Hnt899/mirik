@@ -11,13 +11,12 @@ $this->title = 'Редактировать карточку клиента: ' . 
 $this->params['breadcrumbs'][] = ['label' => 'Клиенты', 'url' => ['index']];
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
-<div class="client-update">
-    <div class="form-group float-right ">
+<div class="client-update d-flex flex-column">
+    <div class="form-group float-right">
         <?= Html::submitButton('Сохранить карточку', ['class' => 'btn btn-success', 'id' => 'formSubmit']) ?>
         <?= Html::a('Закрыть карточку', ['/client/index'], ['class' => 'btn btn-danger']) ?>
 
     </div>
-    <h1><?= Html::encode($this->title) ?></h1>
 
     <div class="card pt-3">
 

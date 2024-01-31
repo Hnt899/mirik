@@ -91,7 +91,6 @@ use kartik\date\DatePicker;
                 ],
             ],
         ]); ?>
-
         <?php Pjax::end() ?>
     </div>
 

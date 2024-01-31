@@ -127,16 +127,32 @@ class ProductInOrder extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getAllocations()
+    public function getAllocationsInProduct()
     {
         return $this->hasMany(AllocationInProduct::class, ['product_id' => 'id']);
+    }
+    /**
+     * Gets query for [[allocations_in_product]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAllocationsViaApprotion()
+    {
+        return $this->hasMany(AllocationInProduct::class, ['product_id' => 'id'])->joinWith('allocation');
     }
 
     public function getAllocationSummary()
     {
-        $allocations = $this->allocations;
-        $countAllocations = ArrayHelper::getColumn($allocations, 'count');
+        $allocations = $this->allocationsViaApprotion;
+        $counts = ArrayHelper::getColumn($allocations, 'count');
+        $costs = ArrayHelper::getColumn($allocations, function ($element) {
+            return $element->allocation->cost;
+        });
 
-        return array_sum($countAllocations);
+        $result = array_map(function ($count, $cost) {
+            return $count * $cost;
+        }, $counts, $costs);
+
+        return array_sum($result);
     }
 }
