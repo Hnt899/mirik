@@ -33,7 +33,7 @@ use kartik\date\DatePicker;
                         'attribute' => 'date',
                         'pluginOptions' => [
                             'autoclose' => true,
-                            'format' => 'd.m.yyyy'
+                            'format' => "yyyy-mm-dd"
                         ]
                     ]),
                 ],
