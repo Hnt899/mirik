@@ -35,7 +35,6 @@ Modal::end();
 
 Modal::begin([
     'title' => '<h4>Добавить раскладку в заказ</h4>',
-    'toggleButton' => ['label' => 'click me'],
     'options' => [
         'id' => 'allocationFormModal'
     ],
@@ -44,7 +43,6 @@ Modal::begin([
 
 </div>
 <?php Modal::end(); ?>
-
 
 <!-- подключение скриптов от Yii -->
 <?php $this->registerJs(

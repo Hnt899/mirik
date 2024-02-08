@@ -761,7 +761,6 @@ class Order extends \yii\db\ActiveRecord
     {
         return ArrayHelper::map(Client::find()->all(), 'id', 'client');
     }
-
     public function getSummary()
     {
         return $summary = array_sum(ArrayHelper::getColumn($this->productInOrder, function ($element) {

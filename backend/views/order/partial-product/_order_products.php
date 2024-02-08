@@ -51,9 +51,6 @@ use yii\bootstrap4\Html;
                 ],
 
                 [
-                    'attribute' => 'comment',
-                ],
-                [
                     'attribute' => 'item',
                 ],
                 [
@@ -64,6 +61,10 @@ use yii\bootstrap4\Html;
                 ],
                 [
                     'attribute' => 'total',
+                ],
+
+                [
+                    'attribute' => 'comment',
                 ],
                 [
                     'class' => 'yii\grid\ActionColumn',
