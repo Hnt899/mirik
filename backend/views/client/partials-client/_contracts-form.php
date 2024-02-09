@@ -1,5 +1,8 @@
 <?php
 
+use common\models\Contract;
+use yii\data\ActiveDataProvider;
+use yii\debug\models\timeline\DataProvider;
 use yii\widgets\Pjax;
 use yii\grid\GridView;
 use yii\bootstrap4\Html;
@@ -35,6 +38,13 @@ use yii\bootstrap4\Html;
 
                 [
                     'attribute' => 'summary_cash',
+                ],
+                [
+                    'attribute' => 'debt', 'value' => function ($model) {
+
+
+                        return $model->id;},
+                    'label' => 'Долг'
                 ],
                 [
                     'class' => 'yii\grid\ActionColumn',
@@ -84,8 +94,13 @@ use yii\bootstrap4\Html;
                     'buttonOptions' => ['class' => 'btn btn-outline-primary']
                 ],
             ],
-        ]); ?>
+        ]);
+
+        ?>
         <?php Pjax::end() ?>
     </div>
-
+    <?php
+    $contract = new Contract();
+    $sum = Contract::getContractsSum($model->id);
+    echo "<div class='card-body p-0' style='margin-left: 52.5%; font-size: 22px ' >Итого: $sum->summary_cash </div>"?>
 </div>

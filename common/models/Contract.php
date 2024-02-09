@@ -71,8 +71,13 @@ class Contract extends \yii\db\ActiveRecord
 
     public function afterFind()
     {
-        $this->date_start = date('d.m.Y', strtotime($this->date_start));
-        $this->date_end = date('d.m.Y', strtotime($this->date_end));
+        //$this->date_start = date('d.m.Y', strtotime($this->date_start));
+        //$this->date_end = date('d.m.Y', strtotime($this->date_end));
+    }
+
+    public static function getContractsSum($id)
+    {
+        return self::find()->select('SUM(summary_cash) as summary_cash')->where(['client_id' => $id])->one();
     }
 
     public function beforeSave($insert)

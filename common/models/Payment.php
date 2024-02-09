@@ -83,6 +83,12 @@ class Payment extends \yii\db\ActiveRecord
 
         return parent::beforeSave($insert);
     }
+
+    public static function getContractsSum($id)
+    {
+        return self::find()->select('SUM(summary_cash) as summary_cash')->where(['client_id' => $id])->one();
+    }
+
     public static function getTypeList()
     {
         return [
