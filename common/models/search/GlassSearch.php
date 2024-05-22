@@ -73,7 +73,7 @@ class GlassSearch extends Glass
         ]);
 
         $query->andFilterWhere(['like', 'name', $this->name])
-            ->andFilterWhere(['like', 'li_opt_name', $this->li_opt_name]);
+            ->andFilterWhere(['like', 'li_opt_name', $this->li_opt_name])->orderBy(['thickness' => 'ASC']);
 
         return $dataProvider;
     }
