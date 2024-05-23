@@ -108,6 +108,13 @@ $this->params['breadcrumbs'][] = $this->title;
                 //'filterInputOptions' => ['prompt' => 'All educations', 'class' => 'form-control', 'id' => null]
             ],
 
+            [
+                'label' => 'БУТИЛ (кг на 1 п.м)',
+                'attribute' => 'butyl',
+                //'filter' => ['0' => 'Elementary', '1' => 'Secondary', '2' => 'Higher'],
+                //'filterInputOptions' => ['prompt' => 'All educations', 'class' => 'form-control', 'id' => null]
+            ],
+
             //'theokol',
             [
                 'class' => 'yii\grid\ActionColumn',
