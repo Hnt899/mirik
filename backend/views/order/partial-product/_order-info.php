@@ -12,11 +12,22 @@ use kartik\select2\Select2;
         <?= $form->field($model, 'account')->textInput(['maxlength' => true, 'disabled' => true]) ?>
         <?= $form->field($model, 'client_id')->widget(Select2::class, [
             'data' => $model->getClientsList(),
-            'options' => ['placeholder' => 'Клиент', 'required' => true],
+            'options' => ['placeholder' => 'Клиент', 'required' => true, 'onchange' => '
+                $.get(
+                                                                 "'.'/admin/contract/client-contracts' . '",
+                                                                 {client_id : $(this).val()},
+                                                                 function(data){
+                                                                     $(".contract-id-class").html(data);
+                                                                     $(".contract-id-class select").css("width", "100%").css("height", 50).css("visibility", "visible");
+                                                                     $(".loading-contract-client_id").remove();
+                                                                 }
+                                                                )
+            '],
             'pluginOptions' => [
                 'allowClear' => false
             ],
         ]); ?>
+        <!--
         <?= $form->field($model, 'contract_id')->widget(Select2::class, [
             'data' => Contract::getContractsList(),
             'options' => ['placeholder' => 'Договор'],
@@ -24,6 +35,12 @@ use kartik\select2\Select2;
                 'allowClear' => false
             ],
         ]); ?>
+        -->
+
+        <div class="contract-id-class">
+
+        </div>
+
         <?= $form->field($model, 'delivery')->textInput(['maxlength' => true]) ?>
 
         <?= $form->field($model, 'comment')->textarea(['maxlength' => true, 'rows' => '5']) ?>

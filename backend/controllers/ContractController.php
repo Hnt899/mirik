@@ -116,6 +116,18 @@ class ContractController extends Controller
         return $this->redirect(['index']);
     }
 
+    public function actionClientContracts($client_id){
+        $model = new Contract();
+
+
+
+
+        return $this->renderPartial('_contracts', [
+            'model' => $model,
+            'client_id' => $client_id
+        ]);
+    }
+
     /**
      * Finds the Contract model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.

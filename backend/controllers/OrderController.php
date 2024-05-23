@@ -303,4 +303,16 @@ class OrderController extends Controller
 
         return $model;
     }
+
+    public function actionClientContracts($client_id){
+        $model = new Contract();
+
+
+
+
+        return $this->render('_contracts', [
+            'model' => $model,
+            'client_id' => $client_id
+        ]);
+    }
 }
