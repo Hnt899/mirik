@@ -209,6 +209,13 @@ $this->title = 'Стекла';
         });
 
 
+    $(document).on('keyup', 'body', function(event){
+        if( event.code === 'Enter' ) {
+            $('.glass-index a.btn-success').eq(0).get(0).click();
+        }
+    });
+
+
 
     //});
 </script>
