@@ -19,7 +19,7 @@ class FrameSearch extends Frame
         return [
             [['id'], 'integer'],
             [['name'], 'safe'],
-            [['thickness', 'weight', 'sieve', 'theokol'], 'number'],
+            [['thickness', 'weight', 'sieve', 'theokol', 'butyl'], 'number'],
         ];
     }
 
@@ -69,6 +69,7 @@ class FrameSearch extends Frame
             'weight' => $this->weight,
             'sieve' => $this->sieve,
             'theokol' => $this->theokol,
+            'butyl' => $this->butyl
         ]);
 
         $query->andFilterWhere(['like', 'name', $this->name]);

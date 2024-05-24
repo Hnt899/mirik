@@ -12,7 +12,7 @@ class m240523_055234_add_position_column_to_frames_table extends Migration
      */
     public function safeUp()
     {
-        $this->addColumn('{{%frames}}', 'butyl', $this->integer());
+        $this->addColumn('{{%frames}}', 'butyl', $this->float()->defaultValue(0));
     }
 
     /**

@@ -45,6 +45,13 @@ use yii\widgets\ActiveForm;
                                 ]) ?>
                             </div>
 
+                            <div class="col-md-6">
+                                <?= $form->field($model, 'butyl')->textInput([
+                                    'type' => 'number',
+                                    'step' => "any"
+                                ]) ?>
+                            </div>
+
                         </div>
                         <div class="form-group">
                             <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>

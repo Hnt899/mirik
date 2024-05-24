@@ -32,7 +32,7 @@ class Frame extends \yii\db\ActiveRecord
     {
         return [
             [['name'], 'required'],
-            [['thickness', 'weight', 'sieve', 'theokol'/*, 'butyl'*/], 'number'],
+            [['thickness', 'weight', 'sieve', 'theokol', 'butyl'], 'number'],
             [['name'], 'string', 'max' => 255],
         ];
     }
@@ -54,7 +54,7 @@ class Frame extends \yii\db\ActiveRecord
             'weight' => 'Вес',
             'sieve' => 'Сито',
             'theokol' => 'Теокол',
-            //'butyl' => 'Бутил'
+            'butyl' => 'Бутил'
         ];
     }
 }
