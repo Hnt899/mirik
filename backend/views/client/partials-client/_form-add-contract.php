@@ -37,6 +37,9 @@ $this->registerJs(
 
 ]); ?>
 
+
+<?= $contractForm->field($contractModel, 'name')->textInput() ?>
+
 <?= $contractForm->field($contractModel, 'date_start')->widget(DatePicker::class, [
     'options' => [
         'placeholder' => 'Выберите дату',

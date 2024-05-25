@@ -42,6 +42,7 @@ class Contract extends \yii\db\ActiveRecord
         return [
             [['date_start', 'date_end'], 'safe'],
             [['cash', 'summary_cash', 'client_id'], 'integer'],
+            [['name'], 'string'],
             [['client_id'], 'exist', 'skipOnError' => true, 'targetClass' => Client::class, 'targetAttribute' => ['client_id' => 'id']],
         ];
     }
@@ -58,6 +59,7 @@ class Contract extends \yii\db\ActiveRecord
             'cash' => 'Нал/безнал',
             'summary_cash' => 'Сумма',
             'client_id' => 'Договор',
+            'name' => 'Название договора'
 
         ];
     }
@@ -128,12 +130,12 @@ class Contract extends \yii\db\ActiveRecord
     
     public static function getContractsList()
     {
-        return ArrayHelper::map(self::find()->all(), 'id', 'id');
+        return ArrayHelper::map(self::find()->all(), 'id', 'name');
     }
 
     public static function getContractsListByClientId($client_id)
     {
-        return ArrayHelper::map(self::find()->where(['client_id' => $client_id])->all(), 'id', 'id');
+        return ArrayHelper::map(self::find()->where(['client_id' => $client_id])->all(), 'id', 'name');
     }
 
     /**

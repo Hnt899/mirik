@@ -18,6 +18,7 @@ class ContractSearch extends Contract
     {
         return [
             [['id', 'cash', 'summary_cash', 'client_id'], 'integer'],
+            [['name'], 'string'],
             [['date_start', 'date_end'], 'safe'],
         ];
     }
@@ -75,6 +76,7 @@ class ContractSearch extends Contract
             'cash' => $this->cash,
             'summary_cash' => $this->summary_cash,
             'client_id' => $this->client_id,
+            'name' => $this->name,
         ]);
 
         return $dataProvider;

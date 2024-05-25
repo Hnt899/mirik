@@ -21,6 +21,8 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'date_end') ?>
 
+    <?= $form->field($model, 'name') ?>
+
     <?= $form->field($model, 'cash') ?>
 
     <?= $form->field($model, 'summary_cash') ?>

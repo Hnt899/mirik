@@ -32,6 +32,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'id',
             'date_start',
             'date_end',
+            'name',
             'cash',
             'summary_cash',
             //'client_id',

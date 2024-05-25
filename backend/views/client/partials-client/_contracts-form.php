@@ -35,6 +35,9 @@ use yii\bootstrap4\Html;
                     'format' =>  ['date', 'dd.MM.YYYY'],
                 ],
 
+                [
+                    'attribute' => 'name',
+                ],
 
                 [
                     'attribute' => 'summary_cash',
