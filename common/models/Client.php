@@ -118,6 +118,7 @@ class Client extends ActiveRecord
             [['client', 'birthday'], 'required'],
             [['birthday', 'date_attorney', 'contract_date', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['client', 'email', 'phonenumber'], 'string', 'max' => 50],
+            [['phones'], 'string', 'max' => 10000],
             [['client_type'], 'integer', 'max' => 11],
             [['credit', 'coefficient'], 'number'],
             [

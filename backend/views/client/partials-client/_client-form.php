@@ -30,7 +30,48 @@ use yii\widgets\MaskedInput;
         <div class="group-field col-md-6">
             <?= $form->field($model, 'kpp')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'inn')->textInput(['maxlength' => true]) ?>
-            <?= $form->field($model, 'phonenumber')->widget(MaskedInput::class, [
+
+            <div class="update-client-phones">
+                <!--form-control placeholder-style-->
+                <label class="control-label">Телефоны</label>
+                <?
+                    $phoneListJson = $model->phones;
+                    if(!empty($phoneListJson)):
+                ?>
+                    <?
+                        $phoneList = json_decode($phoneListJson, true);
+                        foreach($phoneList as $phoneItem):
+                        ?>
+
+                            <div class="phone-item" style="margin-top:14px;">
+                                <input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер" value="<?=$phoneItem['phone'];?>"/>
+                                <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера" value="<?=$phoneItem['description'];?>"/>
+                                <button type="button" class="delete-phone-item">Удалить номер</button>
+                            </div>
+
+                        <?endforeach;?>
+                <?
+                    endif;
+                ?>
+                <!--
+                <div class="phone-item" style="margin-top:14px;">
+                    <input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер"/>
+                    <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/>
+                </div>
+                <div class="phone-item" style="margin-top:14px;">
+                    <input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер"/>
+                    <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/>
+                </div>
+                -->
+                <button type="button" class="btn btn-success add-phone" style="margin-top: 14px;">Добавить ещё телефоны</button>
+
+                <?= $form->field($model, 'phones')->textInput(['type' => 'hidden', 'maxlength' => 10000])->label('');?>
+
+            </div>
+
+
+            <!--
+            <?/*= $form->field($model, 'phonenumber')->widget(MaskedInput::class, [
                 'mask' => '+7 (999) 999-99-99',
                 'options' => [
                     'class' => 'form-control placeholder-style',
@@ -41,7 +82,8 @@ use yii\widgets\MaskedInput;
                     'greedy' => false,
                     'clearIncomplete' => true
                 ]
-            ]) ?>
+            ]) */?>
+            -->
         </div>
     </div>
 
@@ -64,3 +106,45 @@ use yii\widgets\MaskedInput;
     </div>
 
 </div>
+
+<script>
+    $(document).on('click', '.update-client-phones button.add-phone', function(){
+        var str = '<div class="phone-item" style="margin-top:14px;"><input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер"/> <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/> </div>';
+        $(str).insertBefore($(this));
+    });
+
+    function setPhonesJson(){
+        var result = {};
+        var index = 0;
+        $('.update-client-phones .phone-item').each(function(){
+            var phone = $(this).find('input.curr-phonenumber').val();
+            phone = phone.trim();
+
+            var description = $(this).find('input.curr-phone-description').val();
+            description = description.trim();
+
+            if(phone && phone != ''){
+                result[index] = {phone: phone, description: description};
+                index++;
+            }
+        });
+
+        result = JSON.stringify(result);
+
+        $('#client-phones').val(result);
+    }
+
+    $(document).ready(function(){
+        setPhonesJson();
+    });
+
+    $(document).on('change', '.update-client-phones .phone-item input', function(){
+       setPhonesJson();
+    });
+
+    $(document).on('click', '.update-client-phones .delete-phone-item', function(){
+        $(this).parents('.phone-item').remove();
+        setPhonesJson();
+    });
+
+</script>

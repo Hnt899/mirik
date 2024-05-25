@@ -31,7 +31,8 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'client',
-            'phonenumber',
+            //'phonenumber',
+            'phones',
             'address',
             'remains_type_one',
             'remains_type_two',
