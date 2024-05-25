@@ -135,7 +135,15 @@ class Contract extends \yii\db\ActiveRecord
 
     public static function getContractsListByClientId($client_id)
     {
-        return ArrayHelper::map(self::find()->where(['client_id' => $client_id])->all(), 'id', 'name');
+        $result = ArrayHelper::map(self::find()->where(['client_id' => $client_id])->all(), 'id', 'name');
+
+        $end_result = [];
+
+        foreach($result as $key => $value){
+            $end_result[$key] = "(#$key) $value";
+        }
+
+        return $end_result;
     }
 
     /**
