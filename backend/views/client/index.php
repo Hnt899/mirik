@@ -32,7 +32,26 @@ $this->params['breadcrumbs'][] = $this->title;
 
             'client',
             //'phonenumber',
-            'phones',
+            //'phones',
+            [
+                'attribute' => 'phones',
+                'format' => 'html',
+                'value' => function($data) {
+                    $phoneListJson = $data->phones;
+                    if(!empty($phoneListJson)){
+                        $phoneList = json_decode($phoneListJson, true);
+                        $str = '';
+                        foreach($phoneList as $phoneItem){
+                            $str .= '<div style="margin-top: 14px;">' . $phoneItem['phone'] . '</div>' . '<div>' . $phoneItem['description'] . '</div>';
+                        }
+
+                        return $str;
+                    } else {
+                        return '';
+                    }
+                    return '<img src="/uploads/'.$data->imageFile.'" width="200" alt="" />';
+                }
+            ],
             'address',
             'remains_type_one',
             'remains_type_two',
