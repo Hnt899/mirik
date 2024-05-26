@@ -14,12 +14,12 @@ use kartik\select2\Select2;
             'data' => $model->getClientsList(),
             'options' => ['placeholder' => 'Клиент', 'required' => true, 'onchange' => '
                 $.get(
-                                                                 "'.'/admin/contract/client-contracts' . '",
+                                                                 "'.'/admin/order/client-contracts' . '",
                                                                  {client_id : $(this).val()},
                                                                  function(data){
                                                                      $(".contract-id-class").html(data);
                                                                      $(".contract-id-class select").css("width", "100%").css("height", 50).css("visibility", "visible");
-                                                                     $(".loading-contract-client_id").remove();
+                                                                     $(".loading-order-contract_id").remove();
                                                                  }
                                                                 )
             '],
@@ -38,7 +38,20 @@ use kartik\select2\Select2;
         -->
 
         <div class="contract-id-class">
+            <?
+                $contract_id = $model->contract_id;
+                if(!empty($contract_id)):
+                ?>
 
+                    <?= $form->field($model, 'contract_id')->widget(Select2::class, [
+                    'data' => Contract::getContractsListByClientId($model->client_id),
+                    'options' => ['placeholder' => 'Договор'],
+                    'pluginOptions' => [
+                        'allowClear' => false
+                    ],
+                ]); ?>
+
+            <?endif;?>
         </div>
 
         <?= $form->field($model, 'delivery')->textInput(['maxlength' => true]) ?>

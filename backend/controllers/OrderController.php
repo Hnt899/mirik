@@ -305,12 +305,10 @@ class OrderController extends Controller
     }
 
     public function actionClientContracts($client_id){
-        $model = new Contract();
 
-
-
-
-        return $this->render('_contracts', [
+        $model = new Order;
+            
+        return $this->renderPartial('_contracts', [
             'model' => $model,
             'client_id' => $client_id
         ]);

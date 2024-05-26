@@ -3,6 +3,7 @@
 namespace backend\controllers;
 
 use common\models\Contract;
+use common\models\Order;
 use common\models\search\ContractSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -117,7 +118,7 @@ class ContractController extends Controller
     }
 
     public function actionClientContracts($client_id){
-        $model = new Contract();
+        $model = new Order();
 
 
 
