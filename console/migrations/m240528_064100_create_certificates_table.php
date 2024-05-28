@@ -12,6 +12,7 @@ class m240528_064100_create_certificates_table extends Migration
      */
     public function safeUp()
     {
+
         $this->createTable('{{%certificates}}', [
             'id' => $this->primaryKey(),
             'name' => $this->string(),
@@ -25,6 +26,7 @@ class m240528_064100_create_certificates_table extends Migration
             'other_materials_frame_id' => $this->integer(),
             'certificates_file' => $this->string(),
         ]);
+
 
         $this->addForeignKey(
             'fk-certificates-glass_float_id',
@@ -61,11 +63,12 @@ class m240528_064100_create_certificates_table extends Migration
             'id',
             'CASCADE'
         );
+        
 
         $this->addForeignKey(
             'fk-certificates-other_materials_teakol_id',
             'certificates',
-            'materials_teakol_id',
+            'other_materials_teakol_id',
             'other_materials',
             'id',
             'CASCADE'
