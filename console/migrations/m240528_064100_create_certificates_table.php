@@ -16,18 +16,18 @@ class m240528_064100_create_certificates_table extends Migration
         $this->createTable('{{%certificates}}', [
             'id' => $this->primaryKey(),
             'name' => $this->string(),
-            'glass_float_id' => $this->integer(),
-            'glass_energo_id' => $this->integer(),
-            'glass_multi_id' => $this->integer(),
-            'glass_tonir_id' => $this->integer(),
-            'other_materials_teakol_id' => $this->integer(),
-            'other_materials_butyl_id' => $this->integer(),
-            'other_materials_sito_id' => $this->integer(),
-            'other_materials_frame_id' => $this->integer(),
-            'certificates_file' => $this->string(),
+            'glass_float_id' => $this->string(),
+            'glass_energo_id' => $this->string(),
+            'glass_multi_id' => $this->string(),
+            'glass_tonir_id' => $this->string(),
+            'other_materials_teakol_id' => $this->string(),
+            'other_materials_butyl_id' => $this->string(),
+            'other_materials_sito_id' => $this->string(),
+            'other_materials_frame_id' => $this->string(),
+            //'certificates_file' => $this->string(),
         ]);
 
-
+        /*
         $this->addForeignKey(
             'fk-certificates-glass_float_id',
             'certificates',
@@ -63,7 +63,7 @@ class m240528_064100_create_certificates_table extends Migration
             'id',
             'CASCADE'
         );
-        
+
 
         $this->addForeignKey(
             'fk-certificates-other_materials_teakol_id',
@@ -149,6 +149,7 @@ class m240528_064100_create_certificates_table extends Migration
             'certificates',
             'other_materials_frame_id'
         );
+        */
     }
 
     /**
@@ -156,6 +157,8 @@ class m240528_064100_create_certificates_table extends Migration
      */
     public function safeDown()
     {
+        /*
+
         $this->dropForeignKey(
             'fk-certificates-glass_float_id',
             'certificates'
@@ -242,6 +245,8 @@ class m240528_064100_create_certificates_table extends Migration
             'idx-certificates-other_materials_frame_id',
             'certificates'
         );
+        */
+
 
         $this->dropTable('{{%certificates}}');
     }

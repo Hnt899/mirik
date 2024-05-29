@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use yii\helpers\FileHelper;
 use yii\helpers\ArrayHelper;
 use PhpOffice\PhpWord\TemplateProcessor;
+use yii\web\UploadedFile;
 
 /**
  * This is the model class for table "contracts".
@@ -28,6 +29,17 @@ class Certificate extends \yii\db\ActiveRecord
     const STATUS_СASHLESSL = 1;
     */
 
+    public $glass_float_name;
+    public $glass_energo_name;
+    public $glass_multi_name;
+    public $glass_tonir_name;
+
+    public $other_materials_teakol_name;
+    public $other_materials_butyl_name;
+    public $other_materials_sito_name;
+    public $other_materials_frame_name;
+
+
     /**
      * {@inheritdoc}
      */
@@ -45,15 +57,15 @@ class Certificate extends \yii\db\ActiveRecord
 
             [['name'], 'string'],
 
-            [['glass_float_id'], 'exist', 'skipOnError' => true, 'targetClass' => Glass::class, 'targetAttribute' => ['glass_float_id' => 'id']],
-            [['glass_energo_id'], 'exist', 'skipOnError' => true, 'targetClass' => Glass::class, 'targetAttribute' => ['glass_energo_id' => 'id']],
-            [['glass_multi_id'], 'exist', 'skipOnError' => true, 'targetClass' => Glass::class, 'targetAttribute' => ['glass_multi_id' => 'id']],
-            [['glass_tonir_id'], 'exist', 'skipOnError' => true, 'targetClass' => Glass::class, 'targetAttribute' => ['glass_tonir_id' => 'id']],
+            [['glass_float_id'], 'file', 'skipOnEmpty' => false],
+            [['glass_energo_id'], 'file', 'skipOnEmpty' => false],
+            [['glass_multi_id'], 'file', 'skipOnEmpty' => false],
+            [['glass_tonir_id'], 'file', 'skipOnEmpty' => false],
 
-            [['other_materials_teakol_id'], 'exist', 'skipOnError' => true, 'targetClass' => OtherMaterial::class, 'targetAttribute' => ['other_materials_teakol_id' => 'id']],
-            [['other_materials_butyl_id'], 'exist', 'skipOnError' => true, 'targetClass' => OtherMaterial::class, 'targetAttribute' => ['other_materials_butyl_id' => 'id']],
-            [['other_materials_sito_id'], 'exist', 'skipOnError' => true, 'targetClass' => OtherMaterial::class, 'targetAttribute' => ['other_materials_sito_id' => 'id']],
-            [['other_materials_frame_id'], 'exist', 'skipOnError' => true, 'targetClass' => OtherMaterial::class, 'targetAttribute' => ['other_materials_frame_id' => 'id']],
+            [['other_materials_teakol_id'], 'file', 'skipOnEmpty' => false],
+            [['other_materials_butyl_id'], 'file', 'skipOnEmpty' => false],
+            [['other_materials_sito_id'], 'file', 'skipOnEmpty' => false],
+            [['other_materials_frame_id'], 'file', 'skipOnEmpty' => false],
 
 
         ];
@@ -76,206 +88,108 @@ class Certificate extends \yii\db\ActiveRecord
             'other_materials_sito_id' => 'Прочие материалы Сито',
             'other_materials_frame_id' => 'Прочие материалы Рамка',
 
-            'name' => 'Название сертификата'
+            //'name' => 'Название сертификата'
 
         ];
     }
 
-    //public static function getCashList()
-    //{
-        //return [
-            //self::STATUS_CASH => 'НАЛ',
-            //self::STATUS_СASHLESSL => 'БЕЗНАЛ',
-        //];
-    //}
-
-    //public function afterFind()
-    //{
-        //$this->date_start = date('d.m.Y', strtotime($this->date_start));
-        //$this->date_end = date('d.m.Y', strtotime($this->date_end));
-    //}
-
-    //public static function getContractsSum($id)
-    //{
-        //return self::find()->select('SUM(summary_cash) as summary_cash')->where(['client_id' => $id])->one();
-    //}
-
-    //public function beforeSave($insert)
-    //{
-        //parent::beforeSave($insert);
-
-        //if (!empty($this->date_start)) {
-            //$this->date_start = date('Y-m-d', strtotime($this->date_start));
-        //} else {
-            //$this->date_start = date("Y-m-d H:i:s");
-        //}
-
-        //if (!empty($this->date_end)) {
-            //$this->date_end = date('Y-m-d', strtotime($this->date_end));
-        //} else {
-            //$carbon = new Carbon();
-            //$this->date_end = $carbon->addMonth();
-        //}
-
-        //return parent::beforeSave($insert);
-    //}
-
-
-    //public static function exportContract($contract_id)
-    //{
-        //$contract = self::find()->where(['id' => $contract_id])->one();
-        //$filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/contract_client.docx'));
-        //$fileName = 'Export-contract-client' . date('Y-m-d-H-i') . '.docx';
-        //$filePath = Yii::getAlias('@backend/runtime/' . $fileName);
-        //$templateProcessor = new TemplateProcessor($filePathTemplate);
-        //$templateProcessor->setValue('date', $contract->date_start);
-        //$templateProcessor->setValue('num', $contract->id);
-        //$templateProcessor->setValue('client', $contract->client->client);
-        //$templateProcessor->setValue('client_rp', $contract->client->manager_fio_im);
-        //$templateProcessor->setValue('osnov', $contract->client->manager_document);
-        //$templateProcessor->setValue('adress', $contract->client->address);
-        //$templateProcessor->setValue('inn', $contract->client->inn);
-        //$templateProcessor->setValue('kpp', $contract->client->kpp);
-        //$templateProcessor->setValue('rs', $contract->client->payment_account);
-        //$templateProcessor->setValue('bank', $contract->client->name_bank);
-        //$templateProcessor->setValue('bik', $contract->client->bic);
-        //$templateProcessor->setValue('ks', $contract->client->сorrespondent_account);
-        //$templateProcessor->setValue('phone', $contract->client->phonenumber);
-        //$templateProcessor->saveAs($filePath);
-        //$file['filePath'] = $filePath;
-        //$file['fileName'] = $fileName;
-
-        //return $file;
-    //}
-
-    public static function getGlasesList()
+    public function uploadGlassFloat()
     {
-        return ArrayHelper::map(Glasses::find()->all(), 'id', 'name');
+        if ($this->validate()) {
+
+            $rand_name = md5(rand().rand().time().$this->glass_float_id->baseName) . '.' . $this->glass_float_id->extension;
+
+            $this->glass_float_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+
+            $this->glass_float_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public function uploadGlassEnergo()
+    {
+        if ($this->validate()) {
+            $rand_name = md5(rand().rand().time().$this->glass_energo_id->baseName) . '.' . $this->glass_energo_id->extension;
+            $this->glass_energo_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            $this->glass_energo_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
     }
 
 
-    public static function getOtherMaterialsList()
+    public function uploadGlassMulti()
     {
-        return ArrayHelper::map(OtherMaterials::find()->all(), 'id', 'name');
+        if ($this->validate()) {
+            $rand_name = md5(rand().rand().time().$this->glass_multi_id->baseName) . '.' . $this->glass_multi_id->extension;
+            $this->glass_multi_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            $this->glass_multi_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
     }
 
-   //public static function getContractsListByClientId($client_id)
-    //{
-        //$result = ArrayHelper::map(self::find()->where(['client_id' => $client_id])->all(), 'id', 'name');
-
-        //$end_result = [];
-
-        //foreach($result as $key => $value){
-            //$end_result[$key] = "(#$key) $value";
-        //}
-
-        //return $end_result;
-    //}
-
-    /**
-     * Gets query for [[Glass]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getGlassFloat()
+    public function uploadGlassTonir()
     {
-        return $this->hasOne(Glass::class, ['id' => 'glass_float_id']);
+        if ($this->validate()) {
+            $rand_name = md5(rand().rand().time().$this->glass_tonir_id->baseName) . '.' . $this->glass_tonir_id->extension;
+            $this->glass_tonir_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            $this->glass_tonir_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
     }
 
-    /**
-     * Gets query for [[Glass]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getGlassEnergo()
+    public function uploadOtherMaterialsTeakol()
     {
-        return $this->hasOne(Glass::class, ['id' => 'glass_energo_id']);
+        if ($this->validate()) {
+            $rand_name = md5(rand().rand().time().$this->other_materials_teakol_id->baseName) . '.' . $this->other_materials_teakol_id->extension;
+            $this->other_materials_teakol_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            $this->other_materials_teakol_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
     }
 
-
-    /**
-     * Gets query for [[Glass]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getGlassMulti()
+    public function uploadOtherMaterialsButyl()
     {
-        return $this->hasOne(Glass::class, ['id' => 'glass_energo_id']);
+        if ($this->validate()) {
+            $rand_name = md5(rand().rand().time().$this->other_materials_butyl_id->baseName) . '.' . $this->other_materials_butyl_id->extension;
+            $this->other_materials_butyl_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            $this->other_materials_butyl_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
     }
 
-
-    /**
-     * Gets query for [[Glass]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getGlassTonir()
+    public function uploadOtherMaterialsSito()
     {
-        return $this->hasOne(Glass::class, ['id' => 'glass_tonir_id']);
+        if ($this->validate()) {
+            $rand_name = md5(rand().rand().time().$this->other_materials_sito_id->baseName) . '.' . $this->other_materials_sito_id->extension;
+            $this->other_materials_sito_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            $this->other_materials_sito_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
     }
 
-
-    /**
-     * Gets query for [[OtherMaterials]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getOtherMaterialsTeakol()
+    public function uploadOtherMaterialsFrame()
     {
-        return $this->hasOne(OtherMaterials::class, ['id' => 'other_materials_teakol_id']);
+        if ($this->validate()) {
+            $rand_name = md5(rand().rand().time().$this->other_materials_frame_id->baseName) . '.' . $this->other_materials_frame_id->extension;
+            $this->other_materials_frame_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            $this->other_materials_frame_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
     }
-
-
-    /**
-     * Gets query for [[OtherMaterials]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getOtherMaterialsButyl()
-    {
-        return $this->hasOne(OtherMaterials::class, ['id' => 'other_materials_butyl_id']);
-    }
-
-
-    /**
-     * Gets query for [[OtherMaterials]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getOtherMaterialsSito()
-    {
-        return $this->hasOne(OtherMaterials::class, ['id' => 'other_materials_sito_id']);
-    }
-
-
-    /**
-     * Gets query for [[OtherMaterials]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getOtherMaterialsFrame()
-    {
-        return $this->hasOne(OtherMaterials::class, ['id' => 'other_materials_frame_id']);
-    }
-
-
-    /**
-     * Gets query for [[Client]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    //public function getClientName()
-    //{
-        //return $this->client->client;
-    //}
-
-    /**
-     * Gets query for [[Payments]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    //public function getPayments()
-    //{
-        //return $this->hasMany(Payment::class, ['contract_id' => 'id']);
-    //}
 }
