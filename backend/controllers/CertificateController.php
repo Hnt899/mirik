@@ -73,7 +73,9 @@ class CertificateController extends Controller
 
         if ($this->request->isPost) {
 
+            //var_dump($_POST);
 
+            //return;
 
             $model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_id');
             //if ($model->upload()) {
@@ -127,7 +129,7 @@ class CertificateController extends Controller
                 // file is uploaded successfully
                 //return;
 
-                $model->name = $this->request->post('name', '');
+                $model->name = $_POST['Certificate']['name'];
 
                 /*
                 $model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_name');//$model->glass_float_name;
@@ -178,6 +180,10 @@ class CertificateController extends Controller
 
                     $command->update('certificates', array(
                         'other_materials_frame_id'=>$model->other_materials_frame_name,
+                    ), ['id' => $model->id])->execute();
+
+                    $command->update('certificates', array(
+                        'name'=>$_POST['Certificate']['name'],
                     ), ['id' => $model->id])->execute();
 
                     return $this->redirect(['index']);
@@ -279,7 +285,9 @@ class CertificateController extends Controller
             $model->uploadOtherMaterialsFrame();
         }
 
-        $new_name = $this->request->post('name', '');
+        if(isset($_POST['Certificate']['name'])) {
+            $new_name = $_POST['Certificate']['name'];
+        }
 
         //var_dump($new_name);
 
@@ -287,7 +295,7 @@ class CertificateController extends Controller
 
         if(
 
-            !empty($new_name) ||
+            isset($new_name) && !empty($new_name) ||
             !empty($_FILES)
 
             //$model->uploadGlassFloat() &&
@@ -302,7 +310,7 @@ class CertificateController extends Controller
             // file is uploaded successfully
             //return;
 
-            $model->name = $this->request->post('name', '');
+            $model->name = $_POST['Certificate']['name'];
 
 
 
@@ -365,7 +373,7 @@ class CertificateController extends Controller
 
 
                 $command->update('certificates', array(
-                    'name' => $model->name,
+                    'name'=>$_POST['Certificate']['name'],
                 ), ['id' => $model->id])->execute();
 
                 return $this->redirect(['index']);
