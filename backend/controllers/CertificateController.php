@@ -148,37 +148,37 @@ class CertificateController extends Controller
 
                     $command->update('certificates', array(
                         'glass_float_id'=>$model->glass_float_name,
-                    ))->execute();
+                    ), ['id' => $model->id])->execute();
 
                     $command->update('certificates', array(
                         'glass_energo_id'=>$model->glass_energo_name,
-                    ));
+                    ), ['id' => $model->id]);
 
                     $command->update('certificates', array(
                         'glass_multi_id'=>$model->glass_multi_name,
-                    ))->execute();
+                    ), ['id' => $model->id])->execute();
 
                     $command->update('certificates', array(
                         'glass_tonir_id'=>$model->glass_tonir_name,
-                    ))->execute();
+                    ), ['id' => $model->id])->execute();
 
                     $command = Yii::$app->db->createCommand();
 
                     $command->update('certificates', array(
                         'other_materials_teakol_id'=>$model->other_materials_teakol_name,
-                    ))->execute();
+                    ), ['id' => $model->id])->execute();
 
                     $command->update('certificates', array(
                         'other_materials_butyl_id'=>$model->other_materials_butyl_name,
-                    ))->execute();
+                    ), ['id' => $model->id])->execute();
 
                     $command->update('certificates', array(
                         'other_materials_sito_id'=>$model->other_materials_sito_name,
-                    ))->execute();
+                    ), ['id' => $model->id])->execute();
 
                     $command->update('certificates', array(
                         'other_materials_frame_id'=>$model->other_materials_frame_name,
-                    ))->execute();
+                    ), ['id' => $model->id])->execute();
 
                     return $this->redirect(['index']);
 
@@ -209,117 +209,170 @@ class CertificateController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $result = '<pre>' . print_r($_FILES, true) . '</pre>';
+        //echo $result;
+
+        //return;
 
 
-        $model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_id');
+        if(!empty($_FILES['Certificate']['name']['glass_float_id'])) {
+            $model->glass_float_id = null;
+            $model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_id');
+            var_dump($model->glass_float_name);
+            $model->uploadGlassFloat();
+
+            //var_dump($model->glass_float_name);
+
+        } else {
+            //var_dump('NO');
+        }
+
+
+        //if ($model->upload()) {
+        // file is uploaded successfully
+        //return;
+        //}
+        if(!empty($_FILES['Certificate']['name']['glass_energo_id'])) {
+            $model->glass_energo_id = UploadedFile::getInstance($model, 'glass_energo_id');
+            $model->uploadGlassEnergo();
+        }
         //if ($model->upload()) {
         // file is uploaded successfully
         //return;
         //}
 
-        $model->glass_energo_id = UploadedFile::getInstance($model, 'glass_energo_id');
+        if(!empty($_FILES['Certificate']['name']['glass_multi_id'])) {
+            $model->glass_multi_id = UploadedFile::getInstance($model, 'glass_multi_id');
+            $model->uploadGlassMulti();
+        }
+
+        if(!empty($_FILES['Certificate']['name']['glass_tonir_id'])) {
+            $model->glass_tonir_id = UploadedFile::getInstance($model, 'glass_tonir_id');
+            $model->uploadGlassTonir();
+        }
+
+
+        if(!empty($_FILES['Certificate']['name']['other_materials_teakol_id'])) {
+            $model->other_materials_teakol_id = UploadedFile::getInstance($model, 'other_materials_teakol_id');
+            $model->uploadOtherMaterialsTeakol();
+        }
+        //if ($model->upload()) {
+        // file is uploaded successfully
+        //return;
+        //}
+        if(!empty($_FILES['Certificate']['name']['other_materials_butyl_id'])) {
+            $model->other_materials_butyl_id = UploadedFile::getInstance($model, 'other_materials_butyl_id');
+            $model->uploadOtherMaterialsButyl();
+        }
         //if ($model->upload()) {
         // file is uploaded successfully
         //return;
         //}
 
+        if(!empty($_FILES['Certificate']['name']['other_materials_sito_id'])) {
+            $model->other_materials_sito_id = UploadedFile::getInstance($model, 'other_materials_sito_id');
+            $model->uploadOtherMaterialsSito();
+        }
 
-        $model->glass_multi_id = UploadedFile::getInstance($model, 'glass_multi_id');
+        if(!empty($_FILES['Certificate']['name']['other_materials_frame_id'])) {
+            $model->other_materials_frame_id = UploadedFile::getInstance($model, 'other_materials_frame_id');
+            $model->uploadOtherMaterialsFrame();
+        }
 
+        $new_name = $this->request->post('name', '');
 
-        $model->glass_tonir_id = UploadedFile::getInstance($model, 'glass_tonir_id');
+        //var_dump($new_name);
 
-
-
-        $model->other_materials_teakol_id = UploadedFile::getInstance($model, 'other_materials_teakol_id');
-        //if ($model->upload()) {
-        // file is uploaded successfully
-        //return;
-        //}
-
-        $model->other_materials_butyl_id = UploadedFile::getInstance($model, 'other_materials_butyl_id');
-        //if ($model->upload()) {
-        // file is uploaded successfully
-        //return;
-        //}
-
-
-        $model->other_materials_sito_id = UploadedFile::getInstance($model, 'other_materials_sito_id');
-
-
-        $model->other_materials_frame_id = UploadedFile::getInstance($model, 'other_materials_frame_id');
 
 
         if(
-            $model->uploadGlassFloat() &&
-            $model->uploadGlassEnergo() &&
-            $model->uploadGlassMulti() &&
-            $model->uploadGlassTonir() &&
-            $model->uploadOtherMaterialsTeakol() &&
-            $model->uploadOtherMaterialsButyl() &&
-            $model->uploadOtherMaterialsSito() &&
-            $model->uploadOtherMaterialsFrame()
+
+            !empty($new_name) ||
+            !empty($_FILES)
+
+            //$model->uploadGlassFloat() &&
+            //$model->uploadGlassEnergo() &&
+            //$model->uploadGlassMulti() &&
+            //$model->uploadGlassTonir() &&
+            //$model->uploadOtherMaterialsTeakol() &&
+            //$model->uploadOtherMaterialsButyl() &&
+            //$model->uploadOtherMaterialsSito() &&
+            //$model->uploadOtherMaterialsFrame()
         ) {
             // file is uploaded successfully
             //return;
 
             $model->name = $this->request->post('name', '');
 
-            /*
-            $model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_name');//$model->glass_float_name;
-            $model->glass_energo_id = UploadedFile::getInstance($model, 'glass_energo_name');$model->glass_energo_name;
-            $model->glass_multi_id = UploadedFile::getInstance($model, 'glass_multi_name');//$model->glass_multi_name;
-            $model->glass_tonir_id = UploadedFile::getInstance($model, 'glass_tonir_name');//$model->glass_tonir_name;
 
-            $model->other_materials_teakol_id = UploadedFile::getInstance($model, 'other_materials_teakol_name');//$model->other_materials_teakol_name;
-            $model->other_materials_butyl_id = UploadedFile::getInstance($model, 'other_materials_butyl_name');//$model->other_materials_butyl_name;
-            $model->other_materials_sito_id = UploadedFile::getInstance($model, 'other_materials_sito_name');//$model->other_materials_sito_name;
-            $model->other_materials_frame_id = UploadedFile::getInstance($model, 'other_materials_frame_name');//$model->other_materials_frame_name;
-            */
 
-            if($model->save()) {
+            //if($model->save()) {
 
                 $command = Yii::$app->db->createCommand();
 
-                $command->update('certificates', array(
-                    'glass_float_id'=>$model->glass_float_name,
-                ))->execute();
+                if(!empty($_FILES['Certificate']['name']['glass_float_id'])) {
+                    $command->update('certificates', array(
+                        'glass_float_id' => $model->glass_float_name,
+                    ), ['id' => $model->id])->execute();
+                }
+
+                if(!empty($_FILES['Certificate']['name']['glass_energo_id'])) {
+                    $command->update('certificates', array(
+                        'glass_energo_id' => $model->glass_energo_name,
+                    ), ['id' => $model->id])->execute();
+                }
+
+
+                if(!empty($_FILES['Certificate']['name']['glass_multi_id'])) {
+                    $command->update('certificates', array(
+                        'glass_multi_id' => $model->glass_multi_name,
+                    ), ['id' => $model->id])->execute();
+                }
+
+                if(!empty($_FILES['Certificate']['name']['glass_tonir_id'])) {
+                    $command->update('certificates', array(
+                        'glass_tonir_id' => $model->glass_tonir_name,
+                    ), ['id' => $model->id])->execute();
+                }
+
+                $command = Yii::$app->db->createCommand();
+
+
+                if(!empty($_FILES['Certificate']['name']['other_materials_teakol_id'])) {
+                    $command->update('certificates', array(
+                        'other_materials_teakol_id' => $model->other_materials_teakol_name,
+                    ), ['id' => $model->id])->execute();
+                }
+
+                if(!empty($_FILES['Certificate']['name']['other_materials_butyl_id'])) {
+                    $command->update('certificates', array(
+                        'other_materials_butyl_id' => $model->other_materials_butyl_name,
+                    ), ['id' => $model->id])->execute();
+                }
+
+                if(!empty($_FILES['Certificate']['name']['other_materials_sito_id'])) {
+                    $command->update('certificates', array(
+                        'other_materials_sito_id' => $model->other_materials_sito_name,
+                    ), ['id' => $model->id])->execute();
+                }
+
+
+                if(!empty($_FILES['Certificate']['name']['other_materials_frame_id'])) {
+                    $command->update('certificates', array(
+                        'other_materials_frame_id' => $model->other_materials_frame_name,
+                    ), ['id' => $model->id])->execute();
+                }
+
 
                 $command->update('certificates', array(
-                    'glass_energo_id'=>$model->glass_energo_name,
-                ))->execute();
-
-                $command->update('certificates', array(
-                    'glass_multi_id'=>$model->glass_multi_name,
-                ))->execute();
-
-                $command->update('certificates', array(
-                    'glass_tonir_id'=>$model->glass_tonir_name,
-                ))->execute();
-
-                $command = Yii::app()->db->createCommand();
-
-                $command->update('certificates', array(
-                    'other_materials_teakol_id'=>$model->other_materials_teakol_name,
-                ))->execute();
-
-                $command->update('certificates', array(
-                    'other_materials_butyl_id'=>$model->other_materials_butyl_name,
-                ))->execute();
-
-                $command->update('certificates', array(
-                    'other_materials_sito_id'=>$model->other_materials_sito_name,
-                ))->execute();
-
-                $command->update('certificates', array(
-                    'other_materials_frame_id'=>$model->other_materials_frame_name,
-                ))->execute();
+                    'name' => $model->name,
+                ), ['id' => $model->id])->execute();
 
                 return $this->redirect(['index']);
 
-            } else {
-                var_dump($model->getErrors());
-            }
+            //} else {
+                //var_dump($model->getErrors());
+            //}
         }
 
 
@@ -328,9 +381,9 @@ class CertificateController extends Controller
             //return $this->redirect(['index']);
         //}
 
-        //return $this->render('update', [
-            //'model' => $model,
-        //]);
+        return $this->render('update', [
+            'model' => $model,
+        ]);
     }
 
     /**

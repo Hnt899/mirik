@@ -57,15 +57,15 @@ class Certificate extends \yii\db\ActiveRecord
 
             [['name'], 'string'],
 
-            [['glass_float_id'], 'file', 'skipOnEmpty' => false],
-            [['glass_energo_id'], 'file', 'skipOnEmpty' => false],
-            [['glass_multi_id'], 'file', 'skipOnEmpty' => false],
-            [['glass_tonir_id'], 'file', 'skipOnEmpty' => false],
+            [['glass_float_id'], 'file', 'skipOnEmpty' => true],
+            [['glass_energo_id'], 'file', 'skipOnEmpty' => true],
+            [['glass_multi_id'], 'file', 'skipOnEmpty' => true],
+            [['glass_tonir_id'], 'file', 'skipOnEmpty' => true],
 
-            [['other_materials_teakol_id'], 'file', 'skipOnEmpty' => false],
-            [['other_materials_butyl_id'], 'file', 'skipOnEmpty' => false],
-            [['other_materials_sito_id'], 'file', 'skipOnEmpty' => false],
-            [['other_materials_frame_id'], 'file', 'skipOnEmpty' => false],
+            [['other_materials_teakol_id'], 'file', 'skipOnEmpty' => true],
+            [['other_materials_butyl_id'], 'file', 'skipOnEmpty' => true],
+            [['other_materials_sito_id'], 'file', 'skipOnEmpty' => true],
+            [['other_materials_frame_id'], 'file', 'skipOnEmpty' => true],
 
 
         ];
@@ -88,7 +88,7 @@ class Certificate extends \yii\db\ActiveRecord
             'other_materials_sito_id' => 'Прочие материалы Сито',
             'other_materials_frame_id' => 'Прочие материалы Рамка',
 
-            //'name' => 'Название сертификата'
+            'name' => 'Название сертификата'
 
         ];
     }

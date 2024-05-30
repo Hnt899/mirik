@@ -102,7 +102,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
             'name',
 
-
+            /*
             [
                 'attribute' => 'glass_float_id',
                 'content' => function ($model) {
@@ -167,7 +167,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     return $str;
                 }
             ],
-
+            */
             [
                 'class' => 'yii\grid\ActionColumn',
                 'template' => '{update} {delete}',
