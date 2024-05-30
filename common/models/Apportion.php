@@ -32,9 +32,14 @@ class Apportion extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'unit'], 'required'],
+            [['name',
+                //'unit'
+            ], 'required'],
             [['cost'], 'number'],
-            [['name', 'unit'], 'string', 'max' => 255],
+            [['name',
+                'unit'
+            ], 'string', 'max' => 255],
+            ['unit', 'default', 'value' => 'шт']
         ];
     }
 
@@ -69,5 +74,11 @@ class Apportion extends \yii\db\ActiveRecord
             self::ONE_PAIR => 'пара',
             self::RUNNING_METER => 'погонный метр',
         ];
+    }
+
+    public function beforeValidation(){
+        if($this->isNewRecord()){
+            $this->unit = 'шт';
+        }
     }
 }

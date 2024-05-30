@@ -19,9 +19,9 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'name') ?>
 
-    <?= $form->field($model, 'unit') ?>
+    <?//= $form->field($model, 'unit') ?>
 
-    <?= $form->field($model, 'cost') ?>
+    <?//= $form->field($model, 'cost') ?>
 
     <div class="form-group">
         <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>

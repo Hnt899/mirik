@@ -21,7 +21,7 @@ use yii\widgets\ActiveForm;
                         <div class="box-body col-md-6">
                             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
-                            <?= $form->field($model, 'unit')->widget(Select2::class, [
+                            <?/*= $form->field($model, 'unit')->widget(Select2::class, [
                                 'data' => $model->getUnitList(),
                                 'options' => ['multiple' => false],
                                 'pluginOptions' => [
@@ -30,12 +30,12 @@ use yii\widgets\ActiveForm;
                                     'hideSearch' => true,
                                     'maximumInputLength' => 10
                                 ],
-                            ]) ?>
+                            ])*/ ?>
 
-                            <?= $form->field($model, 'cost')->textInput([
+                            <?/*= $form->field($model, 'cost')->textInput([
                                 'type' => 'number',
                                 'step' => "any"
-                            ]) ?>
+                            ]) */?>
 
 
                         </div>

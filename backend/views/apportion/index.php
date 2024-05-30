@@ -15,7 +15,7 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="apportion-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <!--<h1><?= Html::encode($this->title) ?></h1>-->
 
     <p>
         <?= Html::a('Добавить', ['create'], ['class' => 'btn btn-success']) ?>
@@ -30,14 +30,14 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
             'name',
-            [
-                'attribute' => 'unit',
-                'content' => function ($model) {
-                    $unit = $model->getUnitList();
-                    return $unit[$model->unit];
-                }
-            ],
-            'cost',
+            //[
+                //'attribute' => 'unit',
+                //'content' => function ($model) {
+                //    $unit = $model->getUnitList();
+                //    return $unit[$model->unit];
+                //}
+            //],
+            //'cost',
             [
                 'class' => 'yii\grid\ActionColumn',
                 'template' => '{update} {delete}',

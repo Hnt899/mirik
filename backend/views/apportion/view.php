@@ -31,8 +31,8 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'name',
-            'unit',
-            'cost',
+            //'unit',
+            //'cost',
         ],
     ]) ?>
 
