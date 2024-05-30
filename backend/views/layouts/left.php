@@ -41,6 +41,7 @@
                                 ['label' => 'Прочие материалы', 'url' => ['/other-material'], 'icon' => 'th', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Клиенты', 'url' => ['/client'], 'icon' => 'users', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Услуги', 'url' => ['/functions'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'Сертификаты', 'url' => ['/certificate'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
                             ]
                         ],
                         ['label' => 'Отчеты', 'url' => ['/report'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
