@@ -81,4 +81,8 @@ class Apportion extends \yii\db\ActiveRecord
             $this->unit = 'шт';
         }
     }
+
+    public function getApportionDetails(){
+        return $this->hasMany(ApportionDetails::class, ['apportion_id' => 'id']);
+    }
 }
