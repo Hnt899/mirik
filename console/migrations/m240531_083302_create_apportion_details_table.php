@@ -14,7 +14,7 @@ class m240531_083302_create_apportion_details_table extends Migration
     {
         $this->createTable('{{%apportion_details}}', [
             'id' => $this->primaryKey(),
-            'apportion_id' => $this->integer()->notNull()->unique(),
+            'apportion_id' => $this->integer()->notNull(),
             'detail_name' => $this->string(),
         ]);
 

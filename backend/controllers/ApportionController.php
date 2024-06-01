@@ -3,6 +3,7 @@
 namespace backend\controllers;
 
 use common\models\Apportion;
+use common\models\ApportionDetail;
 use common\models\search\ApportionSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -71,6 +72,16 @@ class ApportionController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
+                if(is_array($_POST['ApportionDetails'])){
+                    foreach($_POST['ApportionDetails'] as $ap_d_item){
+                        $ap_d_model = new ApportionDetail;
+                        $ap_d_model->apportion_id = $model->id;
+                        $ap_d_model->detail_name = $ap_d_item;
+                        $ap_d_model->save();
+                    }
+                }
+
                 return $this->redirect(['index']);
             }
         } else {
@@ -93,7 +104,29 @@ class ApportionController extends Controller
     {
         $model = $this->findModel($id);
 
+
+        //echo '<pre>' . print_r($_POST, true) . '</pre>';
+
+        //return;
+
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+
+            $last_apportion_details = $model->apportionDetails;
+
+            foreach($last_apportion_details as $item){
+                $item->delete();
+            }
+
+            if(is_array($_POST['ApportionDetails'])){
+                foreach($_POST['ApportionDetails'] as $ap_d_item){
+                    $ap_d_model = new ApportionDetail;
+                    $ap_d_model->apportion_id = $model->id;
+                    $ap_d_model->detail_name = $ap_d_item;
+                    $ap_d_model->save();
+                }
+            }
+
+
             return $this->redirect(['index']);
         }
 

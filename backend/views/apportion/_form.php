@@ -3,6 +3,7 @@
 use yii\bootstrap4\Html;
 use kartik\select2\Select2;
 use yii\widgets\ActiveForm;
+use common\models\ApportionDetail;
 
 /** @var yii\web\View $this */
 /** @var common\models\Apportion $model */
@@ -37,9 +38,27 @@ use yii\widgets\ActiveForm;
                                 'step' => "any"
                             ]) */?>
 
+                            <?$apportion_details = $model->apportionDetails;?>
+                            <div class="update-apportion-details" style="margin-top: 20px;">
+                                <label class="control-label">Детали</label>
+                                <?
+                                foreach($apportion_details as $apportionDetailItem):
+                                ?>
+                                <div class="detail-item" style="margin-top:14px;">
+                                    <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[]" value="<?=$apportionDetailItem->detail_name;?>"/>
+                                    <button type="button" class="delete-detail-item">Удалить деталь</button>
+                                </div>
+
+                                <?endforeach;?>
+
+
+                                <button type="button" class="btn btn-success add-detail" style="margin-top: 14px;" style="margin-bottom: 20px;">Добавить ещё детали</button>
+
+                            </div>
+
 
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" style="margin-top: 20px;">
                             <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
                         </div>
 
@@ -52,3 +71,14 @@ use yii\widgets\ActiveForm;
     <?php ActiveForm::end(); ?>
 
 </div>
+
+<script>
+    $(document).on('click', '.update-apportion-details button.add-detail', function(){
+        var str = '<div class="detail-item" style="margin-top:14px;"><input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[]"/> </div>';
+        $(str).insertBefore($(this));
+    });
+
+    $(document).on('click', '.update-apportion-details .delete-detail-item', function(){
+        $(this).parents('.detail-item').remove();
+    });
+</script>

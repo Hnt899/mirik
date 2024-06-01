@@ -4,6 +4,7 @@ namespace common\models;
 
 use Yii;
 use yii\helpers\ArrayHelper;
+use common\models\ApportionDetail;
 
 /**
  * This is the model class for table "apportion".
@@ -83,6 +84,6 @@ class Apportion extends \yii\db\ActiveRecord
     }
 
     public function getApportionDetails(){
-        return $this->hasMany(ApportionDetails::class, ['apportion_id' => 'id']);
+        return $this->hasMany(ApportionDetail::class, ['apportion_id' => 'id']);
     }
 }

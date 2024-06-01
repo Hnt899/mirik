@@ -27,7 +27,7 @@ use yii\behaviors\TimestampBehavior;
  *
  * @property Client $client
  */
-class Order extends \yii\db\ActiveRecord
+class ApportionDetail extends \yii\db\ActiveRecord
 {
     //const STATUS_NULL = 0;
     //const STATUS_NOT_NULL = 1;
