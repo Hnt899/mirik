@@ -31,7 +31,7 @@ use common\models\ApportionDetail;
                 <div class="col-md-8">
                     <div class="box">
 
-                        <div class="box-body col-md-6">
+                        <div class="box-body col-md-12">
                             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
                             <?/*= $form->field($model, 'unit')->widget(Select2::class, [
@@ -52,22 +52,52 @@ use common\models\ApportionDetail;
 
                             <?$apportion_details = $model->apportionDetails;?>
                             <div class="update-apportion-details" style="margin-top: 20px;">
-                                <label class="control-label">Детали</label>
+                                <!--<label class="control-label">Детали</label>-->
+                                <table class="details-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: center;">
+                                                Деталь
+                                            </th>
+                                            <th style="text-align: center;">
+                                                Единица измерения
+                                            </th>
+                                            <th style="text-align: center;">
+                                                Цена
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    <?
+                                    foreach($apportion_details as $apportionDetailItem):
+                                    ?>
+                                        <tr class="detail-item" style="margin-top:14px;">
+                                            <td>
+                                                <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[detail_name][]" value="<?=$apportionDetailItem->detail_name;?>"/>
+                                            </td>
+                                            <td>
+                                                <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="ApportionDetails[measure_unit][]">
+                                                    <?foreach(ApportionDetail::getUnitList() as $key => $value):?>
+                                                        <option <?if($apportionDetailItem->measure_unit == $key):?> selected <?endif;?> value="<?=$key?>"><?=$value;?></option>
+                                                    <?endforeach;?>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="ApportionDetails[price][]" value="<?=$apportionDetailItem->price;?>"/>
+                                            </td>
+                                            <td>
+                                                <button type="button" class="delete-detail-item">Удалить деталь</button>
+                                            </td>
+                                        </tr>
+                                    <?endforeach;?>
+                                    </tbody>
+                                </table>
                                 <?
-                                foreach($apportion_details as $apportionDetailItem):
+                                //foreach($apportion_details as $apportionDetailItem):
                                 ?>
-                                <div class="detail-item" style="margin-top:14px;">
-                                    <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[detail_name][]" value="<?=$apportionDetailItem->detail_name;?>"/>
-                                    <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="ApportionDetails[measure_unit][]">
-                                        <?foreach(ApportionDetail::getUnitList() as $key => $value):?>
-                                            <option <?if($apportionDetailItem->measure_unit == $key):?> selected <?endif;?> value="<?=$key?>"><?=$value;?></option>
-                                        <?endforeach;?>
-                                    </select>
-                                    <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="ApportionDetails[price][]" value="<?=$apportionDetailItem->price;?>"/>
-                                    <button type="button" class="delete-detail-item">Удалить деталь</button>
-                                </div>
 
-                                <?endforeach;?>
+
+                                <?//endforeach;?>
 
 
                                 <button type="button" class="btn btn-success add-detail" style="margin-top: 14px;" style="margin-bottom: 20px;">Добавить ещё детали</button>
@@ -92,8 +122,8 @@ use common\models\ApportionDetail;
 
 <script>
     $(document).on('click', '.update-apportion-details button.add-detail', function(){
-        var str = '<div class="detail-item" style="margin-top:14px;"><input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[detail_name][]"/> <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="ApportionDetails[measure_unit][]"><?=getMesureUnits();?></select><input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="ApportionDetails[price][]" value="<?=0;?>"/></div>';
-        $(str).insertBefore($(this));
+        var str = '<tr class="detail-item" style="margin-top:14px;"><td><input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[detail_name][]"/></td> <td><select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="ApportionDetails[measure_unit][]"><?=getMesureUnits();?></select></td><td><input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="ApportionDetails[price][]" value="<?=0;?>"/></td><td> <button type="button" class="delete-detail-item">Удалить деталь</button></td></tr>';
+        $(str).appendTo($(this).parents('.update-apportion-details').find('table.details-table tbody').eq(0));
     });
 
     $(document).on('click', '.update-apportion-details .delete-detail-item', function(){
