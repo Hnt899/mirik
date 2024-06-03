@@ -73,11 +73,16 @@ class ApportionController extends Controller
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
 
-                if(is_array($_POST['ApportionDetails'])){
-                    foreach($_POST['ApportionDetails'] as $ap_d_item){
+
+                //echo '<pre>' . print_r($_POST, true) . '</pre>';
+
+                if(is_array($_POST['ApportionDetails']['detail_name'])){
+                    foreach($_POST['ApportionDetails']['detail_name'] as $k => $ap_d_item){
                         $ap_d_model = new ApportionDetail;
                         $ap_d_model->apportion_id = $model->id;
                         $ap_d_model->detail_name = $ap_d_item;
+                        $ap_d_model->measure_unit = $_POST['ApportionDetails']['measure_unit'][$k];
+                        $ap_d_model->price = $_POST['ApportionDetails']['price'][$k];
                         $ap_d_model->save();
                     }
                 }
@@ -117,11 +122,13 @@ class ApportionController extends Controller
                 $item->delete();
             }
 
-            if(is_array($_POST['ApportionDetails'])){
-                foreach($_POST['ApportionDetails'] as $ap_d_item){
+            if(is_array($_POST['ApportionDetails']['detail_name'])){
+                foreach($_POST['ApportionDetails']['detail_name'] as $k => $ap_d_item){
                     $ap_d_model = new ApportionDetail;
                     $ap_d_model->apportion_id = $model->id;
                     $ap_d_model->detail_name = $ap_d_item;
+                    $ap_d_model->measure_unit = $_POST['ApportionDetails']['measure_unit'][$k];
+                    $ap_d_model->price = $_POST['ApportionDetails']['price'][$k];
                     $ap_d_model->save();
                 }
             }

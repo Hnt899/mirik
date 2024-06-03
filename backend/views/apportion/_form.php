@@ -10,6 +10,18 @@ use common\models\ApportionDetail;
 /** @var yii\widgets\ActiveForm $form */
 ?>
 
+
+<?
+    function getMesureUnits(){
+        $str = '';
+        foreach(ApportionDetail::getUnitList() as $key => $value){
+            $str .= '<option value="' . $key . '">' . $value . '<option>';
+        }
+
+        return $str;
+    }
+?>
+
 <div class="apportion-form">
 
     <?php $form = ActiveForm::begin(); ?>
@@ -45,7 +57,13 @@ use common\models\ApportionDetail;
                                 foreach($apportion_details as $apportionDetailItem):
                                 ?>
                                 <div class="detail-item" style="margin-top:14px;">
-                                    <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[]" value="<?=$apportionDetailItem->detail_name;?>"/>
+                                    <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[detail_name][]" value="<?=$apportionDetailItem->detail_name;?>"/>
+                                    <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="ApportionDetails[measure_unit][]">
+                                        <?foreach(ApportionDetail::getUnitList() as $key => $value):?>
+                                            <option <?if($apportionDetailItem->measure_unit == $key):?> selected <?endif;?> value="<?=$key?>"><?=$value;?></option>
+                                        <?endforeach;?>
+                                    </select>
+                                    <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="ApportionDetails[price][]" value="<?=$apportionDetailItem->price;?>"/>
                                     <button type="button" class="delete-detail-item">Удалить деталь</button>
                                 </div>
 
@@ -74,7 +92,7 @@ use common\models\ApportionDetail;
 
 <script>
     $(document).on('click', '.update-apportion-details button.add-detail', function(){
-        var str = '<div class="detail-item" style="margin-top:14px;"><input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[]"/> </div>';
+        var str = '<div class="detail-item" style="margin-top:14px;"><input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="ApportionDetails[detail_name][]"/> <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="ApportionDetails[measure_unit][]"><?=getMesureUnits();?></select><input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="ApportionDetails[price][]" value="<?=0;?>"/></div>';
         $(str).insertBefore($(this));
     });
 

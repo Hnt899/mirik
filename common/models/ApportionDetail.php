@@ -34,6 +34,12 @@ class ApportionDetail extends \yii\db\ActiveRecord
     //const CURRENCY_TYPE_RUB = 1;
     //const CURRENCY_TYPE_DOLLAR = 2;
     //const CURRENCY_TYPE_EURO = 3;
+
+    const ONE_PIECE = 1;
+    const ONE_PAIR = 2;
+    const RUNNING_METER = 3;
+
+
     /**
      * {@inheritdoc}
      */
@@ -67,6 +73,9 @@ class ApportionDetail extends \yii\db\ActiveRecord
     {
         return [
             [['detail_name'], 'string'],
+            [['measure_unit'], 'integer'],
+            ['measure_unit', 'default', 'value' => 1],
+            [['price'], 'number'],
             [['apportion_id'], 'exist', 'skipOnError' => true, 'targetClass' => Apportion::class, 'targetAttribute' => ['apportion_id' => 'id']],
         ];
     }
@@ -116,5 +125,15 @@ class ApportionDetail extends \yii\db\ActiveRecord
     public function getApportion()
     {
         return $this->hasOne(Apportion::class, ['id' => 'apportion_id']);
+    }
+
+
+    public static function getUnitList()
+    {
+        return [
+            self::ONE_PIECE => 'шт',
+            self::ONE_PAIR => 'пара',
+            self::RUNNING_METER => 'погонный метр',
+        ];
     }
 }
