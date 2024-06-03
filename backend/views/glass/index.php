@@ -210,7 +210,23 @@ $this->title = 'Стекла';
 
 
     $(document).on('keyup', 'body', function(event){
-        if( event.code === 'Enter' ) {
+
+        var found = false;
+        $('table.table tr.filters input').each(function(){
+           if($(this).is(':focus')){
+               found = true;
+           }
+        });
+
+        $('div.table-striped-fixed tr.filters input.upper-fixed-input').each(function(){
+            if($(this).is(':focus')){
+                found = true;
+            }
+        });
+
+        //if($('#myInput').is(':focus'))
+
+        if( event.code === 'Enter' && !found) {
             $('.glass-index a.btn-success').eq(0).get(0).click();
         }
     });

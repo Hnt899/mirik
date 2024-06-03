@@ -14,12 +14,12 @@ use yii\widgets\MaskedInput;
 
     <div class="row col-md-8 mt-3">
         <div class="group-field col-md-6">
-            <?/*= $form->field($model, 'client_type')->widget(Select2::class, [
+            <?= $form->field($model, 'client_type')->widget(Select2::class, [
                 'data' => Client::getTypeList(),
                 'pluginOptions' => [
                     'allowClear' => false
                 ],
-            ]); */?>
+            ]);?>
             <?= $form->field($model, 'client')->label('Клиент') ?>
             <?= $form->field($model, 'address')->textInput() ?>
             <?= $form->field($model, 'delivery_address')->textInput(['maxlength' => true]) ?>
