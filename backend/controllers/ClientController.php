@@ -184,6 +184,7 @@ class ClientController extends Controller
             ]);
         }
 
+        $client_id = $paymentModel->client_id;
         return $this->renderAjax('partials-client\_form-add-payment.php', [
             'paymentModel' => $paymentModel,
             'client_id' => $client_id
