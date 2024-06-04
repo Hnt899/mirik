@@ -62,9 +62,9 @@ use yii\widgets\ActiveForm;
 
                 <?= $form->field($model, 'corners')->textInput() ?>
 
-                <?= $form->field($model, 'butyl')->textInput() ?>
+                <?//= $form->field($model, 'butyl')->textInput() ?>
 
-                <?= $form->field($model, 'stoppers')->textInput() ?>
+                <?//= $form->field($model, 'stoppers')->textInput() ?>
 
                 <?php
                 if (!empty($model->glass_id)) {

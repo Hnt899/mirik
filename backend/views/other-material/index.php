@@ -12,7 +12,7 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="other-material-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <!--<h1><?= Html::encode($this->title) ?></h1>-->
 
     <p>
         <?= Html::a('Добавить', ['create'], ['class' => 'btn btn-success']) ?>
@@ -31,8 +31,8 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'frame_id',
             // 'glass_id',
             'corners',
-            'butyl',
-            'stoppers',
+            //'butyl',
+            //'stoppers',
             'percentage_waste',
             [
                 'class' => 'yii\grid\ActionColumn',
