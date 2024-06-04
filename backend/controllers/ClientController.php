@@ -180,11 +180,14 @@ class ClientController extends Controller
 
             return $this->renderAjax('partials-client\_form-add-payment.php', [
                 'paymentModel' => $paymentModel,
+                'client_id' => $client_id
             ]);
         }
 
         return $this->renderAjax('partials-client\_form-add-payment.php', [
             'paymentModel' => $paymentModel,
+            'client_id' => $client_id
+
         ]);
     }
     public function actionEditContract($id = null, $client_id = null)

@@ -65,7 +65,7 @@ $this->registerJs(
 ]); ?>
 
 <?= $paymentForm->field($paymentModel, 'contract_id')->widget(Select2::class, [
-    'data' => Contract::getContractsList(),
+    'data' => Contract::getContractsListByClientId($client_id),
     'language' => 'ru',
     'options' => ['placeholder' => 'Выберите договор ...'],
     'pluginOptions' => [
