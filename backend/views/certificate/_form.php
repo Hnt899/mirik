@@ -45,17 +45,18 @@ use kartik\select2\Select2;
                             </div>
 
                         </div>
-
+                        <!--
                         <div class="box-body row">
                             <div class="col-md-12">
-                                <?= $form->field($model, 'glass_id')->widget(Select2::class, [
+                                <?/*= $form->field($model, 'glass_id')->widget(Select2::class, [
                                     'data' => Glass::getGlassList(),
                                     'pluginOptions' => [
                                         'allowClear' => false
                                     ],
-                                ]);?>
+                                ]);*/?>
                             </div>
                         </div>
+                        -->
                         <div class="form-group">
                             <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
                         </div>
