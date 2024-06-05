@@ -15,6 +15,10 @@ use kartik\select2\Select2;
         font-size: 20px;
         text-decoration: underline;
     }
+
+    .glass-block .glass-block-table th{
+        text-align: center;
+    }
 </style>
 
 <div class="frame-form">
@@ -57,10 +61,10 @@ use kartik\select2\Select2;
                                                     <input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="1">
                                                 </td>
                                                 <td>
-                                                    <input type="text" name="GlassManufacturerCertificate[manufacturer_name][]" value="1">
+                                                    <input type="text" name="GlassManufacturerCertificate[manufacturer_name][]">
                                                 </td>
                                                 <td>
-                                                    <input type="file" name="GlassManufacturerCertificate[certificate][]">
+                                                    <input type="file" name="GlassManufacturerCertificate[certificate][]" required>
                                                 </td>
                                                 <td>
                                                     <button type="button" class="delete-certificate">Удалить</button>
@@ -97,10 +101,10 @@ use kartik\select2\Select2;
                                                     <input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="2">
                                                 </td>
                                                 <td>
-                                                    <input type="text" name="GlassManufacturerCertificate[manufacturer_name][]" value="1">
+                                                    <input type="text" name="GlassManufacturerCertificate[manufacturer_name][]">
                                                 </td>
                                                 <td>
-                                                    <input type="file" name="GlassManufacturerCertificate[certificate][]">
+                                                    <input type="file" name="GlassManufacturerCertificate[certificate][]" required>
                                                 </td>
                                                 <td>
                                                     <button type="button" class="delete-certificate">Удалить</button>
@@ -137,10 +141,10 @@ use kartik\select2\Select2;
                                                 <input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="3">
                                             </td>
                                             <td>
-                                                <input type="text" name="GlassManufacturerCertificate[manufacturer_name][]" value="1">
+                                                <input type="text" name="GlassManufacturerCertificate[manufacturer_name][]">
                                             </td>
                                             <td>
-                                                <input type="file" name="GlassManufacturerCertificate[certificate][]">
+                                                <input type="file" name="GlassManufacturerCertificate[certificate][]" required>
                                             </td>
                                             <td>
                                                 <button type="button" class="delete-certificate">Удалить</button>
@@ -151,7 +155,7 @@ use kartik\select2\Select2;
                                     <button type="button" class="btn btn-success add-manufacturer-certificate">Добавить сертификат</button>
                                 </div>
 
-                                <div class="glass-block glass-block-tonir">
+                                <div class="glass-block glass-block-tonir" style="margin-bottom: 34px;">
                                     <label>Стекло тонированное</label>
                                     <table class="glass-block-table">
                                         <thead>
@@ -176,10 +180,10 @@ use kartik\select2\Select2;
                                                     <input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="4">
                                                 </td>
                                                 <td>
-                                                    <input type="text" name="GlassManufacturerCertificate[manufacturer_name][]" value="1">
+                                                    <input type="text" name="GlassManufacturerCertificate[manufacturer_name][]">
                                                 </td>
                                                 <td>
-                                                    <input type="file" name="GlassManufacturerCertificate[certificate][]">
+                                                    <input type="file" name="GlassManufacturerCertificate[certificate][]" required>
                                                 </td>
                                                 <td>
                                                     <button type="button" class="delete-certificate">Удалить</button>
@@ -236,3 +240,27 @@ use kartik\select2\Select2;
     <?php ActiveForm::end(); ?>
 
 </div>
+
+<script>
+    $(document).on('click', '.delete-certificate', function(){
+        $(this).parents('tr').eq(0).remove();
+    })
+
+    $(document).on('click', '.add-manufacturer-certificate', function(){
+        var main_elem = $(this).parents('.glass-block').eq(0);
+        var glass_type = null;
+        if(main_elem.hasClass('glass-block-float')){
+            glass_type = 1;
+        } else if(main_elem.hasClass('glass-block-energo')){
+            glass_type = 2;
+        } else if(main_elem.hasClass('glass-block-multi')){
+            glass_type = 3;
+        } else if(main_elem.hasClass('glass-block-tonir')){
+            glass_type = 4;
+        }
+
+        var str = '<tr><td style="display: none;"><input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="' + glass_type + '"></td><td><input type="text" name="GlassManufacturerCertificate[manufacturer_name][]"> </td> <td> <input type="file" name="GlassManufacturerCertificate[certificate][]" required></td><td><button type="button" class="delete-certificate">Удалить</button></td></tr>';
+
+        $(str).appendTo(main_elem.find('table.glass-block-table tbody').eq(0));
+    });
+</script>
