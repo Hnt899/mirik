@@ -38,6 +38,9 @@ class GlassManufacturerCertificate extends \yii\db\ActiveRecord
     const TONIR = 4;
 
 
+    public $certificate_file_name;
+
+
     /**
      * {@inheritdoc}
      */
@@ -71,7 +74,7 @@ class GlassManufacturerCertificate extends \yii\db\ActiveRecord
     {
         return [
             [['manufacturer_name'], 'string'],
-            [['certificate'], 'file'],
+            [['certificate'], 'file', 'skipOnEmpty' => true],
             [['glass_type'], 'integer'],
             ['glass_type', 'default', 'value' => 1],
             [['certificate_id'], 'exist', 'skipOnError' => true, 'targetClass' => Certificate::class, 'targetAttribute' => ['certificate_id' => 'id']],
@@ -120,5 +123,20 @@ class GlassManufacturerCertificate extends \yii\db\ActiveRecord
             self::MULTI => 'Стекло мультифункциональное',
             self::TONIR => 'Стекло тонированное',
         ];
+    }
+
+    public function uploadCertificateFile()
+    {
+        if ($this->validate()) {
+
+            $rand_name = md5(rand().rand().time().$this->certificate->baseName) . '.' . $this->glass_float_id->extension;
+
+            $this->glass_float_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+
+            $this->certificate_file_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
     }
 }

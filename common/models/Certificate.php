@@ -97,6 +97,10 @@ class Certificate extends \yii\db\ActiveRecord
     {
         if ($this->validate()) {
 
+            if(empty($this->glass_float_id)){
+                return true;
+            }
+
             $rand_name = md5(rand().rand().time().$this->glass_float_id->baseName) . '.' . $this->glass_float_id->extension;
 
             $this->glass_float_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
@@ -111,6 +115,9 @@ class Certificate extends \yii\db\ActiveRecord
     public function uploadGlassEnergo()
     {
         if ($this->validate()) {
+            if(empty($this->glass_energo_id)){
+                return true;
+            }
             $rand_name = md5(rand().rand().time().$this->glass_energo_id->baseName) . '.' . $this->glass_energo_id->extension;
             $this->glass_energo_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
             $this->glass_energo_name = $rand_name;
@@ -124,6 +131,9 @@ class Certificate extends \yii\db\ActiveRecord
     public function uploadGlassMulti()
     {
         if ($this->validate()) {
+            if(empty($this->glass_multi_id)){
+                return true;
+            }
             $rand_name = md5(rand().rand().time().$this->glass_multi_id->baseName) . '.' . $this->glass_multi_id->extension;
             $this->glass_multi_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
             $this->glass_multi_name = $rand_name;
@@ -136,6 +146,9 @@ class Certificate extends \yii\db\ActiveRecord
     public function uploadGlassTonir()
     {
         if ($this->validate()) {
+            if(empty($this->glass_tonir_id)){
+                return true;
+            }
             $rand_name = md5(rand().rand().time().$this->glass_tonir_id->baseName) . '.' . $this->glass_tonir_id->extension;
             $this->glass_tonir_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
             $this->glass_tonir_name = $rand_name;
@@ -148,6 +161,9 @@ class Certificate extends \yii\db\ActiveRecord
     public function uploadOtherMaterialsTeakol()
     {
         if ($this->validate()) {
+            if(empty($this->other_materials_teakol_id)){
+                return true;
+            }
             $rand_name = md5(rand().rand().time().$this->other_materials_teakol_id->baseName) . '.' . $this->other_materials_teakol_id->extension;
             $this->other_materials_teakol_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
             $this->other_materials_teakol_name = $rand_name;
@@ -160,6 +176,9 @@ class Certificate extends \yii\db\ActiveRecord
     public function uploadOtherMaterialsButyl()
     {
         if ($this->validate()) {
+            if(empty($this->other_materials_butyl_id)){
+                return true;
+            }
             $rand_name = md5(rand().rand().time().$this->other_materials_butyl_id->baseName) . '.' . $this->other_materials_butyl_id->extension;
             $this->other_materials_butyl_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
             $this->other_materials_butyl_name = $rand_name;
@@ -172,6 +191,9 @@ class Certificate extends \yii\db\ActiveRecord
     public function uploadOtherMaterialsSito()
     {
         if ($this->validate()) {
+            if(empty($this->other_materials_sito_id)){
+                return true;
+            }
             $rand_name = md5(rand().rand().time().$this->other_materials_sito_id->baseName) . '.' . $this->other_materials_sito_id->extension;
             $this->other_materials_sito_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
             $this->other_materials_sito_name = $rand_name;
@@ -184,6 +206,9 @@ class Certificate extends \yii\db\ActiveRecord
     public function uploadOtherMaterialsFrame()
     {
         if ($this->validate()) {
+            if(empty($this->other_materials_frame_id)){
+                return true;
+            }
             $rand_name = md5(rand().rand().time().$this->other_materials_frame_id->baseName) . '.' . $this->other_materials_frame_id->extension;
             $this->other_materials_frame_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
             $this->other_materials_frame_name = $rand_name;
