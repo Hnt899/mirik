@@ -56,6 +56,7 @@ use kartik\select2\Select2;
                                             </tr>
                                         </thead>
                                         <tbody>
+                                        <!--
                                             <tr>
                                                 <td style="display: none;">
                                                     <input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="1">
@@ -70,6 +71,7 @@ use kartik\select2\Select2;
                                                     <button type="button" class="delete-certificate">Удалить</button>
                                                 </td>
                                             </tr>
+                                            -->
                                         </tbody>
                                     </table>
                                     <button type="button" class="btn btn-success add-manufacturer-certificate">Добавить сертификат</button>
@@ -96,6 +98,7 @@ use kartik\select2\Select2;
                                             </tr>
                                         </thead>
                                         <tbody>
+                                        <!--
                                             <tr>
                                                 <td style="display: none;">
                                                     <input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="2">
@@ -110,6 +113,7 @@ use kartik\select2\Select2;
                                                     <button type="button" class="delete-certificate">Удалить</button>
                                                 </td>
                                             </tr>
+                                            -->
                                         </tbody>
                                     </table>
                                     <button type="button" class="btn btn-success add-manufacturer-certificate">Добавить сертификат</button>
@@ -136,6 +140,7 @@ use kartik\select2\Select2;
                                         </tr>
                                         </thead>
                                         <tbody>
+                                        <!--
                                         <tr>
                                             <td style="display: none;">
                                                 <input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="3">
@@ -150,6 +155,7 @@ use kartik\select2\Select2;
                                                 <button type="button" class="delete-certificate">Удалить</button>
                                             </td>
                                         </tr>
+                                        -->
                                         </tbody>
                                     </table>
                                     <button type="button" class="btn btn-success add-manufacturer-certificate">Добавить сертификат</button>
@@ -175,6 +181,7 @@ use kartik\select2\Select2;
                                             </tr>
                                         </thead>
                                         <tbody>
+                                        <!--
                                             <tr>
                                                 <td style="display: none;">
                                                     <input type="hidden" name="GlassManufacturerCertificate[glass_type][]" value="4">
@@ -189,6 +196,7 @@ use kartik\select2\Select2;
                                                     <button type="button" class="delete-certificate">Удалить</button>
                                                 </td>
                                             </tr>
+                                            -->
                                         </tbody>
                                     </table>
                                     <button type="button" class="btn btn-success add-manufacturer-certificate">Добавить сертификат</button>

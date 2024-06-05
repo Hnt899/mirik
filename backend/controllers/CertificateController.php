@@ -73,9 +73,10 @@ class CertificateController extends Controller
 
         if ($this->request->isPost) {
 
-            //var_dump($_POST);
+            echo '<pre>' . print_r($_POST, true) . '</pre>';
+            echo '<pre>' . print_r($_FILES, true) . '</pre>';
 
-            //return;
+            return;
 
             $model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_id');
             //if ($model->upload()) {

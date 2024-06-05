@@ -74,7 +74,8 @@ class GlassManufacturerCertificate extends \yii\db\ActiveRecord
     {
         return [
             [['manufacturer_name'], 'string'],
-            [['certificate'], 'file', 'skipOnEmpty' => true],
+            //[['certificate'], 'file', 'skipOnEmpty' => true],
+            [['certificate'], 'string'],
             [['glass_type'], 'integer'],
             ['glass_type', 'default', 'value' => 1],
             [['certificate_id'], 'exist', 'skipOnError' => true, 'targetClass' => Certificate::class, 'targetAttribute' => ['certificate_id' => 'id']],
@@ -125,16 +126,70 @@ class GlassManufacturerCertificate extends \yii\db\ActiveRecord
         ];
     }
 
-    public function uploadCertificateFile()
-    {
-        if ($this->validate()) {
+    //public function uploadCertificateFile()
+    //{
+        //if ($this->validate()) {
 
-            $rand_name = md5(rand().rand().time().$this->certificate->baseName) . '.' . $this->glass_float_id->extension;
+            //$rand_name = md5(rand().rand().time().$this->certificate->baseName) . '.' . $this->glass_float_id->extension;
 
-            $this->glass_float_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            //$this->glass_float_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
 
-            $this->certificate_file_name = $rand_name;
-            return true;
+            //$this->certificate_file_name = $rand_name;
+            //return true;
+        //} else {
+            //return false;
+        //}
+    //}
+
+    public static function uploadCertificateFile($post, $files, $certificate_id, $index_number, $model){
+        $glass_type = (isset($post['GlassManufacturerCertificate']['glass_type'][$index_number]) &&
+            !empty($post['GlassManufacturerCertificate']['glass_type'][$index_number]))
+            ? $post['GlassManufacturerCertificate']['glass_type'][$index_number] : null;
+        $manufacturer_name = (isset($post['GlassManufacturerCertificate']['manufacturer_name'][$index_number]) &&
+            !empty($post['GlassManufacturerCertificate']['manufacturer_name'][$index_number])) ?
+            $post['GlassManufacturerCertificate']['manufacturer_name'][$index_number] : null;
+        $file_tmp_name = (isset($files['GlassManufacturerCertificate']['tmp_name']['certificate'][$index_number]) &&
+            !empty($files['GlassManufacturerCertificate']['tmp_name']['certificate'][$index_number])) ?
+            $files['GlassManufacturerCertificate']['tmp_name']['certificate'][$index_number] : null;
+
+        $file_base_name = (isset($files['GlassManufacturerCertificate']['name']['certificate'][$index_number]) &&
+            !empty($files['GlassManufacturerCertificate']['name']['certificate'][$index_number])) ?
+            $files['GlassManufacturerCertificate']['name']['certificate'][$index_number] : null;
+
+        if(!empty($file_base_name)) {
+            $file_ext = explode('.', $file_base_name);
+            if(count($file_ext) > 1){
+                $file_ext_end = array_pop($file_ext);
+            } else {
+                $file_ext_end = '';
+            }
+
+            $new_file_name = md5(rand() . rand() . time() . $file_base_name) . (!empty($file_ext_end) ? '.' . $file_ext_end : '');
+        } else {
+            $file_ext_end = null;
+            $new_file_name = null;
+        }
+
+        if(
+            !empty($glass_type) &&
+            !empty($manufacturer_name) &&
+            !empty($file_tmp_name) &&
+            !empty($new_file_name) &&
+        ) {
+            $moved = move_uploaded_file($file_tmp_name, $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $new_file_name);
+            if($moved) {
+                $model->glass_type = $glass_type;
+                $model->manufacturer_name = $manufacturer_name;
+                $model->certificate_id = $certificate_id;
+                $model->certificate = $new_file_name;
+                if($model->validate() && $model->save()){
+                    return true;
+                } else {
+                    return false;
+                }
+            } else {
+                return false;
+            }
         } else {
             return false;
         }
