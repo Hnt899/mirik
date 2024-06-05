@@ -2,6 +2,8 @@
 
 use yii\bootstrap4\Html;
 use yii\widgets\ActiveForm;
+use common\models\Glass;
+use kartik\select2\Select2;
 
 /** @var yii\web\View $this */
 /** @var common\models\Certificate $model */
@@ -88,6 +90,16 @@ use yii\widgets\ActiveForm;
                                 </div>
                             </div>
 
+                        </div>
+                        <div class="box-body row">
+                            <div class="col-md-12">
+                                <?= $form->field($model, 'glass_id')->widget(Select2::class, [
+                                    'data' => Glass::getGlassList(),
+                                    'pluginOptions' => [
+                                        'allowClear' => false
+                                    ],
+                                ]);?>
+                            </div>
                         </div>
                         <div class="form-group">
                             <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>

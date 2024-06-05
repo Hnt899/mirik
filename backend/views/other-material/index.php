@@ -32,7 +32,7 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'glass_id',
             'corners',
             //'butyl',
-            //'stoppers',
+            'stoppers',
             'percentage_waste',
             [
                 'class' => 'yii\grid\ActionColumn',
