@@ -83,10 +83,10 @@ class Certificate extends \yii\db\ActiveRecord
             'glass_multi_id' => 'Стекло мультифункциональное',
             'glass_tonir_id' => 'Стекло тонированое',
 
-            'other_materials_teakol_id' => 'Прочие материалы Теокол',
-            'other_materials_butyl_id' => 'Прочие материалы Бутил',
-            'other_materials_sito_id' => 'Прочие материалы Сито',
-            'other_materials_frame_id' => 'Прочие материалы Рамка',
+            'other_materials_teakol_id' => 'Теокол',
+            'other_materials_butyl_id' => 'Бутил',
+            'other_materials_sito_id' => 'Сито',
+            'other_materials_frame_id' => 'Рамка',
 
             'name' => 'Название сертификата'
 

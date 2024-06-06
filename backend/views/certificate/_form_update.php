@@ -34,7 +34,7 @@ use common\models\GlassManufacturerCertificate;
 
                         <div class="box-body row">
 
-                            <div class="col-md-6">
+                            <div class="col-md-12">
 
                                 <?= $form->field($model, 'name') ?>
 
@@ -58,10 +58,10 @@ use common\models\GlassManufacturerCertificate;
 
                                             </th>
                                             <th>
-                                                Производитель
+                                                Период действия сертификата
                                             </th>
                                             <th>
-                                                Сертификат
+                                                Заменить/добавить Сертификат
                                             </th>
                                             <th>
                                                 Удалить сертификат
@@ -121,10 +121,10 @@ use common\models\GlassManufacturerCertificate;
 
                                             </th>
                                             <th>
-                                                Производитель
+                                                Период действия сертификата
                                             </th>
                                             <th>
-                                                Сертификат
+                                                Заменить/добавить Сертификат
                                             </th>
                                             <th>
                                                 Удалить сертификат
@@ -184,10 +184,10 @@ use common\models\GlassManufacturerCertificate;
 
                                             </th>
                                             <th>
-                                                Производитель
+                                                Период действия сертификата
                                             </th>
                                             <th>
-                                                Сертификат
+                                                Заменить/добавить Сертификат
                                             </th>
                                             <th>
                                                 Удалить сертификат
@@ -246,10 +246,10 @@ use common\models\GlassManufacturerCertificate;
 
                                             </th>
                                             <th>
-                                                Производитель
+                                                Период действия сертификата
                                             </th>
                                             <th>
-                                                Сертификат
+                                                Заменить/добавить Сертификат
                                             </th>
                                             <th>
                                                 Удалить сертификат
@@ -338,13 +338,15 @@ use common\models\GlassManufacturerCertificate;
                                 </div>
                                 -->
                             </div>
-
-
+                        </div>
+                        <div class="box-body row">
                             <div class="col-md-6">
-                                <?= $form->field($model, 'other_materials_teakol_id')->fileInput() ?>
+                                <div style="margin: 25px; border-bottom: 1px solid;">
+                                    <?= $form->field($model, 'other_materials_teakol_id')->fileInput() ?>
 
-                                <div>
-                                    <a href="/uploads/<?=$model->other_materials_teakol_id;?>" download>Скачать сертификат</a>
+                                    <div>
+                                        <a href="/uploads/<?=$model->other_materials_teakol_id;?>" download>Скачать сертификат</a>
+                                    </div>
                                 </div>
                                 <div style="margin: 25px; border-bottom: 1px solid;">
                                     <?= $form->field($model, 'other_materials_butyl_id')->fileInput() ?>
@@ -370,9 +372,9 @@ use common\models\GlassManufacturerCertificate;
                                     </div>
                                 </div>
                             </div>
-
-
                         </div>
+
+
                         <!--
                         <div class="box-body row">
                             <div class="col-md-12">

@@ -7,7 +7,7 @@ use yii\bootstrap4\Html;
 
 $this->title = 'Редактирование сертификата: ' . $model->name;
 $this->params['breadcrumbs'][] = ['label' => 'Сертификаты', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->name, 'url' => ['view', 'id' => $model->id]];
+//$this->params['breadcrumbs'][] = ['label' => $model->name, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="frame-update">
