@@ -4,6 +4,7 @@ namespace backend\controllers;
 
 use Yii;
 use common\models\Certificate;
+use common\models\GlassManufacturerCertificate;
 use common\models\search\CertificateSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -73,10 +74,10 @@ class CertificateController extends Controller
 
         if ($this->request->isPost) {
 
-            echo '<pre>' . print_r($_POST, true) . '</pre>';
-            echo '<pre>' . print_r($_FILES, true) . '</pre>';
+            //echo '<pre>' . print_r($_POST, true) . '</pre>';
+            //echo '<pre>' . print_r($_FILES, true) . '</pre>';
 
-            return;
+            //return;
 
             $model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_id');
             //if ($model->upload()) {
@@ -118,10 +119,10 @@ class CertificateController extends Controller
 
 
             if(
-                $model->uploadGlassFloat() &&
-                $model->uploadGlassEnergo() &&
-                $model->uploadGlassMulti() &&
-                $model->uploadGlassTonir() &&
+                //$model->uploadGlassFloat() &&
+                //$model->uploadGlassEnergo() &&
+                //$model->uploadGlassMulti() &&
+                //$model->uploadGlassTonir() &&
                 $model->uploadOtherMaterialsTeakol() &&
                 $model->uploadOtherMaterialsButyl() &&
                 $model->uploadOtherMaterialsSito() &&
@@ -147,23 +148,23 @@ class CertificateController extends Controller
 
                 if($model->save()) {
 
-                    $command = Yii::$app->db->createCommand();
+                    //$command = Yii::$app->db->createCommand();
 
-                    $command->update('certificates', array(
-                        'glass_float_id'=>$model->glass_float_name,
-                    ), ['id' => $model->id])->execute();
+                    //$command->update('certificates', array(
+                        //'glass_float_id'=>$model->glass_float_name,
+                    //), ['id' => $model->id])->execute();
 
-                    $command->update('certificates', array(
-                        'glass_energo_id'=>$model->glass_energo_name,
-                    ), ['id' => $model->id]);
+                    //$command->update('certificates', array(
+                        //'glass_energo_id'=>$model->glass_energo_name,
+                    //), ['id' => $model->id]);
 
-                    $command->update('certificates', array(
-                        'glass_multi_id'=>$model->glass_multi_name,
-                    ), ['id' => $model->id])->execute();
+                    //$command->update('certificates', array(
+                        //'glass_multi_id'=>$model->glass_multi_name,
+                    //), ['id' => $model->id])->execute();
 
-                    $command->update('certificates', array(
-                        'glass_tonir_id'=>$model->glass_tonir_name,
-                    ), ['id' => $model->id])->execute();
+                    //$command->update('certificates', array(
+                        //'glass_tonir_id'=>$model->glass_tonir_name,
+                    //), ['id' => $model->id])->execute();
 
                     $command = Yii::$app->db->createCommand();
 
@@ -186,6 +187,14 @@ class CertificateController extends Controller
                     $command->update('certificates', array(
                         'name'=>$_POST['Certificate']['name'],
                     ), ['id' => $model->id])->execute();
+
+
+                    if(is_array($_POST['GlassManufacturerCertificate']['glass_type'])){
+                        foreach($_POST['GlassManufacturerCertificate']['glass_type'] as $key_index => $key_value){
+                            $gms_model = new GlassManufacturerCertificate;
+                            $new_uploading = GlassManufacturerCertificate::uploadCertificateFile($_POST, $_FILES, $model->id, $key_index, $gms_model);
+                        }
+                    }
 
                     return $this->redirect(['index']);
 

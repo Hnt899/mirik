@@ -172,20 +172,33 @@ class GlassManufacturerCertificate extends \yii\db\ActiveRecord
 
         if(
             !empty($glass_type) &&
-            !empty($manufacturer_name) &&
-            !empty($file_tmp_name) &&
-            !empty($new_file_name)
+            !empty($manufacturer_name)
+            //!empty($file_tmp_name) &&
+            //!empty($new_file_name)
         ) {
-            $moved = move_uploaded_file($file_tmp_name, $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $new_file_name);
-            if($moved) {
-                $model->glass_type = $glass_type;
-                $model->manufacturer_name = $manufacturer_name;
-                $model->certificate_id = $certificate_id;
-                $model->certificate = $new_file_name;
-                if($model->validate() && $model->save()){
-                    return true;
+
+            $model->glass_type = $glass_type;
+            $model->manufacturer_name = $manufacturer_name;
+            $model->certificate_id = $certificate_id;
+
+            if($model->validate() && $model->save()){
+                if(
+                    !empty($file_tmp_name) &&
+                    !empty($new_file_name)
+                ){
+                    $moved = move_uploaded_file($file_tmp_name, $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $new_file_name);
+                    if($moved) {
+                        $model->certificate = $new_file_name;
+                        if($model->validate() && $model->save()){
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    } else {
+                        return false;
+                    }
                 } else {
-                    return false;
+                    return true;
                 }
             } else {
                 return false;
