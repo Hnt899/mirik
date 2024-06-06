@@ -225,47 +225,48 @@ class CertificateController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
-        $result = '<pre>' . print_r($_FILES, true) . '</pre>';
+        //echo '<pre>' . print_r($_POST, true) . '</pre>';
+        //echo '<pre>' . print_r($_FILES, true) . '</pre>';
         //echo $result;
 
-        //return;
+       // return;
 
 
-        if(!empty($_FILES['Certificate']['name']['glass_float_id'])) {
-            $model->glass_float_id = null;
-            $model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_id');
-            var_dump($model->glass_float_name);
-            $model->uploadGlassFloat();
-
+        //if(!empty($_FILES['Certificate']['name']['glass_float_id'])) {
+            //$model->glass_float_id = null;
+            //$model->glass_float_id = UploadedFile::getInstance($model, 'glass_float_id');
             //var_dump($model->glass_float_name);
+            //$model->uploadGlassFloat();
 
-        } else {
-            //var_dump('NO');
-        }
+            ////var_dump($model->glass_float_name);
 
-
-        //if ($model->upload()) {
-        // file is uploaded successfully
-        //return;
-        //}
-        if(!empty($_FILES['Certificate']['name']['glass_energo_id'])) {
-            $model->glass_energo_id = UploadedFile::getInstance($model, 'glass_energo_id');
-            $model->uploadGlassEnergo();
-        }
-        //if ($model->upload()) {
-        // file is uploaded successfully
-        //return;
+        //} else {
+            ////var_dump('NO');
         //}
 
-        if(!empty($_FILES['Certificate']['name']['glass_multi_id'])) {
-            $model->glass_multi_id = UploadedFile::getInstance($model, 'glass_multi_id');
-            $model->uploadGlassMulti();
-        }
 
-        if(!empty($_FILES['Certificate']['name']['glass_tonir_id'])) {
-            $model->glass_tonir_id = UploadedFile::getInstance($model, 'glass_tonir_id');
-            $model->uploadGlassTonir();
-        }
+        ////if ($model->upload()) {
+        //// file is uploaded successfully
+        ////return;
+        ////}
+        //if(!empty($_FILES['Certificate']['name']['glass_energo_id'])) {
+            //$model->glass_energo_id = UploadedFile::getInstance($model, 'glass_energo_id');
+            //$model->uploadGlassEnergo();
+        //}
+        ////if ($model->upload()) {
+        //// file is uploaded successfully
+        ////return;
+        ////}
+
+        //if(!empty($_FILES['Certificate']['name']['glass_multi_id'])) {
+            //$model->glass_multi_id = UploadedFile::getInstance($model, 'glass_multi_id');
+            //$model->uploadGlassMulti();
+        //}
+
+        //if(!empty($_FILES['Certificate']['name']['glass_tonir_id'])) {
+            //$model->glass_tonir_id = UploadedFile::getInstance($model, 'glass_tonir_id');
+            //$model->uploadGlassTonir();
+        //}
 
 
         if(!empty($_FILES['Certificate']['name']['other_materials_teakol_id'])) {
@@ -326,32 +327,32 @@ class CertificateController extends Controller
 
             //if($model->save()) {
 
-                $command = Yii::$app->db->createCommand();
+                //$command = Yii::$app->db->createCommand();
 
-                if(!empty($_FILES['Certificate']['name']['glass_float_id'])) {
-                    $command->update('certificates', array(
-                        'glass_float_id' => $model->glass_float_name,
-                    ), ['id' => $model->id])->execute();
-                }
+                //if(!empty($_FILES['Certificate']['name']['glass_float_id'])) {
+                    //$command->update('certificates', array(
+                        //'glass_float_id' => $model->glass_float_name,
+                    //), ['id' => $model->id])->execute();
+                //}
 
-                if(!empty($_FILES['Certificate']['name']['glass_energo_id'])) {
-                    $command->update('certificates', array(
-                        'glass_energo_id' => $model->glass_energo_name,
-                    ), ['id' => $model->id])->execute();
-                }
+                //if(!empty($_FILES['Certificate']['name']['glass_energo_id'])) {
+                    //$command->update('certificates', array(
+                        //'glass_energo_id' => $model->glass_energo_name,
+                    //), ['id' => $model->id])->execute();
+                //}
 
 
-                if(!empty($_FILES['Certificate']['name']['glass_multi_id'])) {
-                    $command->update('certificates', array(
-                        'glass_multi_id' => $model->glass_multi_name,
-                    ), ['id' => $model->id])->execute();
-                }
+                //if(!empty($_FILES['Certificate']['name']['glass_multi_id'])) {
+                    //$command->update('certificates', array(
+                        //'glass_multi_id' => $model->glass_multi_name,
+                    //), ['id' => $model->id])->execute();
+                //}
 
-                if(!empty($_FILES['Certificate']['name']['glass_tonir_id'])) {
-                    $command->update('certificates', array(
-                        'glass_tonir_id' => $model->glass_tonir_name,
-                    ), ['id' => $model->id])->execute();
-                }
+                //if(!empty($_FILES['Certificate']['name']['glass_tonir_id'])) {
+                    //$command->update('certificates', array(
+                        //'glass_tonir_id' => $model->glass_tonir_name,
+                    //), ['id' => $model->id])->execute();
+                //}
 
                 $command = Yii::$app->db->createCommand();
 
@@ -385,6 +386,52 @@ class CertificateController extends Controller
                 $command->update('certificates', array(
                     'name'=>$_POST['Certificate']['name'],
                 ), ['id' => $model->id])->execute();
+
+
+                $last_cert_ids_arr = [];
+
+                if(is_array($_POST['GlassManufacturerCertificate']['glass_type'])){
+                    foreach($_POST['GlassManufacturerCertificate']['glass_type'] as $key_index => $key_value){
+                        if(stripos($key_index, 'id_') === 0){
+                            $last_cert_ids_arr[] = substr($key_index, 3);
+                        }
+                    }
+                }
+
+                $gmc_models = GlassManufacturerCertificate::find()
+                    ->where(['certificate_id' => $model->id])
+                    ->orderBy('id')
+                    ->all();
+
+                foreach($gmc_models as $gmc_model_item){
+                    if(!in_array($gmc_model_item->id, $last_cert_ids_arr)){
+                        $gmc_model_item->delete();
+                        //var_dump('DELETED ' . $gmc_model_item->id);
+                    } else {
+                        $new_uploading = GlassManufacturerCertificate::uploadCertificateFile($_POST, $_FILES, $model->id, 'id_' . $gmc_model_item->id, $gmc_model_item);
+
+                        //var_dump($new_uploading);
+                    }
+                }
+
+
+                $new_cert_ids_arr = [];
+
+            if(is_array($_POST['GlassManufacturerCertificate']['glass_type'])){
+                foreach($_POST['GlassManufacturerCertificate']['glass_type'] as $key_index => $key_value){
+                    if(stripos($key_index, 'HASH_') === 0){
+                        $new_cert_ids_arr[] = $key_index;
+                    }
+                }
+            }
+
+
+            foreach($new_cert_ids_arr as $new_cert_id_item){
+                $new_gmc_model = new GlassManufacturerCertificate;
+                $new_uploading = GlassManufacturerCertificate::uploadCertificateFile($_POST, $_FILES, $model->id, $new_cert_id_item, $new_gmc_model);
+            }
+
+
 
                 return $this->redirect(['index']);
 
