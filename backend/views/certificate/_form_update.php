@@ -19,7 +19,7 @@ use common\models\GlassManufacturerCertificate;
     }
 
     .glass-block .glass-block-table th{
-        text-align: center;
+        /*text-align: center;*/
     }
 </style>
 
@@ -46,9 +46,9 @@ use common\models\GlassManufacturerCertificate;
 
                                 ?>
 
-                                <div class="glass-block glass-block-float">
+                                <div class="glass-block glass-block-float" style="min-width: 100%;">
                                     <label>Стекло флоат</label>
-                                    <table class="glass-block-table">
+                                    <table class="glass-block-table" style="min-width: 100%;">
                                         <thead>
                                         <tr>
                                             <th style="display: none;">
@@ -62,6 +62,9 @@ use common\models\GlassManufacturerCertificate;
                                             </th>
                                             <th>
                                                 Заменить/добавить Сертификат
+                                            </th>
+                                            <th>
+                                                Скачать сертификат
                                             </th>
                                             <th>
                                                 Удалить сертификат
@@ -83,6 +86,8 @@ use common\models\GlassManufacturerCertificate;
                                                     </td>
                                                     <td>
                                                         <input type="file" name="GlassManufacturerCertificate[certificate][id_<?=$gms_model_item->id;?>]">
+                                                    </td>
+                                                    <td>
                                                         <a href="/uploads/<?=$gms_model_item->certificate;?>" download>скачать</a>
                                                     </td>
                                                     <td>
@@ -112,9 +117,9 @@ use common\models\GlassManufacturerCertificate;
                                 </div>
 
 
-                                <div class="glass-block glass-block-energo">
+                                <div class="glass-block glass-block-energo" style="margin-top: 20px;">
                                     <label>Стекло энергосберегающее</label>
-                                    <table class="glass-block-table">
+                                    <table class="glass-block-table" style="min-width: 100%;">
                                         <thead>
                                         <tr>
                                             <th style="display: none;">
@@ -125,6 +130,9 @@ use common\models\GlassManufacturerCertificate;
                                             </th>
                                             <th>
                                                 Заменить/добавить Сертификат
+                                            </th>
+                                            <th>
+                                                Скачать сертификат
                                             </th>
                                             <th>
                                                 Удалить сертификат
@@ -146,6 +154,8 @@ use common\models\GlassManufacturerCertificate;
                                                 </td>
                                                 <td>
                                                     <input type="file" name="GlassManufacturerCertificate[certificate][id_<?=$gms_model_item->id;?>]">
+                                                </td>
+                                                <td>
                                                     <a href="/uploads/<?=$gms_model_item->certificate;?>" download>скачать</a>
                                                 </td>
                                                 <td>
@@ -175,9 +185,9 @@ use common\models\GlassManufacturerCertificate;
                                 </div>
 
 
-                                <div class="glass-block glass-block-multi">
+                                <div class="glass-block glass-block-multi" style="margin-top: 20px;">
                                     <label>Стекло мультифункциональное</label>
-                                    <table class="glass-block-table">
+                                    <table class="glass-block-table" style="min-width: 100%;">
                                         <thead>
                                         <tr>
                                             <th style="display: none;">
@@ -188,6 +198,9 @@ use common\models\GlassManufacturerCertificate;
                                             </th>
                                             <th>
                                                 Заменить/добавить Сертификат
+                                            </th>
+                                            <th>
+                                                Скачать сертификат
                                             </th>
                                             <th>
                                                 Удалить сертификат
@@ -209,6 +222,8 @@ use common\models\GlassManufacturerCertificate;
                                                 </td>
                                                 <td>
                                                     <input type="file" name="GlassManufacturerCertificate[certificate][id_<?=$gms_model_item->id;?>]">
+                                                </td>
+                                                <td>
                                                     <a href="/uploads/<?=$gms_model_item->certificate;?>" download>скачать</a>
                                                 </td>
                                                 <td>
@@ -237,9 +252,9 @@ use common\models\GlassManufacturerCertificate;
                                     <button type="button" class="btn btn-success add-manufacturer-certificate">Добавить сертификат</button>
                                 </div>
 
-                                <div class="glass-block glass-block-tonir" style="margin-bottom: 34px;">
+                                <div class="glass-block glass-block-tonir" style="margin-bottom: 34px;margin-top: 20px;">
                                     <label>Стекло тонированное</label>
-                                    <table class="glass-block-table">
+                                    <table class="glass-block-table" style="min-width: 100%;">
                                         <thead>
                                         <tr>
                                             <th style="display: none;">
@@ -250,6 +265,9 @@ use common\models\GlassManufacturerCertificate;
                                             </th>
                                             <th>
                                                 Заменить/добавить Сертификат
+                                            </th>
+                                            <th>
+                                                Скачать сертификат
                                             </th>
                                             <th>
                                                 Удалить сертификат
@@ -271,6 +289,8 @@ use common\models\GlassManufacturerCertificate;
                                                 </td>
                                                 <td>
                                                     <input type="file" name="GlassManufacturerCertificate[certificate][id_<?=$gms_model_item->id;?>]">
+                                                </td>
+                                                <td>
                                                     <a href="/uploads/<?=$gms_model_item->certificate;?>" download>скачать</a>
                                                 </td>
                                                 <td>
@@ -431,7 +451,7 @@ use common\models\GlassManufacturerCertificate;
 
         var hash = 'HASH_' + myRand1 + myRand2 + timestamp;
 
-        var str = '<tr><td style="display: none;"><input type="hidden" name="GlassManufacturerCertificate[glass_type][' + hash + ']" value="' + glass_type + '"></td><td><input type="text" name="GlassManufacturerCertificate[manufacturer_name][' + hash + ']"> </td> <td> <input type="file" name="GlassManufacturerCertificate[certificate][' + hash + ']" required></td><td><button type="button" class="delete-certificate">Удалить</button></td></tr>';
+        var str = '<tr><td style="display: none;"><input type="hidden" name="GlassManufacturerCertificate[glass_type][' + hash + ']" value="' + glass_type + '"></td><td><input type="text" name="GlassManufacturerCertificate[manufacturer_name][' + hash + ']"> </td> <td> <input type="file" name="GlassManufacturerCertificate[certificate][' + hash + ']" required></td><td></td><td><button type="button" class="delete-certificate">Удалить</button></td></tr>';
 
         $(str).appendTo(main_elem.find('table.glass-block-table tbody').eq(0));
     });
