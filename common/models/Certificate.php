@@ -34,6 +34,8 @@ class Certificate extends \yii\db\ActiveRecord
     public $glass_multi_name;
     public $glass_tonir_name;
 
+    public $total_glass_certificate_name;
+
     public $other_materials_teakol_name;
     public $other_materials_butyl_name;
     public $other_materials_sito_name;
@@ -62,6 +64,8 @@ class Certificate extends \yii\db\ActiveRecord
             [['glass_multi_id'], 'file', 'skipOnEmpty' => true],
             [['glass_tonir_id'], 'file', 'skipOnEmpty' => true],
 
+            [['total_glass_certificate'], 'file', 'skipOnEmpty' => true],
+
             [['other_materials_teakol_id'], 'file', 'skipOnEmpty' => true],
             [['other_materials_butyl_id'], 'file', 'skipOnEmpty' => true],
             [['other_materials_sito_id'], 'file', 'skipOnEmpty' => true],
@@ -82,6 +86,8 @@ class Certificate extends \yii\db\ActiveRecord
             'glass_energo_id' => 'Стекло энергосберегающее',
             'glass_multi_id' => 'Стекло мультифункциональное',
             'glass_tonir_id' => 'Стекло тонированое',
+
+            'total_glass_certificate' => 'Общий сертификат на стеклопакеты',
 
             'other_materials_teakol_id' => 'Теокол',
             'other_materials_butyl_id' => 'Бутил',
@@ -152,6 +158,21 @@ class Certificate extends \yii\db\ActiveRecord
             $rand_name = md5(rand().rand().time().$this->glass_tonir_id->baseName) . '.' . $this->glass_tonir_id->extension;
             $this->glass_tonir_id->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
             $this->glass_tonir_name = $rand_name;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public function uploadTotalGlassCertificate()
+    {
+        if ($this->validate()) {
+            if(empty($this->total_glass_certificate)){
+                return true;
+            }
+            $rand_name = md5(rand().rand().time().$this->total_glass_certificate->baseName) . '.' . $this->total_glass_certificate->extension;
+            $this->total_glass_certificate->saveAs($_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $rand_name);
+            $this->total_glass_certificate_name = $rand_name;
             return true;
         } else {
             return false;

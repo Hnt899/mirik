@@ -118,11 +118,15 @@ class CertificateController extends Controller
             $model->other_materials_frame_id = UploadedFile::getInstance($model, 'other_materials_frame_id');
 
 
+            $model->total_glass_certificate = UploadedFile::getInstance($model, 'total_glass_certificate');
+
+
             if(
                 //$model->uploadGlassFloat() &&
                 //$model->uploadGlassEnergo() &&
                 //$model->uploadGlassMulti() &&
                 //$model->uploadGlassTonir() &&
+                $model->uploadTotalGlassCertificate() &&
                 $model->uploadOtherMaterialsTeakol() &&
                 $model->uploadOtherMaterialsButyl() &&
                 $model->uploadOtherMaterialsSito() &&
@@ -169,6 +173,10 @@ class CertificateController extends Controller
                     $command = Yii::$app->db->createCommand();
 
                     $command->update('certificates', array(
+                        'total_glass_certificate'=>$model->total_glass_certificate_name,
+                    ), ['id' => $model->id])->execute();
+
+                    $command->update('certificates', array(
                         'other_materials_teakol_id'=>$model->other_materials_teakol_name,
                     ), ['id' => $model->id])->execute();
 
@@ -189,7 +197,7 @@ class CertificateController extends Controller
                     ), ['id' => $model->id])->execute();
 
 
-                    if(is_array($_POST['GlassManufacturerCertificate']['glass_type'])){
+                    if(isset($_POST['GlassManufacturerCertificate']['glass_type']) && is_array($_POST['GlassManufacturerCertificate']['glass_type'])){
                         foreach($_POST['GlassManufacturerCertificate']['glass_type'] as $key_index => $key_value){
                             $gms_model = new GlassManufacturerCertificate;
                             $new_uploading = GlassManufacturerCertificate::uploadCertificateFile($_POST, $_FILES, $model->id, $key_index, $gms_model);
@@ -268,6 +276,10 @@ class CertificateController extends Controller
             //$model->uploadGlassTonir();
         //}
 
+        if(!empty($_FILES['Certificate']['name']['total_glass_certificate'])) {
+            $model->total_glass_certificate = UploadedFile::getInstance($model, 'total_glass_certificate');
+            $model->uploadTotalGlassCertificate();
+        }
 
         if(!empty($_FILES['Certificate']['name']['other_materials_teakol_id'])) {
             $model->other_materials_teakol_id = UploadedFile::getInstance($model, 'other_materials_teakol_id');
@@ -356,6 +368,11 @@ class CertificateController extends Controller
 
                 $command = Yii::$app->db->createCommand();
 
+                if(!empty($_FILES['Certificate']['name']['total_glass_certificate'])) {
+                    $command->update('certificates', array(
+                        'total_glass_certificate' => $model->total_glass_certificate_name,
+                    ), ['id' => $model->id])->execute();
+                }
 
                 if(!empty($_FILES['Certificate']['name']['other_materials_teakol_id'])) {
                     $command->update('certificates', array(
@@ -390,7 +407,7 @@ class CertificateController extends Controller
 
                 $last_cert_ids_arr = [];
 
-                if(is_array($_POST['GlassManufacturerCertificate']['glass_type'])){
+                if(isset($_POST['GlassManufacturerCertificate']['glass_type']) && is_array($_POST['GlassManufacturerCertificate']['glass_type'])){
                     foreach($_POST['GlassManufacturerCertificate']['glass_type'] as $key_index => $key_value){
                         if(stripos($key_index, 'id_') === 0){
                             $last_cert_ids_arr[] = substr($key_index, 3);

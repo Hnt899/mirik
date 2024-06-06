@@ -362,6 +362,13 @@ use common\models\GlassManufacturerCertificate;
                         <div class="box-body row">
                             <div class="col-md-6">
                                 <div style="margin: 25px; border-bottom: 1px solid;">
+                                    <?= $form->field($model, 'total_glass_certificate')->fileInput() ?>
+
+                                    <div>
+                                        <a href="/uploads/<?=$model->total_glass_certificate;?>" download>Скачать сертификат</a>
+                                    </div>
+                                </div>
+                                <div style="margin: 25px; border-bottom: 1px solid;">
                                     <?= $form->field($model, 'other_materials_teakol_id')->fileInput() ?>
 
                                     <div>

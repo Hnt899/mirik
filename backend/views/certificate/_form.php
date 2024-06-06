@@ -212,6 +212,8 @@ use kartik\select2\Select2;
                             </div>
 
                             <div class="col-md-6">
+                                <?= $form->field($model, 'total_glass_certificate')->fileInput() ?>
+
                                 <?= $form->field($model, 'other_materials_teakol_id')->fileInput() ?>
 
                                 <?= $form->field($model, 'other_materials_butyl_id')->fileInput() ?>
