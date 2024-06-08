@@ -21,6 +21,17 @@ use common\models\GlassManufacturerCertificate;
     .glass-block .glass-block-table th{
         /*text-align: center;*/
     }
+
+    table.glass-block-table th, table.glass-block-table td{
+        max-width: 24.5%;
+        width: 24.5%;
+    }
+
+    table.glass-block-table input[type="file"]{
+        max-width: 90%;
+        width: 90%;
+        font-size: 0.8vw;
+    }
 </style>
 
 <div class="frame-form">

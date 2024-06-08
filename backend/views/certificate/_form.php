@@ -19,6 +19,15 @@ use kartik\select2\Select2;
     .glass-block .glass-block-table th{
         text-align: center;
     }
+
+    @media(max-width: 768px) {
+        table.glass-block-table input[type="file"]{
+            max-width: 90%;
+            width: 90%;
+            font-size: 1.2vw;
+        }
+    }
+
 </style>
 
 <div class="frame-form">
@@ -31,8 +40,7 @@ use kartik\select2\Select2;
                     <div class="box">
 
                         <div class="box-body row">
-
-                            <div class="col-md-6">
+                            <div class="col-md-12">
 
                                 <?= $form->field($model, 'name') ?>
 
@@ -210,7 +218,9 @@ use kartik\select2\Select2;
 
                                 <?//= $form->field($model, 'glass_tonir_id')->fileInput() ?>
                             </div>
+                        </div>
 
+                        <div class="box-body row">
                             <div class="col-md-6">
                                 <?= $form->field($model, 'total_glass_certificate')->fileInput() ?>
 
@@ -222,7 +232,6 @@ use kartik\select2\Select2;
 
                                 <?= $form->field($model, 'other_materials_frame_id')->fileInput() ?>
                             </div>
-
                         </div>
                         <!--
                         <div class="box-body row">
