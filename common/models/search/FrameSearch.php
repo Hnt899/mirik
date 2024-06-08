@@ -72,7 +72,7 @@ class FrameSearch extends Frame
             'butyl' => $this->butyl
         ]);
 
-        $query->andFilterWhere(['like', 'name', $this->name]);
+        $query->andFilterWhere(['like', 'name', $this->name])->orderBy(['thickness' => 'ASC']);
 
         return $dataProvider;
     }
