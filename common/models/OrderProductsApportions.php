@@ -1,0 +1,98 @@
+<?php
+
+namespace common\models;
+
+use Yii;
+use yii\helpers\ArrayHelper;
+
+/**
+ * This is the model class for table "products_in_order".
+ *
+ * @property int $id
+ * @property int $products_in_order_id
+ * @property int $apportion_id
+ * @property float|null $price
+ * @property float|null $quantity
+ * @property float|null $sum
+ */
+class OrderProductsApportions extends \yii\db\ActiveRecord
+{
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'order_products_apportions';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['products_in_order_id', 'apportion_id'], 'required'],
+            [['products_in_order_id', 'apportion_id'], 'integer'],
+            [['price', 'quantity', 'sum'], 'number'],
+            [['products_in_order_id'], 'exist', 'skipOnError' => true, 'targetClass' => ProductsInOrder::class, 'targetAttribute' => ['products_in_order_id' => 'id']],
+            [['apportion_id'], 'exist', 'skipOnError' => true, 'targetClass' => Apportion::class, 'targetAttribute' => ['apportion_id' => 'id']],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'products_in_order_id' => 'Товар заказа',
+            'apportion_id' => 'Раскладка',
+            'price' => 'Цена, ₽',
+            'quantity' => 'Кол-во',
+            'sum' => 'Общая сумма',
+        ];
+    }
+
+    /**
+     * Gets query for [[Order]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApprtion()
+    {
+        return $this->hasOne(Apportion::class, ['id' => 'apportion_id']);
+    }
+
+    public function getProductsInOrder()
+    {
+        return $this->hasOne(ProductsInOrder::class, ['id' => 'products_in_order_id']);
+    }
+
+    public function getPureSum()
+    {
+        if(!empty($this->quantity) && !empty($this->price)){
+            return $this->price * $this->quantity;
+        } else {
+            return 0;
+        }
+    }
+
+    public function getWastSum()
+    {
+        return 0.02 * $this->getPureSum();
+    }
+
+
+    public function getWorkSum()
+    {
+        return 150;
+    }
+
+
+    public function getSum()
+    {
+        return $this->getPureSum() + $this->getWastSum() + $this->getWorkSum();
+    }
+
+}
