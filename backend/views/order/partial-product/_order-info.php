@@ -4,7 +4,12 @@ use yii\widgets\Pjax;
 use common\models\Contract;
 use kartik\date\DatePicker;
 use kartik\select2\Select2;
+//$array1 = ["a" => "green", "pink", "blue", "red", "brown", "r" => "red", "red"];
+//$array2 = ["b" => "green", "brown", "black", "yellow", "pink",];
+//$result = array_keys(array_diff($array1, $array2));
 
+//var_dump($result);
+//var_dump((int)'123foo');
 ?>
 <div class="row cold-md-12">
     <div class="col-md-9">
@@ -40,7 +45,7 @@ use kartik\select2\Select2;
         <div class="contract-id-class">
             <?
                 $contract_id = $model->contract_id;
-                if(!empty($contract_id)):
+                //if(!empty($contract_id)):
                 ?>
 
                     <?= $form->field($model, 'contract_id')->widget(Select2::class, [
@@ -51,7 +56,7 @@ use kartik\select2\Select2;
                     ],
                 ]); ?>
 
-            <?endif;?>
+            <?//endif;?>
         </div>
 
         <?= $form->field($model, 'delivery')->textInput(['maxlength' => true]) ?>
