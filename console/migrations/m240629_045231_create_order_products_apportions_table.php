@@ -54,7 +54,7 @@ class m240629_045231_create_order_products_apportions_table extends Migration
             '{{%fk-order_products_apportions-apportion_id}}',
             '{{%order_products_apportions}}',
             'apportion_id',
-            '{{%apportion}}',
+            '{{%apportion_details}}',
             'id',
             'CASCADE'
         );

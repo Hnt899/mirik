@@ -72,5 +72,6 @@ $(".allocation-btn").click(function(){
             }
         });
     })
+    
 });'
 ) ?>

@@ -35,7 +35,7 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
             [['products_in_order_id', 'apportion_id'], 'integer'],
             [['price', 'quantity', 'sum'], 'number'],
             [['products_in_order_id'], 'exist', 'skipOnError' => true, 'targetClass' => ProductsInOrder::class, 'targetAttribute' => ['products_in_order_id' => 'id']],
-            [['apportion_id'], 'exist', 'skipOnError' => true, 'targetClass' => Apportion::class, 'targetAttribute' => ['apportion_id' => 'id']],
+            [['apportion_id'], 'exist', 'skipOnError' => true, 'targetClass' => ApportionDetail::class, 'targetAttribute' => ['apportion_id' => 'id']],
         ];
     }
 
@@ -61,7 +61,7 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
      */
     public function getApprtion()
     {
-        return $this->hasOne(Apportion::class, ['id' => 'apportion_id']);
+        return $this->hasOne(ApportionDetail::class, ['id' => 'apportion_id']);
     }
 
     public function getProductsInOrder()
