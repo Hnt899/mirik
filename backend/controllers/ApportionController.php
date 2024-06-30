@@ -5,6 +5,7 @@ namespace backend\controllers;
 use common\models\Apportion;
 use common\models\ApportionDetail;
 use common\models\OrderProductsApportions;
+use common\models\ProductsInOrder;
 use common\models\search\ApportionSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -53,61 +54,70 @@ class ApportionController extends Controller
         $searchModel = new ApportionSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
         $last_order_products_apportions = OrderProductsApportions::find(['products_in_order_id' => $products_in_order_id])->all();
+        $last_products_in_order = ProductsInOrder::findOne(['id' => $products_in_order_id]);
 
-        if(isset($_POST['SelectedApportionDetails']) && is_array($_POST['SelectedApportionDetails'])){
-            $last_models = [];
-            $new_ids = [];
-            $to_add = [];
+        if($last_products_in_order) {
+            $last_order_id = $last_products_in_order;
+            if (isset($_POST['SelectedApportionDetails']) && is_array($_POST['SelectedApportionDetails'])) {
+                $last_models = [];
+                $new_ids = [];
+                $to_add = [];
 
-            foreach($last_order_products_apportions as $last_item){
-                $last_models[$last_item->id] = $last_item;
-            }
-
-            foreach($_POST['SelectedApportionDetails'] as $new_item){
-                if(is_numeric($new_item['id'])) {
-                    $new_ids[] = $new_item['id'];
-                } else {
-                    $to_add[$new_item['id']] = $new_item;
+                foreach ($last_order_products_apportions as $last_item) {
+                    $last_models[$last_item->id] = $last_item;
                 }
-            }
 
-            foreach(array_keys($last_models) as $last_id){
-                if(!in_array($last_id, $new_ids)){
-                    $last_models[$last_id]->delete();
+                foreach ($_POST['SelectedApportionDetails'] as $new_item) {
+                    if (is_numeric($new_item['id'])) {
+                        $new_ids[] = $new_item['id'];
+                    } else {
+                        $to_add[$new_item['id']] = $new_item;
+                    }
                 }
-            }
 
-            foreach($to_add as $k => $to_add_item){
-                $new_model = new OrderProductsApportions;
-                $new_model->products_in_order_id = $to_add_item['products_in_order_id'];
-                $new_model->price = !empty($to_add_item['price']) ? $to_add_item['price'] : 0;
-                $new_model->quantity = !empty($to_add_item['quantity']) ? $to_add_item['quantity'] : 0;
-                $new_model->apportion_id = $to_add_item['apportion_id'];
-                $new_model->sum = $new_model->getSum();
-
-                if($new_model->getPureSum() > 0){
-                    $new_model->save();
+                foreach (array_keys($last_models) as $last_id) {
+                    if (!in_array($last_id, $new_ids)) {
+                        $last_models[$last_id]->delete();
+                    }
                 }
-            }
 
-            foreach($last_models as $k => $last_model_item){
-                $last_model_item->products_in_order_id = $_POST['SelectedApportionDetails'][$k]['products_in_order_id'];
-                $last_model_item->price = !empty($_POST['SelectedApportionDetails'][$k]['price']) ? $_POST['SelectedApportionDetails'][$k]['price'] : 0;
-                $last_model_item->quantity = !empty($_POST['SelectedApportionDetails'][$k]['quantity']) ? $_POST['SelectedApportionDetails'][$k]['quantity'] : 0;
-                $last_model_item->apportion_id = $_POST['SelectedApportionDetails'][$k]['apportion_id'];
-                $last_model_item->sum = $last_model_item->getSum();
+                foreach ($to_add as $k => $to_add_item) {
+                    $new_model = new OrderProductsApportions;
+                    $new_model->products_in_order_id = $to_add_item['products_in_order_id'];
+                    $new_model->price = !empty($to_add_item['price']) ? $to_add_item['price'] : 0;
+                    $new_model->quantity = !empty($to_add_item['quantity']) ? $to_add_item['quantity'] : 0;
+                    $new_model->apportion_id = $to_add_item['apportion_id'];
+                    $new_model->sum = $new_model->getSum();
 
-                if($last_model_item->getPureSum() > 0){
-                    $last_model_item->save();
-                } else {
-                    $last_model_item->delete();
+                    if ($new_model->getPureSum() > 0) {
+                        $new_model->save();
+                    }
                 }
+
+                foreach ($last_models as $k => $last_model_item) {
+                    $last_model_item->products_in_order_id = $_POST['SelectedApportionDetails'][$k]['products_in_order_id'];
+                    $last_model_item->price = !empty($_POST['SelectedApportionDetails'][$k]['price']) ? $_POST['SelectedApportionDetails'][$k]['price'] : 0;
+                    $last_model_item->quantity = !empty($_POST['SelectedApportionDetails'][$k]['quantity']) ? $_POST['SelectedApportionDetails'][$k]['quantity'] : 0;
+                    $last_model_item->apportion_id = $_POST['SelectedApportionDetails'][$k]['apportion_id'];
+                    $last_model_item->sum = $last_model_item->getSum();
+
+                    if ($last_model_item->getPureSum() > 0) {
+                        $last_model_item->save();
+                    } else {
+                        $last_model_item->delete();
+                    }
+                }
+
+
+                Yii::$app->response->redirect(Url::to('/admin/order/update?id=' . $last_order_id));
+
+
+            } else {
+                return $this->render('order-product-apportions', [
+                    'searchModel' => $searchModel,
+                    'dataProvider' => $dataProvider,
+                ]);
             }
-        } else {
-            return $this->render('order-product-apportions', [
-                'searchModel' => $searchModel,
-                'dataProvider' => $dataProvider,
-            ]);
         }
     }
 
