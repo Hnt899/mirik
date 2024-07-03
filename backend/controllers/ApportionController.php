@@ -6,7 +6,7 @@ use Yii;
 use common\models\Apportion;
 use common\models\ApportionDetail;
 use common\models\OrderProductsApportions;
-use common\models\ProductsInOrder;
+use common\models\ProductInOrder;
 use common\models\search\ApportionSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -55,7 +55,7 @@ class ApportionController extends Controller
         $searchModel = new ApportionSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
         $last_order_products_apportions = OrderProductsApportions::find(['products_in_order_id' => $products_in_order_id])->all();
-        $last_products_in_order = ProductsInOrder::findOne(['id' => $products_in_order_id]);
+        $last_products_in_order = ProductInOrder::findOne(['id' => $products_in_order_id]);
 
         if($last_products_in_order) {
             $last_order_id = $last_products_in_order->order_id;
@@ -114,6 +114,7 @@ class ApportionController extends Controller
 
 
             } else {
+                $GLOBALS['last_products_in_order'] = $last_products_in_order;
                 return $this->render('order-product-apportions', [
                     'searchModel' => $searchModel,
                     'dataProvider' => $dataProvider,

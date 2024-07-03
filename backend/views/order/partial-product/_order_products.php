@@ -102,7 +102,7 @@ use yii\bootstrap4\Html;
                         'allocation' => function ($url, $model, $key) {
                             return Html::a(
                                 'Расклад',
-                                '#',
+                                '/admin/apportion/order-product-apportions?products_in_order_id=' . $model->id,
                                 [
                                     'class' => 'btn btn-outline-primary allocation-btn',
                                     'data-attr-product_id' => $model->id

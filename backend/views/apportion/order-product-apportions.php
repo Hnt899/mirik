@@ -31,14 +31,26 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
             'name',
             [
-                'label' => 'Выбрать',
-                'format' => 'html',
-                'value' => function($data) {
-                    global $last_products_in_order;
-                    $result = '<button type="button" apportion_id="' . $data->id . '" last_products_in_order_id="' . $last_products_in_order->id . '">Выбрать</button>';
-                    return $result;
-                }
+                'class' => 'yii\grid\ActionColumn',
+                'template' => '{allocation}',
+                'buttons' => [
+                    'allocation' => function ($url, $model, $key) {
+                        global $last_products_in_order;
+                        return Html::a(
+                            'Выбрать',
+                            '#',
+                            [
+                                'class' => 'btn btn-outline-primary allocation-btn',
+                                'apportion_id' => $model->id,
+                                'last_products_in_order_id' => $last_products_in_order->id,
+                            ]
+                        );
+                    },
+                ],
+                'buttonOptions' => ['class' => 'btn btn-outline-primary']
             ],
+
+
         ],
     ]); ?>
 
