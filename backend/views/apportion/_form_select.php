@@ -32,7 +32,7 @@ function getMesureUnits(){
                     <div class="box">
 
                         <div class="box-body col-md-12">
-                            <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
+                            <?= $form->field($model, 'name')->textInput(['maxlength' => true, 'readonly' => true]) ?>
 
                             <?/*= $form->field($model, 'unit')->widget(Select2::class, [
                                 'data' => $model->getUnitList(),
@@ -76,23 +76,23 @@ function getMesureUnits(){
                                         ?>
                                         <tr class="detail-item" style="margin-top:14px;">
                                             <td style="display: none;">
-                                                <input type="hidden" name="SelectedApportionDetails[id][]" value="<?=$apportionDetailItem->id?>" readonly/>
+                                                <input type="hidden" name="AddedSelectedApportionDetails[<?=$key_index;?>][id]" value="<?=$apportionDetailItem->id?>" readonly/>
                                             </td>
                                             <td>
-                                                <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="SelectedApportionDetails[detail_name][]" readonly value="<?=$apportionDetailItem->detail_name;?>"/>
+                                                <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="AddedSelectedApportionDetails[<?=$key_index;?>][detail_name]" readonly value="<?=$apportionDetailItem->detail_name;?>"/>
                                             </td>
                                             <td>
-                                                <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="SelectedApportionDetails[measure_unit][]" readonly />
+                                                <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="AddedSelectedApportionDetails[<?=$key_index;?>][measure_unit]" readonly disabled>
                                                     <?foreach(ApportionDetail::getUnitList() as $key => $value):?>
-                                                        <option <?if($apportionDetailItem->measure_unit == $key):?> selected <?endif;?> value="<?=$key?>"><?=$value;?></option>
+                                                        <option <?if($apportionDetailItem->measure_unit == $key):?> selected <?endif;?> value="<?=$key?>" readonly><?=$value;?></option>
                                                     <?endforeach;?>
                                                 </select>
                                             </td>
                                             <td>
-                                                <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="SelectedApportionDetails[price][]" readonly value="<?=$apportionDetailItem->price;?>"/>
+                                                <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="AddedSelectedApportionDetails[<?=$key_index;?>][price]" readonly value="<?=$apportionDetailItem->price;?>"/>
                                             </td>
                                             <td>
-                                                <input type="number" class="form-control placeholder-style curr-detail-quantity" placeholder="Количество" name="SelectedApportionDetails[quantity][]" value="0"/>
+                                                <input type="number" class="form-control placeholder-style curr-detail-quantity" placeholder="Количество" name="AddedSelectedApportionDetails[<?=$key_index;?>][quantity]" value="0"/>
                                             </td>
                                         </tr>
                                     <?endforeach;?>
@@ -103,7 +103,7 @@ function getMesureUnits(){
 
                         </div>
                         <div class="form-group" style="margin-top: 20px;">
-                            <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+                            <?= Html::submitButton('Выбрать', ['class' => 'btn btn-success']) ?>
                         </div>
 
                     </div>

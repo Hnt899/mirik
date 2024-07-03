@@ -51,7 +51,7 @@ class ApportionController extends Controller
         ]);
     }
 
-    public function actionOrderProductApportions($products_in_order_id){
+    public function actionOrderProductApportions($products_in_order_id, $apportion_id = null){
         $searchModel = new ApportionSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
         $last_order_products_apportions = OrderProductsApportions::find(['products_in_order_id' => $products_in_order_id])->all();
@@ -114,13 +114,22 @@ class ApportionController extends Controller
 
 
             } else {
-                $GLOBALS['last_products_in_order'] = $last_products_in_order;
-                return $this->render('order-product-apportions', [
-                    'searchModel' => $searchModel,
-                    'dataProvider' => $dataProvider,
-                    'last_order_products_apportions' => $last_order_products_apportions,
-                    'last_products_in_order' => $last_products_in_order,
-                ]);
+                if(!$apportion_id) {
+                    $GLOBALS['last_products_in_order'] = $last_products_in_order;
+                    return $this->render('order-product-apportions', [
+                        'searchModel' => $searchModel,
+                        'dataProvider' => $dataProvider,
+                        'last_order_products_apportions' => $last_order_products_apportions,
+                        'last_products_in_order' => $last_products_in_order,
+                    ]);
+                } else {
+                    $apportion = $this->findModel($apportion_id);
+                    //$apportion_details = $apportion->apportionDetails;
+
+                    return $this->render('_form_select', [
+                        'model' => $apportion,
+                    ]);
+                }
             }
         } else {
             Yii::$app->response->redirect(Url::to('/admin/order'));

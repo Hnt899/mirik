@@ -38,7 +38,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         global $last_products_in_order;
                         return Html::a(
                             'Выбрать',
-                            '#',
+                            '/admin/apportion/order-product-apportions?products_in_order_id=' . $last_products_in_order->id . '&apportion_id=' . $model->id,
                             [
                                 'class' => 'btn btn-outline-primary allocation-btn',
                                 'apportion_id' => $model->id,
