@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use Yii;
 use common\models\Apportion;
 use common\models\ApportionDetail;
 use common\models\OrderProductsApportions;
@@ -57,7 +58,7 @@ class ApportionController extends Controller
         $last_products_in_order = ProductsInOrder::findOne(['id' => $products_in_order_id]);
 
         if($last_products_in_order) {
-            $last_order_id = $last_products_in_order;
+            $last_order_id = $last_products_in_order->order_id;
             if (isset($_POST['SelectedApportionDetails']) && is_array($_POST['SelectedApportionDetails'])) {
                 $last_models = [];
                 $new_ids = [];
@@ -116,8 +117,12 @@ class ApportionController extends Controller
                 return $this->render('order-product-apportions', [
                     'searchModel' => $searchModel,
                     'dataProvider' => $dataProvider,
+                    'last_order_products_apportions' => $last_order_products_apportions,
+                    'last_products_in_order' => $last_products_in_order,
                 ]);
             }
+        } else {
+            Yii::$app->response->redirect(Url::to('/admin/order'));
         }
     }
 
