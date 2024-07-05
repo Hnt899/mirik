@@ -169,6 +169,42 @@ class ApportionController extends Controller
         }
     }
 
+
+    public function actionOrderProductApportionsAction($action, $order_product_apportions_id, $data=null){
+        if(Yii::$app->request->isAjax &&
+            in_array($action, ['DELETE', 'UPDATE_QUANTITY']) &&
+            is_numeric($order_product_apportions_id) &&
+            $order_product_apportions_id > 0
+        ) {
+
+            $model = OrderProductsApportions::findOne(['id' => $order_product_apportions_id]);
+            if($model){
+                if($action == 'DELETE'){
+                    $model->delete();
+                } elseif($action == 'UPDATE_QUANTITY'){
+                    if(is_numeric($data) && $data > 0){
+                        $model->quantity = $data;
+                        if($model->validate()){
+                            $model->save();
+                        }
+                    }
+                }
+
+                $products_in_order_id = $model->products_in_order_id;
+                $last_order_products_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $products_in_order_id])->orderBy('id')->all();
+
+                return $this->renderPartial('_order_product_apportions_table', [
+                    'last_order_products_apportions' => $last_order_products_apportions,
+                ]);
+
+            } else {
+                return '0';
+            }
+        } else {
+            return '0';
+        }
+    }
+
     /**
      * Displays a single Apportion model.
      * @param int $id ID

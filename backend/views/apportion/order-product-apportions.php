@@ -81,7 +81,7 @@ $this->params['breadcrumbs'][] = $this->title;
         </thead>
         <tbody>
             <?foreach($last_order_products_apportions as $last_order_products_apportions_item):?>
-                <tr class="apportion-detail-tr">
+                <tr class="apportion-detail-tr" order_products_apportions_id="<?=$last_order_products_apportions_item->id;?>">
                     <td class="apportion-detail-apportion">
                         <?=$last_order_products_apportions_item->apportion->apportion->name;?>
                     </td>
@@ -105,3 +105,33 @@ $this->params['breadcrumbs'][] = $this->title;
         </tbody>
     </table>
 </div>
+
+<script>
+    $(document).on('click', '.apportion-detail-delete-button', function(){
+        var self = this;
+        $.ajax({
+            url: '/admin/apportion/order-product-apportions-action?action=DELETE&order_product_apportions_id=' + $(self).parents('tr.apportion-detail-tr').eq(0).attr('order_products_apportions_id'),
+            method: 'get',
+            dataType: 'html',
+            success: function(data){
+                if(data != '0'){
+                    $('.selected-apportion-details').html(data);
+                }
+            }
+        });
+    });
+
+    $(document).on('change', 'input.apportion-detail-quantity-input', function(){
+        var self = this;
+        $.ajax({
+            url: '/admin/apportion/order-product-apportions-action?action=UPDATE_QUANTITY&order_product_apportions_id=' + $(self).parents('tr.apportion-detail-tr').eq(0).attr('order_products_apportions_id') + '&data=' + $(self).val(),
+            method: 'get',
+            dataType: 'html',
+            success: function(data){
+                if(data != '0'){
+                    $('.selected-apportion-details').html(data);
+                }
+            }
+        });
+    });
+</script>
