@@ -39,6 +39,19 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
         ];
     }
 
+
+    public function beforeSave($insert){
+        if (parent::beforeSave($insert)) {
+            $sum = $this->getSum();
+            if($sum > 0){
+                $this->sum = $sum;
+                return true;
+            }
+            return false;
+        }
+        return false;
+    }
+
     /**
      * {@inheritdoc}
      */

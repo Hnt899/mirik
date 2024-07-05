@@ -60,54 +60,44 @@ class ApportionController extends Controller
         if($last_products_in_order) {
             $last_order_id = $last_products_in_order->order_id;
             if (isset($_POST['SelectedApportionDetails']) && is_array($_POST['SelectedApportionDetails'])) {
-                $last_models = [];
-                $new_ids = [];
+
+                //Здесь ключ - id детали, а значение - OrderProductsApportions
+                $last_apportion_details_models = [];
+
+                //Здесь ключ - id детали, а значение - инфа, которая пришла из поста
+                $new_apportion_details = [];
+
+                $to_update = [];
+
                 $to_add = [];
 
-                foreach ($last_order_products_apportions as $last_item) {
-                    $last_models[$last_item->id] = $last_item;
+
+                foreach($last_order_products_apportions as $last_order_products_apportions_item){
+                    $last_apportion_details_models[$last_order_products_apportions->apportion_id] = $last_order_products_apportions_item;
                 }
 
-                foreach ($_POST['SelectedApportionDetails'] as $new_item) {
-                    if (is_numeric($new_item['id'])) {
-                        $new_ids[] = $new_item['id'];
+                $last_apportion_details_models_ids = array_keys($last_apportion_details_models);
+
+                foreach($_POST['SelectedApportionDetails'] as $sel_item){
+                    $new_apportion_details[$sel_item['id']] = $sel_item;
+                }
+
+
+                $new_apportion_details_ids = array_keys($new_apportion_details);
+
+                foreach($new_apportion_details_ids as $sel_item_id){
+                    if(in_array($last_apportion_details_models_ids)){
+                        $to_update[$sel_item_id] = $last_apportion_details_models[$sel_item_id];
                     } else {
-                        $to_add[$new_item['id']] = $new_item;
+                        $to_add[$sel_item_id] = $new_apportion_details[$sel_item_id];
                     }
                 }
 
-                foreach (array_keys($last_models) as $last_id) {
-                    if (!in_array($last_id, $new_ids)) {
-                        $last_models[$last_id]->delete();
-                    }
-                }
 
-                foreach ($to_add as $k => $to_add_item) {
-                    $new_model = new OrderProductsApportions;
-                    $new_model->products_in_order_id = $to_add_item['products_in_order_id'];
-                    $new_model->price = !empty($to_add_item['price']) ? $to_add_item['price'] : 0;
-                    $new_model->quantity = !empty($to_add_item['quantity']) ? $to_add_item['quantity'] : 0;
-                    $new_model->apportion_id = $to_add_item['apportion_id'];
-                    $new_model->sum = $new_model->getSum();
 
-                    if ($new_model->getPureSum() > 0) {
-                        $new_model->save();
-                    }
-                }
 
-                foreach ($last_models as $k => $last_model_item) {
-                    $last_model_item->products_in_order_id = $_POST['SelectedApportionDetails'][$k]['products_in_order_id'];
-                    $last_model_item->price = !empty($_POST['SelectedApportionDetails'][$k]['price']) ? $_POST['SelectedApportionDetails'][$k]['price'] : 0;
-                    $last_model_item->quantity = !empty($_POST['SelectedApportionDetails'][$k]['quantity']) ? $_POST['SelectedApportionDetails'][$k]['quantity'] : 0;
-                    $last_model_item->apportion_id = $_POST['SelectedApportionDetails'][$k]['apportion_id'];
-                    $last_model_item->sum = $last_model_item->getSum();
 
-                    if ($last_model_item->getPureSum() > 0) {
-                        $last_model_item->save();
-                    } else {
-                        $last_model_item->delete();
-                    }
-                }
+                foreach($new_apportion_details as $sel_item)
 
 
                 Yii::$app->response->redirect(Url::to('/admin/order/update?id=' . $last_order_id));
