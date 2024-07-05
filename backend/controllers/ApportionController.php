@@ -55,7 +55,7 @@ class ApportionController extends Controller
     public function actionOrderProductApportions($products_in_order_id, $apportion_id = null){
         $searchModel = new ApportionSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-        $last_order_products_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $products_in_order_id])->orderBy('id')->all();
+        $last_order_products_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $products_in_order_id])->orderBy(['apportion_id' => 'asc', 'id' => 'asc'])->all();
         $last_products_in_order = ProductInOrder::findOne(['id' => $products_in_order_id]);
 
         if($last_products_in_order) {
@@ -191,7 +191,7 @@ class ApportionController extends Controller
                 }
 
                 $products_in_order_id = $model->products_in_order_id;
-                $last_order_products_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $products_in_order_id])->orderBy('id')->all();
+                $last_order_products_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $products_in_order_id])->orderBy(['apportion_id' => 'asc', 'id' => 'asc'])->all();
 
                 return $this->renderPartial('_order_product_apportions_table', [
                     'last_order_products_apportions' => $last_order_products_apportions,
