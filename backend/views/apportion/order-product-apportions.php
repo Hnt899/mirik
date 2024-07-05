@@ -13,6 +13,28 @@ use yii\grid\GridView;
 $this->title = 'Расклад';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<style>
+    table.apportion-details-table th, table.apportion-details-table td{
+        border: 1px solid;
+        text-align: center;
+        width: 16%;
+    }
+
+    @media(max-width: 1100px){
+        table.apportion-details-table th, table.apportion-details-table td{
+            font-size: 12px;
+        }
+    }
+
+    .selected-apportion-details{
+        margin-top: 2.5vh;
+        margin-bottom: 5vh;
+    }
+
+
+</style>
+
+
 <div class="apportion-index">
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
