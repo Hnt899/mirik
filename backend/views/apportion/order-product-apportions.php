@@ -92,7 +92,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         <?=$last_order_products_apportions_item->price;?>
                     </td>
                     <td class="apportion-detail-quantity">
-                        <input type="number" value="<?=$last_order_products_apportions_item->price;?>" class="apportion-detail-quantity-input">
+                        <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input">
                     </td>
                     <td class="apportion-detail-sum">
                         <?=$last_order_products_apportions_item->sum;?>

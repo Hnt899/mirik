@@ -4,6 +4,8 @@ namespace common\models;
 
 use Yii;
 use yii\helpers\ArrayHelper;
+use common\models\ProductInOrder;
+use common\models\ApportionDetail;
 
 /**
  * This is the model class for table "products_in_order".
@@ -34,7 +36,7 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
             [['products_in_order_id', 'apportion_id'], 'required'],
             [['products_in_order_id', 'apportion_id'], 'integer'],
             [['price', 'quantity', 'sum'], 'number'],
-            [['products_in_order_id'], 'exist', 'skipOnError' => true, 'targetClass' => ProductsInOrder::class, 'targetAttribute' => ['products_in_order_id' => 'id']],
+            [['products_in_order_id'], 'exist', 'skipOnError' => true, 'targetClass' => ProductInOrder::class, 'targetAttribute' => ['products_in_order_id' => 'id']],
             [['apportion_id'], 'exist', 'skipOnError' => true, 'targetClass' => ApportionDetail::class, 'targetAttribute' => ['apportion_id' => 'id']],
         ];
     }
@@ -72,14 +74,14 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getApprtion()
+    public function getApportion()
     {
         return $this->hasOne(ApportionDetail::class, ['id' => 'apportion_id']);
     }
 
     public function getProductsInOrder()
     {
-        return $this->hasOne(ProductsInOrder::class, ['id' => 'products_in_order_id']);
+        return $this->hasOne(ProductInOrder::class, ['id' => 'products_in_order_id']);
     }
 
     public function getPureSum()

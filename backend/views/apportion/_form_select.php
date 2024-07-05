@@ -76,23 +76,23 @@ function getMesureUnits(){
                                         ?>
                                         <tr class="detail-item" style="margin-top:14px;">
                                             <td style="display: none;">
-                                                <input type="hidden" name="AddedSelectedApportionDetails[<?=$key_index;?>][id]" value="<?=$apportionDetailItem->id?>" readonly/>
+                                                <input type="hidden" name="SelectedApportionDetails[<?=$key_index;?>][id]" value="<?=$apportionDetailItem->id?>" readonly/>
                                             </td>
                                             <td>
-                                                <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="AddedSelectedApportionDetails[<?=$key_index;?>][detail_name]" readonly value="<?=$apportionDetailItem->detail_name;?>"/>
+                                                <input type="text" class="form-control placeholder-style curr-detail" placeholder="Деталь" name="SelectedApportionDetails[<?=$key_index;?>][detail_name]" readonly value="<?=$apportionDetailItem->detail_name;?>"/>
                                             </td>
                                             <td>
-                                                <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="AddedSelectedApportionDetails[<?=$key_index;?>][measure_unit]" readonly disabled>
+                                                <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="SelectedApportionDetails[<?=$key_index;?>][measure_unit]" readonly disabled>
                                                     <?foreach(ApportionDetail::getUnitList() as $key => $value):?>
                                                         <option <?if($apportionDetailItem->measure_unit == $key):?> selected <?endif;?> value="<?=$key?>" readonly><?=$value;?></option>
                                                     <?endforeach;?>
                                                 </select>
                                             </td>
                                             <td>
-                                                <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="AddedSelectedApportionDetails[<?=$key_index;?>][price]" readonly value="<?=$apportionDetailItem->price;?>"/>
+                                                <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="SelectedApportionDetails[<?=$key_index;?>][price]" readonly value="<?=$apportionDetailItem->price;?>"/>
                                             </td>
                                             <td>
-                                                <input type="number" class="form-control placeholder-style curr-detail-quantity" placeholder="Количество" name="AddedSelectedApportionDetails[<?=$key_index;?>][quantity]" value="0"/>
+                                                <input type="number" class="form-control placeholder-style curr-detail-quantity" placeholder="Количество" name="SelectedApportionDetails[<?=$key_index;?>][quantity]" value="0"/>
                                             </td>
                                         </tr>
                                     <?endforeach;?>

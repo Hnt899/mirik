@@ -11,6 +11,7 @@ use common\models\search\ApportionSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\helpers\Url;
 
 /**
  * ApportionController implements the CRUD actions for Apportion model.
@@ -54,7 +55,7 @@ class ApportionController extends Controller
     public function actionOrderProductApportions($products_in_order_id, $apportion_id = null){
         $searchModel = new ApportionSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-        $last_order_products_apportions = OrderProductsApportions::find(['products_in_order_id' => $products_in_order_id])->all();
+        $last_order_products_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $products_in_order_id])->orderBy('id')->all();
         $last_products_in_order = ProductInOrder::findOne(['id' => $products_in_order_id]);
 
         if($last_products_in_order) {
@@ -72,40 +73,82 @@ class ApportionController extends Controller
                 $to_add = [];
 
 
+                //echo '<pre>' . print_r($_POST['SelectedApportionDetails'], true) . '</pre>';
+
+
+                //return;
+
+
                 foreach($last_order_products_apportions as $last_order_products_apportions_item){
-                    $last_apportion_details_models[$last_order_products_apportions->apportion_id] = $last_order_products_apportions_item;
+                    $last_apportion_details_models[$last_order_products_apportions_item->apportion_id] = $last_order_products_apportions_item;
                 }
 
                 $last_apportion_details_models_ids = array_keys($last_apportion_details_models);
 
                 foreach($_POST['SelectedApportionDetails'] as $sel_item){
-                    $new_apportion_details[$sel_item['id']] = $sel_item;
+                    if(isset($sel_item['quantity']) && is_numeric($sel_item['quantity']) && $sel_item['quantity'] > 0) {
+                        $new_apportion_details[$sel_item['id']] = $sel_item;
+                    }
                 }
 
 
                 $new_apportion_details_ids = array_keys($new_apportion_details);
 
                 foreach($new_apportion_details_ids as $sel_item_id){
-                    if(in_array($last_apportion_details_models_ids)){
+                    if(in_array($sel_item_id, $last_apportion_details_models_ids)){
                         $to_update[$sel_item_id] = $last_apportion_details_models[$sel_item_id];
                     } else {
                         $to_add[$sel_item_id] = $new_apportion_details[$sel_item_id];
                     }
                 }
 
+                //echo '<pre>' . print_r('to_update', true) . '</pre>';
+                //echo '<pre>' . print_r($to_update, true) . '</pre>';
+
+                //echo '<pre>' . print_r('to_add', true) . '</pre>';
+                //echo '<pre>' . print_r($to_add, true) . '</pre>';
+
+                //return;
 
 
 
+                foreach($to_update as $key => $to_update_item){
+                    $to_update_item->quantity = $new_apportion_details[$key]['quantity'];
+                    $to_update_item->save();
+                }
 
-                foreach($new_apportion_details as $sel_item)
+                foreach($to_add as $key => $to_add_item){
+                    $new_record = new OrderProductsApportions;
+                    $new_record->products_in_order_id = $products_in_order_id;
+                    $new_record->apportion_id = $to_add_item['id'];
+                    $new_record->price = $to_add_item['price'];
+                    $new_record->quantity = $to_add_item['quantity'];
+                    $new_record->save();
+                }
 
+                //$GLOBALS['last_products_in_order'] = $last_products_in_order;
+                //return $this->render('order-product-apportions', [
+                    //'searchModel' => $searchModel,
+                    //'dataProvider' => $dataProvider,
+                    //'last_order_products_apportions' => $last_order_products_apportions,
+                    //'last_products_in_order' => $last_products_in_order,
+                //]);
 
-                Yii::$app->response->redirect(Url::to('/admin/order/update?id=' . $last_order_id));
+                Yii::$app->response->redirect(Url::to('/admin/apportion/order-product-apportions?products_in_order_id=' . $products_in_order_id));
+
+                //Yii::$app->response->redirect(Url::to('/admin/order/update?id=' . $last_order_id));
 
 
             } else {
                 if(!$apportion_id) {
                     $GLOBALS['last_products_in_order'] = $last_products_in_order;
+
+                    //echo '<pre>' . print_r($last_order_products_apportions, true) . '</pre>';
+
+
+                    //return;
+
+
                     return $this->render('order-product-apportions', [
                         'searchModel' => $searchModel,
                         'dataProvider' => $dataProvider,
