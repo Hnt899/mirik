@@ -158,7 +158,7 @@ $this->params['breadcrumbs'][] = $this->title;
         </tr>
         <tr>
             <td class="sum-name">
-                Сумма за мусор
+                Сумма за отходы
             </td>
             <td>
                 <?=$total_info['wast_sum'];?>
