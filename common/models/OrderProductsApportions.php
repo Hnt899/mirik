@@ -99,7 +99,7 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
     }
 
 
-    public function getWorkSum()
+    public static function getWorkSum()
     {
         return 150;
     }
@@ -107,7 +107,30 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
 
     public function getSum()
     {
-        return $this->getPureSum() + $this->getWastSum() + $this->getWorkSum();
+        return $this->getPureSum();
+    }
+
+    public static function getOrderProductTotalInfo($products_in_order_id){
+        $order_product_apportions = OrderProductsApportions::find()
+            ->where(['products_in_order_id' => $products_in_order_id])
+            ->orderBy(['apportion_id' => 'asc', 'id' => 'asc'])->all();
+
+        $result = [
+            'pure_sum' => 0,
+            'wast_sum' => 0,
+            'work_sum' => OrderProductsApportions::getWorkSum(),
+            'total_sum' => 0
+        ];
+
+        foreach($order_product_apportions as $model){
+            $result['pure_sum'] += $model->getPureSum();
+            $result['wast_sum'] += $model->getWastSum();
+        }
+
+        $result['total_sum'] = $result['pure_sum'] + $result['wast_sum'] + $result['work_sum'];
+
+
+        return $result;
     }
 
 }

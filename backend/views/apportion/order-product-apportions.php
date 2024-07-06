@@ -1,6 +1,7 @@
 <?php
 
 use common\models\Apportion;
+use common\models\OrderProductsApportions;
 use yii\bootstrap4\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
@@ -14,10 +15,14 @@ $this->title = 'Расклад';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <style>
-    table.apportion-details-table th, table.apportion-details-table td{
+    table.apportion-details-table th, table.apportion-details-table td, table.order-product-apportions-total-info th, table.order-product-apportions-total-info td{
         border: 1px solid;
         text-align: center;
         width: 16%;
+    }
+
+    table.order-product-apportions-total-info td.sum-name{
+        text-align: right;
     }
 
     @media(max-width: 1100px){
@@ -26,7 +31,7 @@ $this->params['breadcrumbs'][] = $this->title;
         }
     }
 
-    .selected-apportion-details{
+    .selected-apportion-details, .order-product-apportions-total{
         margin-top: 2.5vh;
         margin-bottom: 5vh;
     }
@@ -129,6 +134,55 @@ $this->params['breadcrumbs'][] = $this->title;
         </tbody>
     </table>
 </div>
+<?php
+    $total_info = OrderProductsApportions::getOrderProductTotalInfo($last_products_in_order->id);
+?>
+<div class="order-product-apportions-total">
+    <table class="order-product-apportions-total-info">
+        <thead>
+        <th>
+            Наименование
+        </th>
+        <th>
+            Сумма
+        </th>
+        </thead>
+        <tbody>
+        <tr>
+            <td class="sum-name">
+                Сумма
+            </td>
+            <td>
+                <?=$total_info['pure_sum'];?>
+            </td>
+        </tr>
+        <tr>
+            <td class="sum-name">
+                Сумма за мусор
+            </td>
+            <td>
+                <?=$total_info['wast_sum'];?>
+            </td>
+        </tr>
+        <tr>
+            <td class="sum-name">
+                Сумма за работу
+            </td>
+            <td>
+                <?=$total_info['work_sum'];?>
+            </td>
+        </tr>
+        <tr>
+            <td class="sum-name">
+                Общая сумма
+            </td>
+            <td>
+                <?=$total_info['total_sum'];?>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 
 <script>
     $(document).on('click', '.apportion-detail-delete-button', function(){
@@ -140,6 +194,18 @@ $this->params['breadcrumbs'][] = $this->title;
             success: function(data){
                 if(data != '0'){
                     $('.selected-apportion-details').html(data);
+
+                    $.ajax({
+                        url: '/admin/apportion/order-product-apportions-total?products_in_order_id=' + '<?=$last_products_in_order->id;?>',
+                        method: 'get',
+                        dataType: 'html',
+                        success: function(data1){
+                            if(data != '0'){
+                                $('.order-product-apportions-total').html(data1);
+
+                            }
+                        }
+                    });
                 }
             }
         });
@@ -154,6 +220,18 @@ $this->params['breadcrumbs'][] = $this->title;
             success: function(data){
                 if(data != '0'){
                     $('.selected-apportion-details').html(data);
+
+                    $.ajax({
+                        url: '/admin/apportion/order-product-apportions-total?products_in_order_id=' + '<?=$last_products_in_order->id;?>',
+                        method: 'get',
+                        dataType: 'html',
+                        success: function(data1){
+                            if(data != '0'){
+                                $('.order-product-apportions-total').html(data1);
+
+                            }
+                        }
+                    });
                 }
             }
         });
