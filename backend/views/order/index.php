@@ -15,6 +15,37 @@ use kartik\select2\Select2;
 $this->title = 'Заказы';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
+<style>
+    table th, table td{
+        font-size: 0.77vw !important;
+        max-width: 6vw !important;
+    }
+
+
+
+    @media(max-width: 1320px){
+        table td>a{
+            display: block;
+            max-width: 5.8vw;
+            max-height: 5.8vw;
+        }
+
+        table td>a>span{
+            max-width: 5.8vw;
+            max-height: 5.8vw;
+        }
+
+        table td, table th{
+            padding-left: 2px !important;
+        }
+
+        table input{
+            max-width: 6.5vw !important;
+            min-width: 0 !important;
+        }
+    }
+</style>
 <div class="order-index">
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
@@ -82,7 +113,32 @@ $this->params['breadcrumbs'][] = $this->title;
                 'attribute' => 'Площадь',
                 'content' => function ($model) {
 
-                    return $model->squareProductsInOrder;
+                    return round($model->getTotalSquare(), 2);
+                }
+            ],
+
+            [
+                'attribute' => 'Сумма товаров',
+                'content' => function ($model) {
+
+                    return round($model->getTotalProductSum(), 2);
+                }
+            ],
+
+
+            [
+                'attribute' => 'Сумма раскладки',
+                'content' => function ($model) {
+
+                    return round($model->getTotalApportionSum(), 2);
+                }
+            ],
+
+            [
+                'attribute' => 'Итого',
+                'content' => function ($model) {
+
+                    return round($model->getTotalSum(), 2);
                 }
             ],
 

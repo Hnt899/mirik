@@ -770,12 +770,36 @@ class Order extends \yii\db\ActiveRecord
 
 
     public function getTotalSquare(){
-        $products = $this->productsInOrder;
+        $products = $this->productInOrder;
         $square_sum = 0;
         foreach($products as $product){
             $square_sum += $product->getSquare();
         }
 
         return $square_sum;
+    }
+
+    public function getTotalProductSum(){
+        $products = $this->productInOrder;
+        $total_products_sum = 0;
+        foreach($products as $product){
+            $total_products_sum += $product->getProductSum();
+        }
+
+        return $total_products_sum;
+    }
+
+    public function getTotalApportionSum(){
+        $products = $this->productInOrder;
+        $total_apportions_sum = 0;
+        foreach($products as $product){
+            $total_apportions_sum += OrderProductsApportions::getOrderProductTotalInfo($product->id)['total_sum'];
+        }
+
+        return $total_apportions_sum;
+    }
+
+    public function getTotalSum(){
+        return $this->getTotalProductSum() + $this->getTotalApportionSum();
     }
 }
