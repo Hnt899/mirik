@@ -119,18 +119,49 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
             'pure_sum' => 0,
             'wast_sum' => 0,
             'work_sum' => OrderProductsApportions::getWorkSum(),
-            'total_sum' => 0
+            'total_sum' => 0,
+            'single' => [
+                'pure_sum' => 0,
+                'wast_sum' => 0,
+                'work_sum' => OrderProductsApportions::getWorkSum(),
+                'total_sum' => 0,
+            ]
         ];
 
+        $products_in_order_model = null;
+        $product_count = 0;
+
         foreach($order_product_apportions as $model){
-            $result['pure_sum'] += $model->getPureSum();
-            $result['wast_sum'] += $model->getWastSum();
+            if(!$products_in_order_model){
+                $products_in_order_model = $model->productsInOrder;
+                $product_count = (($products_in_order_model && is_numeric($products_in_order_model->count)) ? $products_in_order_model->count : 0);
+            }
+            $result['pure_sum'] += $model->getPureSum() * $product_count;
+            $result['wast_sum'] += $model->getWastSum() * $product_count;
+
+            $result['single']['pure_sum'] += $model->getPureSum();
+            $result['single']['wast_sum'] += $model->getWastSum();
         }
 
-        $result['total_sum'] = $result['pure_sum'] + $result['wast_sum'] + $result['work_sum'];
+
+
+
+        $result['total_sum'] = $result['pure_sum'] + $result['wast_sum'] + ($result['pure_sum'] > 0 ? $result['work_sum'] : 0) * $product_count;
+        if($result['pure_sum'] <= 0){
+            $result['work_sum'] = 0;
+        } else {
+            $result['work_sum'] = $result['work_sum'] * $product_count;
+        }
+
+
+        $result['single']['total_sum'] = $result['single']['pure_sum'] + $result['single']['wast_sum'] + ($result['single']['pure_sum'] > 0 ? $result['single']['work_sum'] : 0);
+        if($result['single']['pure_sum'] <= 0){
+            $result['single']['work_sum'] = 0;
+        }
 
 
         return $result;
     }
+
 
 }

@@ -13,7 +13,7 @@
                 Сумма
             </td>
             <td>
-                <?=$total_info['pure_sum'];?>
+                <?=round($total_info['pure_sum'], 2);?>
             </td>
         </tr>
         <tr>
@@ -21,7 +21,7 @@
                 Сумма за отходы
             </td>
             <td>
-                <?=$total_info['wast_sum'];?>
+                <?=round($total_info['wast_sum'], 2);?>
             </td>
         </tr>
         <tr>
@@ -29,7 +29,7 @@
                 Сумма за работу
             </td>
             <td>
-                <?=$total_info['work_sum'];?>
+                <?=round($total_info['work_sum'], 2);?>
             </td>
         </tr>
         <tr>
@@ -37,7 +37,7 @@
                 Общая сумма
             </td>
             <td>
-                <?=$total_info['total_sum'];?>
+                <?=round($total_info['total_sum'], 2);?>
             </td>
         </tr>
     </tbody>

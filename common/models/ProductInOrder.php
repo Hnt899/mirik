@@ -67,6 +67,16 @@ class ProductInOrder extends \yii\db\ActiveRecord
         ];
     }
 
+
+    public function beforeSave($insert){
+        if (parent::beforeSave($insert)) {
+            $square = $this->getSquare();
+            $this->square = $square;
+            return true;
+        }
+        return false;
+    }
+
     /**
      * Gets query for [[Order]].
      *
@@ -154,5 +164,21 @@ class ProductInOrder extends \yii\db\ActiveRecord
         }, $counts, $costs);
 
         return array_sum($result);
+    }
+
+    public function getProductSum(){
+        if(is_numeric($this->width) && is_numeric($this->heigth) && is_numeric($this->price) && is_numeric($this->count)){
+            return $this->width * $this->heigth / 1000000 * $this->price * $this->count;
+        } else {
+            return 0;
+        }
+    }
+
+    public function getSquare(){
+        if(is_numeric($this->width) && is_numeric($this->heigth) && is_numeric($this->count)){
+            return $this->width * $this->heigth / 1000000 * $this->count;
+        } else {
+            return 0;
+        }
     }
 }

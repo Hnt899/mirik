@@ -3,6 +3,7 @@
 use yii\widgets\Pjax;
 use yii\grid\GridView;
 use yii\bootstrap4\Html;
+use common\models\OrderProductsApportions;
 
 ?>
 
@@ -43,24 +44,49 @@ use yii\bootstrap4\Html;
                 [
                     'attribute' => 'price',
                 ],
+                //[
+                    //'attribute' => 'square',
+                //],
+
                 [
                     'attribute' => 'square',
+                    'content' => function ($model) {
+                        return round($model->getSquare(), 2);
+                    }
                 ],
+
                 [
                     'attribute' => 'count',
                 ],
 
+                //[
+                    //'attribute' => 'item',
+                //],
                 [
                     'attribute' => 'item',
+                    'content' => function ($model) {
+                        return round($model->getProductSum(), 2);
+                    }
                 ],
                 [
                     'attribute' => 'allocation',
                     'content' => function ($model) {
-                        return $model->allocationSummary;
+                        //return $model->allocationSummary;
+                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
+                        return round($info['total_sum'], 2);
                     }
                 ],
+                //[
+                    //'attribute' => 'total',
+                //],
+
                 [
                     'attribute' => 'total',
+                    'content' => function ($model) {
+                        //return $model->allocationSummary;
+                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
+                        return round($info['total_sum'] + $model->getProductSum(), 2);
+                    }
                 ],
 
                 [

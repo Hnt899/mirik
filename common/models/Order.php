@@ -767,4 +767,15 @@ class Order extends \yii\db\ActiveRecord
             return $element['price'];
         }));
     }
+
+
+    public function getTotalSquare(){
+        $products = $this->productsInOrder;
+        $square_sum = 0;
+        foreach($products as $product){
+            $square_sum += $product->getSquare();
+        }
+
+        return $square_sum;
+    }
 }
