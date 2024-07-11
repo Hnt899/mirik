@@ -20,6 +20,8 @@ $this->params['breadcrumbs'][] = $this->title;
     table th, table td{
         font-size: 0.77vw !important;
         max-width: 6vw !important;
+        word-break: break-all !important;
+        word-wrap: break-word !important;
     }
 
 
