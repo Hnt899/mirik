@@ -103,13 +103,13 @@ $this->registerJs(
                     $.pjax.reload({container:"#products-grid"});  //Reload GridView
                     $("#productFormModal").modal("hide");
                     $(document).off("keyup", "body", enterClickToUpdateProductEvent);
-                    //if(GLOBAL_ORDER_PRODUCT_TYPE_MODAL == "ADD"){
-                    alert('FADE');
-                    setTimeout(function(){
-                        $("#productFormModalBtn").eq(0).get(0).click();
-                    }, 1200);
+                    if(GLOBAL_ORDER_PRODUCT_TYPE_MODAL == "ADD"){
+                        GLOBAL_ORDER_PRODUCT_TYPE_MODAL = null;
+                        setTimeout(function(){
+                            $("#productFormModalBtn").eq(0).get(0).click();
+                        }, 1200);
 
-                    //}
+                    }
                 }
             });
 
@@ -119,8 +119,8 @@ $this->registerJs(
         function enterClickToUpdateProductEvent(event){
             //event.preventDefault();
             var found = $("#productFormModal").hasClass("show");
-            console.info(event.code);
-            console.info(found);
+            //console.info(event.code);
+            //console.info(found);
             if(event.code === "Enter" && found) {
                 $("#update-product-btn").eq(0).get(0).click();
             }
@@ -128,7 +128,7 @@ $this->registerJs(
 
 
         $(document).on("click", "#productFormModalBtn,.update-product", function(){
-            console.info("clicked");
+            //console.info("clicked");
             $(document).on("keyup", "body", enterClickToUpdateProductEvent);
         });
 

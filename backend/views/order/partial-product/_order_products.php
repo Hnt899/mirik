@@ -147,13 +147,13 @@ use common\models\OrderProductsApportions;
 </div>
 
 <script>
-    //GLOBAL_ORDER_PRODUCT_TYPE_MODAL = null;
-    //$(document).on('click', 'a.update-product', function(){
-        //GLOBAL_ORDER_PRODUCT_TYPE_MODAL = 'UPDATE';
-    //});
+    GLOBAL_ORDER_PRODUCT_TYPE_MODAL = null;
+    $(document).on('click', 'a.update-product', function(){
+        GLOBAL_ORDER_PRODUCT_TYPE_MODAL = 'UPDATE';
+    });
 
-    //$(document).on('click', '#productFormModalBtn', function(){
-        //GLOBAL_ORDER_PRODUCT_TYPE_MODAL = 'ADD';
-    //});
+    $(document).on('click', '#productFormModalBtn', function(){
+        GLOBAL_ORDER_PRODUCT_TYPE_MODAL = 'ADD';
+    });
 
 </script>
