@@ -222,6 +222,7 @@ class Client extends ActiveRecord
             'deleted_at' => 'Deleted At',
             'coefficient' => 'Коэффициент',
             'client_type' => 'Тип клиента',
+            'phones' => 'Телефоны',
         ];
     }
 }

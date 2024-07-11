@@ -57,7 +57,7 @@ $this->registerJs(
 <?= $paymentForm->field($paymentModel, 'summary')->textInput(['maxlength' => true]) ?>
 
 <?= $paymentForm->field($paymentModel, 'type')->widget(Select2::class, [
-    'data' => $paymentModel::getTypeList(),
+    'data' => $paymentModel::getTypeListDigits(),
     'pluginOptions' => [
         'allowClear' => false,
         'hideSearch' => true,

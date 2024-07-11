@@ -96,6 +96,18 @@ class Payment extends \yii\db\ActiveRecord
             self::TYPE_СASHLESSL => 'БЕЗНАЛ',
         ];
     }
+
+
+    public static function getTypeListDigits()
+    {
+        return [
+            self::TYPE_CASH => self::TYPE_CASH,
+            self::TYPE_СASHLESSL => self::TYPE_СASHLESSL,
+        ];
+    }
+
+
+
     public static function getContractsList()
     {
         return [

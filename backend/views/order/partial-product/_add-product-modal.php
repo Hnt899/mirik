@@ -1,5 +1,4 @@
 <?php
-
 use yii\bootstrap4\Html;
 use yii\widgets\Pjax;
 use yii\bootstrap4\Modal;
@@ -10,6 +9,10 @@ use yii\bootstrap4\ActiveForm;
 
 
 <?php
+
+//Yii::$app->cache->flush();
+
+/*
 $this->registerJs(
     '$("document").ready(function(){
 
@@ -23,13 +26,35 @@ $this->registerJs(
                 success: function(data){
                     $.pjax.reload({container:"#products-grid"});  //Reload GridView
                     $("#productFormModal").modal("hide");
+                    $(document).off("keyup", "body", enterClickToUpdateProductEvent);
+                    if(GLOBAL_ORDER_PRODUCT_TYPE_MODAL == "ADD"){
+                        $("#productFormModalBtn").eq(0).get(0).click();
+                    }
                 }
             });
 
         });
         
+        
+        function enterClickToUpdateProductEvent(event){
+            //event.preventDefault();
+            var found = $("#productFormModal").hasClass("show");
+            console.info(event.code);
+            console.info(found);
+            if(event.code === "Enter" && found) {
+                $("#update-product-btn").eq(0).get(0).click();
+            }
+        }
+        
+        
+        $(document).on("click", "#productFormModalBtn, .update-product", function(){
+            console.info("clicked");        
+            $(document).on("keyup", "body", enterClickToUpdateProductEvent);
+        });
+        
     });'
 );
+*/
 ?>
 
 <?php $form = ActiveForm::begin(['id' => 'add-product-form', 'options' => ['data-pjax' => true]]); ?>
@@ -58,6 +83,54 @@ $this->registerJs(
 
  <?= $form->field($model, 'comment')->textarea(['maxlength' => true]); ?>
 
-<?= Html::submitButton('Добавить', ['class' => 'btn btn-success', 'id' => 'update-product-btn']); ?>
+<?= Html::submitButton('Добавить', ['class' => 'btn btn-success', 'id' => 'update-product-btn', 'style' => 'display: none;']); ?>
 
 <?php ActiveForm::end(); ?>
+
+<script>
+    $("document").ready(function(){
+
+        //alert(GLOBAL_ORDER_PRODUCT_TYPE_MODAL);
+
+        $("#update-product-btn").on("click", function(e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: "edit-product",
+                method: "post",
+                data: $("#add-product-form").serialize() ,
+                success: function(data){
+                    $.pjax.reload({container:"#products-grid"});  //Reload GridView
+                    $("#productFormModal").modal("hide");
+                    $(document).off("keyup", "body", enterClickToUpdateProductEvent);
+                    //if(GLOBAL_ORDER_PRODUCT_TYPE_MODAL == "ADD"){
+                    alert('FADE');
+                    setTimeout(function(){
+                        $("#productFormModalBtn").eq(0).get(0).click();
+                    }, 1200);
+
+                    //}
+                }
+            });
+
+        });
+
+
+        function enterClickToUpdateProductEvent(event){
+            //event.preventDefault();
+            var found = $("#productFormModal").hasClass("show");
+            console.info(event.code);
+            console.info(found);
+            if(event.code === "Enter" && found) {
+                $("#update-product-btn").eq(0).get(0).click();
+            }
+        }
+
+
+        $(document).on("click", "#productFormModalBtn,.update-product", function(){
+            console.info("clicked");
+            $(document).on("keyup", "body", enterClickToUpdateProductEvent);
+        });
+
+    });
+</script>
