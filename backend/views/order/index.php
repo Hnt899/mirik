@@ -114,6 +114,22 @@ $this->params['breadcrumbs'][] = $this->title;
     .grid-view .filters input, .grid-view .filters select {
          min-width: 0 !important;
     }
+
+    table td:nth-child(14)>a{
+        width: 0.5vw !important;
+    }
+
+    table td:nth-child(14)>a>svg{
+        margin-left: -5px !important;
+    }
+
+    table td:nth-child(14)>a>span{
+        width: 0.5vw !important;
+    }
+
+    table td:nth-child(14)>a>span>i{
+        margin-left: -5px !important;
+    }
 </style>
 <div class="order-index">
 
