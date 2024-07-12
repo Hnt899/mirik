@@ -139,6 +139,8 @@ class Order extends \yii\db\ActiveRecord
             'created_by' => 'Автор',
             'updated_by' => 'Редактор',
             'contract_id' => 'Договор',
+            'from_date_admission' => 'С какой даты поступления',
+            'to_date_admission' => 'По какую дату поступления'
         ];
     }
 

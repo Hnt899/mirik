@@ -11,6 +11,11 @@ use common\models\Order;
  */
 class OrderSearch extends Order
 {
+
+    public $from_date_admission;
+    public $to_date_admission;
+    public $from_date_shipment;
+    public $to_date_shipment;
     /**
      * {@inheritdoc}
      */
@@ -18,7 +23,8 @@ class OrderSearch extends Order
     {
         return [
             [['id', 'client_id', 'currency', 'created_by', 'updated_by'], 'integer'],
-            [['title', 'account', 'comment', 'delivery', 'date_admission', 'date_shipment', 'status', 'created_at', 'updated_at'], 'safe'],
+            [['title', 'account', 'comment', 'delivery', 'from_date_admission', 'to_date_admission', 'date_admission', 'from_date_shipment',
+                'to_date_shipment', 'date_shipment', 'status', 'created_at', 'updated_at'], 'safe'],
             [['all_total'], 'number'],
         ];
     }
@@ -30,6 +36,16 @@ class OrderSearch extends Order
     {
         // bypass scenarios() implementation in the parent class
         return Model::scenarios();
+    }
+
+
+    private function getRightDateFormat($wrong_format){
+        $exp = explode('.', $wrong_format);
+        $d = $exp[0];
+        $m = $exp[1];
+        $y = $exp[2];
+
+        return "$y-$m-$d";
     }
 
     /**
@@ -74,13 +90,45 @@ class OrderSearch extends Order
             'updated_by' => $this->updated_by,
         ]);
 
-        if ($this->date_admission) {
-            $query->andFilterWhere(['like', 'date_admission', date('Y-m-d', strtotime($this->date_admission))]);
+
+
+        //die();
+
+        //var_dump($this->from_date_admission);
+        //die();
+
+        //$this->from_date_admission = isset($_GET['from_date_admission']) ? $_GET['from_date_admission'] : null;
+
+
+        //echo '<pre>' . print_r($_GET, true) . '</pre>';
+
+        if($this->from_date_admission) {
+
+            //var_dump($this->from_date_admission);
+            //var_dump(strtotime($this->from_date_admission));
+            //var_dump(strtotime($this->getRightDateFormat($this->from_date_admission)));
+
+            //$query->andFilterWhere(['like', 'date_admission', date('Y-m-d', strtotime($this->date_admission))]);
+            $query->andFilterWhere(['>=', 'date_admission', date('Y-m-d', strtotime($this->from_date_admission))]);
         }
 
-        if ($this->date_shipment) {
-            $query->andFilterWhere(['like', 'date_shipment', date('Y-m-d', strtotime($this->date_shipment))]);
+        if($this->to_date_admission) {
+            //$query->andFilterWhere(['like', 'date_admission', date('Y-m-d', strtotime($this->date_admission))]);
+            $query->andFilterWhere(['<=', 'date_admission', date('Y-m-d', strtotime($this->to_date_admission))]);
         }
+
+
+        if ($this->from_date_shipment) {
+            $query->andFilterWhere(['>=', 'date_shipment', date('Y-m-d', strtotime($this->from_date_shipment))]);
+        }
+
+        if ($this->to_date_shipment) {
+            $query->andFilterWhere(['<=', 'date_shipment', date('Y-m-d', strtotime($this->to_date_shipment))]);
+        }
+
+        //if ($this->date_shipment) {
+            //$query->andFilterWhere(['like', 'date_shipment', date('Y-m-d', strtotime($this->date_shipment))]);
+        //}
 
 
         $query->andFilterWhere(['like', 'title', $this->title])

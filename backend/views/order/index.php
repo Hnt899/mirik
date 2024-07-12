@@ -18,10 +18,35 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <style>
     table th, table td{
-        font-size: 0.77vw !important;
-        max-width: 6vw !important;
+        font-size: 0.5vw;
+        max-width: 4.1vw !important;
         word-break: break-all !important;
         word-wrap: break-word !important;
+    }
+
+
+    table td{
+        font-size: 0.8vw !important;
+    }
+
+
+    table tr>td:nth-child(6), table tr>td:nth-child(7){
+        max-width: 10vw !important;
+    }
+
+    table thead>th:nth-child(6), table thead>th:nth-child(7){
+        max-width: 10vw !important;
+        font-size: 0.8vw !important;
+    }
+
+
+    .input-daterange{
+        /*flex-direction: column;*/
+    }
+
+    .input-daterange>input{
+        /*min-width: 40% !important;*/
+        font-size: 0.8vw;
     }
 
 
@@ -45,6 +70,19 @@ $this->params['breadcrumbs'][] = $this->title;
         table input{
             max-width: 6.5vw !important;
             min-width: 0 !important;
+        }
+
+        .input-daterange>input{
+            /*min-width: 40% !important;*/
+            font-size: 0.5vw;
+        }
+    }
+
+
+    @media(max-width: 1650px){
+        .input-daterange>input{
+            /*min-width: 40% !important;*/
+            font-size: 0.6vw;
         }
     }
 </style>
@@ -88,16 +126,102 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute' => 'date_admission',
                 'value' => 'date_admission',
+
                 'filter' => DatePicker::widget([
                     'model' => $searchModel,
-                    'attribute' => 'date_admission',
+                    'attribute' => 'from_date_admission',
+                    'type' => DatePicker::TYPE_RANGE,
+                    'attribute2' => 'to_date_admission',
+                    'options' => ['placeholder' => 'Начало'],
+                    'options2' => ['placeholder' => 'Конец'],
                     'pluginOptions' => [
-                        'autoclose' => true,
-                        'format' => 'd.m.yyyy'
+                        'autoclose'=>true,
+                        'format' => 'dd.mm.yyyy'
                     ]
                 ]),
+
+
+
+                /*
+                'filter' => DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'from_date_admission',
+                    'pluginOptions' => [
+                        'autoclose' => true,
+                        'format' => 'dd.mm.yyyy'
+                    ]
+                ]),
+                */
+
                 'format' => 'html',
             ],
+
+            [
+                'attribute' => 'date_shipment',
+                'value' => 'date_shipment',
+
+                'filter' => DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'from_date_shipment',
+                    'type' => DatePicker::TYPE_RANGE,
+                    'attribute2' => 'to_date_shipment',
+                    'options' => ['placeholder' => 'Начало'],
+                    'options2' => ['placeholder' => 'Конец'],
+                    'pluginOptions' => [
+                        'autoclose'=>true,
+                        'format' => 'dd.mm.yyyy'
+                    ]
+                ]),
+
+
+
+                /*
+                'filter' => DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'from_date_admission',
+                    'pluginOptions' => [
+                        'autoclose' => true,
+                        'format' => 'dd.mm.yyyy'
+                    ]
+                ]),
+                */
+
+                'format' => 'html',
+            ],
+
+            /*
+            [
+                'attribute' => 'to_date_admission',
+                'value' => 'date_admission',
+            */
+                /*
+                'filter' => DatePicker::widget([
+                    'name' => 'from_date_admission',
+                    'type' => DatePicker::TYPE_RANGE,
+                    'name2' => 'to_date_admission',
+                    'pluginOptions' => [
+                        'autoclose'=>true,
+                        'format' => 'dd-mm-yyyy'
+                    ]
+                ]),
+
+                */
+
+            /*
+                'filter' => DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'to_date_admission',
+                    'pluginOptions' => [
+                        'autoclose' => true,
+                        'format' => 'dd.mm.yyyy'
+                    ]
+                ]),
+
+                'format' => 'html',
+            ],
+            */
+
+            /*
             [
                 'attribute' => 'date_shipment',
                 'value' => 'date_shipment',
@@ -111,6 +235,9 @@ $this->params['breadcrumbs'][] = $this->title;
                 ]),
                 'format' => 'html',
             ],
+            */
+
+
             [
                 'attribute' => 'Площадь',
                 'content' => function ($model) {
