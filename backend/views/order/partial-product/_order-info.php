@@ -85,7 +85,7 @@ use kartik\select2\Select2;
         ]); ?>
 
         <?= $form->field($model, 'status')->widget(Select2::class, [
-            'data' => $model->getStatusList(),
+            'data' => $model->getStatusDigitList(),
             'options' => ['placeholder' => 'Статус'],
             'hideSearch' => true,
             'pluginOptions' => [

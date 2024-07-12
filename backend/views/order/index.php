@@ -18,10 +18,15 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <style>
     table th, table td{
-        font-size: 0.5vw;
-        max-width: 4.1vw !important;
+        font-size: 0.6vw;
+        max-width: 3.5vw !important;
         word-break: break-all !important;
         word-wrap: break-word !important;
+    }
+
+
+    .grid-view th{
+        white-space: break-spaces !important;
     }
 
 
@@ -31,7 +36,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
     table tr>td:nth-child(6), table tr>td:nth-child(7){
-        max-width: 10vw !important;
+        max-width: 9.5vw !important;
     }
 
     table thead>th:nth-child(6), table thead>th:nth-child(7){
@@ -40,13 +45,15 @@ $this->params['breadcrumbs'][] = $this->title;
     }
 
 
+
+
     .input-daterange{
         /*flex-direction: column;*/
     }
 
     .input-daterange>input{
         /*min-width: 40% !important;*/
-        font-size: 0.8vw;
+        font-size: 0.6vw;
     }
 
 
@@ -66,11 +73,13 @@ $this->params['breadcrumbs'][] = $this->title;
         table td, table th{
             padding-left: 2px !important;
         }
-
+        /*
         table input{
             max-width: 6.5vw !important;
             min-width: 0 !important;
         }
+
+         */
 
         .input-daterange>input{
             /*min-width: 40% !important;*/
@@ -84,6 +93,26 @@ $this->params['breadcrumbs'][] = $this->title;
             /*min-width: 40% !important;*/
             font-size: 0.6vw;
         }
+    }
+
+    table th:nth-child(10), table th:nth-child(11){
+        font-size: 0.51vw !important;
+        word-wrap: break-word !important;
+        word-break: break-all !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    table th:nth-child(4){
+        font-size: 0.51vw !important;
+        word-wrap: break-word !important;
+        word-break: break-all !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .grid-view .filters input, .grid-view .filters select {
+         min-width: 0 !important;
     }
 </style>
 <div class="order-index">
@@ -116,13 +145,9 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
             ],
             'comment',
-            [
-                'attribute' => 'Кол-во',
-                'content' => function ($model) {
 
-                    return $model->countProductsInOrder;
-                }
-            ],
+            'delivery',
+
             [
                 'attribute' => 'date_admission',
                 'value' => 'date_admission',
@@ -238,6 +263,16 @@ $this->params['breadcrumbs'][] = $this->title;
             */
 
 
+
+
+            [
+                'attribute' => 'Кол-во',
+                'content' => function ($model) {
+
+                    return $model->countProductsInOrder;
+                }
+            ],
+
             [
                 'attribute' => 'Площадь',
                 'content' => function ($model) {
@@ -270,6 +305,8 @@ $this->params['breadcrumbs'][] = $this->title;
                     return round($model->getTotalSum(), 2);
                 }
             ],
+
+            'status',
 
             [
                 'class' => 'yii\grid\ActionColumn',

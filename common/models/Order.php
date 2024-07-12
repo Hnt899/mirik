@@ -106,6 +106,16 @@ class Order extends \yii\db\ActiveRecord
             self::STATUS_NOT_NULL => 'Ч',
         ];
     }
+
+    public static function getStatusDigitList()
+    {
+        return [
+            self::STATUS_NULL => self::STATUS_NULL,
+            self::STATUS_NOT_NULL => self::STATUS_NOT_NULL,
+        ];
+    }
+
+
     public static function getCurrencyList()
     {
         return [
