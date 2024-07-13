@@ -75,12 +75,13 @@ use kartik\select2\Select2;
             ]
         ]); ?>
         <?= $form->field($model, 'date_shipment')->widget(DatePicker::class, [
-            'options' => ['placeholder' => 'Введите дату'],
+            'options' => ['placeholder' => 'Введите дату', 'value' => date("d.m.Y")],
             'name' => 'date_shipment',
             'type' => DatePicker::TYPE_COMPONENT_PREPEND,
             'pluginOptions' => [
                 'autoclose' => true,
                 'todayHighlight' => true,
+                'format' => 'd.m.yyyy'
             ]
         ]); ?>
 
