@@ -73,5 +73,14 @@ $(".allocation-btn").click(function(){
         });
     })
     
-});'
+});
+
+$(document).ready(function(){
+    var get_tab_products = '. (isset($_GET['tab_products']) ? $_GET['tab_products'] : 'null') . '
+    if(get_tab_products){
+        $(' . '\'' . 'li.nav-item>a.nav-link[href="#w5-tab1"]' . '\').eq(0).get(0).click();
+    }
+});
+
+'
 ) ?>

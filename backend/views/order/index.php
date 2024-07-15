@@ -17,9 +17,10 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 
 <style>
+
     table th, table td{
         font-size: 0.6vw;
-        max-width: 3.5vw !important;
+        max-width: 3.3vw !important;
         word-break: break-all !important;
         word-wrap: break-word !important;
     }
@@ -36,14 +37,62 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
     table tr>td:nth-child(6), table tr>td:nth-child(7){
-        max-width: 9.5vw !important;
+        max-width: 6.9vw !important;
+        padding-left: 3px !important;
+        padding-right: 3px !important;
     }
 
-    table thead>th:nth-child(6), table thead>th:nth-child(7){
-        max-width: 10vw !important;
+
+
+    table th:nth-child(6), table th:nth-child(7){
+        max-width: 6.9vw !important;
         font-size: 0.8vw !important;
     }
 
+
+
+    table tr>td:nth-child(13), table tr>td:nth-child(13){
+        max-width: 1.8vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+
+    table th:nth-child(13), table th:nth-child(13){
+        max-width: 1.8vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+    table tr>td:nth-child(3), table tr>td:nth-child(3){
+        max-width: 5vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        font-size: 0.7vw !important;
+    }
+
+
+
+    table th:nth-child(3), table th:nth-child(3){
+        max-width: 5vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+    table tr>td:nth-child(4), table tr>td:nth-child(4){
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        font-size: 0.56vw !important;
+    }
+
+    table tr>td:nth-child(5), table tr>td:nth-child(5){
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        font-size: 0.56vw !important;
+    }
 
 
 
@@ -130,7 +179,47 @@ $this->params['breadcrumbs'][] = $this->title;
     table td:nth-child(14)>a>span>i{
         margin-left: -5px !important;
     }
+
+    .left-menu-button.closed{
+        position: fixed;
+        left: 0;
+        top: 0vh;
+        border: 1px solid black;
+        color: black;
+        padding: 4px;
+        z-index: 1000000;
+        cursor: pointer;
+    }
+
+    .left-menu-button>.active{
+        display: block;
+    }
+
+    .left-menu-button>*{
+        display: none;
+    }
+
+    .left-menu-button.opened{
+        color:white;
+        border: 1px solid white;
+        position: fixed;
+        left: 0;
+        top: 80vh;
+        padding: 4px;
+        z-index: 1000000;
+        cursor: pointer;
+    }
 </style>
+
+<div class="left-menu-button">
+    <div class="left-menu-to-open active">
+        >>
+    </div>
+    <div class="left-menu-to-close">
+        <<
+    </div>
+</div>
+
 <div class="order-index">
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
@@ -180,7 +269,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'format' => 'dd.mm.yyyy'
                     ]
                 ]),
-                
+
                 'format' => 'html',
                 'content' => function ($model) {
                     if(!empty($model->date_admission)) {
@@ -284,3 +373,39 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
 </div>
+
+<script>
+
+
+   function leftMenuClose(){
+       $('.main-sidebar.sidebar-dark-primary').css('display', 'none');
+       $('.content-wrapper').css('margin-left', 0);
+       $('.left-menu-button').removeClass('opened').addClass('closed');
+   }
+
+   function leftMenuOpen(){
+       $('.main-sidebar.sidebar-dark-primary').css('display', 'block');
+       $('.content-wrapper').css('margin-left', 250);
+       $('.left-menu-button').addClass('opened').removeClass('closed');
+   }
+
+   $(document).on('click', '.left-menu-button', function(){
+       var activeElement = $('.left-menu-button>.active').eq(0);
+       $('.left-menu-button>*').addClass('active');
+       activeElement.removeClass('active');
+
+       if($('.left-menu-button>.active').eq(0).hasClass('left-menu-to-open')){
+           leftMenuClose();
+       } else if($('.left-menu-button>.active').eq(0).hasClass('left-menu-to-close')){
+           leftMenuOpen();
+       }
+
+   });
+
+   $(document).ready(function(){
+       leftMenuClose();
+       var removed = $('.left-menu-button').remove();
+       removed.appendTo($('body'));
+
+   });
+</script>
