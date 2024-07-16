@@ -179,6 +179,13 @@ class OrderController extends Controller
         if ($this->request->post()) {
             $postData = $this->request->post('ProductInOrder');
 
+
+            $cookies = Yii::$app->response->cookies;
+            $cookies->add(new \yii\web\Cookie([
+                'name' => 'product_in_order_product_id',
+                'value' => $postData['product_id'],
+            ]));
+
             if (($productInOrder = ProductInOrder::findOne($postData['id'])) && $productInOrder->load($this->request->post()) && $productInOrder->save()) {
                 return true;
             } else {
@@ -193,6 +200,12 @@ class OrderController extends Controller
         if (($productInOrderModel = ProductInOrder::findOne($id)) === null && $order_id !== null) {
             $productInOrderModel = new ProductInOrder();
             $productInOrderModel->order_id = $order_id;
+
+
+            $cookies = Yii::$app->request->cookies;
+
+            $productInOrderModel->product_id = $cookies->getValue('product_in_order_product_id', null);
+
 
             return $this->renderAjax('partial-product\_add-product-modal.php', [
                 'model' => $productInOrderModel,
