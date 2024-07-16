@@ -180,6 +180,12 @@ $this->params['breadcrumbs'][] = $this->title;
         margin-left: -5px !important;
     }
 
+    table tr>td{
+        max-height: 20px !important;
+        padding-top:2px !important;
+        padding-bottom: 2px !important;
+    }
+
     .left-menu-button.closed{
         position: fixed;
         left: 0;
@@ -239,7 +245,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
             'title',
             [
-                'attribute' => 'client_id',
+                'attribute' => 'client_name',
                 'content' => function ($model) {
                     $clients = $model->getClientsList();
 

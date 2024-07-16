@@ -5,6 +5,7 @@ namespace common\models\search;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use common\models\Order;
+use common\models\Client;
 
 /**
  * OrderSearch represents the model behind the search form of `common\models\Order`.
@@ -16,15 +17,16 @@ class OrderSearch extends Order
     public $to_date_admission;
     public $from_date_shipment;
     public $to_date_shipment;
+    public $client_name;
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id', 'client_id', 'currency', 'created_by', 'updated_by'], 'integer'],
+            [['id', 'currency', 'created_by', 'updated_by'], 'integer'],
             [['title', 'account', 'comment', 'delivery', 'from_date_admission', 'to_date_admission', 'date_admission', 'from_date_shipment',
-                'to_date_shipment', 'date_shipment', 'status', 'created_at', 'updated_at'], 'safe'],
+                'to_date_shipment', 'date_shipment', 'status', 'created_at', 'updated_at', 'client_name'], 'safe'],
             [['all_total'], 'number'],
         ];
     }
@@ -57,7 +59,10 @@ class OrderSearch extends Order
      */
     public function search($params)
     {
-        $query = Order::find();
+        //$query = Product::find()->joinWith('tags');
+
+
+        $query = Order::find()->joinWith('client');
 
         // add conditions that should always apply here
 
@@ -81,7 +86,7 @@ class OrderSearch extends Order
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'client_id' => $this->client_id,
+            //'client_id' => $this->client_id,
             'all_total' => $this->all_total,
             'currency' => $this->currency,
             'created_at' => $this->created_at,
@@ -89,6 +94,12 @@ class OrderSearch extends Order
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
         ]);
+
+
+
+
+
+        $query->andFilterWhere(['LIKE', Client::tableName() . '.client', $this->client_name]);
 
 
 
@@ -136,6 +147,9 @@ class OrderSearch extends Order
             ->andFilterWhere(['like', 'comment', $this->comment])
             ->andFilterWhere(['like', 'delivery', $this->delivery])
             ->andFilterWhere(['like', 'status', $this->status]);
+
+
+
 
         return $dataProvider;
     }

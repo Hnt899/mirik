@@ -150,7 +150,8 @@ class Order extends \yii\db\ActiveRecord
             'updated_by' => 'Редактор',
             'contract_id' => 'Договор',
             'from_date_admission' => 'С какой даты поступления',
-            'to_date_admission' => 'По какую дату поступления'
+            'to_date_admission' => 'По какую дату поступления',
+            'client_name' => 'Клиент'
         ];
     }
 
