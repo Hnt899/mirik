@@ -65,18 +65,33 @@ $this->params['breadcrumbs'][] = $this->title;
         padding-right: 1px !important;
     }
 
-
-    table tr>td:nth-child(3), table tr>td:nth-child(3){
-        max-width: 5vw !important;
+    table tr>td:nth-child(14), table tr>td:nth-child(14){
+        max-width: 1.8vw !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
-        font-size: 0.7vw !important;
+    }
+
+
+
+    table th:nth-child(14), table th:nth-child(14){
+        max-width: 1.8vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+    table tr>td:nth-child(3), table tr>td:nth-child(3){
+        max-width: 6vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        font-size: 0.9vw !important;
+        font-weight: bold;
     }
 
 
 
     table th:nth-child(3), table th:nth-child(3){
-        max-width: 5vw !important;
+        max-width: 6vw !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
     }
