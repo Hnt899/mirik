@@ -109,7 +109,11 @@ class OrderController extends Controller
         $modelProductInOrder = new ProductInOrder();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect('index');
+            $params = ['index'];
+            if(isset($_GET['page']) && is_numeric($_GET['page'])){
+                $params['page'] = $_GET['page'];
+            }
+            return $this->redirect($params);
         }
 
         $productsSearchModel = new ProductInOrderSearch();
@@ -279,7 +283,12 @@ class OrderController extends Controller
     {
         $this->findModel($id)->delete();
 
-        return $this->redirect(['index']);
+        $params = ['index'];
+        if(isset($_GET['page']) && is_numeric($_GET['page'])){
+            $params['page'] = $_GET['page'];
+        }
+
+        return $this->redirect($params);
     }
 
     /**

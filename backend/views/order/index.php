@@ -571,6 +571,17 @@ $this->params['breadcrumbs'][] = $this->title;
            var input_name = $(this).attr('name');
            $(this).val($('.table.table-striped.table-bordered thead').eq(1).find('input[name="' + input_name + '"]').val());
        });
+
+       $('.grid-view>table.table-striped>tbody>tr').each(function(){
+           var cell = $(this).find('td').eq(13);
+           var self = this;
+           cell.find('a').each(function(){
+               var href_start = $(this).attr('href');
+               var href_end = href_start + <?=isset($_GET['page']) && is_numeric($_GET['page']) ? ("'&page=" . $_GET['page'] . "'") : "''";?>;
+               $(this).attr('href', href_end);
+           });
+       });
+
    });
 
    $(document).on('keyup', 'body', function(event){
