@@ -110,9 +110,13 @@ class OrderController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             $params = ['index'];
-            if(isset($_GET['page']) && is_numeric($_GET['page'])){
-                $params['page'] = $_GET['page'];
+            foreach($_GET as $param_name => $param_value){
+                $params[$param_name] = $param_value;
             }
+
+            //if(isset($_GET['page']) && is_numeric($_GET['page'])){
+                //$params['page'] = $_GET['page'];
+            //}
             return $this->redirect($params);
         }
 
@@ -284,9 +288,14 @@ class OrderController extends Controller
         $this->findModel($id)->delete();
 
         $params = ['index'];
-        if(isset($_GET['page']) && is_numeric($_GET['page'])){
-            $params['page'] = $_GET['page'];
+
+        foreach($_GET as $param_name => $param_value){
+            $params[$param_name] = $param_value;
         }
+
+        //if(isset($_GET['page']) && is_numeric($_GET['page'])){
+        //$params['page'] = $_GET['page'];
+        //}
 
         return $this->redirect($params);
     }

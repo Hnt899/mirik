@@ -354,6 +354,16 @@ $this->params['breadcrumbs'][] = $this->title;
         </table>
     </div>
 
+    <?
+        $START_URI = $_SERVER['REQUEST_URI'];
+        $EXP_URI = explode('?', $START_URI, 2);
+        if(isset($EXP_URI[1])){
+            $GET_PARAMS_PART = '&' . $EXP_URI[1];
+        } else {
+            $GET_PARAMS_PART = '';
+        }
+    ?>
+
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
 
     <p>
@@ -577,7 +587,7 @@ $this->params['breadcrumbs'][] = $this->title;
            var self = this;
            cell.find('a').each(function(){
                var href_start = $(this).attr('href');
-               var href_end = href_start + <?=isset($_GET['page']) && is_numeric($_GET['page']) ? ("'&page=" . $_GET['page'] . "'") : "''";?>;
+               var href_end = href_start + '<?=$GET_PARAMS_PART;?>';
                $(this).attr('href', href_end);
            });
        });
