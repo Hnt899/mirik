@@ -35,7 +35,7 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
         return [
             [['products_in_order_id', 'apportion_id'], 'required'],
             [['products_in_order_id', 'apportion_id'], 'integer'],
-            [['price', 'quantity', 'sum'], 'number'],
+            [['price', 'quantity', 'sum', 'work_sum'], 'number'],
             [['products_in_order_id'], 'exist', 'skipOnError' => true, 'targetClass' => ProductInOrder::class, 'targetAttribute' => ['products_in_order_id' => 'id']],
             [['apportion_id'], 'exist', 'skipOnError' => true, 'targetClass' => ApportionDetail::class, 'targetAttribute' => ['apportion_id' => 'id']],
         ];
@@ -47,8 +47,22 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
             $sum = $this->getSum();
             if($sum > 0){
                 $this->sum = $sum;
+                //return true;
+            }
+
+            if($insert){
+                $this->work_sum = self::getWorkSum();
+                return true;
+            } else {
+                if(!is_numeric($this->work_sum)){
+                    $this->work_sum = self::getWorkSum();
+                }
+            }
+
+            if($sum > 0){
                 return true;
             }
+
             return false;
         }
         return false;
@@ -105,6 +119,15 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
     }
 
 
+    public function getThisWorkSum(){
+        if(!is_numeric($this->work_sum)){
+            return self::getWorkSum();
+        } else {
+            return $this->work_sum;
+        }
+    }
+
+
     public function getSum()
     {
         return $this->getPureSum();
@@ -115,15 +138,28 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
             ->where(['products_in_order_id' => $products_in_order_id])
             ->orderBy(['apportion_id' => 'asc', 'id' => 'asc'])->all();
 
+        $work_sum = null;
+
+        foreach($order_product_apportions as $model){
+            if(is_numeric($model->work_sum)){
+                $work_sum = $model->work_sum;
+                break;
+            }
+        }
+
+        if($work_sum === null){
+            $work_sum = OrderProductsApportions::getWorkSum();
+        }
+
         $result = [
             'pure_sum' => 0,
             'wast_sum' => 0,
-            'work_sum' => OrderProductsApportions::getWorkSum(),
+            'work_sum' => $work_sum,
             'total_sum' => 0,
             'single' => [
                 'pure_sum' => 0,
                 'wast_sum' => 0,
-                'work_sum' => OrderProductsApportions::getWorkSum(),
+                'work_sum' => $work_sum,
                 'total_sum' => 0,
             ]
         ];
