@@ -18,7 +18,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <style>
 
-    table th, table td{
+    table.table-striped th, table td{
         font-size: 0.6vw;
         max-width: 3.3vw !important;
         word-break: break-all !important;
@@ -31,12 +31,12 @@ $this->params['breadcrumbs'][] = $this->title;
     }
 
 
-    table td{
+    table.table-striped td{
         font-size: 0.8vw !important;
     }
 
 
-    table tr>td:nth-child(6), table tr>td:nth-child(7){
+    table.table-striped tr>td:nth-child(6), table.table-striped tr>td:nth-child(7){
         max-width: 6.9vw !important;
         padding-left: 3px !important;
         padding-right: 3px !important;
@@ -44,14 +44,14 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
 
-    table th:nth-child(6), table th:nth-child(7){
+    table.table-striped th:nth-child(6), table.table-striped th:nth-child(7){
         max-width: 6.9vw !important;
         font-size: 0.8vw !important;
     }
 
 
 
-    table tr>td:nth-child(13), table tr>td:nth-child(13){
+    table.table-striped tr>td:nth-child(13), table.table-striped tr>td:nth-child(13){
         max-width: 1.8vw !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
@@ -59,28 +59,28 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
 
-    table th:nth-child(13), table th:nth-child(13){
+    table.table-striped th:nth-child(13), table.table-striped th:nth-child(13){
         max-width: 1.8vw !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
     }
 
-    table tr>td:nth-child(14), table tr>td:nth-child(14){
-        max-width: 1.8vw !important;
-        padding-left: 1px !important;
-        padding-right: 1px !important;
-    }
-
-
-
-    table th:nth-child(14), table th:nth-child(14){
+    table.table-striped tr>td:nth-child(14), table.table-striped tr>td:nth-child(14){
         max-width: 1.8vw !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
     }
 
 
-    table tr>td:nth-child(3), table tr>td:nth-child(3){
+
+    table.table-striped th:nth-child(14), table.table-striped th:nth-child(14){
+        max-width: 1.8vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+    table.table-striped tr>td:nth-child(3), table.table-striped tr>td:nth-child(3){
         max-width: 6vw !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
@@ -90,20 +90,20 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
 
-    table th:nth-child(3), table th:nth-child(3){
+    table.table-striped th:nth-child(3), table.table-striped th:nth-child(3){
         max-width: 6vw !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
     }
 
 
-    table tr>td:nth-child(4), table tr>td:nth-child(4){
+    table.table-striped tr>td:nth-child(4), table.table-striped tr>td:nth-child(4){
         padding-left: 1px !important;
         padding-right: 1px !important;
         font-size: 0.56vw !important;
     }
 
-    table tr>td:nth-child(5), table tr>td:nth-child(5){
+    table.table-striped tr>td:nth-child(5), table.table-striped tr>td:nth-child(5){
         padding-left: 1px !important;
         padding-right: 1px !important;
         font-size: 0.56vw !important;
@@ -123,18 +123,18 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
     @media(max-width: 1320px){
-        table td>a{
+        table.table-striped td>a{
             display: block;
             max-width: 5.8vw;
             max-height: 5.8vw;
         }
 
-        table td>a>span{
+        table.table-striped td>a>span{
             max-width: 5.8vw;
             max-height: 5.8vw;
         }
 
-        table td, table th{
+        table.table-striped td, table.table-striped th{
             padding-left: 2px !important;
         }
         /*
@@ -159,7 +159,7 @@ $this->params['breadcrumbs'][] = $this->title;
         }
     }
 
-    table th:nth-child(10), table th:nth-child(11){
+    table.table-striped th:nth-child(10), table.table-striped th:nth-child(11){
         font-size: 0.51vw !important;
         word-wrap: break-word !important;
         word-break: break-all !important;
@@ -167,7 +167,7 @@ $this->params['breadcrumbs'][] = $this->title;
         padding-right: 0 !important;
     }
 
-    table th:nth-child(4){
+    table.table-striped th:nth-child(4){
         font-size: 0.51vw !important;
         word-wrap: break-word !important;
         word-break: break-all !important;
@@ -179,23 +179,23 @@ $this->params['breadcrumbs'][] = $this->title;
          min-width: 0 !important;
     }
 
-    table td:nth-child(14)>a{
+    table.table-striped td:nth-child(14)>a{
         width: 0.5vw !important;
     }
 
-    table td:nth-child(14)>a>svg{
+    table.table-striped td:nth-child(14)>a>svg{
         margin-left: -5px !important;
     }
 
-    table td:nth-child(14)>a>span{
+    table.table-striped td:nth-child(14)>a>span{
         width: 0.5vw !important;
     }
 
-    table td:nth-child(14)>a>span>i{
+    table.table-striped td:nth-child(14)>a>span>i{
         margin-left: -5px !important;
     }
 
-    table tr>td{
+    table.table-striped tr>td{
         max-height: 20px !important;
         padding-top:2px !important;
         padding-bottom: 2px !important;
