@@ -258,57 +258,19 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="grid-view table-striped-fixed" style="position: fixed;top:0px; z-index: 100000; display: none; background-color: white; width: 85vw;">
     <table class="table table-striped table-bordered"><thead>
         <tr>
-            <th>
-                #
-            </th>
-            <th>
-                <a href="/admin/order/index?sort=title" data-sort="title">
-                    Задание №
-                </a>
-            </th>
-            <th>
-                Клиент
-            </th>
-            <th>
-                <a href="/admin/order/index?sort=comment" data-sort="comment">
-                    Комментарий
-                </a>
-            </th>
-            <th>
-                <a href="/admin/order/index?sort=delivery" data-sort="delivery">
-                    Доставка
-                </a>
-            </th>
-            <th>
-                <a href="/admin/order/index?sort=date_admission" data-sort="date_admission">
-                    Дата Приема
-                </a>
-            </th>
-            <th>
-                <a href="/admin/order/index?sort=date_shipment" data-sort="date_shipment">
-                    Дата Отгрузки
-                </a>
-            </th>
-            <th>
-                Кол Во
-            </th>
-            <th>
-                Площадь
-            </th>
-            <th>
-                Сумма Товаров
-            </th>
-            <th>
-                Сумма Раскладки
-            </th>
-            <th>
-                Итого
-            </th>
-            <th>
-                <a href="/admin/order/index?sort=status" data-sort="status">
-                    Статус
-                </a>
-            </th>
+            <th>#</th>
+            <th><a href="/admin/order/index?sort=title" data-sort="title">Задание №</a></th>
+            <th>Клиент</th>
+            <th><a href="/admin/order/index?sort=comment" data-sort="comment">Комментарий</a></th>
+            <th><a href="/admin/order/index?sort=delivery" data-sort="delivery">Доставка</a></th>
+            <th><a href="/admin/order/index?sort=date_admission" data-sort="date_admission">Дата Приема</a></th>
+            <th><a href="/admin/order/index?sort=date_shipment" data-sort="date_shipment">Дата Отгрузки</a></th>
+            <th>Кол Во</th>
+            <th>Площадь</th>
+            <th>Сумма Товаров</th>
+            <th>Сумма Раскладки</th>
+            <th>Итого</th>
+            <th><a href="/admin/order/index?sort=status" data-sort="status">Статус</a></th>
             <th class="action-column">
                 &nbsp;
             </th>
@@ -330,17 +292,20 @@ $this->params['breadcrumbs'][] = $this->title;
                 <input type="text" class="form-control upper-fixed-input" name="OrderSearch[delivery]">
             </td>
             <td>
-                <div id="ordersearch-from_date_admission-kvdate" class="input-group input-daterange">
-                    <input type="text" id="ordersearch-from_date_admission" class="form-control krajee-datepicker upper-fixed-input" name="OrderSearch[from_date_admission]" placeholder="Начало" data-datepicker-source="ordersearch-from_date_admission-kvdate" data-datepicker-type="5" data-krajee-kvdatepicker="kvDatepicker_1643d6f1">
+                <!--
+                <div id="ordersearch-from_date_admission-kvdate_fixed" class="input-group input-daterange">
+                    <input type="text" id="ordersearch-from_date_admission_fixed" class="form-control krajee-datepicker upper-fixed-input" name="OrderSearch[from_date_admission]" placeholder="Начало" data-datepicker-source="ordersearch-from_date_admission-kvdate" data-datepicker-type="5" data-krajee-kvdatepicker="kvDatepicker_1643d6f1">
                     <div class="input-group-append">
                         <span class="input-group-text kv-field-separator">
                             to
                         </span>
                     </div>
-                    <input type="text" id="ordersearch-to_date_admission" class="form-control upper-fixed-input" name="OrderSearch[to_date_admission]" placeholder="Конец">
+                    <input type="text" id="ordersearch-to_date_admission_fixed" class="form-control upper-fixed-input" name="OrderSearch[to_date_admission]" placeholder="Конец">
                 </div>
+                -->
             </td>
             <td>
+                <!--
                 <div id="ordersearch-from_date_shipment-kvdate" class="input-group input-daterange">
                     <input type="text" id="ordersearch-from_date_shipment" class="form-control krajee-datepicker upper-fixed-input" name="OrderSearch[from_date_shipment]" placeholder="Начало" data-datepicker-source="ordersearch-from_date_shipment-kvdate" data-datepicker-type="5" data-krajee-kvdatepicker="kvDatepicker_1643d6f1">
                     <div class="input-group-append">
@@ -350,6 +315,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                     <input type="text" id="ordersearch-to_date_shipment" class="form-control upper-fixed-input" name="OrderSearch[to_date_shipment]" placeholder="Конец">
                 </div>
+                -->
             </td>
             <td>
                 &nbsp;
@@ -592,8 +558,6 @@ $this->params['breadcrumbs'][] = $this->title;
        if($(this).hasClass('upper-fixed-input')) {
            event.preventDefault();
            var input_name = $(this).attr('name');
-           alert(input_name);
-           alert($('.table.table-striped.table-bordered thead').eq(1).find('input[name="' + input_name + '"]').length);
            $('.table.table-striped.table-bordered thead').eq(1).find('input[name="' + input_name + '"]').val($(this).val()).eq(0).trigger('change');
        } else {
            var input_name = $(this).attr('name');
