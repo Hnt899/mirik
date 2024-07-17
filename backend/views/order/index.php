@@ -358,6 +358,10 @@ $this->params['breadcrumbs'][] = $this->title;
         $START_URI = $_SERVER['REQUEST_URI'];
         $EXP_URI = explode('?', $START_URI, 2);
         if(isset($EXP_URI[1])){
+            if(isset($_GET['id'])){
+                $EXP_URI[1] = str_replace('id=' . $_GET['id'] . '&', '', $EXP_URI[1]);
+                $EXP_URI[1] = str_replace('id=' . $_GET['id'], '', $EXP_URI[1]);
+            }
             $GET_PARAMS_PART = '&' . $EXP_URI[1];
         } else {
             $GET_PARAMS_PART = '';
