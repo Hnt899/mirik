@@ -362,6 +362,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 $EXP_URI[1] = str_replace('id=' . $_GET['id'] . '&', '', $EXP_URI[1]);
                 $EXP_URI[1] = str_replace('id=' . $_GET['id'], '', $EXP_URI[1]);
             }
+            if(isset($_GET['products_in_order_id'])){
+                $EXP_URI[1] = str_replace('products_in_order_id=' . $_GET['products_in_order_id'] . '&', '', $EXP_URI[1]);
+                $EXP_URI[1] = str_replace('products_in_order_id=' . $_GET['products_in_order_id'], '', $EXP_URI[1]);
+            }
             $GET_PARAMS_PART = '&' . $EXP_URI[1];
         } else {
             $GET_PARAMS_PART = '';

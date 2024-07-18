@@ -111,6 +111,9 @@ class OrderController extends Controller
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             $params = ['index'];
             foreach($_GET as $param_name => $param_value){
+                if($param_value == 'products_in_order_id'){
+                    continue;
+                }
                 $params[$param_name] = $param_value;
             }
 

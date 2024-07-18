@@ -7,7 +7,14 @@ use yii\bootstrap4\Modal;
 /** @var common\models\Order $model */
 
 $this->title = 'Редактировать заказ: ' . $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Заказы', 'url' => ['index']];
+
+
+$params_orders_breadcrumbs = ['index'];
+foreach($_GET as $param_name => $param_value){
+    $params_orders_breadcrumbs[$param_name] = $param_value;
+}
+
+$this->params['breadcrumbs'][] = ['label' => 'Заказы', 'url' => $params_orders_breadcrumbs];
 //$this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
