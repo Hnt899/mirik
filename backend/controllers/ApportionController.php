@@ -136,7 +136,20 @@ class ApportionController extends Controller
                     //'last_products_in_order' => $last_products_in_order,
                 //]);
 
-                Yii::$app->response->redirect(Url::to('/admin/apportion/order-product-apportions?products_in_order_id=' . $products_in_order_id));
+
+                $START_URI = $_SERVER['REQUEST_URI'];
+                $EXP_URI = explode('?', $START_URI, 2);
+                if(isset($EXP_URI[1])){
+                    if(isset($_GET['apportion_id'])){
+                        $EXP_URI[1] = str_replace('apportion_id=' . $_GET['apportion_id'] . '&', '', $EXP_URI[1]);
+                        $EXP_URI[1] = str_replace('apportion_id=' . $_GET['apportion_id'], '', $EXP_URI[1]);
+                    }
+                    $GET_PARAMS_PART = '&' . $EXP_URI[1];
+                } else {
+                    $GET_PARAMS_PART = '';
+                }
+
+                Yii::$app->response->redirect(Url::to('/admin/apportion/order-product-apportions?products_in_order_id=' . $products_in_order_id . $GET_PARAMS_PART));
 
                 //Yii::$app->response->redirect(Url::to('/admin/order/update?id=' . $last_order_id));
 

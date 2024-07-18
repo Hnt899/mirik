@@ -7,6 +7,22 @@ use common\models\OrderProductsApportions;
 
 ?>
 
+<?
+$START_URI = $_SERVER['REQUEST_URI'];
+$EXP_URI = explode('?', $START_URI, 2);
+if(isset($EXP_URI[1])){
+    //if(isset($_GET['id'])){
+        //$EXP_URI[1] = str_replace('id=' . $_GET['id'] . '&', '', $EXP_URI[1]);
+        //$EXP_URI[1] = str_replace('id=' . $_GET['id'], '', $EXP_URI[1]);
+    //}
+    $GET_PARAMS_PART = '&' . $EXP_URI[1];
+} else {
+    $GET_PARAMS_PART = '';
+}
+
+$GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
+?>
+
 <div class="card pt-3">
 
     <div class="card-title pl-3">
@@ -126,9 +142,10 @@ use common\models\OrderProductsApportions;
                             );
                         },
                         'allocation' => function ($url, $model, $key) {
+                            global $GLOBAL_GET_PARAMS_PART;
                             return Html::a(
                                 'Расклад',
-                                '/admin/apportion/order-product-apportions?products_in_order_id=' . $model->id,
+                                '/admin/apportion/order-product-apportions?products_in_order_id=' . $model->id . $GLOBAL_GET_PARAMS_PART,
                                 [
                                     'class' => 'btn btn-outline-primary allocation-btn',
                                     'data-attr-product_id' => $model->id

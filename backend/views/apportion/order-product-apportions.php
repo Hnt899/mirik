@@ -40,6 +40,32 @@ $this->params['breadcrumbs'][] = $this->title;
 </style>
 
 
+<?
+$START_URI = $_SERVER['REQUEST_URI'];
+$EXP_URI = explode('?', $START_URI, 2);
+if(isset($EXP_URI[1])){
+    //if(isset($_GET['id'])){
+    //$EXP_URI[1] = str_replace('id=' . $_GET['id'] . '&', '', $EXP_URI[1]);
+    //$EXP_URI[1] = str_replace('id=' . $_GET['id'], '', $EXP_URI[1]);
+    //}
+    $GET_PARAMS_PART = '&' . $EXP_URI[1];
+} else {
+    $GET_PARAMS_PART = '';
+}
+
+$GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
+?>
+
+<?
+$return_to_order_params = ['/order/update', 'id' => $last_products_in_order->order->id, 'tab_products' => 1];
+foreach($_GET as $param_name => $param_value){
+    if($param_name != 'id') {
+        $return_to_order_params[$param_name] = $param_value;
+    }
+}
+?>
+
+
 <div class="apportion-index">
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
@@ -47,7 +73,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <p>
         <?//= Html::a('Добавить', ['create'], ['class' => 'btn btn-success']) ?>
 
-        <?= Html::a('Вернуться в заказ', ['/order/update', 'id' => $last_products_in_order->order->id, 'tab_products' => 1], ['class' => 'btn btn-success']); ?>
+        <?= Html::a('Вернуться в заказ', $return_to_order_params, ['class' => 'btn btn-success']); ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]);
@@ -65,9 +91,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 'buttons' => [
                     'allocation' => function ($url, $model, $key) {
                         global $last_products_in_order;
+                        global $GLOBAL_GET_PARAMS_PART;
                         return Html::a(
                             'Выбрать',
-                            '/admin/apportion/order-product-apportions?products_in_order_id=' . $last_products_in_order->id . '&apportion_id=' . $model->id,
+                            '/admin/apportion/order-product-apportions?products_in_order_id=' . $last_products_in_order->id . '&apportion_id=' . $model->id . $GLOBAL_GET_PARAMS_PART,
                             [
                                 'class' => 'btn btn-outline-primary allocation-btn',
                                 'apportion_id' => $model->id,
