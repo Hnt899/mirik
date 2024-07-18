@@ -18,7 +18,7 @@ class ClientSearch extends Client
     {
         return [
             [['id'], 'integer'],
-            [['client', 'address', 'birthday', 'email', 'delivery_address', 'phonenumber', 'name_mark', 'address_mark', 'name_cutting', 'okpo', 'kpp', 'okonth', 'inn', 'main_accountant', 'manager_fio_im', 'manager_position_im', 'manager_fio_ro', 'manager_position_ro', 'manager_document', 'name_bank', 'payment_account', 'сorrespondent_account', 'bic', 'city_bank', 'edo_operator_code', 'edo_id', 'edo_region', 'number_attorney', 'date_attorney', 'contract_number', 'contract_date', 'contract_coefficeient', 'contract_comment', 'remains_type_one', 'remains_type_two', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
+            [['client', 'address', 'birthday', 'email', 'delivery_address', 'phonenumber', 'phones',  'name_mark', 'address_mark', 'name_cutting', 'okpo', 'kpp', 'okonth', 'inn', 'main_accountant', 'manager_fio_im', 'manager_position_im', 'manager_fio_ro', 'manager_position_ro', 'manager_document', 'name_bank', 'payment_account', 'сorrespondent_account', 'bic', 'city_bank', 'edo_operator_code', 'edo_id', 'edo_region', 'number_attorney', 'date_attorney', 'contract_number', 'contract_date', 'contract_coefficeient', 'contract_comment', 'remains_type_one', 'remains_type_two', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['credit'], 'number'],
         ];
     }
@@ -105,7 +105,8 @@ class ClientSearch extends Client
             ->andFilterWhere(['like', 'contract_coefficeient', $this->contract_coefficeient])
             ->andFilterWhere(['like', 'contract_comment', $this->contract_comment])
             ->andFilterWhere(['like', 'remains_type_one', $this->remains_type_one])
-            ->andFilterWhere(['like', 'remains_type_two', $this->remains_type_two]);
+            ->andFilterWhere(['like', 'remains_type_two', $this->remains_type_two])
+            ->andFilterWhere(['like', 'UPPER(phones)', mb_strtoupper($this->phones)]);
 
         return $dataProvider;
     }
