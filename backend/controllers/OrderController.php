@@ -49,6 +49,18 @@ class OrderController extends Controller
         $searchModel = new OrderSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
+        //$to_delete = Order::find(['active' => 0])->all();
+
+        $res = Yii::$app->db->createCommand('SELECT id FROM orders Where active != :active_value', [':active_value' => 1])->queryAll();
+
+        foreach($res as $res_item){
+            $model_to_delete = $this->findModel($res_item['id']);
+            $model_to_delete->delete();
+        }
+
+
+
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -91,6 +103,8 @@ class OrderController extends Controller
     {
         $model = new Order();
 
+        $model->active = 0;
+
         $this->autoGenerateIdOrder($model);
 
         return $this->redirect(['update', 'id' => $model->id]);
@@ -120,6 +134,11 @@ class OrderController extends Controller
             //if(isset($_GET['page']) && is_numeric($_GET['page'])){
                 //$params['page'] = $_GET['page'];
             //}
+
+            $model->active = 1;
+
+            $model->save();
+
             return $this->redirect($params);
         }
 

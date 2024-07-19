@@ -64,13 +64,14 @@ function _updateProductBtnEvent(e){
         e.preventDefault();
         endUpdateProductBtnEvent = new Date();
         
-        if(endUpdateProductBtnEvent - startUpdateProductBtnEvent < 1000){
+        if(endUpdateProductBtnEvent - startUpdateProductBtnEvent < 2000){
             return;
         } else {
             startUpdateProductBtnEvent = new Date();
         }
         
         $("#update-product-btn").off("click");
+        $("#update-product-btn").unbind("click");
         $("#update-product-btn").on("click",  _updateProductBtnEvent);
         //setTimeout(function(){
             //$("#update-product-btn").off("click");
@@ -117,6 +118,7 @@ function _updateProductBtnEvent(e){
     $("document").ready(function(){
 
         //alert(GLOBAL_ORDER_PRODUCT_TYPE_MODAL);
+        $("#update-product-btn").unbind("click");
         $("#update-product-btn").off("click", _updateProductBtnEvent);
         $("#update-product-btn").on("click", _updateProductBtnEvent);
 
