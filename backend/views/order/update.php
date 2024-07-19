@@ -65,6 +65,10 @@ Modal::begin([
                 $("#productFormModal").modal("show")
                     .find(".modal-contain-product")
                     .html(response);
+                    setTimeout(function(){
+                        $(' . '\'' . '#productFormModal input[name="ProductInOrder[width]"]' . '\'' . ').eq(0).get(0).focus();
+                    }, 1000);
+                    
             }
         });
         

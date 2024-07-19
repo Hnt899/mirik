@@ -112,6 +112,9 @@ function _updateProductBtnEvent(e){
     function _modalUpdateProductEvent(e){
         $(document).off("keyup", "body", enterClickToUpdateProductEvent);
         $(document).on("keyup", "body", enterClickToUpdateProductEvent);
+        setTimeout(function(){
+                        $(' . '\'' . '#productFormModal input[name="ProductInOrder[width]"]' . '\'' . ').eq(0).get(0).focus();
+                    }, 1000);
     }
 
 
