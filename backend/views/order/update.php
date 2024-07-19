@@ -11,6 +11,9 @@ $this->title = 'Редактировать заказ: ' . $model->title;
 
 $params_orders_breadcrumbs = ['index'];
 foreach($_GET as $param_name => $param_value){
+    if($param_value == 'products_in_order_id'){
+        continue;
+    }
     $params_orders_breadcrumbs[$param_name] = $param_value;
 }
 
@@ -66,21 +69,23 @@ Modal::begin([
         });
         
 });
-$(".allocation-btn").click(function(){
-    let product_id = $(this).data("attr-product_id");
-        $.ajax({
-            url: "' . \Yii::$app->urlManager->createUrl(['order/add-allocation']).'" ,
-            method: "post" ,
-            data: {product_id: product_id},
-            success: function(response){
-                $("#allocationFormModal").modal("show")
-                .find(".modal-contain-allocations")
-                .html(response);
-            }
-        });
-    })
+
+//$(".allocation-btn").click(function(){
+//    let product_id = $(this).data("attr-product_id");
+//        $.ajax({
+//            url: "' . \Yii::$app->urlManager->createUrl(['order/add-allocation']).'" ,
+//            method: "post" ,
+//            data: {product_id: product_id},
+//            success: function(response){
+//                $("#allocationFormModal").modal("show")
+//                .find(".modal-contain-allocations")
+//                .html(response);
+//            }
+//        });
+//    })
     
 });
+
 
 $(document).ready(function(){
     var get_tab_products = '. (isset($_GET['tab_products']) ? $_GET['tab_products'] : 'null') . '

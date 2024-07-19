@@ -55,6 +55,79 @@ $this->registerJs(
     });'
 );
 */
+
+$this->registerJs('
+
+startUpdateProductBtnEvent = new Date();
+
+function _updateProductBtnEvent(e){
+        e.preventDefault();
+        endUpdateProductBtnEvent = new Date();
+        
+        if(endUpdateProductBtnEvent - startUpdateProductBtnEvent < 1000){
+            return;
+        } else {
+            startUpdateProductBtnEvent = new Date();
+        }
+        
+        $("#update-product-btn").off("click");
+        $("#update-product-btn").on("click",  _updateProductBtnEvent);
+        //setTimeout(function(){
+            //$("#update-product-btn").off("click");
+            //$("#update-product-btn").on("click",  _updateProductBtnEvent);
+            $.ajax({
+                url: "edit-product",
+                method: "post",
+                data: $("#add-product-form").serialize() ,
+                success: function(data){
+                    $.pjax.reload({container:"#products-grid"});  //Reload GridView
+                    $("#productFormModal").modal("hide");
+                    $(document).off("keyup", "body", enterClickToUpdateProductEvent);
+                    if(GLOBAL_ORDER_PRODUCT_TYPE_MODAL == "ADD"){
+                        GLOBAL_ORDER_PRODUCT_TYPE_MODAL = null;
+                        setTimeout(function(){
+                            $("#productFormModalBtn").eq(0).get(0).click();
+                        }, 800);
+
+                    }
+                }
+            });
+        //}, 600)
+        
+    }
+
+
+    function enterClickToUpdateProductEvent(event){
+        //event.preventDefault();
+        var found = $("#productFormModal").hasClass("show");
+        //console.info(event.code);
+        //console.info(found);
+        if(event.code === "Enter" && found) {
+            $("#update-product-btn").eq(0).get(0).click();
+        }
+    }
+
+
+    function _modalUpdateProductEvent(e){
+        $(document).off("keyup", "body", enterClickToUpdateProductEvent);
+        $(document).on("keyup", "body", enterClickToUpdateProductEvent);
+    }
+
+
+    $("document").ready(function(){
+
+        //alert(GLOBAL_ORDER_PRODUCT_TYPE_MODAL);
+        $("#update-product-btn").off("click", _updateProductBtnEvent);
+        $("#update-product-btn").on("click", _updateProductBtnEvent);
+
+
+
+
+        $(document).off("click", "#productFormModalBtn,.update-product", _modalUpdateProductEvent);
+        $(document).on("click", "#productFormModalBtn,.update-product", _modalUpdateProductEvent);
+
+    });
+');
 ?>
 
 <?php $form = ActiveForm::begin(['id' => 'add-product-form', 'options' => ['data-pjax' => true]]); ?>
@@ -88,49 +161,60 @@ $this->registerJs(
 <?php ActiveForm::end(); ?>
 
 <script>
+/*
+    function _updateProductBtnEvent(e){
+        e.preventDefault();
+
+        $.ajax({
+            url: "edit-product",
+            method: "post",
+            data: $("#add-product-form").serialize() ,
+            success: function(data){
+                $.pjax.reload({container:"#products-grid"});  //Reload GridView
+                $("#productFormModal").modal("hide");
+                $(document).off("keyup", "body", enterClickToUpdateProductEvent);
+                if(GLOBAL_ORDER_PRODUCT_TYPE_MODAL == "ADD"){
+                    GLOBAL_ORDER_PRODUCT_TYPE_MODAL = null;
+                    setTimeout(function(){
+                        $("#productFormModalBtn").eq(0).get(0).click();
+                    }, 1200);
+
+                }
+            }
+        });
+    }
+
+
+    function enterClickToUpdateProductEvent(event){
+        //event.preventDefault();
+        var found = $("#productFormModal").hasClass("show");
+        //console.info(event.code);
+        //console.info(found);
+        if(event.code === "Enter" && found) {
+            $("#update-product-btn").eq(0).get(0).click();
+        }
+    }
+
+
+    function _modalUpdateProductEvent(e){
+        $(document).off("keyup", "body", enterClickToUpdateProductEvent);
+        $(document).on("keyup", "body", enterClickToUpdateProductEvent);
+    }
+
+
     $("document").ready(function(){
 
         //alert(GLOBAL_ORDER_PRODUCT_TYPE_MODAL);
-
-        $("#update-product-btn").on("click", function(e) {
-            e.preventDefault();
-
-            $.ajax({
-                url: "edit-product",
-                method: "post",
-                data: $("#add-product-form").serialize() ,
-                success: function(data){
-                    $.pjax.reload({container:"#products-grid"});  //Reload GridView
-                    $("#productFormModal").modal("hide");
-                    $(document).off("keyup", "body", enterClickToUpdateProductEvent);
-                    if(GLOBAL_ORDER_PRODUCT_TYPE_MODAL == "ADD"){
-                        GLOBAL_ORDER_PRODUCT_TYPE_MODAL = null;
-                        setTimeout(function(){
-                            $("#productFormModalBtn").eq(0).get(0).click();
-                        }, 1200);
-
-                    }
-                }
-            });
-
-        });
+        $("#update-product-btn").off("click", _updateProductBtnEvent);
+        $("#update-product-btn").on("click", _updateProductBtnEvent);
 
 
-        function enterClickToUpdateProductEvent(event){
-            //event.preventDefault();
-            var found = $("#productFormModal").hasClass("show");
-            //console.info(event.code);
-            //console.info(found);
-            if(event.code === "Enter" && found) {
-                $("#update-product-btn").eq(0).get(0).click();
-            }
-        }
 
 
-        $(document).on("click", "#productFormModalBtn,.update-product", function(){
-            //console.info("clicked");
-            $(document).on("keyup", "body", enterClickToUpdateProductEvent);
-        });
+        $(document).off("click", "#productFormModalBtn,.update-product", _modalUpdateProductEvent);
+        $(document).on("click", "#productFormModalBtn,.update-product", _modalUpdateProductEvent);
 
     });
+
+ */
 </script>
