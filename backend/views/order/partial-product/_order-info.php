@@ -66,22 +66,22 @@ use kartik\select2\Select2;
     </div>
     <div class="col-md-3">
         <?= $form->field($model, 'date_admission')->widget(DatePicker::class, [
-            'options' => ['placeholder' => 'Введите дату', 'value' => date("d.m.Y"),],
+            'options' => ['placeholder' => 'Введите дату', 'value' => !$model->date_admission ? date("d.m.Y") : date('d.m.Y', strtotime($model->date_admission))],
             'name' => 'date_admission',
             'pluginOptions' => [
                 'autoclose' => true,
                 'todayHighlight' => true,
-                'format' => 'd.m.yyyy'
+                'format' => 'dd.mm.yyyy'
             ]
         ]); ?>
         <?= $form->field($model, 'date_shipment')->widget(DatePicker::class, [
-            'options' => ['placeholder' => 'Введите дату', 'value' => date("d.m.Y")],
+            'options' => ['placeholder' => 'Введите дату', 'value' => !$model->date_shipment ? date("d.m.Y") : date('d.m.Y', strtotime($model->date_shipment))],
             'name' => 'date_shipment',
             'type' => DatePicker::TYPE_COMPONENT_PREPEND,
             'pluginOptions' => [
                 'autoclose' => true,
                 'todayHighlight' => true,
-                'format' => 'd.m.yyyy'
+                'format' => 'dd.mm.yyyy'
             ]
         ]); ?>
 
