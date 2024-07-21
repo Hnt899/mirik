@@ -133,6 +133,8 @@ function _updateProductBtnEvent(e){
 
     });
     
+    $(document).on("keyup", \'textarea[name="ProductInOrder[comment]"]\', enterClickToUpdateProductEvent);
+    
     $("#update-product-btn").unbind("click");
         $("#update-product-btn").off("click");
         $("#update-product-btn").on("click", _updateProductBtnEvent);
