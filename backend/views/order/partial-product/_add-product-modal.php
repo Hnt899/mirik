@@ -111,7 +111,7 @@ function _updateProductBtnEvent(e){
 
     function _modalUpdateProductEvent(e){
         $(document).off("keyup", "body", enterClickToUpdateProductEvent);
-        $(document).on("keyup", "body", enterClickToUpdateProductEvent);
+        $(document).on("keyup", "#productFormModal", enterClickToUpdateProductEvent);
         setTimeout(function(){
                         $(' . '\'' . '#productFormModal input[name="ProductInOrder[width]"]' . '\'' . ').eq(0).get(0).focus();
                     }, 1000);
@@ -122,7 +122,7 @@ function _updateProductBtnEvent(e){
 
         //alert(GLOBAL_ORDER_PRODUCT_TYPE_MODAL);
         $("#update-product-btn").unbind("click");
-        $("#update-product-btn").off("click", _updateProductBtnEvent);
+        $("#update-product-btn").off("click");
         $("#update-product-btn").on("click", _updateProductBtnEvent);
 
 
@@ -132,6 +132,16 @@ function _updateProductBtnEvent(e){
         $(document).on("click", "#productFormModalBtn,.update-product", _modalUpdateProductEvent);
 
     });
+    
+    $("#update-product-btn").unbind("click");
+        $("#update-product-btn").off("click");
+        $("#update-product-btn").on("click", _updateProductBtnEvent);
+
+
+
+
+        $(document).off("click", "#productFormModalBtn,.update-product", _modalUpdateProductEvent);
+        $(document).on("click", "#productFormModalBtn,.update-product", _modalUpdateProductEvent);
 ');
 ?>
 

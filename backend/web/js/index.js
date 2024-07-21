@@ -59,6 +59,7 @@ $(document).ready(function () {
         })
     });
 
+    /*
     $('#modal-add-product').keydown(function (e) {
         if (e.keyCode == 13) {
             e.preventDefault();
@@ -82,6 +83,7 @@ $(document).ready(function () {
             });
         }
     });
+     */
 
 
     let priceResponse = null;
@@ -168,7 +170,7 @@ $(document).ready(function () {
 
 
     // });
-
+    /*
     $(document).on('submit', '#add-product-form', function (event) {
         event.preventDefault();
 
@@ -193,6 +195,7 @@ $(document).ready(function () {
         });
 
     });
+     */
     autoGenerateNamePriceList();
     $('.multiple-input-list select').on('change', function (e) {
         autoGenerateNamePriceList();

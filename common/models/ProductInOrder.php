@@ -72,6 +72,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         if (parent::beforeSave($insert)) {
             $square = $this->getSquare();
             $this->square = $square;
+            $this->price = $this->getRightPrice();
             return true;
         }
         return false;
@@ -181,4 +182,25 @@ class ProductInOrder extends \yii\db\ActiveRecord
             return 0;
         }
     }
+
+
+    public function getOneSquare(){
+        if(is_numeric($this->width) && is_numeric($this->heigth)){
+            return $this->width * $this->heigth / 1000000;
+        } else {
+            return 0;
+        }
+    }
+
+    public function getRightPrice(){
+        $oneSquare = $this->getOneSquare();
+        $product = $this->product;
+        if($oneSquare <= 0.2){
+            return $product->price_per_meter;
+        } else {
+            return $product->price_per_piece;
+        }
+    }
+
+
 }
