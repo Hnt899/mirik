@@ -123,7 +123,7 @@ $(document).ready(function () {
 
     });
 
-    $(document).on('click', '#productFormModalBtn', function(){
+    $(document).on('click', '#productFormModalBtn, .update-product', function(){
         setTimeout(function(){
             $('#price-list-id').trigger('change');
             //alert(priceResponse);
@@ -131,14 +131,15 @@ $(document).ready(function () {
     });
 
 
-    $(document).on("input", '#width, #height', function () {
+    $(document).on("input", '#width, #height, #productinorder-count', function () {
         let width = parseFloat($('#width').val());
         let height = parseFloat($('#height').val());
+        let quantity = parseFloat($('#productinorder-count').val());
 
-        if (!isNaN(width) && !isNaN(height)) {
-            square = (width) * (height) / 1000000;
+        if (!isNaN(width) && !isNaN(height) && !isNaN(quantity)) {
+            square = (width) * (height) * (quantity) / 1000000;
             $('#square').val(square.toFixed(2));
-            $('#price-id').val(square * priceResponse);
+            $('#price-id').val(square * priceResponse * quantity);
 
         } else {
             $('#square').val(0);
