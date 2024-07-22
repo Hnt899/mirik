@@ -86,11 +86,14 @@ $(document).ready(function () {
      */
 
 
-    let priceResponse = null;
-    let square = null;
+    var priceResponse = null;
+    var square = null;
 
     $(document).on("change", '#price-list-id', function (e) {
         let id = $(this).select2("data")[0].id;
+
+        //alert('id');
+        //alert(id);
 
         $.ajax({
             url: 'price-list-price',
@@ -102,6 +105,9 @@ $(document).ready(function () {
                 // Обработка успешного ответа от сервера
                 if (response) {
                     priceResponse = response;
+
+                    //alert('priceResponse');
+                    //alert(priceResponse);
 
                     if ($('#price-id').val() && square) {
                         $('#price-id').val(priceResponse * square);
@@ -116,6 +122,14 @@ $(document).ready(function () {
         });
 
     });
+
+    $(document).on('click', '#productFormModalBtn', function(){
+        setTimeout(function(){
+            $('#price-list-id').trigger('change');
+            //alert(priceResponse);
+        }, 1200);
+    });
+
 
     $(document).on("input", '#width, #height', function () {
         let width = parseFloat($('#width').val());
@@ -211,6 +225,8 @@ $(document).ready(function () {
     $(".js-input-remove").click(function () {
         autoGenerateNamePriceList();
     });
+
+    autoGenerateNamePriceList();
 
 });
 
