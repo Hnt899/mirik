@@ -57,12 +57,7 @@ class OrderController extends Controller
 
         foreach($res as $res_item){
             $model_to_delete = $this->findModel($res_item['id']);
-            //if($model_to_delete->last_edit_time){
-                //var_dump($now_time - $model_to_delete->last_edit_time);
-            //}
-            //if($model_to_delete->last_edit_time && $now_time - $model_to_delete->last_edit_time > 2) {
-                $model_to_delete->delete();
-            //}
+            $model_to_delete->delete();
         }
 
 
@@ -243,11 +238,14 @@ class OrderController extends Controller
 
             $productInOrderModel->product_id = $cookies->getValue('product_in_order_product_id', null);
 
-
+            $productInOrderModel->sum = $productInOrderModel->getProductSum();
             return $this->renderAjax('partial-product\_add-product-modal.php', [
                 'model' => $productInOrderModel,
             ]);
         }
+
+
+        $productInOrderModel->sum = $productInOrderModel->getProductSum();
 
         return $this->renderAjax('partial-product\_add-product-modal.php', [
             'model' => $productInOrderModel,
