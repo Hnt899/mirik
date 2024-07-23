@@ -171,6 +171,8 @@ function _updateProductBtnEvent(e){
 
 <?= $form->field($model, 'price')->textInput(['maxlength' => true, 'id' => 'price-id']); ?>
 
+<?= $form->field($model, 'sum')->textInput(['maxlength' => true, 'id' => 'sum-id']); ?>
+
  <?= $form->field($model, 'comment')->textarea(['maxlength' => true]); ?>
 
 <?= Html::submitButton('Добавить', ['class' => 'btn btn-success', 'id' => 'update-product-btn', 'style' => 'display: none;']); ?>

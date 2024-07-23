@@ -63,6 +63,12 @@ class PriceList extends \yii\db\ActiveRecord
         return $priceList->price_per_metr;
     }
 
+    public static function getPricePerPieceById($id)
+    {
+        $priceList = self::find()->select('price_per_piece')->where(['id' => $id])->one();
+        return $priceList->price_per_piece;
+    }
+
     /**
      * {@inheritdoc}
      */

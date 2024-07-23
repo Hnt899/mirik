@@ -23,6 +23,7 @@ use yii\helpers\ArrayHelper;
  */
 class ProductInOrder extends \yii\db\ActiveRecord
 {
+    public $sum;
     /**
      * {@inheritdoc}
      */
@@ -39,7 +40,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         return [
             [['order_id', 'product_id'], 'required'],
             [['order_id', 'product_id', 'count', 'width', 'heigth'], 'integer'],
-            [['price', 'square'], 'number'],
+            [['price', 'square', 'sum'], 'number'],
             [['comment'], 'string', 'max' => 255],
             [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => Order::class, 'targetAttribute' => ['order_id' => 'id']],
             [['product_id'], 'exist', 'skipOnError' => true, 'targetClass' => PriceList::class, 'targetAttribute' => ['product_id' => 'id']],
@@ -64,6 +65,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'item' => 'Изделие',
             'allocation' => 'Расклад',
             'total' => 'Итого',
+            'sum' => 'Сумма'
         ];
     }
 

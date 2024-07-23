@@ -87,6 +87,7 @@ $(document).ready(function () {
 
 
     var priceResponse = null;
+    var pricePerPieceResponse = null;
     var square = null;
 
     $(document).on("change", '#price-list-id', function (e) {
@@ -96,7 +97,7 @@ $(document).ready(function () {
         //alert(id);
 
         $.ajax({
-            url: 'price-list-price',
+            url: 'full-price-list-price',
             type: 'POST',
             data: {
                 id: id
@@ -104,7 +105,9 @@ $(document).ready(function () {
             success: function (response) {
                 // Обработка успешного ответа от сервера
                 if (response) {
-                    priceResponse = response;
+                    var splitter = response.split(';');
+                    priceResponse = splitter[0];
+                    pricePerPieceResponse = splitter[1];
 
                     //alert('priceResponse');
                     //alert(priceResponse);
@@ -137,9 +140,18 @@ $(document).ready(function () {
         let quantity = parseFloat($('#productinorder-count').val());
 
         if (!isNaN(width) && !isNaN(height) && !isNaN(quantity)) {
+            var oneSquare = (width) * (height) / 1000000;
+
+            if(oneSquare <= 0.2){
+                var actualPrice = priceResponse;
+            } else {
+                var actualPrice = pricePerPieceResponse;
+            }
+
             square = (width) * (height) * (quantity) / 1000000;
             $('#square').val(square.toFixed(2));
-            $('#price-id').val(square * priceResponse * quantity);
+            $('#price-id').val(actualPrice);
+            $('#sum-id').val(oneSquare * actualPrice * quantity);
 
         } else {
             $('#square').val(0);

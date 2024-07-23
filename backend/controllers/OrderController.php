@@ -344,6 +344,11 @@ class OrderController extends Controller
         return PriceList::getPricePerMeterById($id);
     }
 
+    public function actionFullPriceListPrice(){
+        $id = Yii::$app->request->post('id');
+        return PriceList::getPricePerMeterById($id) . ';' . PriceList::getPricePerPieceById($id);
+    }
+
     public function autoGenerateIdOrder(Order $model)
     {
         $model->date_shipment = Carbon::tomorrow();
