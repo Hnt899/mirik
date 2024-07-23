@@ -171,7 +171,7 @@ function _updateProductBtnEvent(e){
 
 <?= $form->field($model, 'price')->textInput(['maxlength' => true, 'id' => 'price-id']); ?>
 
-<?= $form->field($model, 'sum')->textInput(['maxlength' => true, 'id' => 'sum-id']); ?>
+<?= $form->field($model, 'sum')->textInput(['maxlength' => true, 'id' => 'sum-id', 'name' => '']); ?>
 
  <?= $form->field($model, 'comment')->textarea(['maxlength' => true]); ?>
 

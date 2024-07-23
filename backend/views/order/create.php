@@ -19,3 +19,17 @@ $this->params['breadcrumbs'][] = $this->title;
     ]) ?>
 
 </div>
+
+<script>
+    setInterval(
+        function(){
+            $.ajax({
+                url: 'set-last-edit-time?id=<?=$model->id;?>',
+                success: function (response) {
+                }
+            })
+        },
+
+        500
+    );
+</script>

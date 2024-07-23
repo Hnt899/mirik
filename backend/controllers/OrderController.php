@@ -51,7 +51,7 @@ class OrderController extends Controller
 
         //$to_delete = Order::find(['active' => 0])->all();
 
-        $res = Yii::$app->db->createCommand('SELECT id FROM orders Where active != :active_value', [':active_value' => 1])->queryAll();
+        $res = Yii::$app->db->createCommand('SELECT id FROM orders Where active != :active_value AND last_edit_time < :last_edit_time_value', [':active_value' => 1, ':last_edit_time_value' => (time() - 2000)])->queryAll();
 
         foreach($res as $res_item){
             $model_to_delete = $this->findModel($res_item['id']);
@@ -370,5 +370,11 @@ class OrderController extends Controller
             'model' => $model,
             'client_id' => $client_id
         ]);
+    }
+
+    public function actionSetLastEditTime($id){
+        if(($model = Order::findOne(['id' => $id])) !== null) {
+            $model->last_edit_time = time();
+        }
     }
 }

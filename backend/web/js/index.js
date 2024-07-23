@@ -143,16 +143,19 @@ $(document).ready(function () {
             var oneSquare = (width) * (height) / 1000000;
 
             if(oneSquare <= 0.2){
-                var actualPrice = priceResponse;
-            } else {
                 var actualPrice = pricePerPieceResponse;
+            } else {
+                var actualPrice = priceResponse;
             }
 
             square = (width) * (height) * (quantity) / 1000000;
             $('#square').val(square.toFixed(2));
             $('#price-id').val(actualPrice);
-            $('#sum-id').val(oneSquare * actualPrice * quantity);
-
+            if(oneSquare <= 0.2) {
+                $('#sum-id').val(actualPrice * quantity);
+            } else {
+                $('#sum-id').val(oneSquare * actualPrice * quantity);
+            }
         } else {
             $('#square').val(0);
         }
