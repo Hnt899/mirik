@@ -76,3 +76,17 @@ use backend\widgets\orderwidget\OrderWidget;
         </div>
     </div>
 </div>
+
+<script>
+    setInterval(
+        function(){
+            $.ajax({
+                url: 'set-last-edit-time?id=<?=$model->id;?>',
+                success: function (response) {
+                }
+            })
+        },
+
+        500
+    );
+</script>
