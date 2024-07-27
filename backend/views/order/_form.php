@@ -106,6 +106,25 @@ use backend\widgets\orderwidget\OrderWidget;
             success: function(msg){
                 $.pjax.reload({container:"#products-grid"});
                 $('.import-from-xls-modal button.close').eq(0).get(0).click();
+            },
+            error: function (jqXHR, exception) {
+                var msg = '';
+                if (jqXHR.status === 0) {
+                    msg = 'Нет соединения с Интернетом. Проверьте это соединение.';
+                } else if (jqXHR.status == 404) {
+                    msg = 'Requested page not found. [404]';
+                } else if (jqXHR.status == 500) {
+                    msg = 'Ошибка: Возможно файл не того формата.';
+                } else if (exception === 'parsererror') {
+                    msg = 'Requested JSON parse failed.';
+                } else if (exception === 'timeout') {
+                    msg = 'Слишком большой файл.';
+                } else if (exception === 'abort') {
+                    msg = 'Ajax request aborted.';
+                } else {
+                    msg = 'Uncaught Error.\n' + jqXHR.responseText;
+                }
+                alert(msg);
             }
         });
     });
