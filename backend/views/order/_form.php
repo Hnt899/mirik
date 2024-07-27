@@ -18,7 +18,7 @@ use backend\widgets\orderwidget\OrderWidget;
 <div>
     <div class="card mt-3 ">
         <div class="card-body ">
-            <div class="col-md-3 row d-flex align-items-end">
+            <div class="col-md-3 row d-flex align-items-end import-from-xls-modal">
 
                 <div class="col-md-6">
                     <?php
@@ -105,6 +105,7 @@ use backend\widgets\orderwidget\OrderWidget;
             dataType : 'json',
             success: function(msg){
                 $.pjax.reload({container:"#products-grid"});
+                $('.import-from-xls-modal button.close').eq(0).get(0).click();
             }
         });
     });
