@@ -123,21 +123,58 @@ class OrderController extends Controller
     {
         $model = $this->findModel($id);
         $modelProductInOrder = new ProductInOrder();
+            if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+                $params = ['index'];
+                foreach ($_GET as $param_name => $param_value) {
+                    if ($param_value == 'products_in_order_id') {
+                        continue;
+                    }
+                    $params[$param_name] = $param_value;
+                }
 
-        echo '<pre>' . print_r($_POST, true) . '</pre>';
-        echo '<pre>' . print_r($_FILES, true) . '</pre>';
+                //if(isset($_GET['page']) && is_numeric($_GET['page'])){
+                //$params['page'] = $_GET['page'];
+                //}
 
-        if(isset($_FILES['attachment_3']) && is_array($_FILES['attachment_3'])){
-            $file_ext = explode('.', $_FILES['attachment_3']['name']);
+                $model->active = 1;
+
+                $model->save();
+
+                return $this->redirect($params);
+            }
+
+            $productsSearchModel = new ProductInOrderSearch();
+            $productsDataProvider = $productsSearchModel->search($this->request->queryParams);
+
+            $allocations = [];
+
+            return $this->render('update', [
+                'model' => $model,
+                'modelProductInOrder' => $modelProductInOrder,
+                'productsDataProvider' => $productsDataProvider,
+            ]);
+
+    }
+
+
+    public function actionImportOrderExelNew($id){
+
+        //echo '<pre>' . print_r($_POST, true) . '</pre>';
+        //echo '<pre>' . print_r($_FILES, true) . '</pre>';
+
+        //return;
+
+        if(isset($_FILES['file']) && is_array($_FILES['file'])){
+            $file_ext = explode('.', $_FILES['file']['name']);
             if(count($file_ext) > 1){
                 $file_ext_end = array_pop($file_ext);
             } else {
                 $file_ext_end = '';
             }
 
-            $new_file_name = md5(rand() . rand() . time() . $_FILES['attachment_3']['name']) . (!empty($file_ext_end) ? '.' . $file_ext_end : '');
+            $new_file_name = md5(rand() . rand() . time() . $_FILES['file']['name']) . (!empty($file_ext_end) ? '.' . $file_ext_end : '');
             //var_dump($new_file_name);
-            $moved = move_uploaded_file($_FILES['attachment_3']['tmp_name'], $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $new_file_name);
+            $moved = move_uploaded_file($_FILES['file']['tmp_name'], $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $new_file_name);
             $file_to_work_path = $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $new_file_name;
 
             $inputFileType = \PhpOffice\PhpSpreadsheet\IOFactory::identify($file_to_work_path);
@@ -185,19 +222,7 @@ class OrderController extends Controller
                     $curr_end_row = $start_row;
                 }
 
-                //var_dump($curr_end_row);
-                //if(is_numeric($curr_end_row)) {
-                    //var_dump($sheetData[$curr_end_row]['F']);
-                //}
 
-                //var_dump(
-                    //is_numeric($start_row) &&
-                    //is_numeric($curr_end_row) &&
-                    //isset($sheetData[$curr_end_row]['A']) && is_numeric($sheetData[$curr_end_row]['A']) &&
-                    //isset($sheetData[$curr_end_row]['C']) && is_numeric($sheetData[$curr_end_row]['C']) &&
-                    //isset($sheetData[$curr_end_row]['D']) && is_numeric($sheetData[$curr_end_row]['D']) &&
-                    //isset($sheetData[$curr_end_row]['E']) && is_numeric($sheetData[$curr_end_row]['E'])
-                //);
 
                 if(
                     is_numeric($start_row) &&
@@ -207,12 +232,10 @@ class OrderController extends Controller
                     isset($sheetData[$curr_end_row]['D']) && is_numeric($sheetData[$curr_end_row]['D']) &&
                     isset($sheetData[$curr_end_row]['E']) && is_numeric($sheetData[$curr_end_row]['E'])
                 ){
-                    //var_dump('YES0');
+
                     if(!empty($sheetData[$curr_end_row]['F'])){
                         $curr_end_row++;
-                        //var_dump($curr_end_row);
                     } else {
-                        //var_dump('YES0_2');
                         $end_row = $curr_end_row;
                         break;
                     }
@@ -221,7 +244,6 @@ class OrderController extends Controller
                         break;
                     }
                 } else {
-                    //var_dump('YES1');
                     if(
                         is_numeric($start_row) &&
                         is_numeric($curr_end_row)
@@ -232,41 +254,25 @@ class OrderController extends Controller
                 }
             }
 
-            var_dump($start_row);
-            var_dump($end_row);
-            var_dump($curr_itter_count);
-        } else {
-
-            if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-                $params = ['index'];
-                foreach ($_GET as $param_name => $param_value) {
-                    if ($param_value == 'products_in_order_id') {
-                        continue;
+            if(is_numeric($start_row) && is_numeric($end_row)){
+                for($i = $start_row; $i <= $end_row; $i++){
+                    $product_in_order_model = new ProductInOrder;
+                    $product_in_order_model->comment = $sheetData[$i]['B'];
+                    $product_in_order_model->width = $sheetData[$i]['C'];
+                    $product_in_order_model->heigth = $sheetData[$i]['D'];
+                    $product_in_order_model->count = $sheetData[$i]['E'];
+                    $product = PriceList::find()->where(['title' => trim($sheetData[$i]['F'])])->one();
+                    //var_dump($product);
+                    if($product){
+                        $product_in_order_model->product_id = $product->id;
+                        $product_in_order_model->order_id = $id;
+                        $product_in_order_model->save();
                     }
-                    $params[$param_name] = $param_value;
                 }
-
-                //if(isset($_GET['page']) && is_numeric($_GET['page'])){
-                //$params['page'] = $_GET['page'];
-                //}
-
-                $model->active = 1;
-
-                $model->save();
-
-                return $this->redirect($params);
             }
-
-            $productsSearchModel = new ProductInOrderSearch();
-            $productsDataProvider = $productsSearchModel->search($this->request->queryParams);
-
-            $allocations = [];
-
-            return $this->render('update', [
-                'model' => $model,
-                'modelProductInOrder' => $modelProductInOrder,
-                'productsDataProvider' => $productsDataProvider,
-            ]);
+            return json_encode(['success' => true]);
+        } else {
+            return json_encode(['success' => false]);
         }
     }
 

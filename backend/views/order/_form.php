@@ -39,7 +39,7 @@ use backend\widgets\orderwidget\OrderWidget;
                         'language' => 'ru',
                     ]); ?>
                     <div class="form-group pt-3">
-                        <?= Html::submitButton('Импортировать', ['class' => 'btn btn-primary', 'name' => 'contact-button']) ?>
+                        <?= Html::submitButton('Импортировать', ['class' => 'btn btn-primary to-import-xls', 'name' => 'contact-button']) ?>
                         <?= Html::submitButton('Применить для всех подобных строк', ['class' => 'btn btn-primary', 'name' => 'contact-button']) ?>
                     </div>
 
@@ -89,4 +89,23 @@ use backend\widgets\orderwidget\OrderWidget;
 
         500
     );
+
+    $(document).on('click', 'button.to-import-xls', function(event){
+        event.preventDefault();
+        var formData = new FormData();
+        formData.append('file', $('form#contact-form input[type="file"]')[0].files[0]);
+
+        $.ajax({
+            type: "POST",
+            url: '/admin/order/import-order-exel-new?id=' + '<?=$_GET['id'];?>',
+            cache: false,
+            contentType: false,
+            processData: false,
+            data: formData,
+            dataType : 'json',
+            success: function(msg){
+                $.pjax.reload({container:"#products-grid"});
+            }
+        });
+    });
 </script>
