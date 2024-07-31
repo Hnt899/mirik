@@ -270,6 +270,10 @@ class OrderController extends Controller
                     }
                 }
             }
+
+            if(file_exists($file_to_work_path)){
+                unlink($file_to_work_path);
+            }
             return json_encode(['success' => true]);
         } else {
             return json_encode(['success' => false]);
