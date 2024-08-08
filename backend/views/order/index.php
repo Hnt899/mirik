@@ -243,6 +243,34 @@ $this->params['breadcrumbs'][] = $this->title;
         max-width: 3.5vw !important;
         width: 3.5vw !important;
     }
+
+    .global-date-admission, .global-date-shipment{
+        width: 100vw;
+    }
+
+    .global-date-admission>div, .global-date-shipment>div{
+        width: 20vw;
+    }
+
+
+    .global-date-admission .input-daterange>input, .global-date-shipment .input-daterange>input{
+        /*min-width: 40% !important;*/
+        font-size: 12px;
+    }
+
+    @media(max-width: 1650px){
+        .global-date-admission>div, .global-date-shipment>div{
+            width: 30vw;
+        }
+    }
+
+    @media(max-width: 800px){
+        .global-date-admission>div, .global-date-shipment>div{
+            width: 80vw;
+        }
+    }
+
+
 </style>
 
 <div class="left-menu-button">
@@ -380,6 +408,45 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); 
     ?>
+    <div class="global-date-admission">
+        <label>
+            Дата приёма
+        </label>
+    <?
+        echo DatePicker::widget([
+            'model' => $searchModel,
+            'attribute' => 'from_date_admission',
+            'type' => DatePicker::TYPE_RANGE,
+            'attribute2' => 'to_date_admission',
+            'options' => ['placeholder' => 'Начало', 'id' => 'global-date-admission-start'],
+            'options2' => ['placeholder' => 'Конец', 'id' => 'global-date-admission-end'],
+            'pluginOptions' => [
+                'autoclose'=>true,
+                'format' => 'dd.mm.yyyy'
+            ]
+        ]);
+    ?>
+    </div>
+
+    <div class="global-date-shipment">
+        <label>
+            Дата отгрузки
+        </label>
+        <?
+            echo DatePicker::widget([
+                'model' => $searchModel,
+                'attribute' => 'from_date_shipment',
+                'type' => DatePicker::TYPE_RANGE,
+                'attribute2' => 'to_date_shipment',
+                'options' => ['placeholder' => 'Начало'],
+                'options2' => ['placeholder' => 'Конец'],
+                'pluginOptions' => [
+                    'autoclose'=>true,
+                    'format' => 'dd.mm.yyyy'
+                ]
+            ]);
+        ?>
+    </div>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
@@ -623,4 +690,25 @@ $this->params['breadcrumbs'][] = $this->title;
            //$('.frame-index a.btn-success').eq(0).get(0).click();
        }
    });
+
+   $(document).on('change', '#global-date-admission-start', function(){
+        $('#ordersearch-from_date_admission').val($(this).val());
+        $('#ordersearch-from_date_admission').trigger('change');
+   });
+
+   $(document).ready(function(){
+       var lastGlobalDateAdmissionStart = $('#global-date-admission-start').val();
+
+       var globalDateAdmissionStartTimer = setInterval(function(){
+            var newGlobalDateAdmissionStart = $('#global-date-admission-start').val();
+            if(newGlobalDateAdmissionStart != lastGlobalDateAdmissionStart){
+                if(newGlobalDateAdmissionStart.length == 10 || newGlobalDateAdmissionStart == '' || newGlobalDateAdmissionStart === null) {
+                    lastGlobalDateAdmissionStart = newGlobalDateAdmissionStart;
+                    $('#ordersearch-from_date_admission').val(newGlobalDateAdmissionStart);
+                    $('#ordersearch-from_date_admission').trigger('change');
+                }
+            }
+       }, 250);
+   });
+
 </script>
