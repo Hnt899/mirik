@@ -171,11 +171,12 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
     public function getProductSum(){
         $oneSquare = $this->getOneSquare();
+        $coeff = $this->order->getRightCoefficient();
         if(is_numeric($this->count)){
             if($oneSquare <= 0.2){
-                return $this->price * $this->count;
+                return $this->price * $coeff * $this->count;
             } else {
-                return $oneSquare * $this->price * $this->count;
+                return $oneSquare * $this->price * $coeff * $this->count;
             }
         } else {
             return 0;
@@ -208,6 +209,15 @@ class ProductInOrder extends \yii\db\ActiveRecord
             return $product->price_per_piece;
         }
     }
+
+
+
+    public function getFinalPrice(){
+        return $this->getRightPrice() * $this->order->getRightCoefficient();
+    }
+
+
+
 
 
 }

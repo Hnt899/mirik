@@ -57,9 +57,18 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 [
                     'attribute' => 'heigth',
                 ],
+
                 [
                     'attribute' => 'price',
+                    'content' => function ($model) {
+                        return round($model->getFinalPrice(), 2);
+                    }
                 ],
+
+
+                //[
+                    //'attribute' => 'price',
+                //],
                 //[
                     //'attribute' => 'square',
                 //],

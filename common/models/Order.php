@@ -815,4 +815,23 @@ class Order extends \yii\db\ActiveRecord
     public function getTotalSum(){
         return $this->getTotalProductSum() + $this->getTotalApportionSum();
     }
+
+    public function getRightCoefficient(){
+        if($this->client) {
+            $clientCoeff = $this->client->coefficient;
+        } else {
+            $clientCoeff = null;
+        }
+
+        $coeff = $this->coefficient;
+        if(is_numeric($coeff) && $coeff > 0){
+            return $coeff;
+        } else {
+            if(is_numeric($clientCoeff) && $clientCoeff > 0){
+                return $clientCoeff;
+            } else {
+                return 1;
+            }
+        }
+    }
 }

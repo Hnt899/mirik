@@ -273,7 +273,7 @@ $this->params['breadcrumbs'][] = $this->title;
     }
 
     .global-date-admission, .global-date-shipment{
-        width: 100vw;
+        width: 40vw;
     }
 
     .global-date-admission>div, .global-date-shipment>div{
@@ -294,12 +294,16 @@ $this->params['breadcrumbs'][] = $this->title;
 
     @media(max-width: 800px){
         .global-date-admission>div, .global-date-shipment>div{
-            width: 80vw;
+            width: 40vw;
         }
     }
 
     #ordersearch-from_date_admission-kvdate, #ordersearch-from_date_shipment-kvdate{
         display: none !important;
+    }
+
+    .global-dates-block>div{
+        display: inline-block;
     }
 
 
@@ -440,6 +444,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); 
     ?>
+
+    <div class="global-dates-block">
     <div class="global-date-admission">
         <label>
             Дата приёма
@@ -479,6 +485,7 @@ $this->params['breadcrumbs'][] = $this->title;
             ]);
         ?>
     </div>
+</div>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

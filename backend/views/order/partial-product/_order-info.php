@@ -94,7 +94,7 @@ use kartik\select2\Select2;
             ],
         ]); ?>
 
-        <?= $form->field($model, 'coefficient')->textInput(['maxlength' => true, 'value' => !empty($model->client->coefficient) ? $model->client->coefficient : '']) ?>
+        <?= $form->field($model, 'coefficient')->textInput(['maxlength' => true, 'value' => $model->getRightCoefficient()]) ?>
 
         <?= $form->field($model, 'currency')->widget(Select2::class, [
             'data' => $model->getCurrencyList(),
