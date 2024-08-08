@@ -19,7 +19,7 @@ $this->params['breadcrumbs'][] = $this->title;
 <style>
 
     table.table-striped th, table td{
-        font-size: 0.6vw;
+        font-size: 0.75vw;
         max-width: 3.3vw !important;
         word-break: break-all !important;
         word-wrap: break-word !important;
@@ -36,8 +36,22 @@ $this->params['breadcrumbs'][] = $this->title;
     }
 
 
+    table.table-striped tr>td:nth-child(1), table.table-striped tr>td:nth-child(2){
+        max-width: 1vw !important;
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+
+    }
+
+
+
+    table.table-striped th:nth-child(1), table.table-striped th:nth-child(2){
+        max-width: 1vw !important;
+        font-size: 0.85vw !important;
+    }
+
     table.table-striped tr>td:nth-child(6), table.table-striped tr>td:nth-child(7){
-        max-width: 6.9vw !important;
+        max-width: 2.35vw !important;
         padding-left: 3px !important;
         padding-right: 3px !important;
     }
@@ -45,8 +59,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
     table.table-striped th:nth-child(6), table.table-striped th:nth-child(7){
-        max-width: 6.9vw !important;
-        font-size: 0.8vw !important;
+        max-width: 2.35vw !important;
+        font-size: 0.6vw !important;
     }
 
 
@@ -158,7 +172,7 @@ $this->params['breadcrumbs'][] = $this->title;
             font-size: 0.6vw;
         }
     }
-
+    /*
     table.table-striped th:nth-child(10), table.table-striped th:nth-child(11){
         font-size: 0.51vw !important;
         word-wrap: break-word !important;
@@ -167,12 +181,26 @@ $this->params['breadcrumbs'][] = $this->title;
         padding-right: 0 !important;
     }
 
-    table.table-striped th:nth-child(4){
-        font-size: 0.51vw !important;
+     */
+
+    table.table-striped th:nth-child(3){
+        font-size: 1vw !important;
         word-wrap: break-word !important;
         word-break: break-all !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+
+    }
+
+    table.table-striped th:nth-child(4){
+        font-size: 0.8vw !important;
+        word-wrap: break-word !important;
+        word-break: break-all !important;
+
+    }
+
+    table.table-striped th:nth-child(5){
+        font-size: 0.8vw !important;
+        word-wrap: break-word !important;
+        word-break: break-all !important;
     }
 
     .grid-view .filters input, .grid-view .filters select {
@@ -270,6 +298,10 @@ $this->params['breadcrumbs'][] = $this->title;
         }
     }
 
+    #ordersearch-from_date_admission-kvdate, #ordersearch-from_date_shipment-kvdate{
+        display: none !important;
+    }
+
 
 </style>
 
@@ -287,7 +319,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <table class="table table-striped table-bordered"><thead>
         <tr>
             <th>#</th>
-            <th><a href="/admin/order/index?sort=title" data-sort="title">Задание №</a></th>
+            <th><a href="/admin/order/index?sort=title" data-sort="title">№</a></th>
             <th>Клиент</th>
             <th><a href="/admin/order/index?sort=comment" data-sort="comment">Комментарий</a></th>
             <th><a href="/admin/order/index?sort=delivery" data-sort="delivery">Доставка</a></th>
@@ -695,7 +727,7 @@ $this->params['breadcrumbs'][] = $this->title;
         $('#ordersearch-from_date_admission').val($(this).val());
         $('#ordersearch-from_date_admission').trigger('change');
    });
-   
+
      */
 
    $(document).ready(function(){

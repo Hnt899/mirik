@@ -132,7 +132,7 @@ class Order extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'title' => 'Задание №',
+            'title' => '№',
             'account' => 'Счет',
             'client_id' => 'Клиент',
             'comment' => 'Комментарий',
