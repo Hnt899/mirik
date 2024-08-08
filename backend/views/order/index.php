@@ -438,8 +438,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 'attribute' => 'from_date_shipment',
                 'type' => DatePicker::TYPE_RANGE,
                 'attribute2' => 'to_date_shipment',
-                'options' => ['placeholder' => 'Начало'],
-                'options2' => ['placeholder' => 'Конец'],
+                'options' => ['placeholder' => 'Начало', 'id' => 'global-date-shipment-start'],
+                'options2' => ['placeholder' => 'Конец', 'id' => 'global-date-shipment-end'],
                 'pluginOptions' => [
                     'autoclose'=>true,
                     'format' => 'dd.mm.yyyy'
@@ -690,11 +690,13 @@ $this->params['breadcrumbs'][] = $this->title;
            //$('.frame-index a.btn-success').eq(0).get(0).click();
        }
    });
-
+    /*
    $(document).on('change', '#global-date-admission-start', function(){
         $('#ordersearch-from_date_admission').val($(this).val());
         $('#ordersearch-from_date_admission').trigger('change');
    });
+   
+     */
 
    $(document).ready(function(){
        var lastGlobalDateAdmissionStart = $('#global-date-admission-start').val();
@@ -709,6 +711,49 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
             }
        }, 250);
+
+
+       var lastGlobalDateAdmissionEnd = $('#global-date-admission-end').val();
+
+       var globalDateAdmissionEndTimer = setInterval(function(){
+           var newGlobalDateAdmissionEnd = $('#global-date-admission-end').val();
+           if(newGlobalDateAdmissionEnd != lastGlobalDateAdmissionEnd){
+               if(newGlobalDateAdmissionEnd.length == 10 || newGlobalDateAdmissionEnd == '' || newGlobalDateAdmissionEnd === null) {
+                   lastGlobalDateAdmissionEnd = newGlobalDateAdmissionEnd;
+                   $('#ordersearch-to_date_admission').val(newGlobalDateAdmissionEnd);
+                   $('#ordersearch-to_date_admission').trigger('change');
+               }
+           }
+       }, 250);
+
+       var lastGlobalDateShipmentStart = $('#global-date-shipment-start').val();
+
+       var globalDateShipmentStartTimer = setInterval(function(){
+           var newGlobalDateShipmentStart = $('#global-date-shipment-start').val();
+           if(newGlobalDateShipmentStart != lastGlobalDateShipmentStart){
+               if(newGlobalDateShipmentStart.length == 10 || newGlobalDateShipmentStart == '' || newGlobalDateShipmentStart === null) {
+                   lastGlobalDateShipmentStart = newGlobalDateShipmentStart;
+                   $('#ordersearch-from_date_shipment').val(newGlobalDateShipmentStart);
+                   $('#ordersearch-from_date_shipment').trigger('change');
+               }
+           }
+       }, 250);
+
+
+       var lastGlobalDateShipmentEnd = $('#global-date-shipment-end').val();
+
+       var globalDateShipmentEndTimer = setInterval(function(){
+           var newGlobalDateShipmentEnd = $('#global-date-shipment-end').val();
+           if(newGlobalDateShipmentEnd != lastGlobalDateShipmentEnd){
+               if(newGlobalDateShipmentEnd.length == 10 || newGlobalDateShipmentEnd == '' || newGlobalDateShipmentEnd === null) {
+                   lastGlobalDateShipmentEnd = newGlobalDateShipmentEnd;
+                   $('#ordersearch-to_date_shipment').val(newGlobalDateShipmentEnd);
+                   $('#ordersearch-to_date_shipment').trigger('change');
+               }
+           }
+       }, 250);
+
+
    });
 
 </script>
