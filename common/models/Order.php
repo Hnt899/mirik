@@ -96,6 +96,9 @@ class Order extends \yii\db\ActiveRecord
         $this->date_admission = date('Y-m-d', strtotime($this->date_admission));
         $this->date_shipment = date('Y-m-d', strtotime($this->date_shipment));
 
+        $this->coefficient = $this->getRightCoefficient();
+        $this->all_total = $this->getTotalSum();
+
         return parent::beforeSave($insert);
     }
 
