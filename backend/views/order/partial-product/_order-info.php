@@ -104,6 +104,6 @@ use kartik\select2\Select2;
             ],
         ]); ?>
 
-        <?= $form->field($model, 'all_total')->textInput(['value' => round($model->all_total, 2), 'id' => 'summary-id']) ?>
+        <?= $form->field($model, 'all_total')->textInput(['value' => round($model->getTotalSum(), 2), 'id' => 'summary-id']) ?>
     </div>
 </div>
