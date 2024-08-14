@@ -289,7 +289,7 @@ class Order extends \yii\db\ActiveRecord
 
     public static function exportWordDelivery($date_admission_from, $date_admission_to)
     {
-        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->all();
+        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->orderBy('date_shipment')->all();
         $fileName = 'Export-delivery-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
         $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/delivery.docx'));
@@ -308,8 +308,10 @@ class Order extends \yii\db\ActiveRecord
             $j = 1;
             $all_total_count = 0;
 
-            foreach ($orders as $order) {
+            $date_shipment = null;
 
+            foreach ($orders as $order) {
+                $date_shipment = $order->date_shipment;
                 $all_total_count += $order->countProductsInOrder;
                 $row = [
                     'number#' . $i => $j,
@@ -324,6 +326,7 @@ class Order extends \yii\db\ActiveRecord
             }
 
             $templateProcessor->setValue('all_count#' . $i, $all_total_count);
+            $templateProcessor->setValue('date_shipment_value#' . $i, $date_shipment);
             $templateProcessor->cloneRowAndSetValues('number#' . $i, $values);
             $i++;
         };
