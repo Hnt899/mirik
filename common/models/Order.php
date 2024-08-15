@@ -316,7 +316,7 @@ class Order extends \yii\db\ActiveRecord
                 $row = [
                     'number#' . $i => $j,
                     'order_id#' . $i => $order->id,
-                    'date_order#' . $i => $order->date_shipment,
+                    'date_order#' . $i => date('d.m.Y', strtotime($order->created_at)),
                     'client_name#' . $i => $order->client->client,
                     'comment#' . $i => $order->delivery,
                     'count#' . $i => $order->countProductsInOrder,
@@ -421,7 +421,7 @@ class Order extends \yii\db\ActiveRecord
         $all_square_one = 0;
         $all_count_one = 0;
 
-
+        $valuesBilocular = [];
         foreach ($resultOrdersBilocular as $order) {
 
             $total_all_square += $order->squareProductsInOrder;
@@ -480,7 +480,7 @@ class Order extends \yii\db\ActiveRecord
                 'price_lists.title',
                 'clients.client as fio',
                 'SUM(products_in_order.count) AS count',
-                'SUM(products_in_order.square) AS square',
+                'SUM(products_in_order.width * products_in_order.heigth / 1000000 * products_in_order.count) AS square',
             ])
             ->joinWith('priceList')
             ->joinWith('client')
@@ -518,14 +518,14 @@ class Order extends \yii\db\ActiveRecord
                 $total_all_count += $client['count'];
                 $row = [
                     'price-list#' . $i => $client['title'],
-                    'square#' . $i => $client['square'],
+                    'square#' . $i => round($client['square'], 2),
                     'count#' . $i =>  $client['count'],
                 ];
                 $values[] = $row;
             }
 
             $templateProcessor->cloneRowAndSetValues('price-list#' . $i, $values);
-            $templateProcessor->setValue('all_square#' . $i, $total_all_square);
+            $templateProcessor->setValue('all_square#' . $i, round($total_all_square, 2));
             $templateProcessor->setValue('all_count#' . $i, $total_all_count);
 
             $i++;
