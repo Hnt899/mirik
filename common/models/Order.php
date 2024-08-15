@@ -641,9 +641,9 @@ class Order extends \yii\db\ActiveRecord
         return $file;
     }
 
-    public static function exportWordMaterialReconciliationReport($from_date, $to_date, $client_id = null)
+    public static function exportWordMaterialReconciliationReport($from_date, $to_date, $client_id = null, $all_client_reconciliation_report = null)
     {
-        if (!$client_id) {
+        if (!$client_id || $all_client_reconciliation_report == 1) {
             $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->all();
             $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/reconciliation_report_all.docx'));
         } else {

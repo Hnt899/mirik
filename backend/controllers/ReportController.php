@@ -94,12 +94,18 @@ class ReportController extends Controller
     {
         $postData = Yii::$app->request->post();
 
+
+        //echo '<pre>' . print_r($postData, true) . '</pre>';
+
+        //return;
+
         if (!empty($postData)) {
 
             $data = Order::exportWordMaterialReconciliationReport(
                 date('Y-m-d', strtotime($postData['from_date_reconciliation_report'])),
                 date('Y-m-d', strtotime($postData['to_date_reconciliation_report'])),
                 $postData['client_id_reconciliation_report'],
+                isset($postData['all_client_reconciliation_report']) ? $postData['all_client_reconciliation_report'] : 0
             );
 
             return $this->response
