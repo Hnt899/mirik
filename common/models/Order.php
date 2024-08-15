@@ -344,7 +344,7 @@ class Order extends \yii\db\ActiveRecord
     }
     public static function exportWordRegisterInvoicest($date_admission_from, $date_admission_to)
     {
-        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->all();
+        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->orderBy('date_shipment')->all();
         $fileName = 'Export-register-invoicest-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
         $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/register_invoicest.docx'));
@@ -356,24 +356,25 @@ class Order extends \yii\db\ActiveRecord
         $total_all_square = 0;
 
         foreach ($orders as $order) {
-
-            $total_all_summary += $order->summary;
-            $total_all_square += $order->squareProductsInOrder;
+            $total_sum = $order->getTotalSum();
+            $total_square = $order->getTotalSquare();
+            $total_all_summary += $total_sum;//$order->summary;
+            $total_all_square += $total_square;//$order->squareProductsInOrder;
             $row = [
                 'number' => $i,
                 'account' => $order->account,
                 'order_id' => $order->id,
-                'date_shipmment' => $order->date_shipment,
+                'date_shipmment' => date('d.m.Y', strtotime($order->date_shipment)),
                 'client' => $order->client->client,
-                'summary' => $order->summary,
-                'order_square' => $order->squareProductsInOrder,
+                'summary' => round($total_sum, 2),//$order->summary,
+                'order_square' => round($total_square, 2),//$order->squareProductsInOrder,
             ];
             $values[] = $row;
             $i++;
         }
 
-        $templateProcessor->setValue('total_all', $total_all_summary);
-        $templateProcessor->setValue('total_square', $total_all_square);
+        $templateProcessor->setValue('total_all', round($total_all_summary, 2));
+        $templateProcessor->setValue('total_square', round($total_all_square, 2));
         $templateProcessor->cloneRowAndSetValues('number', $values);
         $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($date_admission_from)));
         $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($date_admission_to)));
