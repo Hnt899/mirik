@@ -326,7 +326,7 @@ class Order extends \yii\db\ActiveRecord
             }
 
             $templateProcessor->setValue('all_count#' . $i, $all_total_count);
-            $templateProcessor->setValue('date_shipment_value#' . $i, $date_shipment);
+            $templateProcessor->setValue('date_shipment_value#' . $i, date('d.m.Y', strtotime($date_shipment)));
             $templateProcessor->cloneRowAndSetValues('number#' . $i, $values);
             $i++;
         };
@@ -673,18 +673,22 @@ class Order extends \yii\db\ActiveRecord
             $j = 1;
 
             foreach ($orders as $order) {
+
+                $total_sum = $order->getTotalSum();
+                $total_square = $order->getTotalSquare();
+
                 $templateProcessor->setValue('client_name#' . $i, $order->client->client);
-                $total_summary += $order->summary;
-                $square_all +=  $order->squareProductsInOrder;
-                $total_summary_all += $order->summary;
+                $total_summary += $total_sum;
+                $square_all +=  $total_square;
+                $total_summary_all += $total_sum;
 
                 $row = [
                     'num#' . $i => $j,
                     'order_id#' . $i => $order->id,
                     'order_upd#' . $i => $order->upd,
-                    'date_shipment#' . $i => $order->date_shipment,
-                    'summary#' . $i => $order->summary,
-                    'square#' . $i => $order->squareProductsInOrder,
+                    'date_shipment#' . $i => date('d.m.Y', strtotime($order->date_shipment)),
+                    'summary#' . $i => round($total_sum, 2),
+                    'square#' . $i => round($total_square, 2),
                 ];
 
                 $j++;
@@ -692,12 +696,12 @@ class Order extends \yii\db\ActiveRecord
             }
 
             $templateProcessor->cloneRowAndSetValues('num#' . $i, $values);
-            $templateProcessor->setValue('total_summary#' . $i, $total_summary);
-            $templateProcessor->setValue('square_all#' . $i, $square_all);
+            $templateProcessor->setValue('total_summary#' . $i, round($total_summary, 2));
+            $templateProcessor->setValue('square_all#' . $i, round($square_all, 2));
             $i++;
         }
 
-        $templateProcessor->setValue('total_summary', $total_summary_all);
+        $templateProcessor->setValue('total_summary', round($total_summary_all, 2));
 
         $templateProcessor->saveAs($filePath);
 
