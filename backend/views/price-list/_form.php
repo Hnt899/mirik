@@ -3,6 +3,8 @@
 use yii\bootstrap4\Html;
 use yii\widgets\ActiveForm;
 use unclead\multipleinput\MultipleInput;
+use kartik\select2\Select2;
+use common\models\PriceList;
 
 /** @var yii\web\View $this */
 /** @var common\models\PriceList $model */
@@ -61,6 +63,16 @@ use unclead\multipleinput\MultipleInput;
                                 'step' => 'any'
                             ]) ?>
 
+                        </div>
+
+                        <div>
+                        <?= $form->field($model, 'is_bilocular')->widget(Select2::class, [
+                            'data' => PriceList::getBilocularSelect(),
+                            'options' => ['placeholder' => 'Однокамерный/Двухкамерный'],
+                            'pluginOptions' => [
+                                'allowClear' => true
+                            ],
+                        ]); ?>
                         </div>
 
                     </div>

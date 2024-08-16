@@ -33,6 +33,7 @@ class PriceList extends \yii\db\ActiveRecord
         return [
             [['title'], 'required'],
             [['price_per_metr', 'price_per_piece'], 'number'],
+            [['is_bilocular'], 'integer'],
             [['glass_ids', 'frame_ids'], 'safe'],
             [['title'], 'string', 'max' => 255],
         ];
@@ -69,6 +70,14 @@ class PriceList extends \yii\db\ActiveRecord
         return $priceList->price_per_piece;
     }
 
+
+    public static function getBilocularSelect(){
+        return [
+            0 => 'Однокамерный',
+            1 => 'Двухкамерный'
+        ];
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -81,6 +90,7 @@ class PriceList extends \yii\db\ActiveRecord
             'price_per_piece' => 'Цена за штуку',
             'glass_ids' => 'Стекла',
             'frame_ids' => 'Рамы',
+            'is_bilocular' => 'Однокамерный/Двухкамерный',
         ];
     }
 }

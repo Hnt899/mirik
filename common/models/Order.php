@@ -471,6 +471,8 @@ class Order extends \yii\db\ActiveRecord
         $file['fileName'] = $fileName;
         return $file;
     }
+
+    
     public static function exportWordVolumnProductionTypeTwo($date_admission_from, $date_admission_to, $client_id = null)
     {
         $whereCondition = ['between', 'date_shipment', $date_admission_from, $date_admission_to];
