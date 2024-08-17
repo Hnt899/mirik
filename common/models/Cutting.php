@@ -14,7 +14,7 @@ use yii\behaviors\TimestampBehavior;
  * @property date $date
  * @property string|null $comment
  */
-class Glass extends \yii\db\ActiveRecord
+class Cutting extends \yii\db\ActiveRecord
 {
     /**
      * {@inheritdoc}
