@@ -3,6 +3,8 @@
 namespace common\models;
 
 use Yii;
+use common\models\CuttingOrders;
+use common\models\Order;
 use yii\helpers\ArrayHelper;
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
@@ -52,10 +54,48 @@ class Cutting extends \yii\db\ActiveRecord
     }
 
 
-    public static function getGlassList()
+
+    /**
+     * Gets query for [[CuttingOrders]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCuttingOrders()
     {
-        return ArrayHelper::map(self::find()->all(), 'id', 'name');
+        return $this->hasMany(CuttingOrders::class, ['cutting_id' => 'id']);
     }
+
+
+    public function getProductsTotalCount(){
+        $cuttingOrders = $this->cuttingOrders;
+        $count = 0;
+        foreach($cuttingOrders as $cuttingOrder){
+            $curr_order = $cuttingOrder->order;
+            $curr_count = $curr_order->getCountProductsInOrder();
+            $count += $curr_count;
+        }
+
+        return $count;
+    }
+
+
+    public function getProductsTotalSquare(){
+        $cuttingOrders = $this->cuttingOrders;
+        $square = 0;
+        foreach($cuttingOrders as $cuttingOrder){
+            $curr_order = $cuttingOrder->order;
+            $curr_square = $curr_order->getTotalSquare();
+            $square += $curr_square;
+        }
+
+        return $square;
+    }
+
+
+    //public static function getGlassList()
+    //{
+        //return ArrayHelper::map(self::find()->all(), 'id', 'name');
+    //}
 
 
     /**
