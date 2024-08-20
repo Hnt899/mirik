@@ -103,9 +103,6 @@ use yii\widgets\ActiveForm;
                                         <?=$cuttingProduct->count;?>
                                     </td>
                                     <td>
-                                        <?=$cuttingProduct->count;?>
-                                    </td>
-                                    <td>
                                         <?='Не раскроено';?>
                                     </td>
                                 </tr>

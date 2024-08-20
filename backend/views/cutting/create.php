@@ -5,8 +5,8 @@ use yii\bootstrap4\Html;
 /** @var yii\web\View $this */
 /** @var common\models\Frame $model */
 
-$this->title = 'Добавить рамку';
-$this->params['breadcrumbs'][] = ['label' => 'Рамки', 'url' => ['index']];
+$this->title = 'Добавить раскрой';
+$this->params['breadcrumbs'][] = ['label' => 'Раскрои', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="frame-create">

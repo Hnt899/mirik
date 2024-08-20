@@ -5,9 +5,9 @@ use yii\bootstrap4\Html;
 /** @var yii\web\View $this */
 /** @var common\models\Frame $model */
 
-$this->title = 'Редактирование рамки: ' . $model->name;
+$this->title = 'Редактирование раскроя № ' . $model->id;
 $this->params['breadcrumbs'][] = ['label' => 'Рамки', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->name, 'url' => ['view', 'id' => $model->id]];
+$this->params['breadcrumbs'][] = ['label' => 'Раскрой № ' . $model->id, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="frame-update">

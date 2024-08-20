@@ -327,7 +327,7 @@ class CuttingController extends Controller
      */
     protected function findModel($id)
     {
-        if (($model = Apportion::findOne(['id' => $id])) !== null) {
+        if (($model = Cutting::findOne(['id' => $id])) !== null) {
             return $model;
         }
 
