@@ -104,9 +104,11 @@ class Cutting extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'id' => 'ID',
+            'id' => 'Задание №',
             'date' => 'Дата раскроя',
             'comment' => 'Комментарий',
+            'productsTotalCount' => 'Изделий в раскрое',
+            'productsTotalSquare' => 'м2 в раскрое'
         ];
     }
 }

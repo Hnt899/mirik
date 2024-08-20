@@ -14,41 +14,33 @@ use yii\widgets\ActiveForm;
     <div class="card">
         <div class="card-body">
             <div class="row">
-                <div class="col-md-8">
+                <div class="col-md-12">
                     <div class="box">
 
                         <div class="box-body row">
 
                             <div class="col-md-6">
-                                <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
+                                <?= $form->field($model, 'id')->textInput(['readonly' => true]) ?>
 
-                                <?= $form->field($model, 'thickness')->textInput([
-                                    'type' => 'number',
-                                    'step' => "any"
+                                <?= $form->field($model, 'date')->textInput([
+                                    'readonly' => true,
+                                    'value' => date('d.m.Y', strtotime($model->date))
                                 ]) ?>
 
-                                <?= $form->field($model, 'weight')->textInput([
-                                    'type' => 'number',
-                                    'step' => "any"
-                                ]) ?>
-                            </div>
-
-                            <div class="col-md-6">
-                                <?= $form->field($model, 'sieve')->textInput([
-                                    'type' => 'number',
-                                    'step' => "any"
-                                ]) ?>
-
-                                <?= $form->field($model, 'theokol')->textInput([
-                                    'type' => 'number',
-                                    'step' => "any"
+                                <?= $form->field($model, 'comment')->textInput([
+                                    'maxlength' => true
                                 ]) ?>
                             </div>
 
                             <div class="col-md-6">
-                                <?= $form->field($model, 'butyl')->textInput([
-                                    'type' => 'number',
-                                    'step' => "any"
+                                <?= $form->field($model, 'productsTotalCount')->textInput([
+                                        'value' => $model->getProductsTotalCount(),
+                                        'readonly' => true
+                                ]) ?>
+
+                                <?= $form->field($model, 'productsTotalSquare')->textInput([
+                                    'value' => $model->getProductsTotalSquare(),
+                                    'readonly' => true
                                 ]) ?>
                             </div>
 
@@ -60,6 +52,9 @@ use yii\widgets\ActiveForm;
                     </div>
 
                 </div>
+            </div>
+            <div class="row">
+
             </div>
         </div>
     </div>
