@@ -227,7 +227,7 @@ foreach($_GET as $param_name => $param_value){
                         method: 'get',
                         dataType: 'html',
                         success: function(data1){
-                            if(data != '0'){
+                            if(data1 != '0'){
                                 $('.order-product-apportions-total').html(data1);
 
                             }
@@ -253,7 +253,7 @@ foreach($_GET as $param_name => $param_value){
                         method: 'get',
                         dataType: 'html',
                         success: function(data1){
-                            if(data != '0'){
+                            if(data1 != '0'){
                                 $('.order-product-apportions-total').html(data1);
 
                             }
