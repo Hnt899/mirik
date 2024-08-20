@@ -45,16 +45,88 @@ use yii\widgets\ActiveForm;
                             </div>
 
                         </div>
-                        <div class="form-group">
-                            <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
-                        </div>
+
 
                     </div>
 
                 </div>
             </div>
-            <div class="row">
 
+
+            <div class="row">
+                <div class="col-md-4">
+                    <p>
+                        <?= Html::a('Добавить заказ', ['cutting-add-order'], ['class' => 'btn btn-success']) ?>
+                    </p>
+                </div>
+            </div>
+
+            <?
+            $cuttingOrders = $model->cuttingOrders;
+            $cuttingProducts = [];
+            foreach($cuttingOrders as $cuttingOrder){
+                array_merge($cuttingProducts, $cuttingOrder->productInOrder);
+            }
+
+            if(count($cuttingProducts)):
+            ?>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <table class="cutting-orders-table">
+                        <thead>
+                            <th>№ задания</th>
+                            <th>Дата</th>
+                            <th>Клиент</th>
+                            <th>Формула</th>
+                            <th>Кол-во</th>
+                            <th>Не раскроено</th>
+                        </thead>
+                        <tbody>
+                            <?
+                            foreach($cuttingProducts as $cuttingProduct):
+                            ?>
+                                <tr>
+                                    <td>
+                                        <?=$cuttingProduct->id;?>
+                                    </td>
+                                    <td>
+                                        <?=date('d.m.Y', $cuttingProduct->order->created_at);?>
+                                    </td>
+                                    <td>
+                                        <?=$cuttingProduct->order->client->client;?>
+                                    </td>
+                                    <td>
+                                        <?=$cuttingProduct->getGlass->title;?>
+                                    </td>
+                                    <td>
+                                        <?=$cuttingProduct->count;?>
+                                    </td>
+                                    <td>
+                                        <?=$cuttingProduct->count;?>
+                                    </td>
+                                    <td>
+                                        <?='Не раскроено';?>
+                                    </td>
+                                </tr>
+
+                            <?endforeach;?>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+
+            <?endif;?>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
