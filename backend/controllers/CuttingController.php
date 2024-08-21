@@ -6,6 +6,7 @@ use Yii;
 use common\models\Cutting;
 use common\models\CuttingOrders;
 use common\models\search\CuttingSearch;
+use common\models\search\OrderSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -286,6 +287,30 @@ class CuttingController extends Controller
                 ]);
             }
         }
+    }
+
+    public function actionCuttingAddNewOrders($cutting_id){
+        //$this->layout = '/backend/views/layouts/main.php';
+
+        $searchModel = new OrderSearch();
+        $dataProvider = $searchModel->search($this->request->queryParams);
+
+        //$to_delete = Order::find(['active' => 0])->all();
+
+        $res = Yii::$app->db->createCommand('SELECT id FROM orders Where active != :active_value AND ' . time() . ' - last_edit_time > :last_edit_time_value', [':active_value' => 1, ':last_edit_time_value' => 2])->queryAll();
+
+        //$now_time = time();
+
+        foreach($res as $res_item){
+            $model_to_delete = $this->findModel($res_item['id']);
+            $model_to_delete->delete();
+        }
+
+        return $this->render('cutting-add-new-orders', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'cutting_id' => $cutting_id
+        ]);
     }
 
     /**
