@@ -366,26 +366,11 @@ class CuttingController extends Controller
 
         //return;
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        $post = $this->request->post();
 
-            $last_apportion_details = $model->apportionDetails;
-
-            foreach($last_apportion_details as $item){
-                $item->delete();
-            }
-
-            if(is_array($_POST['ApportionDetails']['detail_name'])){
-                foreach($_POST['ApportionDetails']['detail_name'] as $k => $ap_d_item){
-                    $ap_d_model = new ApportionDetail;
-                    $ap_d_model->apportion_id = $model->id;
-                    $ap_d_model->detail_name = $ap_d_item;
-                    $ap_d_model->measure_unit = $_POST['ApportionDetails']['measure_unit'][$k];
-                    $ap_d_model->price = $_POST['ApportionDetails']['price'][$k];
-                    $ap_d_model->save();
-                }
-            }
-
-
+        if ($this->request->isPost && isset($post['Cutting']['comment'])) {
+            $model->comment = $post['Cutting']['comment'];
+            $model->save();
             return $this->redirect(['index']);
         }
 

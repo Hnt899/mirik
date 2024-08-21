@@ -45,7 +45,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'label' => 'м2',
                     //'attribute' => 'total_square',
                     'content' => function ($model) {
-                        return $model->getProductsTotalSquare();
+                        return round($model->getProductsTotalSquare(), 2);
                     }
                 ],
                 'comment',
