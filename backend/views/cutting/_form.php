@@ -56,7 +56,7 @@ use yii\widgets\ActiveForm;
             <div class="row">
                 <div class="col-md-4">
                     <p>
-                        <?= Html::a('Добавить заказ', ['cutting-add-order'], ['class' => 'btn btn-success']) ?>
+                        <?= Html::a('Добавить заказ', ['cutting-add-order', 'cutting_id' => $model->id], ['class' => 'btn btn-success']) ?>
                     </p>
                 </div>
             </div>

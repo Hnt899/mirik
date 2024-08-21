@@ -226,6 +226,68 @@ class CuttingController extends Controller
         ]);
     }
 
+
+    public function actionCuttingAddOrder($cutting_id, $order_id = null){
+        if($order_id){
+            $order_model = Order::find()->where(['id' => $order_id])->one();
+            if($order_model){
+                $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
+                if($cutting_model){
+                    $cuttingOrders = $cutting_model->cuttingOrders;
+                    $resultCuttingOrders = [];
+                    $found = false;
+                    foreach($cuttingOrders as $cuttingOrder){
+                        if($cuttingOrder->id == $order_id){
+                            $found = true;
+                            continue;
+                        } else {
+                            $resultCuttingOrders[] = $cuttingOrder;
+                        }
+                    }
+
+                    if(!$found){
+                        $new_cutting_order = new CuttingOrder;
+                        $new_cutting_order->cutting_id = $cutting_id;
+                        $new_cutting_order->order_id = $order_id;
+                        $new_cutting_order->save();
+                    }
+
+                    $this->renderPartial('cutting-selected-orders', [
+                        'cuttingOrders' => $resultCuttingOrders
+                    ]);
+                } else {
+                    $this->renderPartial('cutting-selected-orders', [
+                        'cuttingOrders' => []
+                    ]);
+                }
+            } else {
+                $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
+                if($cutting_model){
+                    $cuttingOrders = $cutting_model->cuttingOrders;
+                    $this->renderPartial('cutting-selected-orders', [
+                        'cuttingOrders' => $cuttingOrders
+                    ]);
+                } else {
+                    $this->renderPartial('cutting-selected-orders', [
+                        'cuttingOrders' => []
+                    ]);
+                }
+            }
+        } else {
+            $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
+            if($cutting_model){
+                $cuttingOrders = $cutting_model->cuttingOrders;
+                $this->renderPartial('cutting-selected-orders', [
+                    'cuttingOrders' => $cuttingOrders
+                ]);
+            } else {
+                $this->renderPartial('cutting-selected-orders', [
+                    'cuttingOrders' => []
+                ]);
+            }
+        }
+    }
+
     /**
      * Displays a single Apportion model.
      * @param int $id ID
