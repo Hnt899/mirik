@@ -7,6 +7,7 @@ use common\models\Cutting;
 use common\models\CuttingOrders;
 use common\models\search\CuttingSearch;
 use common\models\search\OrderSearch;
+use common\models\Order;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -247,17 +248,19 @@ class CuttingController extends Controller
                     }
 
                     if(!$found){
-                        $new_cutting_order = new CuttingOrder;
+                        $new_cutting_order = new CuttingOrders;
                         $new_cutting_order->cutting_id = $cutting_id;
                         $new_cutting_order->order_id = $order_id;
                         $new_cutting_order->save();
+
+                        $resultCuttingOrders[] = $new_cutting_order;
                     }
 
-                    $this->renderPartial('cutting-selected-orders', [
+                    return $this->renderPartial('cutting-selected-orders', [
                         'cuttingOrders' => $resultCuttingOrders
                     ]);
                 } else {
-                    $this->renderPartial('cutting-selected-orders', [
+                    return $this->renderPartial('cutting-selected-orders', [
                         'cuttingOrders' => []
                     ]);
                 }
@@ -265,11 +268,11 @@ class CuttingController extends Controller
                 $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
                 if($cutting_model){
                     $cuttingOrders = $cutting_model->cuttingOrders;
-                    $this->renderPartial('cutting-selected-orders', [
+                    return $this->renderPartial('cutting-selected-orders', [
                         'cuttingOrders' => $cuttingOrders
                     ]);
                 } else {
-                    $this->renderPartial('cutting-selected-orders', [
+                    return $this->renderPartial('cutting-selected-orders', [
                         'cuttingOrders' => []
                     ]);
                 }
@@ -278,11 +281,11 @@ class CuttingController extends Controller
             $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
             if($cutting_model){
                 $cuttingOrders = $cutting_model->cuttingOrders;
-                $this->renderPartial('cutting-selected-orders', [
+                return $this->renderPartial('cutting-selected-orders', [
                     'cuttingOrders' => $cuttingOrders
                 ]);
             } else {
-                $this->renderPartial('cutting-selected-orders', [
+                return $this->renderPartial('cutting-selected-orders', [
                     'cuttingOrders' => []
                 ]);
             }

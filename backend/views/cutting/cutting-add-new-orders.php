@@ -625,6 +625,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
 </div>
 
+<div class="cutting-selected-orders">
+
+</div>
+
 <script>
 
 
@@ -788,6 +792,18 @@ $this->params['breadcrumbs'][] = $this->title;
         }, 250);
 
 
+    });
+
+    $(document).on('click', '.select-this-order', function(){
+        var self = this;
+        $.ajax({
+            url: '/admin/cutting/cutting-add-order?cutting_id=<?=$_GET["cutting_id"];?>&order_id=' + $(self).attr('model-id'),
+            method: 'get',
+            dataType: 'html',
+            success: function(data){
+                $('.cutting-selected-orders').html(data);
+            }
+        });
     });
 
 </script>

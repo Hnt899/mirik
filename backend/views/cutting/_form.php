@@ -80,19 +80,19 @@ use yii\widgets\ActiveForm;
                             ?>
                             <tr>
                                 <td>
-                                    <?=$cuttingOrder->getTotalCount();?>
+                                    <?=$cuttingOrder->order->getCountProductsInOrder();?>
                                 </td>
                                 <td>
-                                    <?=$cuttingOrder->getTotalSquare();?>
+                                    <?=$cuttingOrder->order->getTotalSquare();?>
                                 </td>
                                 <td>
-                                    <?=$cuttingOrder->id;?>
+                                    <?=$cuttingOrder->order->id;?>
                                 </td>
                                 <td>
-                                    <?=date('d.m.Y', $cuttingOrder->created_at);?>
+                                    <?=date('d.m.Y', strtotime($cuttingOrder->order->created_at));?>
                                 </td>
                                 <td>
-                                    <?=$cuttingOrder->client->client;?>
+                                    <?=$cuttingOrder->order->client->client;?>
                                 </td>
                             </tr>
 
@@ -105,7 +105,7 @@ use yii\widgets\ActiveForm;
             <?
             $cuttingProducts = [];
             foreach($cuttingOrders as $cuttingOrder){
-                array_merge($cuttingProducts, $cuttingOrder->productInOrder);
+                array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
             }
 
             if(count($cuttingProducts)):
