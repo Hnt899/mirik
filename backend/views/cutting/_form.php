@@ -105,7 +105,7 @@ use yii\widgets\ActiveForm;
             <?
             $cuttingProducts = [];
             foreach($cuttingOrders as $cuttingOrder){
-                array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
+                $cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
             }
 
             if(count($cuttingProducts)):
@@ -131,13 +131,13 @@ use yii\widgets\ActiveForm;
                                         <?=$cuttingProduct->id;?>
                                     </td>
                                     <td>
-                                        <?=date('d.m.Y', $cuttingProduct->order->created_at);?>
+                                        <?=date('d.m.Y', strtotime($cuttingProduct->order->created_at));?>
                                     </td>
                                     <td>
                                         <?=$cuttingProduct->order->client->client;?>
                                     </td>
                                     <td>
-                                        <?=$cuttingProduct->getGlass->title;?>
+                                        <?=$cuttingProduct->product->title;?>
                                     </td>
                                     <td>
                                         <?=$cuttingProduct->count;?>

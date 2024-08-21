@@ -10,7 +10,7 @@ use yii\grid\GridView;
 /** @var common\models\search\FrameSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Рамки';
+$this->title = 'Раскрои';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="frame-index">
