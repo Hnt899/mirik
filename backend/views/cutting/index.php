@@ -33,7 +33,14 @@ $this->params['breadcrumbs'][] = $this->title;
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 'id',
-                'date',
+                [
+                    'attribute' => 'date',
+                    'label' => 'Дата раскроя',
+                    //'attribute' => 'total_count',
+                    'content' => function ($model) {
+                        return date('d.m.Y', strtotime($model->date));
+                    }
+                ],
                 [
                     'label' => 'шт.',
                     //'attribute' => 'total_count',

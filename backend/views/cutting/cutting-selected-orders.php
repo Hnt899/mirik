@@ -3,6 +3,16 @@
         padding: 5px;
         border: 1px solid;
     }
+
+    table.cutting-orders-table{
+        width: 50%;
+    }
+
+    @media(max-width: 1100px){
+        table.cutting-orders-table{
+            width: 100%;
+        }
+    }
 </style>
 <div class="row">
     <div class="col-md-12">
@@ -23,7 +33,7 @@
                         <?=$cuttingOrder->order->getCountProductsInOrder();?>
                     </td>
                     <td>
-                        <?=$cuttingOrder->order->getTotalSquare();?>
+                        <?=round($cuttingOrder->order->getTotalSquare(), 2);?>
                     </td>
                     <td>
                         <?=$cuttingOrder->order->id;?>
