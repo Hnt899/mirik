@@ -1,3 +1,11 @@
+<style>
+    table.cutting-orders-table th, table.cutting-orders-table td{
+
+        padding: 5px;
+        border: 1px solid;
+
+    }
+</style>
 <div class="row">
     <div class="col-md-12">
         <table class="cutting-orders-table">

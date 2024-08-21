@@ -8,6 +8,18 @@ use yii\widgets\ActiveForm;
 /** @var yii\widgets\ActiveForm $form */
 ?>
 
+<style>
+    table.cutting-orders-table th, table.cutting-orders-table td{
+        padding: 5px;
+        border: 1px solid;
+    }
+
+    table.cutting-orders-products-table th, table.cutting-orders-products-table td{
+        padding: 5px;
+        border: 1px solid;
+    }
+</style>
+
 <div class="frame-form">
     <?php $form = ActiveForm::begin(); ?>
 
@@ -39,7 +51,7 @@ use yii\widgets\ActiveForm;
                                 ]) ?>
 
                                 <?= $form->field($model, 'productsTotalSquare')->textInput([
-                                    'value' => $model->getProductsTotalSquare(),
+                                    'value' => round($model->getProductsTotalSquare(), 2),
                                     'readonly' => true
                                 ]) ?>
                             </div>
@@ -66,6 +78,12 @@ use yii\widgets\ActiveForm;
             ?>
             <div class="row">
                 <div class="col-md-12">
+                    <h2 class="cutting-orders-table-title">
+                        Заказы в раскрое:
+                    </h2>
+                    <p>
+
+                    </p>
                     <table class="cutting-orders-table">
                         <thead>
                             <th>Всего шт.</th>
@@ -83,7 +101,7 @@ use yii\widgets\ActiveForm;
                                     <?=$cuttingOrder->order->getCountProductsInOrder();?>
                                 </td>
                                 <td>
-                                    <?=$cuttingOrder->order->getTotalSquare();?>
+                                    <?=round($cuttingOrder->order->getTotalSquare(), 2);?>
                                 </td>
                                 <td>
                                     <?=$cuttingOrder->order->id;?>
@@ -113,7 +131,13 @@ use yii\widgets\ActiveForm;
 
             <div class="row">
                 <div class="col-md-12">
-                    <table class="cutting-orders-table">
+                    <h2 class="cutting-orders-products-table-title">
+                        Нераскроенные заказы:
+                    </h2>
+                    <p>
+
+                    </p>
+                    <table class="cutting-orders-products-table">
                         <thead>
                             <th>№ задания</th>
                             <th>Дата</th>

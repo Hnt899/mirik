@@ -7,6 +7,7 @@ use yii\bootstrap4\Html;
 use yii\grid\ActionColumn;
 use kartik\date\DatePicker;
 use kartik\select2\Select2;
+use common\models\Cutting;
 
 /** @var yii\web\View $this */
 /** @var common\models\search\OrderSearch $searchModel */
@@ -628,7 +629,19 @@ $this->params['breadcrumbs'][] = $this->title;
 </div>
 
 <div class="cutting-selected-orders">
-
+    <?
+        $cutting_model = Cutting::find()->where(['id' => $_GET['cutting_id']])->one();
+        if($cutting_model){
+            $cuttingOrders = $cutting_model->cuttingOrders;
+            echo $this->render('cutting-selected-orders', [
+                'cuttingOrders' => $cuttingOrders
+            ]);
+        } else {
+            echo $this->render('cutting-selected-orders', [
+                'cuttingOrders' => []
+            ]);
+        }
+    ?>
 </div>
 
 <script>
