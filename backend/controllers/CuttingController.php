@@ -239,9 +239,9 @@ class CuttingController extends Controller
                     $resultCuttingOrders = [];
                     $found = false;
                     foreach($cuttingOrders as $cuttingOrder){
-                        if($cuttingOrder->id == $order_id){
+                        if($cuttingOrder->order->id == $order_id){
                             $found = true;
-                            continue;
+                            $resultCuttingOrders[] = $cuttingOrder;
                         } else {
                             $resultCuttingOrders[] = $cuttingOrder;
                         }

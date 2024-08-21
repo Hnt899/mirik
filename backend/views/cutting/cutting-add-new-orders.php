@@ -12,7 +12,9 @@ use kartik\select2\Select2;
 /** @var common\models\search\OrderSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Заказы';
+$this->title = 'Выбор заказов для раскроя №' . $_GET['cutting_id'];
+$this->params['breadcrumbs'][] = ['label' => 'Раскрои', 'url' => 'index'];
+$this->params['breadcrumbs'][] = ['label' => 'Раскрой №' . $_GET['cutting_id'], 'url' => ['update', 'id' => $_GET['cutting_id']]];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -439,7 +441,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
 
     <p>
-        <?= Html::a('Добавить заказ', ['create'], ['class' => 'btn btn-success']) ?>
+        <?//= Html::a('Добавить заказ', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]);

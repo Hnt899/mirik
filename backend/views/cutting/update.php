@@ -6,8 +6,8 @@ use yii\bootstrap4\Html;
 /** @var common\models\Frame $model */
 
 $this->title = 'Редактирование раскроя № ' . $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Рамки', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => 'Раскрой № ' . $model->id, 'url' => ['view', 'id' => $model->id]];
+$this->params['breadcrumbs'][] = ['label' => 'Раскрои', 'url' => ['index']];
+//$this->params['breadcrumbs'][] = ['label' => 'Раскрой № ' . $model->id, 'url' => ['update', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="frame-update">
