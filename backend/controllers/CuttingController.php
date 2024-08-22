@@ -235,6 +235,29 @@ class CuttingController extends Controller
         return $this->redirect(['index']);
     }
 
+    public function actionDeleteCuttingOrder($cutting_order_id){
+        $cutting_order_model = CuttingOrders::findOne($cutting_order_id);
+        if($cutting_order_model){
+            $cutting_model = $cutting_order_model->cutting;
+            $cutting_order_model->delete();
+            if($cutting_model){
+                $cuttingOrders = $cutting_model->cuttingOrders;
+                return $this->renderPartial('cutting-selected-orders', [
+                    'cuttingOrders' => $cuttingOrders
+                ]);
+            } else {
+                return $this->renderPartial('cutting-selected-orders', [
+                    'cuttingOrders' => []
+                ]);
+            }
+        } else {
+            return $this->renderPartial('cutting-selected-orders', [
+                'cuttingOrders' => []
+            ]);
+        }
+    }
+
+
     /**
      * Finds the Apportion model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.

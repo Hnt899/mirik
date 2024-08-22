@@ -9,6 +9,10 @@
             width: 100%;
         }
     }
+
+    table.cutting-orders-table td.delete-cutting-order{
+        cursor: pointer;
+    }
 </style>
 <div class="row">
     <div class="col-md-12">
@@ -39,6 +43,9 @@
                     </td>
                     <td>
                         <?=$cuttingOrder->order->client->client;?>
+                    </td>
+                    <td class="delete-cutting-order" data-id="<?=$cuttingOrder->id;?>" cutting-id="<?=$cuttingOrder->cutting->id;?>">
+                        X
                     </td>
                 </tr>
 

@@ -121,4 +121,24 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
             });
     });
+
+    $(document).on('click', 'td.delete-cutting-order', function(){
+        var self = this;
+        $.ajax({
+            url: '/admin/cutting/delete-cutting-order?cutting_order_id=' + $(self).attr('data-id'),
+            method: 'get',
+            dataType: 'html',
+            success: function(data){
+                $('.cutting-orders').html(data);
+                $.ajax({
+                    url: '/admin/cutting/get-cutting-products?cutting_id=' + $(self).attr('cutting-id'),
+                    method: 'get',
+                    dataType: 'html',
+                    success: function(data1){
+                        $('.cutting-products').html(data1);
+                    }
+                });
+            }
+        });
+    });
 </script>
