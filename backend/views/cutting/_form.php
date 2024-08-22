@@ -84,6 +84,7 @@ use yii\widgets\ActiveForm;
                     <p>
 
                     </p>
+                    <div class="cutting-orders-container">
                     <table class="cutting-orders-table">
                         <thead>
                             <th>Всего шт.</th>
@@ -112,11 +113,15 @@ use yii\widgets\ActiveForm;
                                 <td>
                                     <?=$cuttingOrder->order->client->client;?>
                                 </td>
+                                <td class="delete-cutting-order" data-id="<?=$cuttingOrder->id;?>" cutting-id="<?=$cuttingOrder->cutting->id;?>">
+                                    X
+                                </td>
                             </tr>
 
                         <?endforeach;?>
                         </tbody>
                     </table>
+                    </div>
                 </div>
 
             </div>
@@ -137,7 +142,8 @@ use yii\widgets\ActiveForm;
                     <p>
 
                     </p>
-                    <table class="cutting-orders-products-table">
+                    <div class="cutting-orders-products-container">
+                    <table class="cutting-orders-products-table" style="width: 100%;">
                         <thead>
                             <th>№ задания</th>
                             <th>Дата</th>
@@ -174,6 +180,7 @@ use yii\widgets\ActiveForm;
                             <?endforeach;?>
                         </tbody>
                     </table>
+                    </div>
                 </div>
 
             </div>
@@ -195,3 +202,26 @@ use yii\widgets\ActiveForm;
     <?php ActiveForm::end(); ?>
 
 </div>
+
+<script>
+    $(document).on('click', 'td.delete-cutting-order', function(){
+        var self = this;
+        $.ajax({
+            url: '/admin/cutting/delete-cutting-order?cutting_order_id=' + $(self).attr('data-id'),
+            method: 'get',
+            dataType: 'html',
+            success: function(data){
+                $('.cutting-orders-container').html(data);
+                //location.reload();
+                $.ajax({
+                    url: '/admin/cutting/get-cutting-products?cutting_id=' + $(self).attr('cutting-id'),
+                    method: 'get',
+                    dataType: 'html',
+                    success: function(data1){
+                        $('.cutting-orders-products-container').html(data1);
+                    }
+                });
+            }
+        });
+    });
+</script>
