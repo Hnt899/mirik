@@ -4,10 +4,6 @@
         border: 1px solid;
     }
 
-    table.cutting-orders-table{
-        width: 50%;
-    }
-
     @media(max-width: 1100px){
         table.cutting-orders-table{
             width: 100%;

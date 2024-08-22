@@ -13,6 +13,16 @@ use yii\grid\GridView;
 $this->title = 'Раскрои';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<style>
+
+    .cutting-orders{
+        margin-bottom: 15px;
+    }
+
+    .cutting-products{
+        margin-top: 15px;
+    }
+</style>
 <div class="frame-index">
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
@@ -26,7 +36,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
     <div class="row">
-        <div class="col-md-6 col-sm-12">
+        <div class="col-md-6 col-sm-12 cutting-table">
         <?= GridView::widget([
             'dataProvider' => $dataProvider,
             //'filterModel' => $searchModel,
@@ -76,4 +86,39 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
         ]); ?>
         </div>
+        <div class="col-md-6 col-sm-12">
+            <div class="cutting-orders">
+
+            </div>
+            <div class="cutting-products">
+
+            </div>
+        <div>
     </div>
+
+<script>
+    $(document).on('click', '.cutting-table tr', function(){
+        $('.cutting-table tr').css('background-color', 'white');
+        $(this).css('background-color', 'yellow');
+        var cutting_id = $(this).attr('data-key');
+
+
+            var self = this;
+            $.ajax({
+                url: '/admin/cutting/cutting-add-order?cutting_id=' + cutting_id,
+                method: 'get',
+                dataType: 'html',
+                success: function(data){
+                    $('.cutting-orders').html(data);
+                    $.ajax({
+                        url: '/admin/cutting/get-cutting-products?cutting_id=' + cutting_id,
+                        method: 'get',
+                        dataType: 'html',
+                        success: function(data1){
+                            $('.cutting-products').html(data1);
+                        }
+                    });
+                }
+            });
+    });
+</script>

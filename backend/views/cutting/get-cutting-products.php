@@ -1,0 +1,48 @@
+<style>
+    table.cutting-orders-products-table th, table.cutting-orders-products-table td{
+        border: 1px solid;
+        padding: 5px;
+    }
+
+    table.cutting-orders-products-table{
+        width: 100%;
+    }
+</style>
+
+<table class="cutting-orders-products-table">
+    <thead>
+    <th>№ задания</th>
+    <th>Дата</th>
+    <th>Клиент</th>
+    <th>Формула</th>
+    <th>Кол-во</th>
+    <th>Не раскроено</th>
+    </thead>
+    <tbody>
+    <?
+    foreach($cuttingProducts as $cuttingProduct):
+        ?>
+        <tr>
+            <td>
+                <?=$cuttingProduct->id;?>
+            </td>
+            <td>
+                <?=date('d.m.Y', strtotime($cuttingProduct->order->created_at));?>
+            </td>
+            <td>
+                <?=$cuttingProduct->order->client->client;?>
+            </td>
+            <td>
+                <?=$cuttingProduct->product->title;?>
+            </td>
+            <td>
+                <?=$cuttingProduct->count;?>
+            </td>
+            <td>
+                <?='Не раскроено';?>
+            </td>
+        </tr>
+
+    <?endforeach;?>
+    </tbody>
+</table>

@@ -51,7 +51,7 @@ class CuttingController extends Controller
             'dataProvider' => $dataProvider,
         ]);
     }
-    
+
     public function actionCuttingAddOrder($cutting_id, $order_id = null){
         if($order_id){
             $order_model = Order::find()->where(['id' => $order_id])->one();
@@ -137,6 +137,25 @@ class CuttingController extends Controller
             'dataProvider' => $dataProvider,
             'cutting_id' => $cutting_id
         ]);
+    }
+
+    public function actionGetCuttingProducts($cutting_id){
+        $cutting_model = Cutting::findOne($cutting_id);
+        if($cutting_model) {
+            $cuttingOrders = $cutting_model->cuttingOrders;
+            $cuttingProducts = [];
+            foreach ($cuttingOrders as $cuttingOrder) {
+                $cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
+            }
+
+            return $this->renderPartial('get-cutting-products', [
+                'cuttingProducts' => $cuttingProducts
+            ]);
+        } else {
+            return $this->renderPartial('get-cutting-products', [
+                'cuttingProducts' => []
+            ]);
+        }
     }
 
     /**

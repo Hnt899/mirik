@@ -310,6 +310,11 @@ $this->params['breadcrumbs'][] = $this->title;
     }
 
 
+    table.cutting-orders-table{
+        width: 50%;
+    }
+
+
 </style>
 
 <div class="left-menu-button">
