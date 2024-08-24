@@ -249,4 +249,32 @@ use kartik\date\DatePicker;
         });
 
     });
+
+    $(document).on('click', '.select-no-cutting-order', function(){
+        var self = this;
+        $.ajax({
+            url: '/admin/cutting/cutting-add-order?cutting_id=<?=$_GET["id"];?>&order_id=' + $(self).parents('tr').eq(0).attr('order-id'),
+            method: 'get',
+            dataType: 'html',
+            success: function(data){
+                $('.cutting-orders-container').html(data);
+                $.ajax({
+                    url: '/admin/cutting/get-total-values?cutting_id=<?=$_GET["id"];?>',
+                    method: 'get',
+                    dataType: 'json',
+                    success: function(data1){
+                        //$('.cutting-orders-container').html(data);
+                        //console.info(data1);
+                        //console.log((data1.total_count || !data1.total_count.isNaN())  && (data1.total_square || !data1.total_square.isNaN()));
+                        if((data1.total_count || !data1.total_count.isNaN())  && (data1.total_square || !data1.total_square.isNaN())) {
+                            $('input[name="Cutting[productsTotalCount]"]').val(data1.total_count);
+                            $('input[name="Cutting[productsTotalSquare]"]').val(data1.total_square.toFixed(2));
+                        }
+
+                        $(self).parents('tr').eq(0).remove();
+                    }
+                });
+            }
+        });
+    });
 </script>

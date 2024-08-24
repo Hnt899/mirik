@@ -115,6 +115,19 @@ class CuttingController extends Controller
         }
     }
 
+
+    public function actionGetTotalValues($cutting_id){
+        $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
+        if($cutting_model){
+            return json_encode([
+               'total_count' => $cutting_model->getProductsTotalCount(),
+               'total_square' => $cutting_model->getProductsTotalSquare()
+            ]);
+        } else {
+            return json_encode([]);
+        }
+    }
+
     public function actionCuttingAddNewOrders($cutting_id){
         //$this->layout = '/backend/views/layouts/main.php';
 
