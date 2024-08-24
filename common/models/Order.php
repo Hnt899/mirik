@@ -847,4 +847,17 @@ class Order extends \yii\db\ActiveRecord
             }
         }
     }
+
+    public function getProductsPositionsMap(){
+        $order_products = ProductInOrder::find()->where(['order_id' => $this->id])->orderBy(['id' => SORT_ASC])->all();
+        $result = [];
+        foreach($order_products as $position => $order_product){
+            $result[$order_product->id] = [
+                'position' => $position + 1,
+                'product'  => $order_product
+            ];
+        }
+
+        return $result;
+    }
 }

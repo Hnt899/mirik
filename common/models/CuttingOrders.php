@@ -71,6 +71,7 @@ class CuttingOrders extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Order::class, ['id' => 'order_id']);
     }
+    
 
 
     //public static function getGlassList()

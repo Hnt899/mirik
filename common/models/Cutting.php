@@ -92,6 +92,54 @@ class Cutting extends \yii\db\ActiveRecord
     }
 
 
+
+    public function getOrdersProductsPositionMap(){
+        $cuttingOrders = $this->cuttingOrders;
+        $cuttingProducts = [];
+        foreach($cuttingOrders as $cuttingOrder){
+            $curr_products_in_order = $cuttingOrder->order->productInOrder;
+            $cuttingProducts = array_merge($cuttingProducts, $curr_products_in_order);
+        }
+
+        $cuttingProductsMap = [];
+        foreach($cuttingProducts as $cuttingProduct){
+            $curr_arr = [];
+            $curr_arr['product'] = $cuttingProduct;
+            $curr_arr['id'] = $cuttingProduct->id;
+            $curr_arr['width'] = $cuttingProduct->width;
+            $cuttingProductsMap[] = $curr_arr;
+        }
+
+        usort($cuttingProductsMap, "orderProductsWidthCompare");
+
+
+        $result = [];
+
+        for($i = 1; $i <= count($cuttingProductsMap); $i++){
+            $curr_arr = [
+                'position'  => $i,
+                'product'   => $cuttingProductsMap[$i - 1]['product'],
+            ];
+            $result[$cuttingProductsMap[$i - 1]['product']->id] = $curr_arr;
+        }
+
+        return $result;
+    }
+
+    public function getOrderProductsOwnPositionMap(){
+        $cuttingOrders = $this->cuttingOrders;
+        $result = [];
+        foreach($cuttingOrders as $cuttingOrder){
+            $curr_products_positions_map = $cuttingOrder->order->getProductsPositionsMap();
+            foreach($curr_products_positions_map as $id => $value_arr){
+                $result[$id] = $value_arr;
+            }
+        }
+
+        return $result;
+    }
+
+
     //public static function getGlassList()
     //{
         //return ArrayHelper::map(self::find()->all(), 'id', 'name');
@@ -110,5 +158,14 @@ class Cutting extends \yii\db\ActiveRecord
             'productsTotalCount' => 'Изделий в раскрое',
             'productsTotalSquare' => 'м2 в раскрое'
         ];
+    }
+}
+
+function orderProductsWidthCompare($a, $b)
+{
+    if($a['width'] == $b['width']){
+        return $a['id'] < $b['id'];
+    } else {
+        return $b['width'] > $a['width'];
     }
 }
