@@ -207,22 +207,42 @@ use kartik\date\DatePicker;
             dataType: 'html',
             success: function(data){
                 $('.cutting-orders-container').html(data);
-                //location.reload();
                 $.ajax({
-                    url: '/admin/cutting/get-cutting-products?cutting_id=' + $(self).attr('cutting-id'),
+                    url: '/admin/cutting/get-total-values?cutting_id=<?=$_GET["id"];?>',
                     method: 'get',
-                    dataType: 'html',
+                    dataType: 'json',
                     success: function(data1){
-                        $('.cutting-orders-products-container').html(data1);
+                        //$('.cutting-orders-container').html(data);
+                        //console.info(data1);
+                        //console.log((data1.total_count || !data1.total_count.isNaN())  && (data1.total_square || !data1.total_square.isNaN()));
+                        if((data1.total_count || !data1.total_count.isNaN())  && (data1.total_square || !data1.total_square.isNaN())) {
+                            $('input[name="Cutting[productsTotalCount]"]').val(data1.total_count);
+                            $('input[name="Cutting[productsTotalSquare]"]').val(data1.total_square.toFixed(2));
+                        }
+
+                        $(self).parents('tr').eq(0).remove();
+                        getNoCuttingOrders(false);
                     }
                 });
             }
         });
     });
 
-    $(document).on('click', '.no-cutting-orders-button button', function(){
-        var date_start = $('#global-date-shipment-start').val();
-        var date_end = $('#global-date-shipment-end').val();
+
+    CURRENT_FROM_DATE_SHIPMENT = null;
+    CURRENT_TO_DATE_SHIPMENT = null;
+
+
+    function getNoCuttingOrders(new_dates){
+        if(new_dates) {
+            var date_start = $('#global-date-shipment-start').val();
+            var date_end = $('#global-date-shipment-end').val();
+            CURRENT_FROM_DATE_SHIPMENT = date_start;
+            CURRENT_TO_DATE_SHIPMENT = date_end;
+        } else {
+            var date_start = CURRENT_FROM_DATE_SHIPMENT;
+            var date_end = CURRENT_TO_DATE_SHIPMENT;
+        }
         var cutting_id = '<?=$_GET['id']?>';
         var data = {};
 
@@ -237,7 +257,6 @@ use kartik\date\DatePicker;
             data.cutting_id = cutting_id;
         }
 
-        var self = this;
         $.ajax({
             url: '/admin/order/get-no-cutting-orders',
             method: 'get',
@@ -247,7 +266,10 @@ use kartik\date\DatePicker;
                 $('.cutting-orders-products-container').html(data);
             }
         });
+    }
 
+    $(document).on('click', '.no-cutting-orders-button button', function(){
+        getNoCuttingOrders(true);
     });
 
     $(document).on('click', '.select-no-cutting-order', function(){
