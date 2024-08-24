@@ -19,6 +19,15 @@ use kartik\date\DatePicker;
         padding: 5px;
         border: 1px solid;
     }
+
+    .no-cutting-orders-container{
+        width: 100%;
+    }
+
+    .no-cutting-orders-period, .no-cutting-orders-button{
+        display: inline-block;
+        width: 40%;
+    }
 </style>
 
 <div class="frame-form">
@@ -140,6 +149,8 @@ use kartik\date\DatePicker;
                     <h2 class="cutting-orders-products-table-title">
                         Нераскроенные заказы за период:
                     </h2>
+                    <div class="no-cutting-orders-period-container">
+                         <div class="no-cutting-orders-period">
                     <?
                     echo DatePicker::widget([
                         'model' => $searchModel,
@@ -154,6 +165,11 @@ use kartik\date\DatePicker;
                         ]
                     ]);
                     ?>
+                         </div>
+                        <div class="no-cutting-orders-button">
+                            <button type="button">Показать</button>
+                        </div>
+                    </div>
                     <p>
 
                     </p>

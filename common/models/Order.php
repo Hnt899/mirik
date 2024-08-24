@@ -9,6 +9,8 @@ use yii\helpers\ArrayHelper;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
 use common\models\ProductInOrder;
+use common\models\Cutting;
+use common\models\CuttingOrders;
 use PhpOffice\PhpWord\Shared\Html;
 use PhpOffice\PhpWord\Element\Table;
 use yii\behaviors\BlameableBehavior;
@@ -859,5 +861,90 @@ class Order extends \yii\db\ActiveRecord
         }
 
         return $result;
+    }
+
+    public static function getNoCuttingOrders($from_date_shipment = null, $to_date_shipment = null, $cutting_id = null){
+        $cutting_model_found = false;
+        if($cutting_id){
+            $cutting_model = Cutting::findOne($cutting_id);
+            if($cutting_model){
+                $cutting_model_found = true;
+            }
+        }
+
+        if($cutting_model_found){
+            $cuttingOrders = $cutting_model->cuttingOrders;
+            $orders = [];
+            foreach($cuttingOrders as $cuttingOrder){
+                $orders[] = $cuttingOrder->order_id;
+            }
+
+            if(!empty($orders)){
+                if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Orders::find()->where(['not in', 'id', $orders])
+                                                ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                                                ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = Orders::find()->where(['not in', 'id', $orders])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Orders::find()->where(['not in', 'id', $orders])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = null;
+                }
+            } else {
+                if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Orders::find()->where(['>', 'id', 0])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = Orders::find()->where(['>', 'id', 0])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Orders::find()->where(['>', 'id', 0])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = null;
+                }
+            }
+        } else {
+            if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                $selector = Orders::find()->where(['>', 'id', 0])
+                    ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+            } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                $selector = Orders::find()->where(['>', 'id', 0])
+                    ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
+            } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                $selector = Orders::find()->where(['>', 'id', 0])
+                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+            } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                $selector = null;
+            }
+        }
+
+        if(empty($selector)){
+            return [];
+        } else {
+            $order_list = $selector->all();
+            $result = [];
+            foreach($order_list as $order_item){
+                $curr_arr = [];
+                $first_product = ProductInOrder::find()->where(['order_id' => $order_item->id])->orderBy(['id' => SORT_ASC])->one();
+                $price_list_item = $first_product->product;
+                $product_formule = $price_list_item->title;
+                $curr_arr['id'] = $order_item->id;
+                $curr_arr['date'] = $order_item->created_at;
+                $curr_arr['client'] = $order_item->client->client;
+                $curr_arr['formule'] = $product_formule;
+                $curr_arr['count'] = $order_item->getCountProductsInOrder();
+                $curr_arr['not_cutted_count'] = 'Не раскроено';
+                $result[] = $curr_arr;
+            }
+
+            return $result;
+        }
+
     }
 }
