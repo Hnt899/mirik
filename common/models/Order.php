@@ -11,6 +11,7 @@ use PhpOffice\PhpWord\IOFactory;
 use common\models\ProductInOrder;
 use common\models\Cutting;
 use common\models\CuttingOrders;
+//use common\models\Order;
 use PhpOffice\PhpWord\Shared\Html;
 use PhpOffice\PhpWord\Element\Table;
 use yii\behaviors\BlameableBehavior;
@@ -881,28 +882,28 @@ class Order extends \yii\db\ActiveRecord
 
             if(!empty($orders)){
                 if(!empty($from_date_shipment) && !empty($to_date_shipment)){
-                    $selector = Orders::find()->where(['not in', 'id', $orders])
+                    $selector = Order::find()->where(['not in', 'id', $orders])
                                                 ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                                                 ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
-                    $selector = Orders::find()->where(['not in', 'id', $orders])
+                    $selector = Order::find()->where(['not in', 'id', $orders])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
-                    $selector = Orders::find()->where(['not in', 'id', $orders])
+                    $selector = Order::find()->where(['not in', 'id', $orders])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = null;
                 }
             } else {
                 if(!empty($from_date_shipment) && !empty($to_date_shipment)){
-                    $selector = Orders::find()->where(['>', 'id', 0])
+                    $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
-                    $selector = Orders::find()->where(['>', 'id', 0])
+                    $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
-                    $selector = Orders::find()->where(['>', 'id', 0])
+                    $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = null;
@@ -910,19 +911,21 @@ class Order extends \yii\db\ActiveRecord
             }
         } else {
             if(!empty($from_date_shipment) && !empty($to_date_shipment)){
-                $selector = Orders::find()->where(['>', 'id', 0])
+                $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                     ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
             } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
-                $selector = Orders::find()->where(['>', 'id', 0])
+                $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
             } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
-                $selector = Orders::find()->where(['>', 'id', 0])
+                $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
             } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                 $selector = null;
             }
         }
+
+        //var_dump($selector->createCommand()->sql);
 
         if(empty($selector)){
             return [];
@@ -932,8 +935,17 @@ class Order extends \yii\db\ActiveRecord
             foreach($order_list as $order_item){
                 $curr_arr = [];
                 $first_product = ProductInOrder::find()->where(['order_id' => $order_item->id])->orderBy(['id' => SORT_ASC])->one();
-                $price_list_item = $first_product->product;
-                $product_formule = $price_list_item->title;
+                if($first_product) {
+                    $price_list_item = $first_product->product;
+                } else {
+                    $price_list_item = null;
+                }
+
+                if($price_list_item) {
+                    $product_formule = $price_list_item->title;
+                } else {
+                    $product_formule = '(НЕТ)';
+                }
                 $curr_arr['id'] = $order_item->id;
                 $curr_arr['date'] = $order_item->created_at;
                 $curr_arr['client'] = $order_item->client->client;

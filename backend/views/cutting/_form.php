@@ -174,43 +174,7 @@ use kartik\date\DatePicker;
 
                     </p>
                     <div class="cutting-orders-products-container">
-                    <table class="cutting-orders-products-table" style="width: 100%;">
-                        <thead>
-                            <th>№ задания</th>
-                            <th>Дата</th>
-                            <th>Клиент</th>
-                            <th>Формула</th>
-                            <th>Кол-во</th>
-                            <th>Не раскроено</th>
-                        </thead>
-                        <tbody>
-                            <?
-                            foreach($cuttingProducts as $cuttingProduct):
-                            ?>
-                                <tr>
-                                    <td>
-                                        <?=$cuttingProduct->id;?>
-                                    </td>
-                                    <td>
-                                        <?=date('d.m.Y', strtotime($cuttingProduct->order->created_at));?>
-                                    </td>
-                                    <td>
-                                        <?=$cuttingProduct->order->client->client;?>
-                                    </td>
-                                    <td>
-                                        <?=$cuttingProduct->product->title;?>
-                                    </td>
-                                    <td>
-                                        <?=$cuttingProduct->count;?>
-                                    </td>
-                                    <td>
-                                        <?='Не раскроено';?>
-                                    </td>
-                                </tr>
 
-                            <?endforeach;?>
-                        </tbody>
-                    </table>
                     </div>
                 </div>
 
@@ -254,5 +218,35 @@ use kartik\date\DatePicker;
                 });
             }
         });
+    });
+
+    $(document).on('click', '.no-cutting-orders-button button', function(){
+        var date_start = $('#global-date-shipment-start').val();
+        var date_end = $('#global-date-shipment-end').val();
+        var cutting_id = '<?=$_GET['id']?>';
+        var data = {};
+
+        if(date_start && date_start != ''){
+            data.from_date_shipment = date_start;
+        }
+        if(date_end && date_end != ''){
+            data.to_date_shipment = date_end;
+        }
+
+        if(cutting_id && parseInt(cutting_id)){
+            data.cutting_id = cutting_id;
+        }
+
+        var self = this;
+        $.ajax({
+            url: '/admin/order/get-no-cutting-orders',
+            method: 'get',
+            data: data,
+            dataType: 'html',
+            success: function(data){
+                $('.cutting-orders-products-container').html(data);
+            }
+        });
+
     });
 </script>

@@ -501,6 +501,35 @@ class OrderController extends Controller
         ]);
     }
 
+
+    public function actionGetNoCuttingOrders($from_date_shipment = null, $to_date_shipment = null, $cutting_id = null){
+        if(!empty($from_date_shipment)){
+            $exp = explode('.', $from_date_shipment);
+            if(count($exp) >= 3){
+                $day = $exp[0];
+                $month = $exp[1];
+                $year = $exp[2];
+                $from_date_shipment = $year . '-' . $month . '-' . $day;
+            }
+        }
+
+        if(!empty($to_date_shipment)){
+            $exp = explode('.', $to_date_shipment);
+            if(count($exp) >= 3){
+                $day = $exp[0];
+                $month = $exp[1];
+                $year = $exp[2];
+                $to_date_shipment = $year . '-' . $month . '-' . $day;
+            }
+        }
+
+        $no_cutting_orders = Order::getNoCuttingOrders($from_date_shipment, $to_date_shipment, $cutting_id);
+
+        return $this->renderPartial('no-cutting-orders', [
+            'no_cutting_orders' => $no_cutting_orders
+        ]);
+    }
+
     public function actionSetLastEditTime($id){
         if(($model = Order::findOne(['id' => $id])) !== null) {
             $model->last_edit_time = time();
