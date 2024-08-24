@@ -78,7 +78,7 @@ use kartik\date\DatePicker;
             <div class="row">
                 <div class="col-md-4">
                     <p>
-                        <?= Html::a('Добавить заказ', ['cutting-add-new-orders', 'cutting_id' => $model->id], ['class' => 'btn btn-success']) ?>
+                        <?//= Html::a('Добавить заказ', ['cutting-add-new-orders', 'cutting_id' => $model->id], ['class' => 'btn btn-success']) ?>
                     </p>
                 </div>
             </div>
