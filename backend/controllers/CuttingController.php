@@ -148,8 +148,13 @@ class CuttingController extends Controller
                 $cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
             }
 
+            $ordersProductsPositionMap = $cutting_model->getOrdersProductsPositionMap();
+            $orderProductsOwnPositionMap = $cutting_model->getOrderProductsOwnPositionMap();
+
             return $this->renderPartial('get-cutting-products', [
-                'cuttingProducts' => $cuttingProducts
+                'cuttingProducts' => $cuttingProducts,
+                'ordersProductsPositionMap' => $ordersProductsPositionMap,
+                'orderProductsOwnPositionMap' => $orderProductsOwnPositionMap
             ]);
         } else {
             return $this->renderPartial('get-cutting-products', [
@@ -187,8 +192,11 @@ class CuttingController extends Controller
             $model->loadDefaultValues();
         }
 
+        $searchModel = new OrderSearch();
+
         return $this->render('create', [
             'model' => $model,
+            'searchModel' => $searchModel
         ]);
     }
 
@@ -216,8 +224,12 @@ class CuttingController extends Controller
             return $this->redirect(['index']);
         }
 
+
+        $searchModel = new OrderSearch();
+
         return $this->render('update', [
             'model' => $model,
+            'searchModel' => $searchModel
         ]);
     }
 

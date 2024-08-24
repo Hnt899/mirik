@@ -2,6 +2,7 @@
 
 use yii\bootstrap4\Html;
 use yii\widgets\ActiveForm;
+use kartik\date\DatePicker;
 
 /** @var yii\web\View $this */
 /** @var common\models\Frame $model */
@@ -131,14 +132,28 @@ use yii\widgets\ActiveForm;
                 $cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
             }
 
-            if(count($cuttingProducts)):
+            //if(count($cuttingProducts)):
             ?>
 
             <div class="row">
                 <div class="col-md-12">
                     <h2 class="cutting-orders-products-table-title">
-                        Нераскроенные заказы:
+                        Нераскроенные заказы за период:
                     </h2>
+                    <?
+                    echo DatePicker::widget([
+                        'model' => $searchModel,
+                        'attribute' => 'from_date_shipment',
+                        'type' => DatePicker::TYPE_RANGE,
+                        'attribute2' => 'to_date_shipment',
+                        'options' => ['placeholder' => 'Начало', 'id' => 'global-date-shipment-start'],
+                        'options2' => ['placeholder' => 'Конец', 'id' => 'global-date-shipment-end'],
+                        'pluginOptions' => [
+                            'autoclose'=>true,
+                            'format' => 'dd.mm.yyyy'
+                        ]
+                    ]);
+                    ?>
                     <p>
 
                     </p>
@@ -187,7 +202,7 @@ use yii\widgets\ActiveForm;
 
 
 
-            <?endif;?>
+            <?//endif;?>
 
             <div class="row">
                 <div class="col-md-4">
