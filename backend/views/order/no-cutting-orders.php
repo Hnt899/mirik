@@ -7,6 +7,10 @@
     table.cutting-orders-products-table{
         width: 100%;
     }
+
+    table.cutting-orders-products-table td.select-no-cutting-order{
+        cursor: pointer;
+    }
 </style>
 
 <table class="cutting-orders-products-table">
