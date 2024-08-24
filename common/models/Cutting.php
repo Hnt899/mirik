@@ -92,6 +92,15 @@ class Cutting extends \yii\db\ActiveRecord
     }
 
 
+    static function orderProductsWithCompare($a, $b)
+    {
+        if($a['width'] == $b['width']){
+            return $a['id'] < $b['id'];
+        } else {
+            return $b['width'] > $a['width'];
+        }
+    }
+
 
     public function getOrdersProductsPositionMap(){
         $cuttingOrders = $this->cuttingOrders;
@@ -110,7 +119,7 @@ class Cutting extends \yii\db\ActiveRecord
             $cuttingProductsMap[] = $curr_arr;
         }
 
-        usort($cuttingProductsMap, "orderProductsWidthCompare");
+        usort($cuttingProductsMap, [Cutting::class, 'orderProductsWithCompare']);
 
 
         $result = [];
@@ -161,11 +170,3 @@ class Cutting extends \yii\db\ActiveRecord
     }
 }
 
-function orderProductsWidthCompare($a, $b)
-{
-    if($a['width'] == $b['width']){
-        return $a['id'] < $b['id'];
-    } else {
-        return $b['width'] > $a['width'];
-    }
-}

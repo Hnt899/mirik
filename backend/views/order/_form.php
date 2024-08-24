@@ -114,7 +114,18 @@ use backend\widgets\orderwidget\OrderWidget;
                 } else if (jqXHR.status == 404) {
                     msg = 'Requested page not found. [404]';
                 } else if (jqXHR.status == 500) {
-                    msg = 'Ошибка: Возможно файл не того формата.';
+                    //if(jqXHR.responseText && jqXHR.responseText != ''){
+                        //msg = '';
+                    //} else {
+                        msg = 'Ошибка: Возможно файл не того формата или одного из стеклопакетов нет в базе. ';
+                        var responseText = jqXHR.responseText;
+                        if(responseText.indexOf('PRODUCT_FORMULE=') >= 0 && responseText.indexOf('|GRAND_DELIMITER|') >= 0){
+                            var exp = responseText.split('|GRAND_DELIMITER|');
+                            msg = msg + exp[0];
+                        }
+
+                        //msg = msg + responseText;
+                    //}
                 } else if (exception === 'parsererror') {
                     msg = 'Requested JSON parse failed.';
                 } else if (exception === 'timeout') {

@@ -254,7 +254,32 @@ class OrderController extends Controller
                 }
             }
 
+
+            $verified = true;
+
             if(is_numeric($start_row) && is_numeric($end_row)){
+                for($i = $start_row; $i <= $end_row; $i++){
+                    $product_in_order_model = new ProductInOrder;
+                    $product_in_order_model->comment = $sheetData[$i]['B'];
+                    $product_in_order_model->width = $sheetData[$i]['C'];
+                    $product_in_order_model->heigth = $sheetData[$i]['D'];
+                    $product_in_order_model->count = $sheetData[$i]['E'];
+                    $product = PriceList::find()->where(['title' => trim($sheetData[$i]['F'])])->one();
+                    //var_dump($product);
+                    if($product){
+                        //$product_in_order_model->product_id = $product->id;
+                        //$product_in_order_model->order_id = $id;
+                        //$product_in_order_model->save();
+                    } else {
+                        if(!empty(trim($sheetData[$i]['F']))) {
+                            $verified = false;
+                            throw new Exception('PRODUCT_FORMULE=' . trim($sheetData[$i]['F']) . '|GRAND_DELIMITER|');
+                        }
+                    }
+                }
+            }
+
+            if(is_numeric($start_row) && is_numeric($end_row) && $verified){
                 for($i = $start_row; $i <= $end_row; $i++){
                     $product_in_order_model = new ProductInOrder;
                     $product_in_order_model->comment = $sheetData[$i]['B'];
@@ -267,6 +292,11 @@ class OrderController extends Controller
                         $product_in_order_model->product_id = $product->id;
                         $product_in_order_model->order_id = $id;
                         $product_in_order_model->save();
+                    } else {
+                        if(!empty(trim($sheetData[$i]['F']))) {
+                            $verified = false;
+                            throw new Exception('PRODUCT_FORMULE=' . trim($sheetData[$i]['F']) . '|GRAND_DELIMITER|');
+                        }
                     }
                 }
             }
