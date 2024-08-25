@@ -28,21 +28,24 @@
             <?
             foreach($cuttingOrders as $cuttingOrder):
                 ?>
+                <?
+                    $curr_order = $cuttingOrder->order;
+                ?>
                 <tr>
                     <td>
-                        <?=$cuttingOrder->order->getCountProductsInOrder();?>
+                        <?=$curr_order->getCountProductsInOrder();?>
                     </td>
                     <td>
-                        <?=round($cuttingOrder->order->getTotalSquare(), 2);?>
+                        <?=round($curr_order->getTotalSquare(), 2);?>
+                    </td>
+                    <td class="cutting-order-id" order-id="<?=$curr_order->id;?>">
+                        <?=$curr_order->id;?>
                     </td>
                     <td>
-                        <?=$cuttingOrder->order->id;?>
+                        <?=date('d.m.Y', strtotime($curr_order->created_at));?>
                     </td>
                     <td>
-                        <?=date('d.m.Y', strtotime($cuttingOrder->order->created_at));?>
-                    </td>
-                    <td>
-                        <?=$cuttingOrder->order->client->client;?>
+                        <?=$curr_order->client->client;?>
                     </td>
                     <td class="delete-cutting-order" data-id="<?=$cuttingOrder->id;?>" cutting-id="<?=$cuttingOrder->cutting->id;?>">
                         X

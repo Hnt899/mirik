@@ -273,6 +273,9 @@ class OrderController extends Controller
                     } else {
                         if(!empty(trim($sheetData[$i]['F']))) {
                             $verified = false;
+                            if(file_exists($file_to_work_path)){
+                                unlink($file_to_work_path);
+                            }
                             throw new Exception('PRODUCT_FORMULE=' . trim($sheetData[$i]['F']) . '|GRAND_DELIMITER|');
                         }
                     }
@@ -295,6 +298,9 @@ class OrderController extends Controller
                     } else {
                         if(!empty(trim($sheetData[$i]['F']))) {
                             $verified = false;
+                            if(file_exists($file_to_work_path)){
+                                unlink($file_to_work_path);
+                            }
                             throw new Exception('PRODUCT_FORMULE=' . trim($sheetData[$i]['F']) . '|GRAND_DELIMITER|');
                         }
                     }

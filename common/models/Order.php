@@ -948,7 +948,11 @@ class Order extends \yii\db\ActiveRecord
                 }
                 $curr_arr['id'] = $order_item->id;
                 $curr_arr['date'] = $order_item->created_at;
-                $curr_arr['client'] = $order_item->client->client;
+                if($order_item->client) {
+                    $curr_arr['client'] = $order_item->client->client;
+                } else {
+                    $curr_arr['client'] = '(НЕТ)';
+                }
                 $curr_arr['formule'] = $product_formule;
                 $curr_arr['count'] = $order_item->getCountProductsInOrder();
                 $curr_arr['not_cutted_count'] = 'Не раскроено';

@@ -107,26 +107,32 @@ use kartik\date\DatePicker;
                         <?
                         foreach($cuttingOrders as $cuttingOrder):
                             ?>
+                            <?
+                                $curr_order = $cuttingOrder->order;
+                                if($curr_order):
+                            ?>
                             <tr>
                                 <td>
-                                    <?=$cuttingOrder->order->getCountProductsInOrder();?>
+                                    <?=$curr_order->getCountProductsInOrder();?>
                                 </td>
                                 <td>
-                                    <?=round($cuttingOrder->order->getTotalSquare(), 2);?>
+                                    <?=round($curr_order->getTotalSquare(), 2);?>
+                                </td>
+
+                                <td class="cutting-order-id" order-id="<?=$curr_order->id;?>">
+                                    <?=$curr_order->id;?>
                                 </td>
                                 <td>
-                                    <?=$cuttingOrder->order->id;?>
+                                    <?=date('d.m.Y', strtotime($curr_order->created_at));?>
                                 </td>
                                 <td>
-                                    <?=date('d.m.Y', strtotime($cuttingOrder->order->created_at));?>
-                                </td>
-                                <td>
-                                    <?=$cuttingOrder->order->client->client;?>
+                                    <?=$curr_order->client->client;?>
                                 </td>
                                 <td class="delete-cutting-order" data-id="<?=$cuttingOrder->id;?>" cutting-id="<?=$cuttingOrder->cutting->id;?>">
                                     X
                                 </td>
                             </tr>
+                            <?endif;?>
 
                         <?endforeach;?>
                         </tbody>
@@ -136,10 +142,10 @@ use kartik\date\DatePicker;
 
             </div>
             <?
-            $cuttingProducts = [];
-            foreach($cuttingOrders as $cuttingOrder){
-                $cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
-            }
+            //$cuttingProducts = [];
+            //foreach($cuttingOrders as $cuttingOrder){
+                //$cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
+            //}
 
             //if(count($cuttingProducts)):
             ?>
@@ -188,6 +194,11 @@ use kartik\date\DatePicker;
                 <div class="col-md-4">
                     <div class="form-group">
                         <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <?= Html::Button('Отменить', ['class' => 'btn btn-success escape-changes-button', 'type' => 'button']) ?>
                     </div>
                 </div>
             </div>
@@ -296,6 +307,37 @@ use kartik\date\DatePicker;
                         $(self).parents('tr').eq(0).remove();
                     }
                 });
+            }
+        });
+    });
+
+    START_LAST_ORDERS = [];
+
+    $(document).ready(function(){
+         $('td.cutting-order-id').each(function(){
+             START_LAST_ORDERS.push($(this).attr('order-id'));
+         });
+    });
+
+    $(document).on('click', '.escape-changes-button', function(){
+       var end_orders = [];
+        $('td.cutting-order-id').each(function(){
+            end_orders.push($(this).attr('order-id'));
+        });
+
+        $.ajax({
+            url: '/admin/cutting/escape-changes',
+            method: 'post',
+            data: {
+                start_last_orders: START_LAST_ORDERS,
+                end_orders: end_orders,
+                cutting_id: <?=$_GET['id'];?>
+            },
+            dataType: 'json',
+            success: function(data){
+                if(data.success){
+                    location.href = '/admin/cutting/'
+                }
             }
         });
     });

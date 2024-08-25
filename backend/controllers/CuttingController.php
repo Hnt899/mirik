@@ -246,6 +246,66 @@ class CuttingController extends Controller
         ]);
     }
 
+
+    public function actionEscapeChanges(){
+        if(isset($_POST['start_last_orders']) && is_array($_POST['start_last_orders'])
+            && isset($_POST['end_orders']) && is_array($_POST['end_orders'])
+            && isset($_POST['cutting_id']) && is_numeric($_POST['cutting_id']) && $_POST['cutting_id'] > 0
+        ){
+            $start_last_orders = $_POST['start_last_orders'];
+            //$end_orders = $_POST['end_orders'];
+            $cutting_model = Cutting::findOne($_POST['cutting_id']);
+            if($cutting_model){
+                $cuttingOrders = $cutting_model->cuttingOrders;
+                $end_orders = [];
+                foreach($cuttingOrders as $cuttingOrder){
+                    $end_orders[] = $cuttingOrder->order_id;
+                }
+
+                $to_add = [];
+                $to_delete = [];
+
+                foreach($end_orders as $end_order){
+                    if(!in_array($end_order, $start_last_orders)){
+                        $to_delete[] = $end_order;
+                    }
+                }
+
+                foreach($start_last_orders as $start_last_order){
+                    if(!in_array($start_last_order, $end_orders)){
+                        $order_model = Order::findOne($start_last_order);
+                        if($order_model){
+                            $to_add[] = $start_last_order;
+                        }
+                    }
+                }
+
+                $to_delete_models = CuttingOrders::find()->where(['cutting_id' => $cutting_model->id])
+                                                        ->andWhere(['in', 'order_id', $to_delete])->all();
+
+
+
+                foreach($to_delete_models as $to_delete_model){
+                    $to_delete_model->delete();
+                }
+
+                foreach($to_add as $to_add_value){
+                    $new_cutting_order = new CuttingOrders;
+                    $new_cutting_order->cutting_id = $cutting_model->id;
+                    $new_cutting_order->order_id = $to_add_value;
+                    $new_cutting_order->save();
+                }
+
+                return json_encode(['success' => true]);
+            } else {
+                return json_encode(['success' => true]);
+            }
+
+        } else {
+            return json_encode(['success' => false]);
+        }
+    }
+
     /**
      * Deletes an existing Apportion model.
      * If deletion is successful, the browser will be redirected to the 'index' page.
