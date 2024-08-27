@@ -74,7 +74,6 @@ use common\models\PriceList;
                             ],
                         ]); ?>
                         </div>
-
                     </div>
                 </div>
             </div>

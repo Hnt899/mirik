@@ -219,7 +219,7 @@ use kartik\date\DatePicker;
             success: function(data){
                 $('.cutting-orders-container').html(data);
                 $.ajax({
-                    url: '/admin/cutting/get-total-values?cutting_id=<?=$_GET["id"];?>',
+                    url: '/admin/cutting/get-total-values?cutting_id=<?=$model->id;?>',
                     method: 'get',
                     dataType: 'json',
                     success: function(data1){
@@ -254,7 +254,7 @@ use kartik\date\DatePicker;
             var date_start = CURRENT_FROM_DATE_SHIPMENT;
             var date_end = CURRENT_TO_DATE_SHIPMENT;
         }
-        var cutting_id = '<?=$_GET['id']?>';
+        var cutting_id = '<?=$model->id;?>';
         var data = {};
 
         if(date_start && date_start != ''){
@@ -286,13 +286,13 @@ use kartik\date\DatePicker;
     $(document).on('click', '.select-no-cutting-order', function(){
         var self = this;
         $.ajax({
-            url: '/admin/cutting/cutting-add-order?cutting_id=<?=$_GET["id"];?>&order_id=' + $(self).parents('tr').eq(0).attr('order-id'),
+            url: '/admin/cutting/cutting-add-order?cutting_id=<?=$model->id;?>&order_id=' + $(self).parents('tr').eq(0).attr('order-id'),
             method: 'get',
             dataType: 'html',
             success: function(data){
                 $('.cutting-orders-container').html(data);
                 $.ajax({
-                    url: '/admin/cutting/get-total-values?cutting_id=<?=$_GET["id"];?>',
+                    url: '/admin/cutting/get-total-values?cutting_id=<?=$model->id;?>',
                     method: 'get',
                     dataType: 'json',
                     success: function(data1){
@@ -331,12 +331,12 @@ use kartik\date\DatePicker;
             data: {
                 start_last_orders: START_LAST_ORDERS,
                 end_orders: end_orders,
-                cutting_id: <?=$_GET['id'];?>
+                cutting_id: <?=$model->id;?>
             },
             dataType: 'json',
             success: function(data){
                 if(data.success){
-                    location.href = '/admin/cutting/'
+                    location.href = '/admin/cutting/';
                 }
             }
         });
