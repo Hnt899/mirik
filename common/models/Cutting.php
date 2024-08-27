@@ -149,6 +149,34 @@ class Cutting extends \yii\db\ActiveRecord
     }
 
 
+    public function getCuttingGlassTable(){
+        $ordersProductsPositionMap = $this->getOrdersProductsPositionMap();
+        $orderProductsOwnPositionMap = $this->getOrderProductsOwnPositionMap();
+        $result = [];
+        foreach($ordersProductsPositionMap as $product_id => $ordersProductsPositionMap_item){
+            $cutted_product = $ordersProductsPositionMap_item['product']->getCuttedProduct();
+            foreach($cutted_product as $cutted_product_item){
+                $curr_arr = [
+                    'product'       => $ordersProductsPositionMap_item['product'],
+                    'glass'         => $cutted_product_item['glass'],
+                    'glass_name'    => $cutted_product_item['glass_name'],
+                    'width'         => $ordersProductsPositionMap_item['product']->width,
+                    'height'        => $ordersProductsPositionMap_item['product']->heigth,
+                    'cell_number'   => $cutted_product_item['cell_number'],
+                    'position'      => $ordersProductsPositionMap[$product_id]['position'],
+                    'client'        => $ordersProductsPositionMap[$product_id]['product']->order->client->client,
+                    'own_position'  => $orderProductsOwnPositionMap[$product_id]['position'],
+                    'order_id'      => $ordersProductsPositionMap_item['product']->order->id
+                ];
+
+                $result[] = $curr_arr;
+            }
+        }
+
+        return $result;
+    }
+
+
     //public static function getGlassList()
     //{
         //return ArrayHelper::map(self::find()->all(), 'id', 'name');

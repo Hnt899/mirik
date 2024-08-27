@@ -8,6 +8,9 @@
         width: 100%;
     }
 </style>
+<?
+    //echo '<pre>' . print_r($cuttingProducts, true) . '</pre>';
+?>
 
 <table class="cutting-orders-products-table">
     <thead>

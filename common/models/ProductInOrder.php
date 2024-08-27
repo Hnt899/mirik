@@ -217,7 +217,23 @@ class ProductInOrder extends \yii\db\ActiveRecord
     }
 
 
+    public function getCuttedProduct(){
+        $result = [];
+        $cell_number = 0;
+        for($i = 1; $i <= $this->count; $i++){
+            foreach($this->getGlass() as $glass){
+                $cell_number++;
+                $curr_arr = [
+                    'glass' => $glass,
+                    'glass_name' => $glass->name,
+                    'cell_number' => $cell_number
+                ];
+                $result[] = $curr_arr;
+            }
+        }
 
+        return $result;
+    }
 
 
 }

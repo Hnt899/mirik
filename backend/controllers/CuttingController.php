@@ -155,22 +155,22 @@ class CuttingController extends Controller
     public function actionGetCuttingProducts($cutting_id){
         $cutting_model = Cutting::findOne($cutting_id);
         if($cutting_model) {
-            $cuttingOrders = $cutting_model->cuttingOrders;
-            $cuttingProducts = [];
-            foreach ($cuttingOrders as $cuttingOrder) {
-                $cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
-            }
+            //$cuttingOrders = $cutting_model->cuttingOrders;
+            //$cuttingProducts = [];
+            //foreach ($cuttingOrders as $cuttingOrder) {
+                //$cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
+            //}
 
-            $ordersProductsPositionMap = $cutting_model->getOrdersProductsPositionMap();
-            $orderProductsOwnPositionMap = $cutting_model->getOrderProductsOwnPositionMap();
+            //$ordersProductsPositionMap = $cutting_model->getOrdersProductsPositionMap();
+            //$orderProductsOwnPositionMap = $cutting_model->getOrderProductsOwnPositionMap();
 
-            return $this->renderPartial('get-cutting-products', [
-                'cuttingProducts' => $cuttingProducts,
-                'ordersProductsPositionMap' => $ordersProductsPositionMap,
-                'orderProductsOwnPositionMap' => $orderProductsOwnPositionMap
+            $cuttingGlassTable = $cutting_model->getCuttingGlassTable();
+
+            return $this->renderPartial('get-cutting-glasses', [
+                'cuttingProducts' => $cuttingGlassTable,
             ]);
         } else {
-            return $this->renderPartial('get-cutting-products', [
+            return $this->renderPartial('get-cutting-glasses', [
                 'cuttingProducts' => []
             ]);
         }
