@@ -205,12 +205,14 @@ class CuttingController extends Controller
             $model->loadDefaultValues();
         }
 
-        $searchModel = new OrderSearch();
+        $this->redirect('update?id=' . $model->id);
 
-        return $this->render('create', [
-            'model' => $model,
-            'searchModel' => $searchModel
-        ]);
+        //$searchModel = new OrderSearch();
+
+        //return $this->render('update', [
+            //'model' => $model,
+            //'searchModel' => $searchModel
+        //]);
     }
 
     /**

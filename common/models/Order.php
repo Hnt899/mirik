@@ -868,7 +868,14 @@ class Order extends \yii\db\ActiveRecord
     public static function noCuttingOrdersOrdering($a, $b){
         if(!$a['price_list_item']){
             if($b['price_list_item']){
-                return true;
+                if($b['client'] != $a['client']){
+                    return $b['client'] < $a['client'];
+                } else {
+                    return true;
+                    //return $b['id'] < $a['id'];
+                }
+
+                //return true;
             } else {
                 if($b['client'] != $a['client']){
                     return $b['client'] < $a['client'];
@@ -878,12 +885,87 @@ class Order extends \yii\db\ActiveRecord
             }
         } else {
             if(!$b['price_list_item']){
-                return false;
+                if($b['client'] != $a['client']){
+                    return $b['client'] < $a['client'];
+                } else {
+                    return false;
+                    //return $b['id'] < $a['id'];
+                }
+                //return false;
             } else {
-                if(is_numeric($a['price_list_item']->is_bilocular)){
-                    if(is_numeric($b['price_list_item']->is_bilocular)){
-                        if($a['price_list_item']->is_bilocular != $b['price_list_item']->is_bilocular){
-                            return $b['price_list_item']->is_bilocular < $a['price_list_item']->is_bilocular;
+
+                if($b['client'] != $a['client']){
+                    return $b['client'] < $a['client'];
+                } else {
+                    //return true;
+                    //return $b['id'] < $a['id'];
+                    if(is_numeric($a['price_list_item']->is_bilocular)){
+                        if(is_numeric($b['price_list_item']->is_bilocular)){
+                            if($a['price_list_item']->is_bilocular != $b['price_list_item']->is_bilocular){
+                                return $b['price_list_item']->is_bilocular < $a['price_list_item']->is_bilocular;
+                            } else {
+                                $a_formule_exp = explode('-', $a['formule']);
+                                $numbers = [];
+                                foreach($a_formule_exp as $a_formule_exp_item){
+                                    if(is_numeric($a_formule_exp_item)){
+                                        $numbers[] = $a_formule_exp_item;
+                                    }
+                                }
+
+                                sort($numbers);
+                                if(isset($numbers[0])){
+                                    $a_formule_number = $numbers[0];
+                                } else {
+                                    $a_formule_number = null;
+                                }
+
+                                $b_formule_exp = explode('-', $b['formule']);
+                                $numbers = [];
+                                foreach($b_formule_exp as $b_formule_exp_item){
+                                    if(is_numeric($b_formule_exp_item)){
+                                        $numbers[] = $b_formule_exp_item;
+                                    }
+                                }
+
+                                sort($numbers);
+                                if(isset($numbers[0])){
+                                    $b_formule_number = $numbers[0];
+                                } else {
+                                    $b_formule_number = null;
+                                }
+
+                                if($a_formule_number){
+                                    if($b_formule_number){
+                                        if($a_formule_number != $b_formule_number){
+                                            return $b_formule_number < $a_formule_number;
+                                        } else {
+                                            if($b['client'] != $a['client']){
+                                                return $b['client'] < $a['client'];
+                                            } else {
+                                                return $b['id'] < $a['id'];
+                                            }
+                                        }
+                                    } else {
+                                        return false;
+                                    }
+                                } else {
+                                    if($b_formule_number){
+                                        return true;
+                                    } else {
+                                        if($b['client'] != $a['client']){
+                                            return $b['client'] < $a['client'];
+                                        } else {
+                                            return $b['id'] < $a['id'];
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            return false;
+                        }
+                    } else {
+                        if(is_numeric($b['price_list_item']->is_bilocular)){
+                            return true;
                         } else {
                             $a_formule_exp = explode('-', $a['formule']);
                             $numbers = [];
@@ -941,70 +1023,10 @@ class Order extends \yii\db\ActiveRecord
                                 }
                             }
                         }
-                    } else {
-                        return false;
-                    }
-                } else {
-                    if(is_numeric($b['price_list_item']->is_bilocular)){
-                        return true;
-                    } else {
-                        $a_formule_exp = explode('-', $a['formule']);
-                        $numbers = [];
-                        foreach($a_formule_exp as $a_formule_exp_item){
-                            if(is_numeric($a_formule_exp_item)){
-                                $numbers[] = $a_formule_exp_item;
-                            }
-                        }
-
-                        sort($numbers);
-                        if(isset($numbers[0])){
-                            $a_formule_number = $numbers[0];
-                        } else {
-                            $a_formule_number = null;
-                        }
-
-                        $b_formule_exp = explode('-', $b['formule']);
-                        $numbers = [];
-                        foreach($b_formule_exp as $b_formule_exp_item){
-                            if(is_numeric($b_formule_exp_item)){
-                                $numbers[] = $b_formule_exp_item;
-                            }
-                        }
-
-                        sort($numbers);
-                        if(isset($numbers[0])){
-                            $b_formule_number = $numbers[0];
-                        } else {
-                            $b_formule_number = null;
-                        }
-
-                        if($a_formule_number){
-                            if($b_formule_number){
-                                if($a_formule_number != $b_formule_number){
-                                    return $b_formule_number < $a_formule_number;
-                                } else {
-                                    if($b['client'] != $a['client']){
-                                        return $b['client'] < $a['client'];
-                                    } else {
-                                        return $b['id'] < $a['id'];
-                                    }
-                                }
-                            } else {
-                                return false;
-                            }
-                        } else {
-                            if($b_formule_number){
-                                return true;
-                            } else {
-                                if($b['client'] != $a['client']){
-                                    return $b['client'] < $a['client'];
-                                } else {
-                                    return $b['id'] < $a['id'];
-                                }
-                            }
-                        }
                     }
                 }
+
+
 
             }
         }

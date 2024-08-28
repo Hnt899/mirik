@@ -36,7 +36,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
     <div class="row">
-        <div class="col-md-6 col-sm-12 cutting-table">
+        <div class="col-lg-6 col-md-12 cutting-table">
         <?= GridView::widget([
             'dataProvider' => $dataProvider,
             //'filterModel' => $searchModel,
@@ -86,7 +86,7 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
         ]); ?>
         </div>
-        <div class="col-md-6 col-sm-12">
+        <div class="col-lg-6 col-md-12">
             <div class="cutting-orders">
 
             </div>
