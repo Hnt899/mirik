@@ -153,8 +153,18 @@ class Cutting extends \yii\db\ActiveRecord
         $ordersProductsPositionMap = $this->getOrdersProductsPositionMap();
         $orderProductsOwnPositionMap = $this->getOrderProductsOwnPositionMap();
         $result = [];
+        $last_cell_number = 0;
+        $last_order_id = null;
         foreach($ordersProductsPositionMap as $product_id => $ordersProductsPositionMap_item){
-            $cutted_product = $ordersProductsPositionMap_item['product']->getCuttedProduct();
+            if($ordersProductsPositionMap_item['product']->order->id == $last_order_id){
+                if(!empty($result)){
+                    $last_cell_number = $result[count($result) - 1]['cell_number'];
+                }
+            } else {
+                $last_cell_number = 0;
+                $last_order_id = $ordersProductsPositionMap_item['product']->order->id;
+            }
+            $cutted_product = $ordersProductsPositionMap_item['product']->getCuttedProduct($last_cell_number);
             foreach($cutted_product as $cutted_product_item){
                 $curr_arr = [
                     'product'       => $ordersProductsPositionMap_item['product'],
@@ -168,7 +178,12 @@ class Cutting extends \yii\db\ActiveRecord
                     'own_position'  => $orderProductsOwnPositionMap[$product_id]['position'],
                     'order_id'      => $ordersProductsPositionMap_item['product']->order->id
                 ];
-
+                if($curr_arr['order_id'] == $last_order_id){
+                    $last_cell_number = $curr_arr['cell_number'];
+                } else {
+                    $last_cell_number = 0;
+                    $last_order_id = $curr_arr['order_id'];
+                }
                 $result[] = $curr_arr;
             }
         }
