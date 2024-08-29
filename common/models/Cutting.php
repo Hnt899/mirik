@@ -161,7 +161,10 @@ class Cutting extends \yii\db\ActiveRecord
                     $last_cell_number = $result[count($result) - 1]['cell_number'];
                 }
             } else {
-                $last_cell_number = 0;
+                //$last_cell_number = 0;
+                if(!empty($result)){
+                    $last_cell_number = $result[count($result) - 1]['cell_number'];
+                }
                 $last_order_id = $ordersProductsPositionMap_item['product']->order->id;
             }
             $cutted_product = $ordersProductsPositionMap_item['product']->getCuttedProduct($last_cell_number);

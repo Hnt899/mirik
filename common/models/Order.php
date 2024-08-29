@@ -939,10 +939,14 @@ class Order extends \yii\db\ActiveRecord
                                         if($a_formule_number != $b_formule_number){
                                             return $b_formule_number < $a_formule_number;
                                         } else {
-                                            if($b['client'] != $a['client']){
-                                                return $b['client'] < $a['client'];
+                                            if($b['formule'] == $a['formule']) {
+                                                if ($b['client'] != $a['client']) {
+                                                    return $b['client'] < $a['client'];
+                                                } else {
+                                                    return $b['id'] < $a['id'];
+                                                }
                                             } else {
-                                                return $b['id'] < $a['id'];
+                                                return $b['formule'] < $a['formule'];
                                             }
                                         }
                                     } else {
@@ -1002,10 +1006,14 @@ class Order extends \yii\db\ActiveRecord
                                     if($a_formule_number != $b_formule_number){
                                         return $b_formule_number < $a_formule_number;
                                     } else {
-                                        if($b['client'] != $a['client']){
-                                            return $b['client'] < $a['client'];
+                                        if($b['formule'] == $a['formule']) {
+                                            if ($b['client'] != $a['client']) {
+                                                return $b['client'] < $a['client'];
+                                            } else {
+                                                return $b['id'] < $a['id'];
+                                            }
                                         } else {
-                                            return $b['id'] < $a['id'];
+                                            return $b['formule'] < $a['formule'];
                                         }
                                     }
                                 } else {
