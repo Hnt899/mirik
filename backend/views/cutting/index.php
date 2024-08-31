@@ -69,7 +69,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '{update} {delete}',
+                    'template' => '{update} {delete} {XLS}',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a('<span class="btn btn-outline-danger">
@@ -80,6 +80,9 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'data-pjax' => '0',
                             ]);
                         },
+                        'XLS' => function($url, $model, $key){
+                            return '<a href="/admin/report/cutting-shift-task-excel-file?cutting_id=' . $model->id . '">XLS</a>';
+                        }
                     ],
                     'buttonOptions' => ['class' => 'btn btn-outline-primary']
                 ],

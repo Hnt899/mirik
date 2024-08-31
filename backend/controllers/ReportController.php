@@ -6,6 +6,7 @@ use Yii;
 use yii\helpers\Json;
 use yii\web\Controller;
 use common\models\Order;
+use common\models\Cutting;
 use common\models\Report;
 use yii\filters\VerbFilter;
 use yii\web\NotFoundHttpException;
@@ -206,6 +207,20 @@ class ReportController extends Controller
                 }, $data['filePath']);
         }
     }
+
+    public function actionCuttingShiftTaskExcelFile($cutting_id){
+        $cutting_model = Cutting::findOne($cutting_id);
+        if($cutting_model){
+            $data = $cutting_model->getCuttingShiftTaskExcelFile();
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+
     /**
      * Displays a single Report model.
      * @param int $id ID
