@@ -243,8 +243,8 @@ class Cutting extends \yii\db\ActiveRecord
                     $curr_price_list_product_name = '(НЕТ)';
                 }
 
-                $curr_products_list[$curr_product->id] = [
-                    'number' => $k,
+                $curr_product_list[$curr_product->id] = [
+                    'number' => $k + 1,
                     'glass_name' => $curr_price_list_product_name,
                     'width' => $curr_product->width,
                     'height' => $curr_product->heigth,
@@ -252,7 +252,7 @@ class Cutting extends \yii\db\ActiveRecord
                 ];
             }
 
-            $curr_products_arr[] = [
+            $curr_products_arr = [
                 'total_count' => $order->getCountProductsInOrder(),
                 'products' => $curr_product_list,
             ];
@@ -263,6 +263,10 @@ class Cutting extends \yii\db\ActiveRecord
 
 
         }
+
+        //echo '<pre>' . print_r($result, true) . '</pre>';
+
+
 
         return $result;
     }
@@ -323,7 +327,8 @@ class Cutting extends \yii\db\ActiveRecord
         $sheet->getColumnDimension('C')->setWidth(50);
         $sheet->getColumnDimension('D')->setWidth(50);
         $sheet->getColumnDimension('E')->setWidth(50);
-        
+
+        $total_count = 0;
 
         foreach($cuttingShiftTaskInfo as $order_id => $order_values){
             $curr_row_number++;
@@ -533,13 +538,326 @@ class Cutting extends \yii\db\ActiveRecord
 
             ]);
 
-            foreach($order_values['products'] as $product_id => $product_values){
 
+            foreach($order_values['products']['products'] as $product_id => $product_values){
+                $curr_row_number++;
+                $sheet->setCellValue('A' . $curr_row_number, $product_values['number']);
+                $sheet->setCellValue('B' . $curr_row_number, $product_values['glass_name']);
+                $sheet->setCellValue('C' . $curr_row_number, $product_values['width']);
+                $sheet->setCellValue('D' . $curr_row_number, $product_values['height']);
+                $sheet->setCellValue('E' . $curr_row_number, $product_values['count']);
+
+                $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
             }
+
+            $curr_row_number++;
+
+            $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+
+            $sheet->setCellValue('A' . $curr_row_number, 'Итого по заказу № ' . $order_id);
+            $sheet->setCellValue('E' . $curr_row_number, $order_values['products']['total_count']);
+
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $total_count += $order_values['products']['total_count'];
 
             //$sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
             //$sheet->setCellValue('A' . $curr_row_number , $order_values[]);
         }
+
+        $curr_row_number++;
+        $curr_row_number++;
+
+
+        $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+
+        $sheet->setCellValue('A' . $curr_row_number, 'Итого по сменноу заданию № ' . $this->id);
+
+
+        $sheet->setCellValue('E' . $curr_row_number, $total_count);
+
+        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                //'underline' => Font::UNDERLINE_DOUBLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 22
+            ],
+            //'borders' => [
+                //'allBorders' => [
+                    //'borderStyle' => Border::BORDER_THIN,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                //],
+            //],
+
+        ]);
+
+        $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => false,
+                'italic' => false,
+                //'underline' => Font::UNDERLINE_DOUBLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 22
+            ],
+            //'borders' => [
+                //'allBorders' => [
+                    //'borderStyle' => Border::BORDER_THIN,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                //],
+            //],
+
+        ]);
+
+
+
+        //$sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+
+
+
 
         //$sheet->mergeCells('A1:D1');
 
