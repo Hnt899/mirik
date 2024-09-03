@@ -1040,6 +1040,16 @@ class Order extends \yii\db\ActiveRecord
         }
     }
 
+
+    public function orderIsInCuttingOrders(){
+        $cutting_orders_model = CuttingOrders::find()->where(['order_id' => $this->id])->one();
+        if($cutting_orders_model){
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public static function getNoCuttingOrders($from_date_shipment = null, $to_date_shipment = null, $cutting_id = null){
         $cutting_model_found = false;
         if($cutting_id){
@@ -1107,6 +1117,14 @@ class Order extends \yii\db\ActiveRecord
             return [];
         } else {
             $order_list = $selector->all();
+            $filtered_order_list = [];
+            foreach($order_list as $order_list_item){
+                if(!$order_list_item->orderIsInCuttingOrders()){
+                    $filtered_order_list[] = $order_list_item;
+                }
+            }
+
+            $order_list = $filtered_order_list;
             $result = [];
             foreach($order_list as $order_item){
                 $curr_arr = [];

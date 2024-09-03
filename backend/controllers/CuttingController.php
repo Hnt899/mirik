@@ -55,7 +55,7 @@ class CuttingController extends Controller
     public function actionCuttingAddOrder($cutting_id, $order_id = null){
         if($order_id){
             $order_model = Order::find()->where(['id' => $order_id])->one();
-            if($order_model){
+            if($order_model && !$order_model->orderIsInCuttingOrders()){
                 $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
                 if($cutting_model){
                     $cuttingOrders = $cutting_model->cuttingOrders;
