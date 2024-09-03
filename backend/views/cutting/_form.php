@@ -226,7 +226,7 @@ use kartik\date\DatePicker;
                         //$('.cutting-orders-container').html(data);
                         //console.info(data1);
                         //console.log((data1.total_count || !data1.total_count.isNaN())  && (data1.total_square || !data1.total_square.isNaN()));
-                        if((data1.total_count || !data1.total_count.isNaN())  && (data1.total_square || !data1.total_square.isNaN())) {
+                        if((data1.total_count || !isNaN(data1.total_count))  && (data1.total_square || !isNaN(data1.total_square))) {
                             $('input[name="Cutting[productsTotalCount]"]').val(data1.total_count);
                             $('input[name="Cutting[productsTotalSquare]"]').val(data1.total_square.toFixed(2));
                         }
@@ -324,6 +324,10 @@ use kartik\date\DatePicker;
         $('td.cutting-order-id').each(function(){
             end_orders.push($(this).attr('order-id'));
         });
+
+        if(!end_orders.length){
+            end_orders.push(0);
+        }
 
         $.ajax({
             url: '/admin/cutting/escape-changes',

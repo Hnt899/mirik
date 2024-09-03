@@ -295,7 +295,10 @@ class CuttingController extends Controller
                     $new_cutting_order = new CuttingOrders;
                     $new_cutting_order->cutting_id = $cutting_model->id;
                     $new_cutting_order->order_id = $to_add_value;
-                    $new_cutting_order->save();
+                    $curr_order = Order::findOne($to_add_value);
+                    if($curr_order && !$curr_order->orderIsInCuttingOrders()) {
+                        $new_cutting_order->save();
+                    }
                 }
 
                 return json_encode(['success' => true]);
