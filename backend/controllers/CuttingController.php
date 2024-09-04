@@ -268,13 +268,13 @@ class CuttingController extends Controller
                 $to_delete = [];
 
                 foreach($end_orders as $end_order){
-                    if(!in_array($end_order, $start_last_orders)){
+                    if(!in_array($end_order, $start_last_orders) && is_numeric($end_order) && $end_order != 0){
                         $to_delete[] = $end_order;
                     }
                 }
 
                 foreach($start_last_orders as $start_last_order){
-                    if(!in_array($start_last_order, $end_orders)){
+                    if(!in_array($start_last_order, $end_orders) && is_numeric($start_last_order) && $start_last_order != 0){
                         $order_model = Order::findOne($start_last_order);
                         if($order_model){
                             $to_add[] = $start_last_order;

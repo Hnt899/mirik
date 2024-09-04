@@ -329,6 +329,10 @@ use kartik\date\DatePicker;
             end_orders.push(0);
         }
 
+        if(!START_LAST_ORDERS.length){
+            START_LAST_ORDERS.push(0);
+        }
+
         $.ajax({
             url: '/admin/cutting/escape-changes',
             method: 'post',
