@@ -382,6 +382,16 @@ class Cutting extends \yii\db\ActiveRecord
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
 
+
+        $sheet->getPageSetup()->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+
+
+        $sheet->getPageMargins()
+            ->setLeft(0.05)
+            ->setRight(0.05)
+            ->setTop(0.05)
+            ->setBottom(0.05);
+
         $curr_row_number = 1;
 
         $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
@@ -423,17 +433,17 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
-        $sheet->getColumnDimension('A')->setWidth(8);
-        $sheet->getColumnDimension('B')->setWidth(25);
-        $sheet->getColumnDimension('C')->setWidth(8);
-        $sheet->getColumnDimension('D')->setWidth(8);
-        $sheet->getColumnDimension('E')->setWidth(8);
-        $sheet->getColumnDimension('F')->setWidth(8);
-        $sheet->getColumnDimension('G')->setWidth(8);
-        $sheet->getColumnDimension('H')->setWidth(8);
-        $sheet->getColumnDimension('I')->setWidth(8);
-        $sheet->getColumnDimension('J')->setWidth(8);
-        $sheet->getColumnDimension('K')->setWidth(8);
+        $sheet->getColumnDimension('A')->setWidth(11);
+        $sheet->getColumnDimension('B')->setWidth(17);
+        $sheet->getColumnDimension('C')->setWidth(11);
+        $sheet->getColumnDimension('D')->setWidth(11);
+        $sheet->getColumnDimension('E')->setWidth(11);
+        $sheet->getColumnDimension('F')->setWidth(11);
+        $sheet->getColumnDimension('G')->setWidth(11);
+        $sheet->getColumnDimension('H')->setWidth(11);
+        $sheet->getColumnDimension('I')->setWidth(11);
+        $sheet->getColumnDimension('J')->setWidth(11);
+        $sheet->getColumnDimension('K')->setWidth(11);
 
         $curr_row_number++;
         $curr_row_number++;
