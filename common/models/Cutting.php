@@ -271,6 +271,48 @@ class Cutting extends \yii\db\ActiveRecord
         return $result;
     }
 
+
+    public function taskToTheWorkshopInfo(){
+        $cutting_orders = $this->cuttingOrders;
+        $orders = [];
+        foreach($cutting_orders as $cutting_order){
+            $curr_order = $cutting_order->order;
+            if($curr_order){
+                $orders[] = $curr_order;
+            }
+        }
+
+        $result = [
+            'orders' => [],
+            'products' => []
+        ];
+        foreach($orders as $order){
+            $curr_arr = [];
+            $curr_arr['order_id'] = $order->id;
+            if($curr_client = $order->client){
+                $client_name = $curr_client->client;
+            } else {
+                $client_name = '(НЕТ КЛИЕНТА)';
+            }
+            $curr_arr['client'] = $client_name;
+            if(!empty($order->created_at)){
+                $curr_date = date('d.m.Y', strtotime($order->created_at));
+            } else {
+                $curr_date = '(НЕТ ДАТЫ)';
+            }
+
+            $curr_arr['date'] = $curr_date;
+            $curr_arr['order_comment'] = $order->comment;
+            $curr_arr['delivery_comment'] = $order->delivery;
+
+            $curr_arr['order_string'] = "Задание №{$curr_arr['order_id']}; Клиент {$curr_arr['client']}; {$curr_arr['date']}; {$curr_arr['order_comment']}; {$curr_arr['order_delivery']}";
+
+            $result['orders'][$order->id] = $curr_arr;
+        }
+
+        $orderProductsOwnPositionMap = $this->getOrderProductsOwnPositionMap();
+    }
+
     public function getCuttingShiftTaskExcelFile($is_copy = false){
 
         $fileName = 'Cutting-shift-task-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
@@ -329,11 +371,11 @@ class Cutting extends \yii\db\ActiveRecord
         ]);
 
 
-        $sheet->getColumnDimension('A')->setWidth(16);
-        $sheet->getColumnDimension('B')->setWidth(16);
-        $sheet->getColumnDimension('C')->setWidth(16);
-        $sheet->getColumnDimension('D')->setWidth(16);
-        $sheet->getColumnDimension('E')->setWidth(16);
+        $sheet->getColumnDimension('A')->setWidth(8);
+        $sheet->getColumnDimension('B')->setWidth(40);
+        $sheet->getColumnDimension('C')->setWidth(10);
+        $sheet->getColumnDimension('D')->setWidth(10);
+        $sheet->getColumnDimension('E')->setWidth(10);
 
         $total_count = 0;
 
@@ -390,9 +432,9 @@ class Cutting extends \yii\db\ActiveRecord
             ]);
 
             $curr_row_number++;
-            $curr_row_number++;
+            //$curr_row_number++;
 
-            $height_row_number_on_page += 2;
+            $height_row_number_on_page += 1;
             if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
                 $height_row_number_on_page = 1;
                 $sheet_page_number++;
@@ -444,8 +486,8 @@ class Cutting extends \yii\db\ActiveRecord
             $sheet->setCellValue('C' . $curr_row_number, $order_values['delivery_comment']);
 
 
-            $sheet->getRowDimension($curr_row_number)->setRowHeight(40);
-            $sheet->getRowDimension($curr_row_number)->setRowHeight(40);
+            $sheet->getRowDimension($curr_row_number)->setRowHeight(46);
+            $sheet->getRowDimension($curr_row_number)->setRowHeight(46);
 
             $height_row_number_on_page += 3;
             if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
@@ -463,7 +505,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 16
                 ],
 
             ]);
@@ -482,7 +524,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 16
                 ],
 
             ]);
@@ -491,10 +533,10 @@ class Cutting extends \yii\db\ActiveRecord
 
 
             $curr_row_number++;
-            $curr_row_number++;
-            $curr_row_number++;
+            //$curr_row_number++;
+            //$curr_row_number++;
 
-            $height_row_number_on_page += 3;
+            $height_row_number_on_page += 1;
             if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
                 $height_row_number_on_page = 1;
                 $sheet_page_number++;
@@ -650,7 +692,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 13
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -673,7 +715,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 9
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -696,7 +738,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 13
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -719,7 +761,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 13
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -742,7 +784,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 13
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -1003,11 +1045,11 @@ class Cutting extends \yii\db\ActiveRecord
         ]);
 
 
-        $sheet->getColumnDimension('A')->setWidth(16);
-        $sheet->getColumnDimension('B')->setWidth(16);
-        $sheet->getColumnDimension('C')->setWidth(16);
-        $sheet->getColumnDimension('D')->setWidth(16);
-        $sheet->getColumnDimension('E')->setWidth(16);
+        $sheet->getColumnDimension('A')->setWidth(8);
+        $sheet->getColumnDimension('B')->setWidth(40);
+        $sheet->getColumnDimension('C')->setWidth(10);
+        $sheet->getColumnDimension('D')->setWidth(10);
+        $sheet->getColumnDimension('E')->setWidth(10);
 
         $total_count = 0;
 
@@ -1064,9 +1106,9 @@ class Cutting extends \yii\db\ActiveRecord
             ]);
 
             $curr_row_number++;
-            $curr_row_number++;
+            //$curr_row_number++;
 
-            $height_row_number_on_page += 2;
+            $height_row_number_on_page += 1;
             if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
                 $height_row_number_on_page = 1;
                 $sheet_page_number++;
@@ -1118,8 +1160,8 @@ class Cutting extends \yii\db\ActiveRecord
             $sheet->setCellValue('C' . $curr_row_number, $order_values['delivery_comment']);
 
 
-            $sheet->getRowDimension($curr_row_number)->setRowHeight(40);
-            $sheet->getRowDimension($curr_row_number)->setRowHeight(40);
+            $sheet->getRowDimension($curr_row_number)->setRowHeight(48);
+            $sheet->getRowDimension($curr_row_number)->setRowHeight(48);
 
             $height_row_number_on_page += 2;
             if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
@@ -1137,7 +1179,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 16
                 ],
 
             ]);
@@ -1156,7 +1198,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 16
                 ],
 
             ]);
@@ -1165,10 +1207,10 @@ class Cutting extends \yii\db\ActiveRecord
 
 
             $curr_row_number++;
-            $curr_row_number++;
-            $curr_row_number++;
+            //$curr_row_number++;
+            //$curr_row_number++;
 
-            $height_row_number_on_page += 3;
+            $height_row_number_on_page += 1;
             if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
                 $height_row_number_on_page = 1;
                 $sheet_page_number++;
@@ -1324,7 +1366,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 13
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -1347,7 +1389,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 9
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -1370,7 +1412,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 13
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -1393,7 +1435,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 13
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
@@ -1416,7 +1458,7 @@ class Cutting extends \yii\db\ActiveRecord
                         //'color' => [
                         //'rgb' => '808080'
                         //]
-                        'size' => 13
+                        'size' => 16
                     ],
                     'borders' => [
                         'allBorders' => [
