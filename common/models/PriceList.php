@@ -53,6 +53,7 @@ class PriceList extends \yii\db\ActiveRecord
         $this->glass_ids = \yii\helpers\Json::decode($this->glass_ids);
         $this->frame_ids = \yii\helpers\Json::decode($this->frame_ids);
     }
+    
 
     public static function getPriceLists()
     {

@@ -311,6 +311,66 @@ class Cutting extends \yii\db\ActiveRecord
         }
 
         $orderProductsOwnPositionMap = $this->getOrderProductsOwnPositionMap();
+
+        foreach($orderProductsOwnPositionMap as $productInOrder_id => $pr_arr){
+            $curr_arr = [];
+            $curr_arr['position'] = $pr_arr['position'];
+            $curr_glasses = $pr_arr['product']->getGlass();
+            $curr_frames = $pr_arr['product']->getFrames();
+            if(isset($curr_glasses[0])) {
+                $curr_arr['glass_1'] = $curr_glasses[0]->name;
+            } else {
+                $curr_arr['glass_1'] = '';
+            }
+
+            if(isset($curr_frames[0])) {
+                $curr_arr['frame_1'] = $curr_frames[0]->name;
+            } else {
+                $curr_arr['frame_1'] = '';
+            }
+
+            if(isset($curr_glasses[1])) {
+                $curr_arr['glass_2'] = $curr_glasses[1]->name;
+            } else {
+                $curr_arr['glass_2'] = '';
+            }
+
+            if(isset($curr_frames[1])) {
+                $curr_arr['frame_2'] = $curr_frames[1]->name;
+            } else {
+                $curr_arr['frame_2'] = '';
+            }
+
+            if(isset($curr_glasses[2])) {
+                $curr_arr['glass_3'] = $curr_glasses[2]->name;
+            } else {
+                $curr_arr['glass_3'] = '';
+            }
+
+            $curr_arr['width'] = $pr_arr['product']->width;
+            $curr_arr['height'] = $pr_arr['product']->heigth;
+            $curr_arr['count'] = $pr_arr['product']->count;
+
+            if(is_numeric($curr_arr['width']) && is_numeric($curr_arr['height'])){
+                $curr_arr['square'] = round($curr_arr['width'] * $curr_arr['height'] / 1000000, 2);
+            } else {
+                $curr_arr['square'] = '';
+            }
+
+            $result['products'][$productInOrder_id] = $curr_arr;
+        }
+
+        $total_count = 0;
+        $total_square = 0;
+        foreach($orders as $order){
+            $total_count += $order->getCountProductsInOrder();
+            $total_square += $order->getTotalSquare();
+        }
+
+        $result['total_count'] = $total_count;
+        $result['total_square'] = $total_square;
+
+        return $result;
     }
 
     public function getCuttingShiftTaskExcelFile($is_copy = false){
