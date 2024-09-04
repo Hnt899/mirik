@@ -252,6 +252,23 @@ class ReportController extends Controller
         }
     }
 
+    public function actionTaskToTheWorkshop($cutting_id){
+        $cutting_model = Cutting::findOne($cutting_id);
+        if($cutting_model) {
+            $data = $cutting_model->getTaskToTheWorkshopExcelFile();
+            //return '<pre>' . print_r($data, true) . '</pre>';
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    if(file_exists($event->data)){
+                        unlink($event->data);
+                    }
+                }, $data['filePath']);
+        } else {
+            return '<pre>' . 'Раскрой не найден' . '</pre>';
+        }
+    }
+
     /**
      * Displays a single Report model.
      * @param int $id ID

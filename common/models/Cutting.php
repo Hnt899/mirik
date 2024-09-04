@@ -305,7 +305,7 @@ class Cutting extends \yii\db\ActiveRecord
             $curr_arr['order_comment'] = $order->comment;
             $curr_arr['delivery_comment'] = $order->delivery;
 
-            $curr_arr['order_string'] = "Задание №{$curr_arr['order_id']}; Клиент {$curr_arr['client']}; {$curr_arr['date']}; {$curr_arr['order_comment']}; {$curr_arr['order_delivery']}";
+            $curr_arr['order_string'] = "Задание №{$curr_arr['order_id']}; Клиент {$curr_arr['client']}; {$curr_arr['date']}; {$curr_arr['order_comment']}; {$curr_arr['delivery_comment']}";
 
             $result['orders'][$order->id] = $curr_arr;
         }
@@ -368,9 +368,123 @@ class Cutting extends \yii\db\ActiveRecord
         }
 
         $result['total_count'] = $total_count;
-        $result['total_square'] = $total_square;
+        $result['total_square'] = round($total_square, 2);
 
         return $result;
+    }
+
+    public function getTaskToTheWorkshopExcelFile(){
+        $fileName = 'task-to-the-workshop-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
+        $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
+
+        $taskToTheWorkshopInfo = $this->taskToTheWorkshopInfo();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $curr_row_number = 1;
+
+        $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+        $sheet->setCellValue('A' . $curr_row_number , date('d.m.Y', strtotime($this->date)));
+
+
+        $curr_row_number++;
+
+        $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+        $sheet->setCellValue('A' . $curr_row_number, 'Сменное задание № ' . $this->id);
+
+        $sheet->getStyle('A' . $curr_row_number - 1)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                //'underline' => Font::UNDERLINE_DOUBLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 20
+            ],
+
+        ]);
+
+        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                //'underline' => Font::UNDERLINE_DOUBLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 20
+            ],
+
+        ]);
+
+        $sheet->getColumnDimension('A')->setWidth(8);
+        $sheet->getColumnDimension('B')->setWidth(25);
+        $sheet->getColumnDimension('C')->setWidth(8);
+        $sheet->getColumnDimension('D')->setWidth(8);
+        $sheet->getColumnDimension('E')->setWidth(8);
+        $sheet->getColumnDimension('F')->setWidth(8);
+        $sheet->getColumnDimension('G')->setWidth(8);
+        $sheet->getColumnDimension('H')->setWidth(8);
+        $sheet->getColumnDimension('I')->setWidth(8);
+        $sheet->getColumnDimension('J')->setWidth(8);
+        $sheet->getColumnDimension('K')->setWidth(8);
+
+        $curr_row_number++;
+        $curr_row_number++;
+
+        $sheet->mergeCells('A' . $curr_row_number . ':K' . $curr_row_number);
+
+        $sheet->getRowDimension($curr_row_number)->setRowHeight(50);
+
+        foreach($taskToTheWorkshopInfo['orders'] as $order_id => $order){
+            $sheet->mergeCells('A' . $curr_row_number . ':K' . $curr_row_number);
+
+            $sheet->getRowDimension($curr_row_number)->setRowHeight(50);
+
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setWrapText(true);
+
+            $sheet->setCellValue('A' . $curr_row_number, $order['order_string']);
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+
+            ]);
+        }
+
+        try {
+
+            header("Content-Disposition: attachment; filename='.$fileName.'");
+
+            $writer = new Xlsx($spreadsheet);
+            $writer->save($filePath);
+
+            $file = [];
+
+            $file['filePath'] = $filePath;
+            $file['fileName'] = $fileName;
+
+            return $file;
+
+        } catch (PhpOffice\PhpSpreadsheet\Writer\Exception $e) {
+            echo $e->getMessage();
+        }
+
     }
 
     public function getCuttingShiftTaskExcelFile($is_copy = false){
@@ -1810,7 +1924,6 @@ class Cutting extends \yii\db\ActiveRecord
             echo $e->getMessage();
         }
     }
-
 
     //public static function getGlassList()
     //{
