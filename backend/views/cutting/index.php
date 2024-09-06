@@ -69,7 +69,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '{update} {delete} {XLS} {XLS_COPY}',
+                    'template' => '{update} {delete} {XLS} {XLS_COPY} {TASK_TO_WORKSHOP}',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a('<span class="btn btn-outline-danger">
@@ -81,12 +81,18 @@ $this->params['breadcrumbs'][] = $this->title;
                             ]);
                         },
                         'XLS' => function($url, $model, $key){
-                            return '<a class="cutting-shift-task" href="/admin/report/cutting-shift-task-excel-file?cutting_id=' . $model->id . '">XLS</a>';
+                            return '<a class="cutting-shift-task btn btn-outline-primary" href="/admin/report/cutting-shift-task-excel-file?cutting_id=' . $model->id . '" style="border: 1px solid; padding: 5px;">СЗ</a>';
                         },
 
                         'XLS_COPY' => function($url, $model, $key){
                             return '<a class="cutting-shift-task-copy" href="/admin/report/cutting-shift-task-excel-file?cutting_id=' . $model->id . '&is_copy=1" style="display: none;">XLS</a>';
+                        },
+
+                        'TASK_TO_WORKSHOP' => function($url, $model, $key){
+                            return '<a class="cutting-shift-task-copy btn btn-outline-primary" href="/admin/report/task-to-the-workshop?cutting_id=' . $model->id . '" style="border: 1px solid; padding: 5px;">ЗЦ</a>';
                         }
+
+
                     ],
                     'buttonOptions' => ['class' => 'btn btn-outline-primary']
                 ],

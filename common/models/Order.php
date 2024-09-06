@@ -1070,13 +1070,19 @@ class Order extends \yii\db\ActiveRecord
                 if(!empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['not in', 'id', $orders])
                                                 ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                                                ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                                                ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                                                ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                                                ->orderBy(['id' => SORT_ASC]);
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = Order::find()->where(['not in', 'id', $orders])
-                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['not in', 'id', $orders])
-                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = null;
                 }
@@ -1084,13 +1090,19 @@ class Order extends \yii\db\ActiveRecord
                 if(!empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->orderBy(['id' => SORT_ASC]);
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
-                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
-                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = null;
                 }
@@ -1099,13 +1111,19 @@ class Order extends \yii\db\ActiveRecord
             if(!empty($from_date_shipment) && !empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    ->orderBy(['id' => SORT_ASC]);
             } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
-                    ->andWhere(['>=', 'date_shipment', $from_date_shipment])->orderBy(['id' => SORT_ASC]);
+                    ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    ->orderBy(['id' => SORT_ASC]);
             } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
-                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])->orderBy(['id' => SORT_ASC]);
+                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    ->orderBy(['id' => SORT_ASC]);
             } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                 $selector = null;
             }
@@ -1117,14 +1135,14 @@ class Order extends \yii\db\ActiveRecord
             return [];
         } else {
             $order_list = $selector->all();
-            $filtered_order_list = [];
-            foreach($order_list as $order_list_item){
-                if(!$order_list_item->orderIsInCuttingOrders()){
-                    $filtered_order_list[] = $order_list_item;
-                }
-            }
+            //$filtered_order_list = [];
+            //foreach($order_list as $order_list_item){
+                //if(!$order_list_item->orderIsInCuttingOrders()){
+                    //$filtered_order_list[] = $order_list_item;
+                //}
+            //}
 
-            $order_list = $filtered_order_list;
+            //$order_list = $filtered_order_list;
             $result = [];
             foreach($order_list as $order_item){
                 $curr_arr = [];
