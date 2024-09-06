@@ -391,10 +391,10 @@ class Cutting extends \yii\db\ActiveRecord
 
 
         $sheet->getPageMargins()
-            ->setLeft(0.05)
+            ->setLeft(0.2)
             ->setRight(0.05)
-            ->setTop(0.05)
-            ->setBottom(0.05);
+            ->setTop(0.2)
+            ->setBottom(0.2);
 
         $curr_row_number = 1;
 
@@ -437,17 +437,17 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
-        $sheet->getColumnDimension('A')->setWidth(7);
-        $sheet->getColumnDimension('B')->setWidth(20);
-        $sheet->getColumnDimension('C')->setWidth(12);
-        $sheet->getColumnDimension('D')->setWidth(8);
-        $sheet->getColumnDimension('E')->setWidth(12);
-        $sheet->getColumnDimension('F')->setWidth(8);
-        $sheet->getColumnDimension('G')->setWidth(12);
-        $sheet->getColumnDimension('H')->setWidth(12);
-        $sheet->getColumnDimension('I')->setWidth(12);
-        $sheet->getColumnDimension('J')->setWidth(12);
-        $sheet->getColumnDimension('K')->setWidth(12);
+        $sheet->getColumnDimension('A')->setWidth(4);
+        $sheet->getColumnDimension('B')->setWidth(15);
+        $sheet->getColumnDimension('C')->setWidth(9);
+        $sheet->getColumnDimension('D')->setWidth(6);
+        $sheet->getColumnDimension('E')->setWidth(9);
+        $sheet->getColumnDimension('F')->setWidth(6);
+        $sheet->getColumnDimension('G')->setWidth(9);
+        $sheet->getColumnDimension('H')->setWidth(8);
+        $sheet->getColumnDimension('I')->setWidth(7);
+        $sheet->getColumnDimension('J')->setWidth(7);
+        $sheet->getColumnDimension('K')->setWidth(10);
 
         //$curr_row_number++;
         //$curr_row_number++;
@@ -508,7 +508,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -531,7 +531,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -554,7 +554,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -577,7 +577,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -600,7 +600,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -623,7 +623,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -647,7 +647,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -670,7 +670,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -693,7 +693,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -717,7 +717,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -740,7 +740,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -777,7 +777,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -800,7 +800,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -823,7 +823,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -846,7 +846,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -869,7 +869,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -892,7 +892,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -916,7 +916,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -932,14 +932,14 @@ class Cutting extends \yii\db\ActiveRecord
             $sheet->getStyle('H' . $curr_row_number)->applyFromArray([
                 'font' => [
                     //'name' => 'Arial',
-                    'bold' => false,
+                    'bold' => true,
                     'italic' => false,
                     //'underline' => Font::UNDERLINE_DOUBLE,
                     'strikethrough' => false,
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -955,14 +955,14 @@ class Cutting extends \yii\db\ActiveRecord
             $sheet->getStyle('I' . $curr_row_number)->applyFromArray([
                 'font' => [
                     //'name' => 'Arial',
-                    'bold' => false,
+                    'bold' => true,
                     'italic' => false,
                     //'underline' => Font::UNDERLINE_DOUBLE,
                     'strikethrough' => false,
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -986,7 +986,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -1009,7 +1009,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 12
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -1251,7 +1251,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                //'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -1277,7 +1277,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                //'size' => 20
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [

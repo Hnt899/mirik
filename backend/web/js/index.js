@@ -152,9 +152,11 @@ $(document).ready(function () {
             $('#square').val(square.toFixed(2));
             $('#price-id').val(actualPrice);
             if(oneSquare <= 0.2) {
-                $('#sum-id').val(actualPrice * quantity);
+                var curr_val = actualPrice * quantity;
+                $('#sum-id').val(curr_val.toFixed(2));
             } else {
-                $('#sum-id').val(oneSquare * actualPrice * quantity);
+                var curr_val = oneSquare * actualPrice * quantity;
+                $('#sum-id').val(curr_val.toFixed(2));
             }
         } else {
             $('#square').val(0);
