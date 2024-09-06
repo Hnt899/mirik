@@ -391,23 +391,23 @@ class Cutting extends \yii\db\ActiveRecord
 
 
         $sheet->getPageMargins()
-            ->setLeft(0.2)
-            ->setRight(0.05)
+            ->setLeft(0.02)
+            ->setRight(0.02)
             ->setTop(0.2)
             ->setBottom(0.2);
 
         $curr_row_number = 1;
 
-        $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
-        $sheet->setCellValue('A' . $curr_row_number , date('d.m.Y', strtotime($this->date)));
+        $sheet->mergeCells('B' . $curr_row_number . ':D' . $curr_row_number);
+        $sheet->setCellValue('B' . $curr_row_number , date('d.m.Y', strtotime($this->date)));
 
 
         $curr_row_number++;
 
-        $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
-        $sheet->setCellValue('A' . $curr_row_number, 'Сменное задание № ' . $this->id);
+        $sheet->mergeCells('B' . $curr_row_number . ':G' . $curr_row_number);
+        $sheet->setCellValue('B' . $curr_row_number, 'Сменное задание № ' . $this->id);
 
-        $sheet->getStyle('A' . $curr_row_number - 1)->applyFromArray([
+        $sheet->getStyle('B' . $curr_row_number - 1)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
                 'bold' => true,
@@ -422,7 +422,7 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
-        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+        $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
                 'bold' => true,
@@ -437,17 +437,18 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
-        $sheet->getColumnDimension('A')->setWidth(4);
-        $sheet->getColumnDimension('B')->setWidth(15);
-        $sheet->getColumnDimension('C')->setWidth(9);
-        $sheet->getColumnDimension('D')->setWidth(6);
-        $sheet->getColumnDimension('E')->setWidth(9);
-        $sheet->getColumnDimension('F')->setWidth(6);
-        $sheet->getColumnDimension('G')->setWidth(9);
-        $sheet->getColumnDimension('H')->setWidth(8);
-        $sheet->getColumnDimension('I')->setWidth(7);
-        $sheet->getColumnDimension('J')->setWidth(7);
-        $sheet->getColumnDimension('K')->setWidth(10);
+        $sheet->getColumnDimension('A')->setWidth(0.2);
+        $sheet->getColumnDimension('B')->setWidth(4);
+        $sheet->getColumnDimension('C')->setWidth(13);
+        $sheet->getColumnDimension('D')->setWidth(12);
+        $sheet->getColumnDimension('E')->setWidth(6);
+        $sheet->getColumnDimension('F')->setWidth(12);
+        $sheet->getColumnDimension('G')->setWidth(6);
+        $sheet->getColumnDimension('H')->setWidth(12);
+        $sheet->getColumnDimension('I')->setWidth(8);
+        $sheet->getColumnDimension('J')->setWidth(8);
+        $sheet->getColumnDimension('K')->setWidth(5);
+        $sheet->getColumnDimension('L')->setWidth(10);
 
         //$curr_row_number++;
         //$curr_row_number++;
@@ -458,15 +459,15 @@ class Cutting extends \yii\db\ActiveRecord
 
         foreach($taskToTheWorkshopInfo['orders'] as $order_id => $order){
             $curr_row_number++;
-            $sheet->mergeCells('A' . $curr_row_number . ':K' . $curr_row_number);
+            $sheet->mergeCells('B' . $curr_row_number . ':L' . $curr_row_number);
 
             $sheet->getRowDimension($curr_row_number)->setRowHeight(50);
 
-            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setWrapText(true);
+            $sheet->getStyle('B' . $curr_row_number)->getAlignment()->setWrapText(true);
 
-            $sheet->setCellValue('A' . $curr_row_number, $order['order_string']);
+            $sheet->setCellValue('B' . $curr_row_number, $order['order_string']);
 
-            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
                 'font' => [
                     //'name' => 'Arial',
                     'bold' => true,
@@ -476,7 +477,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 20
+                    'size' => 16
                 ],
 
             ]);
@@ -485,41 +486,18 @@ class Cutting extends \yii\db\ActiveRecord
         $curr_row_number++;
         $curr_row_number++;
 
-        $sheet->setCellValue('A' . $curr_row_number, '№');
-        $sheet->setCellValue('B' . $curr_row_number, 'Комментарии');
-        $sheet->setCellValue('C' . $curr_row_number, '1ст');
-        $sheet->setCellValue('D' . $curr_row_number, '1рам');
-        $sheet->setCellValue('E' . $curr_row_number, '2ст');
-        $sheet->setCellValue('F' . $curr_row_number, '2рам');
-        $sheet->setCellValue('G' . $curr_row_number, '3ст');
-        $sheet->setCellValue('H' . $curr_row_number, 'Ширина');
-        $sheet->setCellValue('I' . $curr_row_number, 'Высота');
-        $sheet->setCellValue('J' . $curr_row_number, 'Кол-во');
-        $sheet->setCellValue('K' . $curr_row_number, 'Площадь');
+        $sheet->setCellValue('B' . $curr_row_number, '№');
+        $sheet->setCellValue('C' . $curr_row_number, 'Комментарии');
+        $sheet->setCellValue('D' . $curr_row_number, '1ст');
+        $sheet->setCellValue('E' . $curr_row_number, '1рам');
+        $sheet->setCellValue('F' . $curr_row_number, '2ст');
+        $sheet->setCellValue('G' . $curr_row_number, '2рам');
+        $sheet->setCellValue('H' . $curr_row_number, '3ст');
+        $sheet->setCellValue('I' . $curr_row_number, 'Ширина');
+        $sheet->setCellValue('J' . $curr_row_number, 'Высота');
+        $sheet->setCellValue('K' . $curr_row_number, 'Кол-во');
+        $sheet->setCellValue('L' . $curr_row_number, 'Площадь');
 
-
-        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
-            'font' => [
-                //'name' => 'Arial',
-                'bold' => false,
-                'italic' => false,
-                //'underline' => Font::UNDERLINE_DOUBLE,
-                'strikethrough' => false,
-                //'color' => [
-                //'rgb' => '808080'
-                //]
-                'size' => 12
-            ],
-            'borders' => [
-                'allBorders' => [
-                    'borderStyle' => Border::BORDER_THIN,
-                    //'color' => [
-                    //'rgb' => '808080'
-                    //]
-                ],
-            ],
-
-        ]);
 
         $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
             'font' => [
@@ -554,7 +532,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 12
+                'size' => 10
             ],
             'borders' => [
                 'allBorders' => [
@@ -636,7 +614,6 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
-
         $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
@@ -659,6 +636,7 @@ class Cutting extends \yii\db\ActiveRecord
             ],
 
         ]);
+
 
         $sheet->getStyle('H' . $curr_row_number)->applyFromArray([
             'font' => [
@@ -706,7 +684,6 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
-
         $sheet->getStyle('J' . $curr_row_number)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
@@ -730,6 +707,7 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
+
         $sheet->getStyle('K' . $curr_row_number)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
@@ -740,7 +718,30 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 12
+                'size' => 11
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                ],
+            ],
+
+        ]);
+
+        $sheet->getStyle('L' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => false,
+                'italic' => false,
+                //'underline' => Font::UNDERLINE_DOUBLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 11
             ],
             'borders' => [
                 'allBorders' => [
@@ -755,40 +756,17 @@ class Cutting extends \yii\db\ActiveRecord
 
         foreach($taskToTheWorkshopInfo['products'] as $product_id => $product){
             $curr_row_number++;
-            $sheet->setCellValue('A' . $curr_row_number, $product['position']);
-            $sheet->setCellValue('B' . $curr_row_number, $product['comment']);
-            $sheet->setCellValue('C' . $curr_row_number, $product['glass_1']);
-            $sheet->setCellValue('D' . $curr_row_number, $product['frame_1']);
-            $sheet->setCellValue('E' . $curr_row_number, $product['glass_2']);
-            $sheet->setCellValue('F' . $curr_row_number, $product['frame_2']);
-            $sheet->setCellValue('G' . $curr_row_number, $product['glass_3']);
-            $sheet->setCellValue('H' . $curr_row_number, $product['width']);
-            $sheet->setCellValue('I' . $curr_row_number, $product['height']);
-            $sheet->setCellValue('J' . $curr_row_number, $product['count']);
-            $sheet->setCellValue('K' . $curr_row_number, $product['square']);
-
-            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
-                'font' => [
-                    //'name' => 'Arial',
-                    'bold' => false,
-                    'italic' => false,
-                    //'underline' => Font::UNDERLINE_DOUBLE,
-                    'strikethrough' => false,
-                    //'color' => [
-                    //'rgb' => '808080'
-                    //]
-                    'size' => 12
-                ],
-                'borders' => [
-                    'allBorders' => [
-                        'borderStyle' => Border::BORDER_THIN,
-                        //'color' => [
-                        //'rgb' => '808080'
-                        //]
-                    ],
-                ],
-
-            ]);
+            $sheet->setCellValue('B' . $curr_row_number, $product['position']);
+            $sheet->setCellValue('C' . $curr_row_number, $product['comment']);
+            $sheet->setCellValue('D' . $curr_row_number, $product['glass_1']);
+            $sheet->setCellValue('E' . $curr_row_number, $product['frame_1']);
+            $sheet->setCellValue('F' . $curr_row_number, $product['glass_2']);
+            $sheet->setCellValue('G' . $curr_row_number, $product['frame_2']);
+            $sheet->setCellValue('H' . $curr_row_number, $product['glass_3']);
+            $sheet->setCellValue('I' . $curr_row_number, $product['width']);
+            $sheet->setCellValue('J' . $curr_row_number, $product['height']);
+            $sheet->setCellValue('K' . $curr_row_number, $product['count']);
+            $sheet->setCellValue('L' . $curr_row_number, $product['square']);
 
             $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
                 'font' => [
@@ -846,7 +824,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 16
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -869,7 +847,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 15
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -892,7 +870,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 15
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -904,7 +882,6 @@ class Cutting extends \yii\db\ActiveRecord
                 ],
 
             ]);
-
 
             $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
                 'font' => [
@@ -916,7 +893,7 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 15
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -929,17 +906,18 @@ class Cutting extends \yii\db\ActiveRecord
 
             ]);
 
+
             $sheet->getStyle('H' . $curr_row_number)->applyFromArray([
                 'font' => [
                     //'name' => 'Arial',
-                    'bold' => true,
+                    'bold' => false,
                     'italic' => false,
                     //'underline' => Font::UNDERLINE_DOUBLE,
                     'strikethrough' => false,
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 15
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -962,7 +940,30 @@ class Cutting extends \yii\db\ActiveRecord
                     //'color' => [
                     //'rgb' => '808080'
                     //]
-                    'size' => 12
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('J' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
                 ],
                 'borders' => [
                     'allBorders' => [
@@ -976,7 +977,7 @@ class Cutting extends \yii\db\ActiveRecord
             ]);
 
 
-            $sheet->getStyle('J' . $curr_row_number)->applyFromArray([
+            $sheet->getStyle('K' . $curr_row_number)->applyFromArray([
                 'font' => [
                     //'name' => 'Arial',
                     'bold' => false,
@@ -999,7 +1000,7 @@ class Cutting extends \yii\db\ActiveRecord
 
             ]);
 
-            $sheet->getStyle('K' . $curr_row_number)->applyFromArray([
+            $sheet->getStyle('L' . $curr_row_number)->applyFromArray([
                 'font' => [
                     //'name' => 'Arial',
                     'bold' => false,
@@ -1024,31 +1025,8 @@ class Cutting extends \yii\db\ActiveRecord
         }
 
         $curr_row_number++;
-        $sheet->mergeCells('A' . $curr_row_number . ':I' . $curr_row_number);
-        $sheet->setCellValue('A' . $curr_row_number, 'Итого');
-
-        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
-            'font' => [
-                //'name' => 'Arial',
-                'bold' => true,
-                'italic' => false,
-                //'underline' => Font::UNDERLINE_DOUBLE,
-                'strikethrough' => false,
-                //'color' => [
-                //'rgb' => '808080'
-                //]
-                'size' => 20
-            ],
-            'borders' => [
-                'allBorders' => [
-                    'borderStyle' => Border::BORDER_THIN,
-                    //'color' => [
-                    //'rgb' => '808080'
-                    //]
-                ],
-            ],
-
-        ]);
+        $sheet->mergeCells('B' . $curr_row_number . ':J' . $curr_row_number);
+        $sheet->setCellValue('B' . $curr_row_number, 'Итого');
 
         $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
             'font' => [
@@ -1072,7 +1050,6 @@ class Cutting extends \yii\db\ActiveRecord
             ],
 
         ]);
-
 
         $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
             'font' => [
@@ -1145,6 +1122,7 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
+
         $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
@@ -1167,7 +1145,6 @@ class Cutting extends \yii\db\ActiveRecord
             ],
 
         ]);
-
 
         $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
             'font' => [
@@ -1216,6 +1193,7 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
+
         $sheet->getStyle('I' . $curr_row_number)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
@@ -1239,9 +1217,32 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
-        $sheet->setCellValue('J' . $curr_row_number, $taskToTheWorkshopInfo['total_count']);
-
         $sheet->getStyle('J' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                //'underline' => Font::UNDERLINE_DOUBLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 20
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                ],
+            ],
+
+        ]);
+
+        $sheet->setCellValue('K' . $curr_row_number, $taskToTheWorkshopInfo['total_count']);
+
+        $sheet->getStyle('K' . $curr_row_number)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
                 'bold' => false,
@@ -1265,9 +1266,9 @@ class Cutting extends \yii\db\ActiveRecord
         ]);
 
 
-        $sheet->setCellValue('K' . $curr_row_number, $taskToTheWorkshopInfo['total_square']);
+        $sheet->setCellValue('L' . $curr_row_number, $taskToTheWorkshopInfo['total_square']);
 
-        $sheet->getStyle('K' . $curr_row_number)->applyFromArray([
+        $sheet->getStyle('L' . $curr_row_number)->applyFromArray([
             'font' => [
                 //'name' => 'Arial',
                 'bold' => false,
