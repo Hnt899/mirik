@@ -439,16 +439,16 @@ class Cutting extends \yii\db\ActiveRecord
 
         $sheet->getColumnDimension('A')->setWidth(0.2);
         $sheet->getColumnDimension('B')->setWidth(4);
-        $sheet->getColumnDimension('C')->setWidth(13);
-        $sheet->getColumnDimension('D')->setWidth(12);
-        $sheet->getColumnDimension('E')->setWidth(6);
-        $sheet->getColumnDimension('F')->setWidth(12);
-        $sheet->getColumnDimension('G')->setWidth(6);
-        $sheet->getColumnDimension('H')->setWidth(12);
-        $sheet->getColumnDimension('I')->setWidth(8);
-        $sheet->getColumnDimension('J')->setWidth(8);
-        $sheet->getColumnDimension('K')->setWidth(5);
-        $sheet->getColumnDimension('L')->setWidth(10);
+        $sheet->getColumnDimension('C')->setWidth(13.3);
+        $sheet->getColumnDimension('D')->setWidth(12.3);
+        $sheet->getColumnDimension('E')->setWidth(5.4);
+        $sheet->getColumnDimension('F')->setWidth(12.3);
+        $sheet->getColumnDimension('G')->setWidth(5.4);
+        $sheet->getColumnDimension('H')->setWidth(12.3);
+        $sheet->getColumnDimension('I')->setWidth(8.3);
+        $sheet->getColumnDimension('J')->setWidth(8.3);
+        $sheet->getColumnDimension('K')->setWidth(6.8);
+        $sheet->getColumnDimension('L')->setWidth(10.1);
 
         //$curr_row_number++;
         //$curr_row_number++;
@@ -532,7 +532,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 10
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -718,7 +718,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 11
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
@@ -741,7 +741,7 @@ class Cutting extends \yii\db\ActiveRecord
                 //'color' => [
                 //'rgb' => '808080'
                 //]
-                'size' => 11
+                'size' => 12
             ],
             'borders' => [
                 'allBorders' => [
