@@ -1489,7 +1489,7 @@ class Cutting extends \yii\db\ActiveRecord
             $sheet->getRowDimension($curr_row_number)->setRowHeight(46);
             $sheet->getRowDimension($curr_row_number)->setRowHeight(46);
 
-            $height_row_number_on_page += 3;
+            $height_row_number_on_page += 6;
             if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
                 $height_row_number_on_page = 1;
                 $sheet_page_number++;
@@ -2163,7 +2163,7 @@ class Cutting extends \yii\db\ActiveRecord
             $sheet->getRowDimension($curr_row_number)->setRowHeight(48);
             $sheet->getRowDimension($curr_row_number)->setRowHeight(48);
 
-            $height_row_number_on_page += 2;
+            $height_row_number_on_page += 6;
             if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
                 $height_row_number_on_page = 1;
                 $sheet_page_number++;

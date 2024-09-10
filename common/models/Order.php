@@ -20,6 +20,9 @@ use PhpOffice\PhpSpreadsheet\Style\Font;
 use PhpOffice\PhpWord\TemplateProcessor;
 use PhpOffice\PhpWord\SimpleType\JcTable;
 use PhpOffice\PhpWord\SimpleType\TblWidth;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 
 /**
  * This is the model class for table "orders".
@@ -715,6 +718,202 @@ class Order extends \yii\db\ActiveRecord
         $file['fileName'] = $fileName;
         return $file;
     }
+
+    public static function exportWordMaterialReconciliationReportTypeZero($from_date, $to_date, $client_id = null, $all_client_reconciliation_report = null)
+    {
+        if (!$client_id || $all_client_reconciliation_report == 1) {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['status' => 0])->all();
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/reconciliation_report_all_type_0.docx'));
+        } else {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id])->andWhere(['status' => 0])->all();
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/reconciliation_report_type_0.docx'));
+        }
+        $fileName = 'Export-reconciliation_report-type-0_' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($from_date)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
+
+        $result = array_reduce($orders, function ($acc, $curr) {
+            $acc[$curr->client_id][] = $curr;
+
+            return $acc;
+        }, []);
+
+        $templateProcessor->cloneBlock('orders', count($result), true, true);
+        $i = 1;
+        $total_summary_all = 0;
+
+        foreach ($result as $key => $orders) {
+            $total_summary = 0;
+            $square_all = 0;
+            $values = [];
+            $j = 1;
+
+            foreach ($orders as $order) {
+
+                $total_sum = $order->getTotalSum();
+                $total_square = $order->getTotalSquare();
+
+                $templateProcessor->setValue('client_name#' . $i, $order->client->client);
+                $total_summary += $total_sum;
+                $square_all +=  $total_square;
+                $total_summary_all += $total_sum;
+
+                $row = [
+                    'num#' . $i => $j,
+                    'order_id#' . $i => $order->id,
+                    'order_upd#' . $i => $order->upd,
+                    'date_shipment#' . $i => date('d.m.Y', strtotime($order->date_shipment)),
+                    'summary#' . $i => round($total_sum, 2),
+                    'square#' . $i => round($total_square, 2),
+                ];
+
+                $j++;
+                $values[] = $row;
+            }
+
+            $templateProcessor->cloneRowAndSetValues('num#' . $i, $values);
+            $templateProcessor->setValue('total_summary#' . $i, round($total_summary, 2));
+            $templateProcessor->setValue('square_all#' . $i, round($square_all, 2));
+            $i++;
+        }
+
+        $templateProcessor->setValue('total_summary', round($total_summary_all, 2));
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+
+    public static function exportWordMaterialReconciliationReportTypeOne($from_date, $to_date, $client_id = null, $all_client_reconciliation_report = null)
+    {
+        if (!$client_id || $all_client_reconciliation_report == 1) {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['status' => 1])->all();
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/reconciliation_report_all_type_1.docx'));
+        } else {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id])->andWhere(['status' => 1])->all();
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/reconciliation_report_type_1.docx'));
+        }
+        $fileName = 'Export-reconciliation_report-type-1_' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($from_date)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
+
+        $result = array_reduce($orders, function ($acc, $curr) {
+            $acc[$curr->client_id][] = $curr;
+
+            return $acc;
+        }, []);
+
+        $templateProcessor->cloneBlock('orders', count($result), true, true);
+        $i = 1;
+        $total_summary_all = 0;
+
+        foreach ($result as $key => $orders) {
+            $total_summary = 0;
+            $square_all = 0;
+            $values = [];
+            $j = 1;
+
+            foreach ($orders as $order) {
+
+                $total_sum = $order->getTotalSum();
+                $total_square = $order->getTotalSquare();
+
+                $templateProcessor->setValue('client_name#' . $i, $order->client->client);
+                $total_summary += $total_sum;
+                $square_all +=  $total_square;
+                $total_summary_all += $total_sum;
+
+                $row = [
+                    'num#' . $i => $j,
+                    'order_id#' . $i => $order->id,
+                    'order_upd#' . $i => $order->upd,
+                    'date_shipment#' . $i => date('d.m.Y', strtotime($order->date_shipment)),
+                    'summary#' . $i => round($total_sum, 2),
+                    'square#' . $i => round($total_square, 2),
+                ];
+
+                $j++;
+                $values[] = $row;
+            }
+
+            $templateProcessor->cloneRowAndSetValues('num#' . $i, $values);
+            $templateProcessor->setValue('total_summary#' . $i, round($total_summary, 2));
+            $templateProcessor->setValue('square_all#' . $i, round($square_all, 2));
+            $i++;
+        }
+
+        $templateProcessor->setValue('total_summary', round($total_summary_all, 2));
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+
+    public static function exportBarcode(){
+        //$filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/barcode_example.docx'));
+        $fileName = 'barcode_example_' . date('Y-m-d-H-i') . '.xlsx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $generator = new \Picqer\Barcode\BarcodeGeneratorHTML();
+
+        $generatorJPG = new \Picqer\Barcode\BarcodeGeneratorJPG();
+
+        $barcode_file_name = md5(rand().rand().time()) . '.jpg';
+        $barcode_file = Yii::getAlias('@backend/runtime/' . $barcode_file_name);
+
+        file_put_contents($barcode_file, $generatorJPG->getBarcode('081231723897', $generatorJPG::TYPE_CODABAR));
+
+
+        // Загрузка изображения
+        $source = imagecreatefromjpeg($barcode_file);
+
+        // Поворот
+        $rotate = imagerotate($source, 90, 0);
+
+        //file_put_contents($barcode_file, $rotate);
+
+        imagejpeg($rotate,$barcode_file);
+
+        //С помощью класса Drawing можно осуществлять вставку картинок
+        $drawing = new Drawing();
+        //Указываем путь до картинки, которая должна быть расположена
+        //на том же сервере
+        $drawing->setPath($barcode_file);
+        //Указываем ячейку в которой разместим изображение
+        $drawing->setCoordinates('B5');
+        //Можно задать отступ по X или Y оси
+        //$drawing->setOffsetY(50);
+        //Передаем объект текущего листа
+        $drawing->setWorksheet($sheet);
+
+        //$barcode = $generator->getBarcode('081231723897', $generator::TYPE_CODE_128);
+
+        header("Content-Disposition: attachment; filename='.$fileName.'");
+
+        $writer = new Xlsx($spreadsheet);
+        $writer->save($filePath);
+
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        $file['barcodeFile'] = $barcode_file;
+        return $file;
+    }
+
+
     /**
      * Gets query for [[ProductInOrder]].
      *
@@ -722,7 +921,7 @@ class Order extends \yii\db\ActiveRecord
      */
     public function getProductInOrder()
     {
-        return $this->hasMany(ProductInOrder::class, ['order_id' => 'id']);
+        return $this->hasMany(ProductInOrder::class, ['order_id' => 'id'])->orderBy(['id' => SORT_ASC]);
     }
 
     /**
@@ -1159,7 +1358,7 @@ class Order extends \yii\db\ActiveRecord
                     $product_formule = '(НЕТ)';
                 }
                 $curr_arr['id'] = $order_item->id;
-                $curr_arr['date'] = $order_item->created_at;
+                $curr_arr['date'] = $order_item->date_admission;
                 if($order_item->client) {
                     $curr_arr['client'] = $order_item->client->client;
                 } else {

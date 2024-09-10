@@ -117,6 +117,58 @@ class ReportController extends Controller
         }
     }
 
+    public function actionReconciliationReportTypeZero()
+    {
+        $postData = Yii::$app->request->post();
+
+
+        //echo '<pre>' . print_r($postData, true) . '</pre>';
+
+        //return;
+
+        if (!empty($postData)) {
+
+            $data = Order::exportWordMaterialReconciliationReportTypeZero(
+                date('Y-m-d', strtotime($postData['from_date_reconciliation_report'])),
+                date('Y-m-d', strtotime($postData['to_date_reconciliation_report'])),
+                $postData['client_id_reconciliation_report'],
+                isset($postData['all_client_reconciliation_report']) ? $postData['all_client_reconciliation_report'] : 0
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+
+    public function actionReconciliationReportTypeOne()
+    {
+        $postData = Yii::$app->request->post();
+
+
+        //echo '<pre>' . print_r($postData, true) . '</pre>';
+
+        //return;
+
+        if (!empty($postData)) {
+
+            $data = Order::exportWordMaterialReconciliationReportTypeOne(
+                date('Y-m-d', strtotime($postData['from_date_reconciliation_report'])),
+                date('Y-m-d', strtotime($postData['to_date_reconciliation_report'])),
+                $postData['client_id_reconciliation_report'],
+                isset($postData['all_client_reconciliation_report']) ? $postData['all_client_reconciliation_report'] : 0
+            );
+
+            return $this->response
+                ->sendFile($data['filePath'])
+                ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                    unlink($event->data);
+                }, $data['filePath']);
+        }
+    }
+
     public function actionDelivery()
     {
         $postData = Yii::$app->request->post();
@@ -267,6 +319,23 @@ class ReportController extends Controller
         } else {
             return '<pre>' . 'Раскрой не найден' . '</pre>';
         }
+    }
+
+    public function actionBarcodeExample(){
+
+        $data = Order::exportBarcode() ;
+        //return '<pre>' . print_r($data, true) . '</pre>';
+        return $this->response
+            ->sendFile($data['filePath'])
+            ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                if(file_exists($event->data['filePath'])){
+                    unlink($event->data['filePath']);
+                }
+
+                if(file_exists($event->data['barcodeFile'])){
+                    unlink($event->data['barcodeFile']);
+                }
+            }, $data);
     }
 
     /**

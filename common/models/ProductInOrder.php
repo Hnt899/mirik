@@ -236,4 +236,45 @@ class ProductInOrder extends \yii\db\ActiveRecord
     }
 
 
+    public function getOneWeight(){
+        $glasses = $this->getGlass();
+        $frames = $this->getFrames();
+        $square = $this->getOneSquare();
+        $width = ((is_numeric($this->width) && $this->width > 0) ? $this->width : 0) / 1000;
+        $height = ((is_numeric($this->heigth) && $this->heigth > 0) ? $this->heigth : 0) / 1000;
+        $perimeter = 2 * ($width + $height);
+
+        $glasses_weight = 0;
+        foreach($glasses as $glass){
+            $curr_weight = ((is_numeric($glass->weight) && $glass->weight > 0) ? $glass->weight : 0) * $square;
+            $glasses_weight += $curr_weight;
+        }
+
+        $frames_weight = 0;
+        foreach($frames as $frame){
+            $curr_weight = ((is_numeric($frame->weight) && $frame->weight > 0) ? $frame->weight : 0) * $perimeter;
+            $frames_weight += $curr_weight;
+        }
+
+        return $glasses_weight + $frames_weight;
+    }
+
+    public function getWeight(){
+        $count = (is_numeric($this->count) && $this->count > 0) ? $this->count : 0;
+        return $this->getOneWeight() * $count;
+    }
+
+    public function getNumberInOrder(){
+        $productsInOrder = $this->order->productInOrder;
+        $result = 0;
+        foreach($productsInOrder as $k => $productInOrder){
+            if($productInOrder->id == $this->id){
+                return $k + 1;
+            }
+        }
+
+        return $result;
+    }
+
+
 }

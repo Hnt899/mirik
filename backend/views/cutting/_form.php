@@ -123,7 +123,7 @@ use kartik\date\DatePicker;
                                     <?=$curr_order->id;?>
                                 </td>
                                 <td>
-                                    <?=date('d.m.Y', strtotime($curr_order->created_at));?>
+                                    <?=date('d.m.Y', strtotime($curr_order->date_admission));?>
                                 </td>
                                 <td>
                                     <?=$curr_order->client->client;?>
