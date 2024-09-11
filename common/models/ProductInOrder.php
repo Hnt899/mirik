@@ -264,7 +264,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         return $this->getOneWeight() * $count;
     }
 
-    public function getNumberInOrder(){
+    public function getProductNumberInOrder(){
         $productsInOrder = $this->order->productInOrder;
         $result = 0;
         foreach($productsInOrder as $k => $productInOrder){
@@ -272,6 +272,57 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 return $k + 1;
             }
         }
+
+        return $result;
+    }
+
+
+    public function getCuttingStickerInfo(){
+        $result = [];
+        $result['order_id'] = $this->order->id;
+        $glass_product = $this->product;
+        if($glass_product){
+            $result['formule'] = $glass_product->title;
+        } else {
+            $result['formule'] = '(НЕТ ФОРМУЛЫ)';
+        }
+
+        $result['size'] = $this->width . 'X' . $this->height;
+
+        $result['weight'] = round($this->getOneWeight(), 2) . ' г.';
+
+        $result['date_shipment'] = date('d.m.Y', strtotime($this->order->date_shipment));
+
+        $result['numberInOrder'] = $this->order->getCountProductsInOrder() . '/' . $this->getProductNumberInOrder();
+
+
+        $client = $this->order->client;
+
+        if($client) {
+            $generatorJPG = new \Picqer\Barcode\BarcodeGeneratorJPG();
+
+            $barcode_file_name = md5(rand() . rand() . time()) . '.jpg';
+            $barcode_file = Yii::getAlias('@backend/runtime/' . $barcode_file_name);
+
+            file_put_contents($barcode_file, $generatorJPG->getBarcode($client->id, $generatorJPG::TYPE_CODABAR));
+
+
+            // Загрузка изображения
+            $source = imagecreatefromjpeg($barcode_file);
+
+            // Поворот
+            $rotate = imagerotate($source, 90, 0);
+
+            //file_put_contents($barcode_file, $rotate);
+
+            imagejpeg($rotate, $barcode_file);
+
+            $result['client_barcode_file'] = $barcode_file;
+        } else {
+            $result['client_barcode_file'] = null;
+        }
+
+        $result['comment'] = $this->order->comment;
 
         return $result;
     }

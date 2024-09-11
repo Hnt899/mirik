@@ -377,6 +377,32 @@ class Cutting extends \yii\db\ActiveRecord
         return $result;
     }
 
+
+    public function getCuttingProductsStickerInfo(){
+        $cutting_orders = CuttingOrders::find()->where(['cutting_id' => $this->id])->orderBy(['order_id' => SORT_ASC])->all();
+        $orders = [];
+        foreach($cutting_orders as $cutting_order){
+            $curr_order = $cutting_order->order;
+            if($curr_order){
+                $orders[] = $curr_order;
+            }
+        }
+
+        $products = [];
+        foreach($orders as $order){
+            $curr_products = $order->productInOrder;
+            $products = array_merge($products, $curr_products);
+        }
+
+        $result = [];
+
+        foreach($products as $product){
+            $result[$product->id] = $product->getCuttingStickerInfo();
+        }
+
+        return $result;
+    }
+
     public function getTaskToTheWorkshopExcelFile(){
         $fileName = 'task-to-the-workshop-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
         $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
