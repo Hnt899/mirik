@@ -4,6 +4,7 @@ namespace common\models;
 
 use Yii;
 use yii\helpers\ArrayHelper;
+use common\models\OrderProductsApportions;
 
 /**
  * This is the model class for table "products_in_order".
@@ -316,10 +317,10 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
 
         $frames = [];
-        $frame_list = $this->getFrame();
+        $frame_list = $this->getFrames();
         $width = is_numeric($this->width) ? $this->width : 0;
         $height = is_numeric($this->heigth) ? $this->heigth : 0;
-        $perimeter = (2 * $width + 2 * $height) * $this->count;
+        $perimeter = (2 * $width / 1000 + 2 * $height / 1000) * $this->count;
         $pre_frames = [];
         foreach($frame_list as $frame){
             $curr_arr = [];
@@ -327,7 +328,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['material_type'] = 'Рамка дистанционная';
             $curr_arr['id'] = $frame->id;
             $curr_arr['name'] = $frame->name;
-            $curr_arr['value'] = $perimeter * $frame->waste_ratio;
+            $curr_arr['value'] = $perimeter;
             $curr_arr['indexed_value_unity'] = 'perimeter';
             $curr_arr['value_unity'] = 'пм';
             $pre_frames[] = $curr_arr;
@@ -351,6 +352,59 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 $final_frames[] = $curr_pre_frame_record;
             }
         }
+
+        $order_product_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $this->id])->all();
+
+        $pre_apportions = [];
+        foreach($order_product_apportions as $order_product_apportion_item){
+            $curr_arr = [];
+            $curr_apportion = $order_product_apportion_item->apportion;
+            $curr_arr['indexed_material_type'] = 'apportion';
+            $curr_arr['material_type'] = '';
+            $curr_arr['id'] = $curr_apportion->id;
+            $curr_arr['name'] = $curr_apportion->detail_name;
+
+            $curr_measure_unit = $curr_apportion->measure_unit;
+            $curr_indexed_value_unit = 'other';
+            $curr_value_unit = 'другое';
+            switch($curr_measure_unit){
+                case 1 : $curr_indexed_value_unit = 'count'; $curr_value_unit = 'шт.'; break;
+                case 2 : $curr_indexed_value_unit = 'pairs'; $curr_value_unit = 'пар'; break;
+                case 3 : $curr_indexed_value_unit = 'perimeter'; $curr_value_unit = 'п.м'; break;
+            }
+
+            $curr_arr['value'] = $order_product_apportion_item->quantity * $this->count;
+            $curr_arr['indexed_value_unity'] = $curr_indexed_value_unit;
+            $curr_arr['value_unity'] = $curr_value_unit;
+            $pre_apportions[] = $curr_arr;
+        }
+
+        $final_apportions = [];
+
+        for($i = 0; $i < count($pre_apportions); $i++){
+            $curr_pre_apportion_record = $pre_apportions[$i];
+            $found = false;
+            for($j = 0; $j < count($final_apportions); $j++){
+                $curr_final_apportion_record = $final_apportions[$j];
+                if($curr_final_apportion_record['id'] == $curr_pre_apportion_record['id']){
+                    $found = true;
+                    $final_apportions[$j]['value'] = $final_apportions[$j]['value'] + $curr_pre_apportion_record['value'];
+                    break;
+                }
+            }
+
+            if(!$found){
+                $final_apportions[] = $curr_pre_apportion_record;
+            }
+        }
+
+        $result = [
+            'glasses'   => $final_glasses,
+            'frames'    => $final_frames,
+            'apportions' => $final_apportions
+        ];
+
+        return $result;
     }
 
 

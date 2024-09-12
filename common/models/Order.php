@@ -626,14 +626,41 @@ class Order extends \yii\db\ActiveRecord
         $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
         $products = Order::getAllProductsInOrderByDate($from_date, $to_date, $order_id, $client_id);
 
-        foreach ($products as $key => $product) {
-            $rowProduct = [
-                'number' => $key + 1,
-                'name_product' => '',
-                'count' => $product->count,
-            ];
-            $valuesProducts[] = $rowProduct;
+        $materials = [];
+
+        foreach($products as $product){
+            $curr_materials = $product->getMaterials();
+            foreach($curr_materials['glasses'] as $mat_item){
+                $materials[] = $mat_item;
+            }
+
+            foreach($curr_materials['frames'] as $mat_item){
+                $materials[] = $mat_item;
+            }
+
+            foreach($curr_materials['apportions'] as $mat_item){
+                $materials[] = $mat_item;
+            }
         }
+
+
+        foreach ($materials as $key => $material) {
+            $rowMaterial = [
+                'number' => $key + 1,
+                'name_product' => $material['material_type'] . ' ' . $material['name'],
+                'count' => round($material['value'], 2) . ' ' . $material['value_unity'],
+            ];
+            $valuesProducts[] = $rowMaterial;
+        }
+
+        //foreach ($products as $key => $product) {
+            //$rowProduct = [
+                //'number' => $key + 1,
+                //'name_product' => '',
+                //'count' => $product->count,
+            //];
+            //$valuesProducts[] = $rowProduct;
+        //}
         $templateProcessor->cloneRowAndSetValues('number', $valuesProducts);
 
         foreach ($orders as $order) {
