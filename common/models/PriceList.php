@@ -4,6 +4,8 @@ namespace common\models;
 
 use Yii;
 use yii\helpers\ArrayHelper;
+use common\models\Glass;
+use common\models\Frame;
 
 /**
  * This is the model class for table "price_lists".
@@ -52,6 +54,40 @@ class PriceList extends \yii\db\ActiveRecord
         parent::afterFind();
         $this->glass_ids = \yii\helpers\Json::decode($this->glass_ids);
         $this->frame_ids = \yii\helpers\Json::decode($this->frame_ids);
+    }
+
+
+    public function getGlass()
+    {
+        $glass_ids = $this->glass_ids;
+        $models = [];
+
+        foreach ($glass_ids as $glass_id) {
+            $model = Glass::find()->where(['id' => $glass_id])->one();
+
+            if ($model) {
+                $models[] = $model;
+            }
+        }
+
+        return $models;
+    }
+
+
+    public function getFrames()
+    {
+        $frames_ids = $this->frame_ids;
+        $models = [];
+
+        foreach ($frames_ids as $frame_id) {
+            $model = Frame::find()->where(['id' => $frame_id])->one();
+
+            if ($model) {
+                $models[] = $model;
+            }
+        }
+
+        return $models;
     }
     
 

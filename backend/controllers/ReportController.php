@@ -82,6 +82,7 @@ class ReportController extends Controller
                 date('Y-m-d', strtotime($postData['from_date_material'])),
                 date('Y-m-d', strtotime($postData['to_date_material'])),
                 $postData['client_id_material'],
+                $postData['order_id_material']
             );
 
             return $this->response

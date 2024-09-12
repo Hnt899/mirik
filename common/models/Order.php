@@ -602,13 +602,20 @@ class Order extends \yii\db\ActiveRecord
         return $file;
     }
 
-    public static function exportWordMaterial($from_date, $to_date, $client_id = null)
+    public static function exportWordMaterial($from_date, $to_date, $client_id = null, $order_id = null)
     {
-        if (!$client_id) {
-            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->all();
+        if($order_id){
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['id' => $order_id]);
         } else {
-            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id])->all();
+            if (!$client_id) {
+                $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date]);
+            } else {
+                $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id]);
+            }
         }
+
+        $orders = $orders->all();
+
         $fileName = 'Export-material-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
         $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials.docx'));
@@ -617,7 +624,7 @@ class Order extends \yii\db\ActiveRecord
 
         $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($from_date)));
         $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
-        $products = Order::getAllProductsInOrderByDate($from_date, $to_date);
+        $products = Order::getAllProductsInOrderByDate($from_date, $to_date, $order_id, $client_id);
 
         foreach ($products as $key => $product) {
             $rowProduct = [
@@ -961,14 +968,33 @@ class Order extends \yii\db\ActiveRecord
 
         return array_sum($countProductsArray);
     }
-    public static function getAllProductsInOrderByDate($from_date, $to_date)
+    public static function getAllProductsInOrderByDate($from_date, $to_date, $order_id = null, $client_id = null)
     {
-        $products = ProductInOrder::find()
-            ->select('products_in_order.*')
-            ->distinct()
-            ->leftJoin('orders', 'products_in_order.order_id = orders.id')
-            ->where(['between', 'orders.date_shipment', $from_date, $to_date])
-            ->all();
+        if(!$order_id) {
+            if(!$client_id) {
+                $products = ProductInOrder::find()
+                    ->select('products_in_order.*')
+                    ->distinct()
+                    ->leftJoin('orders', 'products_in_order.order_id = orders.id')
+                    ->where(['between', 'orders.date_shipment', $from_date, $to_date])
+                    ->all();
+            } else {
+                $products = ProductInOrder::find()
+                    ->select('products_in_order.*')
+                    ->distinct()
+                    ->leftJoin('orders', 'products_in_order.order_id = orders.id')
+                    ->where(['between', 'orders.date_shipment', $from_date, $to_date])
+                    ->andWhere(['orders.client_id' => $client_id])
+                    ->all();
+            }
+        } else {
+            $products = ProductInOrder::find()
+                ->select('products_in_order.*')
+                ->distinct()
+                ->leftJoin('orders', 'products_in_order.order_id = orders.id')
+                ->where(['orders.id'=>$order_id])
+                ->all();
+        }
 
         return $products;
     }
@@ -1064,6 +1090,21 @@ class Order extends \yii\db\ActiveRecord
     }
 
 
+    public static function getFrameThicknessesFromPriceListItem($price_list_item){
+        $frames = $price_list_item->getFrames();
+        $result = [];
+        foreach($frames as $frame){
+            if(!$frame->thickness){
+                $result[] = 0;
+            } else {
+                $result[] = $frame->thickness;
+            }
+        }
+
+        return $result;
+    }
+
+
     public static function noCuttingOrdersOrdering($a, $b){
         if(!$a['price_list_item']){
             if($b['price_list_item']){
@@ -1103,13 +1144,14 @@ class Order extends \yii\db\ActiveRecord
                             if($a['price_list_item']->is_bilocular != $b['price_list_item']->is_bilocular){
                                 return $b['price_list_item']->is_bilocular < $a['price_list_item']->is_bilocular;
                             } else {
-                                $a_formule_exp = explode('-', $a['formule']);
-                                $numbers = [];
-                                foreach($a_formule_exp as $a_formule_exp_item){
-                                    if(is_numeric($a_formule_exp_item)){
-                                        $numbers[] = $a_formule_exp_item;
-                                    }
-                                }
+                                //$a_formule_exp = explode('-', $a['formule']);
+                                $numbers = $a['frames'];//self::getFrameThicknessesFromPriceListItem($a['price_list_item']);
+                                //$numbers = [];
+                                //foreach($a_formule_exp as $a_formule_exp_item){
+                                    //if(is_numeric($a_formule_exp_item)){
+                                        //$numbers[] = $a_formule_exp_item;
+                                    //}
+                                //}
 
                                 sort($numbers);
                                 if(isset($numbers[0])){
@@ -1118,13 +1160,14 @@ class Order extends \yii\db\ActiveRecord
                                     $a_formule_number = null;
                                 }
 
-                                $b_formule_exp = explode('-', $b['formule']);
-                                $numbers = [];
-                                foreach($b_formule_exp as $b_formule_exp_item){
-                                    if(is_numeric($b_formule_exp_item)){
-                                        $numbers[] = $b_formule_exp_item;
-                                    }
-                                }
+                                //$b_formule_exp = explode('-', $b['formule']);
+                                $numbers = $b['frames'];//self::getFrameThicknessesFromPriceListItem($b['price_list_item']);
+                                //$numbers = [];
+                                //foreach($b_formule_exp as $b_formule_exp_item){
+                                //    if(is_numeric($b_formule_exp_item)){
+                                //        $numbers[] = $b_formule_exp_item;
+                                //    }
+                                //}
 
                                 sort($numbers);
                                 if(isset($numbers[0])){
@@ -1170,13 +1213,14 @@ class Order extends \yii\db\ActiveRecord
                         if(is_numeric($b['price_list_item']->is_bilocular)){
                             return true;
                         } else {
-                            $a_formule_exp = explode('-', $a['formule']);
-                            $numbers = [];
-                            foreach($a_formule_exp as $a_formule_exp_item){
-                                if(is_numeric($a_formule_exp_item)){
-                                    $numbers[] = $a_formule_exp_item;
-                                }
-                            }
+                            //$a_formule_exp = explode('-', $a['formule']);
+                            $numbers = $a['frames'];//self::getFrameThicknessesFromPriceListItem($a['price_list_item']);
+                            //$numbers = [];
+                            //foreach($a_formule_exp as $a_formule_exp_item){
+                            //if(is_numeric($a_formule_exp_item)){
+                            //$numbers[] = $a_formule_exp_item;
+                            //}
+                            //}
 
                             sort($numbers);
                             if(isset($numbers[0])){
@@ -1185,13 +1229,14 @@ class Order extends \yii\db\ActiveRecord
                                 $a_formule_number = null;
                             }
 
-                            $b_formule_exp = explode('-', $b['formule']);
-                            $numbers = [];
-                            foreach($b_formule_exp as $b_formule_exp_item){
-                                if(is_numeric($b_formule_exp_item)){
-                                    $numbers[] = $b_formule_exp_item;
-                                }
-                            }
+                            //$b_formule_exp = explode('-', $b['formule']);
+                            $numbers = $b['frames'];//self::getFrameThicknessesFromPriceListItem($b['price_list_item']);
+                            //$numbers = [];
+                            //foreach($b_formule_exp as $b_formule_exp_item){
+                            //    if(is_numeric($b_formule_exp_item)){
+                            //        $numbers[] = $b_formule_exp_item;
+                            //    }
+                            //}
 
                             sort($numbers);
                             if(isset($numbers[0])){
@@ -1354,8 +1399,10 @@ class Order extends \yii\db\ActiveRecord
 
                 if($price_list_item) {
                     $product_formule = $price_list_item->title;
+                    $frames = self::getFrameThicknessesFromPriceListItem($price_list_item);
                 } else {
                     $product_formule = '(НЕТ)';
+                    $frames = [];
                 }
                 $curr_arr['id'] = $order_item->id;
                 $curr_arr['date'] = $order_item->date_admission;
@@ -1365,6 +1412,7 @@ class Order extends \yii\db\ActiveRecord
                     $curr_arr['client'] = '(НЕТ)';
                 }
                 $curr_arr['formule'] = $product_formule;
+                $curr_arr['frames'] = $frames;
                 $curr_arr['price_list_item'] = $price_list_item;
                 $curr_arr['count'] = $order_item->getCountProductsInOrder();
                 $curr_arr['not_cutted_count'] = 'Не раскроено';

@@ -46,6 +46,7 @@ use yii\bootstrap4\ActiveForm;
             <div class="col-3">
                 <label for="client_id_material"> По клиенту</label>
             </div>
+
             <div class="col-9">
                 <?= Select2::widget([
                     'name' => 'client_id_material',
@@ -57,12 +58,15 @@ use yii\bootstrap4\ActiveForm;
                     ],
                 ]); ?>
             </div>
+
         </div>
         <div class="col-12 row d-flex align-items-end">
             <div class="col-3">
                 <label for="client_id_material"> По номеру заказа</label>
             </div>
             <div class="col-9">
+                <?= Html::input('number', 'order_id_material', '', ['class' => 'order_id_material']) ?>
+                <!--
                 <?= Select2::widget([
                     'name' => 'client_id_material',
                     'data' => Client::getClientsList(),
@@ -72,6 +76,7 @@ use yii\bootstrap4\ActiveForm;
 
                     ],
                 ]); ?>
+                -->
             </div>
         </div>
         <div class="col-12 row d-flex align-items-end">
