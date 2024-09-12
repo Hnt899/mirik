@@ -682,6 +682,18 @@ class Order extends \yii\db\ActiveRecord
             foreach($curr_materials['apportions'] as $mat_item){
                 $materials[] = $mat_item;
             }
+
+            foreach($curr_materials['sieves'] as $mat_item){
+                $materials[] = $mat_item;
+            }
+
+            foreach($curr_materials['teokoles'] as $mat_item){
+                $materials[] = $mat_item;
+            }
+
+            foreach($curr_materials['butyles'] as $mat_item){
+                $materials[] = $mat_item;
+            }
         }
 
 

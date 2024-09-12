@@ -287,6 +287,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr = [];
             $curr_arr['indexed_material_type'] = 'glass';
             $curr_arr['material_type'] = 'Стекло';
+            $curr_arr['material'] = $glass;
+            $curr_arr['parent_material'] = $this;
             $curr_arr['id'] = $glass->id;
             $curr_arr['name'] = $glass->name;
             $curr_arr['value'] = $square * $glass->waste_ratio;
@@ -326,6 +328,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr = [];
             $curr_arr['indexed_material_type'] = 'frame';
             $curr_arr['material_type'] = 'Рамка дистанционная';
+            $curr_arr['material'] = $frame;
+            $curr_arr['parent_material'] = $this;
             $curr_arr['id'] = $frame->id;
             $curr_arr['name'] = $frame->name;
             $curr_arr['value'] = $perimeter * 1.05;
@@ -361,6 +365,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_apportion = $order_product_apportion_item->apportion;
             $curr_arr['indexed_material_type'] = 'apportion';
             $curr_arr['material_type'] = '';
+            $curr_arr['parent_material'] = $order_product_apportion_item;
+            $curr_arr['material'] = $curr_apportion;
             $curr_arr['id'] = $curr_apportion->id;
             $curr_arr['name'] = $curr_apportion->detail_name;
 
@@ -398,10 +404,119 @@ class ProductInOrder extends \yii\db\ActiveRecord
             }
         }
 
+        $pre_sieves = [];
+        foreach($final_frames as $final_frame){
+            $curr_arr = [];
+            $curr_arr['indexed_material_type'] = 'sieve';
+            $curr_arr['material_type'] = '';
+            $curr_arr['material'] = $final_frame;
+            $curr_arr['parent_material'] = $this;
+            $curr_arr['id'] = 'sieve';
+            $curr_arr['name'] = 'сито молекулярное';
+            $curr_arr['value'] = $final_frame['material']->sieve * $final_frame['value'];
+            $curr_arr['indexed_value_unity'] = 'weight';
+            $curr_arr['value_unity'] = 'кг';
+            $pre_sieves[] = $curr_arr;
+        }
+
+        $final_sieves = [];
+
+        for($i = 0; $i < count($pre_sieves); $i++){
+            $curr_pre_sieve_record = $pre_sieves[$i];
+            $found = false;
+            for($j = 0; $j < count($final_sieves); $j++){
+                $curr_final_sieve_record = $final_sieves[$j];
+                if($curr_final_sieve_record['id'] == $curr_pre_sieve_record['id']){
+                    $found = true;
+                    $final_sieves[$j]['value'] = $final_sieves[$j]['value'] + $curr_pre_sieve_record['value'];
+                    break;
+                }
+            }
+
+            if(!$found){
+                $final_sieves[] = $curr_pre_sieve_record;
+            }
+        }
+
+
+        $pre_teokoles = [];
+        foreach($final_frames as $final_frame){
+            $curr_arr = [];
+            $curr_arr['indexed_material_type'] = 'teokol';
+            $curr_arr['material_type'] = '';
+            $curr_arr['material'] = $final_frame;
+            $curr_arr['parent_material'] = $this;
+            $curr_arr['id'] = 'teokol';
+            $curr_arr['name'] = 'теокол';
+            $curr_arr['value'] = $final_frame['material']->theokol * $final_frame['value'];
+            $curr_arr['indexed_value_unity'] = 'volume';
+            $curr_arr['value_unity'] = 'л';
+            $pre_teokoles[] = $curr_arr;
+        }
+
+        $final_teokoles = [];
+
+        for($i = 0; $i < count($pre_teokoles); $i++){
+            $curr_pre_teokol_record = $pre_teokoles[$i];
+            $found = false;
+            for($j = 0; $j < count($final_teokoles); $j++){
+                $curr_final_teokol_record = $final_teokoles[$j];
+                if($curr_final_teokol_record['id'] == $curr_pre_teokol_record['id']){
+                    $found = true;
+                    $final_teokoles[$j]['value'] = $final_teokoles[$j]['value'] + $curr_pre_teokol_record['value'];
+                    break;
+                }
+            }
+
+            if(!$found){
+                $final_teokoles[] = $curr_pre_teokol_record;
+            }
+        }
+
+
+        $pre_butyles = [];
+        foreach($final_frames as $final_frame){
+            $curr_arr = [];
+            $curr_arr['indexed_material_type'] = 'butyl';
+            $curr_arr['material_type'] = '';
+            $curr_arr['material'] = $final_frame;
+            $curr_arr['parent_material'] = $this;
+            $curr_arr['id'] = 'butyl';
+            $curr_arr['name'] = 'бутил';
+            $curr_arr['value'] = $final_frame['material']->butyl * $final_frame['value'];
+            $curr_arr['indexed_value_unity'] = 'weight';
+            $curr_arr['value_unity'] = 'кг';
+            $pre_butyles[] = $curr_arr;
+        }
+
+        $final_butyles = [];
+
+        for($i = 0; $i < count($pre_teokoles); $i++){
+            $curr_pre_butyl_record = $pre_butyles[$i];
+            $found = false;
+            for($j = 0; $j < count($final_butyles); $j++){
+                $curr_final_butyl_record = $final_butyl[$j];
+                if($curr_final_butyl_record['id'] == $curr_pre_butyl_record['id']){
+                    $found = true;
+                    $final_butyles[$j]['value'] = $final_butyles[$j]['value'] + $curr_pre_butyl_record['value'];
+                    break;
+                }
+            }
+
+            if(!$found){
+                $final_butyles[] = $curr_pre_butyl_record;
+            }
+        }
+
+
+
         $result = [
             'glasses'   => $final_glasses,
             'frames'    => $final_frames,
-            'apportions' => $final_apportions
+            'apportions' => $final_apportions,
+            'sieves' => $final_sieves,
+            'teokoles' => $final_teokoles,
+            'butyles' => $final_butyles
         ];
 
         return $result;
