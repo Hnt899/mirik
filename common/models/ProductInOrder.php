@@ -276,6 +276,83 @@ class ProductInOrder extends \yii\db\ActiveRecord
         return $result;
     }
 
+    public function getMaterials(){
+        //Стёкла
+        $glasses = [];
+        $glass_list = $this->getGlass();
+        $square = $this->getSquare();
+        $pre_glasses = [];
+        foreach($glass_list as $glass){
+            $curr_arr = [];
+            $curr_arr['indexed_material_type'] = 'glass';
+            $curr_arr['material_type'] = 'Стекло';
+            $curr_arr['id'] = $glass->id;
+            $curr_arr['name'] = $glass->name;
+            $curr_arr['value'] = $square * $glass->waste_ratio;
+            $curr_arr['indexed_value_unity'] = 'square';
+            $curr_arr['value_unity'] = 'кв.м';
+            $pre_glasses[] = $curr_arr;
+        }
+
+        $final_glasses = [];
+
+        for($i = 0; $i < count($pre_glasses); $i++){
+            $curr_pre_glass_record = $pre_glasses[$i];
+            $found = false;
+            for($j = 0; $j < count($final_glasses); $j++){
+                $curr_final_glass_record = $final_glasses[$j];
+                if($curr_final_glass_record['id'] == $curr_pre_glass_record['id']){
+                    $found = true;
+                    $final_glasses[$j]['value'] = $final_glasses[$j]['value'] + $curr_pre_glass_record['value'];
+                    break;
+                }
+            }
+
+            if(!$found){
+                $final_glasses[] = $curr_pre_glass_record;
+            }
+        }
+
+
+
+        $frames = [];
+        $frame_list = $this->getFrame();
+        $width = is_numeric($this->width) ? $this->width : 0;
+        $height = is_numeric($this->heigth) ? $this->heigth : 0;
+        $perimeter = (2 * $width + 2 * $height) * $this->count;
+        $pre_frames = [];
+        foreach($frame_list as $frame){
+            $curr_arr = [];
+            $curr_arr['indexed_material_type'] = 'frame';
+            $curr_arr['material_type'] = 'Рамка дистанционная';
+            $curr_arr['id'] = $frame->id;
+            $curr_arr['name'] = $frame->name;
+            $curr_arr['value'] = $perimeter * $frame->waste_ratio;
+            $curr_arr['indexed_value_unity'] = 'perimeter';
+            $curr_arr['value_unity'] = 'пм';
+            $pre_frames[] = $curr_arr;
+        }
+
+        $final_frames = [];
+
+        for($i = 0; $i < count($pre_frames); $i++){
+            $curr_pre_frame_record = $pre_frames[$i];
+            $found = false;
+            for($j = 0; $j < count($final_frames); $j++){
+                $curr_final_frame_record = $final_frames[$j];
+                if($curr_final_frame_record['id'] == $curr_pre_frame_record['id']){
+                    $found = true;
+                    $final_frames[$j]['value'] = $final_frames[$j]['value'] + $curr_pre_frame_record['value'];
+                    break;
+                }
+            }
+
+            if(!$found){
+                $final_frames[] = $curr_pre_frame_record;
+            }
+        }
+    }
+
 
     public function getCuttingStickerInfo(){
         $result = [];
