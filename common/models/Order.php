@@ -602,15 +602,50 @@ class Order extends \yii\db\ActiveRecord
         return $file;
     }
 
-    public static function exportWordMaterial($from_date, $to_date, $client_id = null, $order_id = null)
+    public static function getNoDoubleMaterials($materials){
+        $result = [];
+        foreach($materials as $material){
+            $found = false;
+            for($j = 0; $j < count($result); $j++){
+                if(
+                    $result[$j]['indexed_material_type'] == $material['indexed_material_type'] &&
+                    $result[$j]['id'] == $material['id']
+                ){
+                    $found = true;
+                    $result[$j]['value'] = $result[$j]['value'] + $material['value'];
+                    break;
+                }
+            }
+
+            if(!$found){
+                $result[] = $material;
+            }
+        }
+
+        return $result;
+    }
+
+    public static function exportWordMaterial($from_date, $to_date, $client_id = null, $order_id = null, $order_type = null)
     {
         if($order_id){
-            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['id' => $order_id]);
+            if(!is_numeric($order_type)) {
+                $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['id' => $order_id]);
+            } else {
+                $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['id' => $order_id])->andWhere(['status' => $order_type]);
+            }
         } else {
             if (!$client_id) {
-                $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date]);
+                if(!is_numeric($order_type)) {
+                    $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date]);
+                } else {
+                    $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['status' => $order_type]);
+                }
             } else {
-                $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id]);
+                if(!is_numeric($order_type)) {
+                    $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id]);
+                } else {
+                    $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id])->andWhere(['status' => $order_type]);
+                }
             }
         }
 
@@ -618,13 +653,19 @@ class Order extends \yii\db\ActiveRecord
 
         $fileName = 'Export-material-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
-        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials.docx'));
+        if(is_numeric($order_type) && $order_type == 0) {
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials_type_zero.docx'));
+        } elseif(is_numeric($order_type) && $order_type == 1){
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials_type_one.docx'));
+        } else {
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials.docx'));
+        }
         $templateProcessor = new TemplateProcessor($filePathTemplate);
         $i = 1;
 
         $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($from_date)));
         $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
-        $products = Order::getAllProductsInOrderByDate($from_date, $to_date, $order_id, $client_id);
+        $products = Order::getAllProductsInOrderByDate($from_date, $to_date, $order_id, $client_id, $order_type);
 
         $materials = [];
 
@@ -642,6 +683,9 @@ class Order extends \yii\db\ActiveRecord
                 $materials[] = $mat_item;
             }
         }
+
+
+        $materials = self::getNoDoubleMaterials($materials);
 
 
         foreach ($materials as $key => $material) {
@@ -995,32 +1039,64 @@ class Order extends \yii\db\ActiveRecord
 
         return array_sum($countProductsArray);
     }
-    public static function getAllProductsInOrderByDate($from_date, $to_date, $order_id = null, $client_id = null)
+    public static function getAllProductsInOrderByDate($from_date, $to_date, $order_id = null, $client_id = null, $order_type = null)
     {
         if(!$order_id) {
             if(!$client_id) {
+                if(!is_numeric($order_type)) {
+                    $products = ProductInOrder::find()
+                        ->select('products_in_order.*')
+                        ->distinct()
+                        ->leftJoin('orders', 'products_in_order.order_id = orders.id')
+                        ->where(['between', 'orders.date_shipment', $from_date, $to_date])
+                        ->all();
+                } else {
+                    $products = ProductInOrder::find()
+                        ->select('products_in_order.*')
+                        ->distinct()
+                        ->leftJoin('orders', 'products_in_order.order_id = orders.id')
+                        ->where(['between', 'orders.date_shipment', $from_date, $to_date])
+                        ->andWhere(['orders.status' => $order_type])
+                        ->all();
+                }
+            } else {
+                if(!is_numeric($order_type)) {
+                    $products = ProductInOrder::find()
+                        ->select('products_in_order.*')
+                        ->distinct()
+                        ->leftJoin('orders', 'products_in_order.order_id = orders.id')
+                        ->where(['between', 'orders.date_shipment', $from_date, $to_date])
+                        ->andWhere(['orders.client_id' => $client_id])
+                        ->all();
+                } else {
+                    $products = ProductInOrder::find()
+                        ->select('products_in_order.*')
+                        ->distinct()
+                        ->leftJoin('orders', 'products_in_order.order_id = orders.id')
+                        ->where(['between', 'orders.date_shipment', $from_date, $to_date])
+                        ->andWhere(['orders.client_id' => $client_id])
+                        ->andWhere(['orders.status' => $order_type])
+                        ->all();
+
+                }
+            }
+        } else {
+            if(!is_numeric($order_type)) {
                 $products = ProductInOrder::find()
                     ->select('products_in_order.*')
                     ->distinct()
                     ->leftJoin('orders', 'products_in_order.order_id = orders.id')
-                    ->where(['between', 'orders.date_shipment', $from_date, $to_date])
+                    ->where(['orders.id' => $order_id])
                     ->all();
             } else {
                 $products = ProductInOrder::find()
                     ->select('products_in_order.*')
                     ->distinct()
                     ->leftJoin('orders', 'products_in_order.order_id = orders.id')
-                    ->where(['between', 'orders.date_shipment', $from_date, $to_date])
-                    ->andWhere(['orders.client_id' => $client_id])
+                    ->where(['orders.id' => $order_id])
+                    ->andWhere(['orders.status' => $order_type])
                     ->all();
             }
-        } else {
-            $products = ProductInOrder::find()
-                ->select('products_in_order.*')
-                ->distinct()
-                ->leftJoin('orders', 'products_in_order.order_id = orders.id')
-                ->where(['orders.id'=>$order_id])
-                ->all();
         }
 
         return $products;

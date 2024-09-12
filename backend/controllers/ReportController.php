@@ -72,7 +72,7 @@ class ReportController extends Controller
         }
     }
 
-    public function actionMaterials()
+    public function actionMaterials($order_type = null)
     {
         $postData = Yii::$app->request->post();
 
@@ -82,7 +82,8 @@ class ReportController extends Controller
                 date('Y-m-d', strtotime($postData['from_date_material'])),
                 date('Y-m-d', strtotime($postData['to_date_material'])),
                 $postData['client_id_material'],
-                $postData['order_id_material']
+                $postData['order_id_material'],
+                $order_type
             );
 
             return $this->response

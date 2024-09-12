@@ -328,7 +328,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['material_type'] = 'Рамка дистанционная';
             $curr_arr['id'] = $frame->id;
             $curr_arr['name'] = $frame->name;
-            $curr_arr['value'] = $perimeter;
+            $curr_arr['value'] = $perimeter * 1.05;
             $curr_arr['indexed_value_unity'] = 'perimeter';
             $curr_arr['value_unity'] = 'пм';
             $pre_frames[] = $curr_arr;
@@ -344,7 +344,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 if($curr_final_frame_record['id'] == $curr_pre_frame_record['id']){
                     $found = true;
                     $final_frames[$j]['value'] = $final_frames[$j]['value'] + $curr_pre_frame_record['value'];
-                    break;
+                    //break;
                 }
             }
 
