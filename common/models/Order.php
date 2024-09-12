@@ -723,10 +723,10 @@ class Order extends \yii\db\ActiveRecord
 
             $row = [
                 'order_id' => $order->id,
-                'client' => $order->client->client,
-                'date_order' => $order->date_shipment,
+                'client' => $order->client ? $order->client->client : '(НЕТ)',
+                'date_order' => (!empty($order->date_shipment)) ? date('d.m.Y', strtotime($order->date_shipment)) : '(Нет даты отгрузки)',
                 'count_order' => $order->countProductsInOrder,
-                'square_order' => $order->squareProductsInOrder,
+                'square_order' => round($order->getTotalSquare(), 2),
             ];
             $values[] = $row;
         }
