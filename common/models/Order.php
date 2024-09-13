@@ -625,6 +625,10 @@ class Order extends \yii\db\ActiveRecord
         return $result;
     }
 
+    public static function materialsOrdering($a, $b){
+        return $a['material_type'] . ' ' . $a['name'] > $b['material_type'] . ' ' . $b['name'];
+    }
+
     public static function exportWordMaterial($from_date, $to_date, $client_id = null, $order_id = null, $order_type = null)
     {
         if($order_id){
@@ -694,10 +698,27 @@ class Order extends \yii\db\ActiveRecord
             foreach($curr_materials['butyles'] as $mat_item){
                 $materials[] = $mat_item;
             }
+
+            foreach($curr_materials['stickers'] as $mat_item){
+                $materials[] = $mat_item;
+            }
+
+            foreach($curr_materials['angles'] as $mat_item){
+                $materials[] = $mat_item;
+            }
+
+            foreach($curr_materials['corks'] as $mat_item){
+                $materials[] = $mat_item;
+            }
         }
 
 
         $materials = self::getNoDoubleMaterials($materials);
+
+        usort($materials, [Order::class, 'materialsOrdering']);
+
+
+        $valuesProducts = [];
 
 
         foreach ($materials as $key => $material) {
@@ -718,6 +739,8 @@ class Order extends \yii\db\ActiveRecord
             //$valuesProducts[] = $rowProduct;
         //}
         $templateProcessor->cloneRowAndSetValues('number', $valuesProducts);
+
+        $values = [];
 
         foreach ($orders as $order) {
 

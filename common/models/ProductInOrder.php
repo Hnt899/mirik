@@ -409,11 +409,11 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr = [];
             $curr_arr['indexed_material_type'] = 'sieve';
             $curr_arr['material_type'] = '';
-            $curr_arr['material'] = $final_frame;
+            $curr_arr['material'] = $final_frame['material'];
             $curr_arr['parent_material'] = $this;
             $curr_arr['id'] = 'sieve';
-            $curr_arr['name'] = 'сито молекулярное';
-            $curr_arr['value'] = $final_frame['material']->sieve * $final_frame['value'];
+            $curr_arr['name'] = 'Сито молекулярное';
+            $curr_arr['value'] = $final_frame['material']->sieve * $final_frame['value'] / 1.05;
             $curr_arr['indexed_value_unity'] = 'weight';
             $curr_arr['value_unity'] = 'кг';
             $pre_sieves[] = $curr_arr;
@@ -444,11 +444,11 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr = [];
             $curr_arr['indexed_material_type'] = 'teokol';
             $curr_arr['material_type'] = '';
-            $curr_arr['material'] = $final_frame;
+            $curr_arr['material'] = $final_frame['material'];
             $curr_arr['parent_material'] = $this;
             $curr_arr['id'] = 'teokol';
-            $curr_arr['name'] = 'теокол';
-            $curr_arr['value'] = $final_frame['material']->theokol * $final_frame['value'];
+            $curr_arr['name'] = 'Теокол';
+            $curr_arr['value'] = $final_frame['material']->theokol * $final_frame['value'] / 1.05;
             $curr_arr['indexed_value_unity'] = 'volume';
             $curr_arr['value_unity'] = 'л';
             $pre_teokoles[] = $curr_arr;
@@ -479,11 +479,11 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr = [];
             $curr_arr['indexed_material_type'] = 'butyl';
             $curr_arr['material_type'] = '';
-            $curr_arr['material'] = $final_frame;
+            $curr_arr['material'] = $final_frame['material'];
             $curr_arr['parent_material'] = $this;
             $curr_arr['id'] = 'butyl';
-            $curr_arr['name'] = 'бутил';
-            $curr_arr['value'] = $final_frame['material']->butyl * $final_frame['value'];
+            $curr_arr['name'] = 'Бутил';
+            $curr_arr['value'] = $final_frame['material']->butyl * $final_frame['value'] / 1.05;
             $curr_arr['indexed_value_unity'] = 'weight';
             $curr_arr['value_unity'] = 'кг';
             $pre_butyles[] = $curr_arr;
@@ -495,7 +495,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_pre_butyl_record = $pre_butyles[$i];
             $found = false;
             for($j = 0; $j < count($final_butyles); $j++){
-                $curr_final_butyl_record = $final_butyl[$j];
+                $curr_final_butyl_record = $final_butyles[$j];
                 if($curr_final_butyl_record['id'] == $curr_pre_butyl_record['id']){
                     $found = true;
                     $final_butyles[$j]['value'] = $final_butyles[$j]['value'] + $curr_pre_butyl_record['value'];
@@ -508,6 +508,73 @@ class ProductInOrder extends \yii\db\ActiveRecord
             }
         }
 
+        $final_stickers = [];
+        $final_stickers[] = [
+            'indexed_material_type' => 'sticker',
+            'material_type'         =>  '',
+            'material'              =>  $this,
+            'parent_material'       =>  null,
+            'id'                    => 'sticker',
+            'name'                  => 'Этикетка',
+            'value'                 => $this->count,
+            'indexed_value_unity'   => 'count',
+            'value_unity'           => 'шт.'
+
+        ];
+
+
+        $pre_angles = [];
+        foreach($final_frames as $final_frame){
+            $curr_arr = [];
+            $curr_arr['indexed_material_type'] = 'angle';
+            $curr_arr['material_type'] = '';
+            $curr_arr['material'] = $final_frame['material'];
+            $curr_arr['parent_material'] = $this;
+            $curr_arr['id'] = 'angle_' . $final_frame['name'];
+            $curr_arr['name'] = 'Уголок ' . $final_frame['name'];
+            $curr_arr['value'] = $this->count * 4;
+            $curr_arr['indexed_value_unity'] = 'count';
+            $curr_arr['value_unity'] = 'шт.';
+            $pre_angles[] = $curr_arr;
+        }
+
+
+        $final_angles = [];
+
+        for($i = 0; $i < count($pre_angles); $i++){
+            $curr_pre_angle_record = $pre_angles[$i];
+            $found = false;
+            for($j = 0; $j < count($final_angles); $j++){
+                $curr_final_angle_record = $final_angles[$j];
+                if($curr_final_angle_record['id'] == $curr_pre_angle_record['id']){
+                    $found = true;
+                    $final_angles[$j]['value'] = $final_angles[$j]['value'] + $curr_pre_angle_record['value'];
+                    break;
+                }
+            }
+
+            if(!$found){
+                $final_angles[] = $curr_pre_angle_record;
+            }
+        }
+
+
+        $final_corks = [];
+        $final_stickers[] = [
+            'indexed_material_type' => 'cork',
+            'material_type'         =>  '',
+            'material'              =>  $this,
+            'parent_material'       =>  null,
+            'id'                    => 'cork',
+            'name'                  => 'Пробка набивная',
+            'value'                 => $this->count * 10,
+            'indexed_value_unity'   => 'count',
+            'value_unity'           => 'шт.'
+
+        ];
+
+
+
 
 
         $result = [
@@ -516,7 +583,10 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'apportions' => $final_apportions,
             'sieves' => $final_sieves,
             'teokoles' => $final_teokoles,
-            'butyles' => $final_butyles
+            'butyles' => $final_butyles,
+            'stickers' => $final_stickers,
+            'angles'    => $final_angles,
+            'corks'     => $final_corks
         ];
 
         return $result;
@@ -533,7 +603,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $result['formule'] = '(НЕТ ФОРМУЛЫ)';
         }
 
-        $result['size'] = $this->width . 'X' . $this->height;
+        $result['size'] = $this->width . 'X' . $this->heigth;
 
         $result['weight'] = round($this->getOneWeight(), 2) . ' г.';
 
