@@ -92,7 +92,7 @@ function getMesureUnits(){
                                                 <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="SelectedApportionDetails[<?=$key_index;?>][price]" readonly value="<?=$apportionDetailItem->price;?>"/>
                                             </td>
                                             <td>
-                                                <input type="number" class="form-control placeholder-style curr-detail-quantity" placeholder="Количество" name="SelectedApportionDetails[<?=$key_index;?>][quantity]" value="0"/>
+                                                <input type="number" class="form-control placeholder-style curr-detail-quantity" placeholder="Количество" name="SelectedApportionDetails[<?=$key_index;?>][quantity]" value="0" step="0.001"/>
                                             </td>
                                         </tr>
                                     <?endforeach;?>

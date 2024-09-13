@@ -148,7 +148,7 @@ foreach($_GET as $param_name => $param_value){
                         <?=$last_order_products_apportions_item->price;?>
                     </td>
                     <td class="apportion-detail-quantity">
-                        <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input">
+                        <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input" step="0.001">
                     </td>
                     <td class="apportion-detail-sum">
                         <?=$last_order_products_apportions_item->sum;?>
