@@ -629,7 +629,12 @@ class Order extends \yii\db\ActiveRecord
     }
 
     public static function materialsOrdering($a, $b){
-        return $a['material_type'] . ' ' . $a['name'] > $b['material_type'] . ' ' . $b['name'];
+
+        if($a['order'] == $b['order']) {
+            return $a['material_type'] . ' ' . $a['name'] > $b['material_type'] . ' ' . $b['name'];
+        } else {
+            return $a['order'] > $b['order'];
+        }
     }
 
     public static function exportWordMaterial($from_date, $to_date, $client_id = null, $order_id = null, $order_type = null)
@@ -675,6 +680,7 @@ class Order extends \yii\db\ActiveRecord
         $products = Order::getAllProductsInOrderByDate($from_date, $to_date, $order_id, $client_id, $order_type);
 
         $materials = [];
+
 
         foreach($products as $product){
             $curr_materials = $product->getMaterials();

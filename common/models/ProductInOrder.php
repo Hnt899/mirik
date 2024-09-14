@@ -294,6 +294,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['value'] = $square * $glass->waste_ratio;
             $curr_arr['indexed_value_unity'] = 'square';
             $curr_arr['value_unity'] = 'кв.м';
+            $curr_arr['order'] = 1;
             $pre_glasses[] = $curr_arr;
         }
 
@@ -336,6 +337,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['value_1'] = 1;
             $curr_arr['indexed_value_unity'] = 'perimeter';
             $curr_arr['value_unity'] = 'пм';
+            $curr_arr['order'] = 2;
             $pre_frames[] = $curr_arr;
         }
 
@@ -384,6 +386,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['value'] = $order_product_apportion_item->quantity * $this->count;
             $curr_arr['indexed_value_unity'] = $curr_indexed_value_unit;
             $curr_arr['value_unity'] = $curr_value_unit;
+            $curr_arr['order'] = 5;
             $pre_apportions[] = $curr_arr;
         }
 
@@ -418,6 +421,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['value'] = $final_frame['material']->sieve * $final_frame['value'] / 1.05;
             $curr_arr['indexed_value_unity'] = 'weight';
             $curr_arr['value_unity'] = 'кг';
+            $curr_arr['order'] = 4;
             $pre_sieves[] = $curr_arr;
         }
 
@@ -453,6 +457,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['value'] = $final_frame['material']->theokol * $final_frame['value'] / 1.05;
             $curr_arr['indexed_value_unity'] = 'volume';
             $curr_arr['value_unity'] = 'л';
+            $curr_arr['order'] = 4;
             $pre_teokoles[] = $curr_arr;
         }
 
@@ -488,6 +493,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['value'] = $final_frame['material']->butyl * $final_frame['value'] / 1.05;
             $curr_arr['indexed_value_unity'] = 'weight';
             $curr_arr['value_unity'] = 'кг';
+            $curr_arr['order'] = 4;
             $pre_butyles[] = $curr_arr;
         }
 
@@ -520,8 +526,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'name'                  => 'Этикетка',
             'value'                 => $this->count,
             'indexed_value_unity'   => 'count',
-            'value_unity'           => 'шт.'
-
+            'value_unity'           => 'шт.',
+            'order'                 => 4
         ];
 
 
@@ -537,6 +543,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['value'] = $this->count * 4 * $final_frame['value_1'];
             $curr_arr['indexed_value_unity'] = 'count';
             $curr_arr['value_unity'] = 'шт.';
+            $curr_arr['order'] = 3;
             $pre_angles[] = $curr_arr;
         }
 
@@ -562,7 +569,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
 
         $final_corks = [];
-        $final_stickers[] = [
+        $final_corks[] = [
             'indexed_material_type' => 'cork',
             'material_type'         =>  '',
             'material'              =>  $this,
@@ -571,8 +578,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'name'                  => 'Пробка набивная',
             'value'                 => $this->count * 10,
             'indexed_value_unity'   => 'count',
-            'value_unity'           => 'шт.'
-
+            'value_unity'           => 'шт.',
+            'order'                 => 4
         ];
 
 
