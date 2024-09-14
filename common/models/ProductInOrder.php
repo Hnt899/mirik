@@ -333,6 +333,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['id'] = $frame->id;
             $curr_arr['name'] = $frame->name;
             $curr_arr['value'] = $perimeter * 1.05;
+            $curr_arr['value_1'] = 1;
             $curr_arr['indexed_value_unity'] = 'perimeter';
             $curr_arr['value_unity'] = 'пм';
             $pre_frames[] = $curr_arr;
@@ -348,6 +349,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 if($curr_final_frame_record['id'] == $curr_pre_frame_record['id']){
                     $found = true;
                     $final_frames[$j]['value'] = $final_frames[$j]['value'] + $curr_pre_frame_record['value'];
+                    $final_frames[$j]['value_1'] = $final_frames[$j]['value_1'] + $curr_pre_frame_record['value_1'];
                     //break;
                 }
             }
@@ -532,7 +534,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $curr_arr['parent_material'] = $this;
             $curr_arr['id'] = 'angle_' . $final_frame['name'];
             $curr_arr['name'] = 'Уголок ' . $final_frame['name'];
-            $curr_arr['value'] = $this->count * 4;
+            $curr_arr['value'] = $this->count * 4 * $final_frame['value_1'];
             $curr_arr['indexed_value_unity'] = 'count';
             $curr_arr['value_unity'] = 'шт.';
             $pre_angles[] = $curr_arr;

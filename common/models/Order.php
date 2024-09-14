@@ -613,6 +613,9 @@ class Order extends \yii\db\ActiveRecord
                 ){
                     $found = true;
                     $result[$j]['value'] = $result[$j]['value'] + $material['value'];
+                    if(isset($result[$j]['value_1']) && isset($material['value_1'])){
+                        $result[$j]['value_1'] = $result[$j]['value_1'] + $material['value_1'];
+                    }
                     break;
                 }
             }
