@@ -690,41 +690,50 @@ class Order extends \yii\db\ActiveRecord
 
         foreach($products as $product){
             $curr_materials = $product->getMaterials();
-            foreach($curr_materials['glasses'] as $mat_item){
-                $materials[] = $mat_item;
+
+            $material_types = array_keys($curr_materials);
+
+            foreach($material_types as $material_type){
+                foreach($curr_materials[$material_type] as $mat_item){
+                    $materials[] = $mat_item;
+                }
             }
 
-            foreach($curr_materials['frames'] as $mat_item){
-                $materials[] = $mat_item;
-            }
+            //foreach($curr_materials['glasses'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
 
-            foreach($curr_materials['apportions'] as $mat_item){
-                $materials[] = $mat_item;
-            }
+            //foreach($curr_materials['frames'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
 
-            foreach($curr_materials['sieves'] as $mat_item){
-                $materials[] = $mat_item;
-            }
+            //foreach($curr_materials['apportions'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
 
-            foreach($curr_materials['teokoles'] as $mat_item){
-                $materials[] = $mat_item;
-            }
+            //foreach($curr_materials['sieves'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
 
-            foreach($curr_materials['butyles'] as $mat_item){
-                $materials[] = $mat_item;
-            }
+            //foreach($curr_materials['teokoles'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
 
-            foreach($curr_materials['stickers'] as $mat_item){
-                $materials[] = $mat_item;
-            }
+            //foreach($curr_materials['butyles'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
 
-            foreach($curr_materials['angles'] as $mat_item){
-                $materials[] = $mat_item;
-            }
+            //foreach($curr_materials['stickers'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
 
-            foreach($curr_materials['corks'] as $mat_item){
-                $materials[] = $mat_item;
-            }
+            //foreach($curr_materials['angles'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
+
+            //foreach($curr_materials['corks'] as $mat_item){
+            //    $materials[] = $mat_item;
+            //}
         }
 
 

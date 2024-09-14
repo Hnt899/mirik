@@ -5,6 +5,7 @@ namespace common\models;
 use Yii;
 use yii\helpers\ArrayHelper;
 use common\models\OrderProductsApportions;
+use common\models\Order;
 
 /**
  * This is the model class for table "products_in_order".
@@ -298,24 +299,27 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $pre_glasses[] = $curr_arr;
         }
 
-        $final_glasses = [];
+        $final_glasses = Order::getNoDoubleMaterials($pre_glasses);
 
-        for($i = 0; $i < count($pre_glasses); $i++){
-            $curr_pre_glass_record = $pre_glasses[$i];
-            $found = false;
-            for($j = 0; $j < count($final_glasses); $j++){
-                $curr_final_glass_record = $final_glasses[$j];
-                if($curr_final_glass_record['id'] == $curr_pre_glass_record['id']){
-                    $found = true;
-                    $final_glasses[$j]['value'] = $final_glasses[$j]['value'] + $curr_pre_glass_record['value'];
-                    break;
-                }
-            }
 
-            if(!$found){
-                $final_glasses[] = $curr_pre_glass_record;
-            }
-        }
+        //$final_glasses = [];
+
+        //for($i = 0; $i < count($pre_glasses); $i++){
+        //    $curr_pre_glass_record = $pre_glasses[$i];
+        //    $found = false;
+        //    for($j = 0; $j < count($final_glasses); $j++){
+        //        $curr_final_glass_record = $final_glasses[$j];
+        //        if($curr_final_glass_record['id'] == $curr_pre_glass_record['id']){
+        //            $found = true;
+        //            $final_glasses[$j]['value'] = $final_glasses[$j]['value'] + $curr_pre_glass_record['value'];
+        //            break;
+        //        }
+        //    }
+
+        //    if(!$found){
+        //        $final_glasses[] = $curr_pre_glass_record;
+        //    }
+        //}
 
 
 
@@ -341,25 +345,27 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $pre_frames[] = $curr_arr;
         }
 
-        $final_frames = [];
+        $final_frames = Order::getNoDoubleMaterials($pre_frames);
 
-        for($i = 0; $i < count($pre_frames); $i++){
-            $curr_pre_frame_record = $pre_frames[$i];
-            $found = false;
-            for($j = 0; $j < count($final_frames); $j++){
-                $curr_final_frame_record = $final_frames[$j];
-                if($curr_final_frame_record['id'] == $curr_pre_frame_record['id']){
-                    $found = true;
-                    $final_frames[$j]['value'] = $final_frames[$j]['value'] + $curr_pre_frame_record['value'];
-                    $final_frames[$j]['value_1'] = $final_frames[$j]['value_1'] + $curr_pre_frame_record['value_1'];
-                    //break;
-                }
-            }
+        //$final_frames = [];
 
-            if(!$found){
-                $final_frames[] = $curr_pre_frame_record;
-            }
-        }
+        //for($i = 0; $i < count($pre_frames); $i++){
+        //    $curr_pre_frame_record = $pre_frames[$i];
+        //    $found = false;
+        //    for($j = 0; $j < count($final_frames); $j++){
+        //        $curr_final_frame_record = $final_frames[$j];
+        //        if($curr_final_frame_record['id'] == $curr_pre_frame_record['id']){
+        //            $found = true;
+        //            $final_frames[$j]['value'] = $final_frames[$j]['value'] + $curr_pre_frame_record['value'];
+        //            $final_frames[$j]['value_1'] = $final_frames[$j]['value_1'] + $curr_pre_frame_record['value_1'];
+        //            //break;
+        //        }
+        //    }
+        //
+        //    if(!$found){
+        //        $final_frames[] = $curr_pre_frame_record;
+        //    }
+        //}
 
         $order_product_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $this->id])->all();
 
@@ -390,24 +396,27 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $pre_apportions[] = $curr_arr;
         }
 
-        $final_apportions = [];
 
-        for($i = 0; $i < count($pre_apportions); $i++){
-            $curr_pre_apportion_record = $pre_apportions[$i];
-            $found = false;
-            for($j = 0; $j < count($final_apportions); $j++){
-                $curr_final_apportion_record = $final_apportions[$j];
-                if($curr_final_apportion_record['id'] == $curr_pre_apportion_record['id']){
-                    $found = true;
-                    $final_apportions[$j]['value'] = $final_apportions[$j]['value'] + $curr_pre_apportion_record['value'];
-                    break;
-                }
-            }
+        $final_apportions = Order::getNoDoubleMaterials($pre_apportions);
 
-            if(!$found){
-                $final_apportions[] = $curr_pre_apportion_record;
-            }
-        }
+        //$final_apportions = [];
+
+        //for($i = 0; $i < count($pre_apportions); $i++){
+        //    $curr_pre_apportion_record = $pre_apportions[$i];
+        //    $found = false;
+        //    for($j = 0; $j < count($final_apportions); $j++){
+        //        $curr_final_apportion_record = $final_apportions[$j];
+        //        if($curr_final_apportion_record['id'] == $curr_pre_apportion_record['id']){
+        //            $found = true;
+        //            $final_apportions[$j]['value'] = $final_apportions[$j]['value'] + $curr_pre_apportion_record['value'];
+        //            break;
+        //        }
+        //    }
+
+        //    if(!$found){
+        //        $final_apportions[] = $curr_pre_apportion_record;
+        //    }
+        //}
 
         $pre_sieves = [];
         foreach($final_frames as $final_frame){
@@ -425,24 +434,27 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $pre_sieves[] = $curr_arr;
         }
 
-        $final_sieves = [];
 
-        for($i = 0; $i < count($pre_sieves); $i++){
-            $curr_pre_sieve_record = $pre_sieves[$i];
-            $found = false;
-            for($j = 0; $j < count($final_sieves); $j++){
-                $curr_final_sieve_record = $final_sieves[$j];
-                if($curr_final_sieve_record['id'] == $curr_pre_sieve_record['id']){
-                    $found = true;
-                    $final_sieves[$j]['value'] = $final_sieves[$j]['value'] + $curr_pre_sieve_record['value'];
-                    break;
-                }
-            }
+        $final_sieves = Order::getNoDoubleMaterials($pre_sieves);
 
-            if(!$found){
-                $final_sieves[] = $curr_pre_sieve_record;
-            }
-        }
+        //$final_sieves = [];
+
+        //for($i = 0; $i < count($pre_sieves); $i++){
+        //    $curr_pre_sieve_record = $pre_sieves[$i];
+        //    $found = false;
+        //    for($j = 0; $j < count($final_sieves); $j++){
+        //        $curr_final_sieve_record = $final_sieves[$j];
+        //        if($curr_final_sieve_record['id'] == $curr_pre_sieve_record['id']){
+        //            $found = true;
+        //            $final_sieves[$j]['value'] = $final_sieves[$j]['value'] + $curr_pre_sieve_record['value'];
+        //            break;
+        //        }
+        //    }
+
+        //    if(!$found){
+        //        $final_sieves[] = $curr_pre_sieve_record;
+        //    }
+        //}
 
 
         $pre_teokoles = [];
@@ -461,24 +473,27 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $pre_teokoles[] = $curr_arr;
         }
 
-        $final_teokoles = [];
 
-        for($i = 0; $i < count($pre_teokoles); $i++){
-            $curr_pre_teokol_record = $pre_teokoles[$i];
-            $found = false;
-            for($j = 0; $j < count($final_teokoles); $j++){
-                $curr_final_teokol_record = $final_teokoles[$j];
-                if($curr_final_teokol_record['id'] == $curr_pre_teokol_record['id']){
-                    $found = true;
-                    $final_teokoles[$j]['value'] = $final_teokoles[$j]['value'] + $curr_pre_teokol_record['value'];
-                    break;
-                }
-            }
+        $final_teokoles = Order::getNoDoubleMaterials($pre_teokoles);
 
-            if(!$found){
-                $final_teokoles[] = $curr_pre_teokol_record;
-            }
-        }
+        //$final_teokoles = [];
+
+        //for($i = 0; $i < count($pre_teokoles); $i++){
+        //    $curr_pre_teokol_record = $pre_teokoles[$i];
+        //    $found = false;
+        //    for($j = 0; $j < count($final_teokoles); $j++){
+        //        $curr_final_teokol_record = $final_teokoles[$j];
+        //        if($curr_final_teokol_record['id'] == $curr_pre_teokol_record['id']){
+        //            $found = true;
+        //            $final_teokoles[$j]['value'] = $final_teokoles[$j]['value'] + $curr_pre_teokol_record['value'];
+        //            break;
+        //        }
+        //    }
+
+        //    if(!$found){
+        //        $final_teokoles[] = $curr_pre_teokol_record;
+        //    }
+        //}
 
 
         $pre_butyles = [];
@@ -497,24 +512,26 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $pre_butyles[] = $curr_arr;
         }
 
-        $final_butyles = [];
+        $final_butyles = Order::getNoDoubleMaterials($pre_butyles);
 
-        for($i = 0; $i < count($pre_teokoles); $i++){
-            $curr_pre_butyl_record = $pre_butyles[$i];
-            $found = false;
-            for($j = 0; $j < count($final_butyles); $j++){
-                $curr_final_butyl_record = $final_butyles[$j];
-                if($curr_final_butyl_record['id'] == $curr_pre_butyl_record['id']){
-                    $found = true;
-                    $final_butyles[$j]['value'] = $final_butyles[$j]['value'] + $curr_pre_butyl_record['value'];
-                    break;
-                }
-            }
+        //$final_butyles = [];
 
-            if(!$found){
-                $final_butyles[] = $curr_pre_butyl_record;
-            }
-        }
+        //for($i = 0; $i < count($pre_teokoles); $i++){
+        //    $curr_pre_butyl_record = $pre_butyles[$i];
+        //    $found = false;
+        //    for($j = 0; $j < count($final_butyles); $j++){
+        //        $curr_final_butyl_record = $final_butyles[$j];
+        //        if($curr_final_butyl_record['id'] == $curr_pre_butyl_record['id']){
+        //            $found = true;
+        //            $final_butyles[$j]['value'] = $final_butyles[$j]['value'] + $curr_pre_butyl_record['value'];
+        //            break;
+        //        }
+        //    }
+
+        //    if(!$found){
+        //        $final_butyles[] = $curr_pre_butyl_record;
+        //    }
+        //}
 
         $final_stickers = [];
         $final_stickers[] = [
@@ -547,25 +564,25 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $pre_angles[] = $curr_arr;
         }
 
+        $final_angles = Order::getNoDoubleMaterials($pre_angles);
+        //$final_angles = [];
 
-        $final_angles = [];
+        //for($i = 0; $i < count($pre_angles); $i++){
+        //    $curr_pre_angle_record = $pre_angles[$i];
+        //    $found = false;
+        //    for($j = 0; $j < count($final_angles); $j++){
+        //        $curr_final_angle_record = $final_angles[$j];
+        //        if($curr_final_angle_record['id'] == $curr_pre_angle_record['id']){
+        //            $found = true;
+        //            $final_angles[$j]['value'] = $final_angles[$j]['value'] + $curr_pre_angle_record['value'];
+        //            break;
+        //        }
+        //    }
 
-        for($i = 0; $i < count($pre_angles); $i++){
-            $curr_pre_angle_record = $pre_angles[$i];
-            $found = false;
-            for($j = 0; $j < count($final_angles); $j++){
-                $curr_final_angle_record = $final_angles[$j];
-                if($curr_final_angle_record['id'] == $curr_pre_angle_record['id']){
-                    $found = true;
-                    $final_angles[$j]['value'] = $final_angles[$j]['value'] + $curr_pre_angle_record['value'];
-                    break;
-                }
-            }
-
-            if(!$found){
-                $final_angles[] = $curr_pre_angle_record;
-            }
-        }
+        //    if(!$found){
+        //        $final_angles[] = $curr_pre_angle_record;
+        //    }
+        //}
 
 
         $final_corks = [];
