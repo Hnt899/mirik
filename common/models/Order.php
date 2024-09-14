@@ -662,6 +662,12 @@ class Order extends \yii\db\ActiveRecord
         }
 
         $orders = $orders->all();
+        //var_dump($from_date);
+        //var_dump($to_date);
+        //var_dump($client_id);
+        //var_dump($order_id);
+        //var_dump($order_type);
+        //die();
 
         $fileName = 'Export-material-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
