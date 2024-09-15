@@ -173,6 +173,8 @@ class Order extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Client::class, ['id' => 'client_id']);
     }
+
+
     public static function exportWord($client_id, $date_admission, $date_shipment)
     {
         $countOrder = self::find()->where(['client_id' => $client_id])
@@ -1035,6 +1037,11 @@ class Order extends \yii\db\ActiveRecord
         //$drawing->setOffsetY(50);
         //Передаем объект текущего листа
         $drawing->setWorksheet($sheet);
+
+
+        $sheet->getStyle('C3')->getAlignment()->setTextRotation(90);
+        $sheet->getColumnDimension('C')->setWidth(5);
+        $sheet->setCellValue('C3', 'СТЕКЛОПАКЕТ + о-о-о-чень длинный текст');
 
         //$barcode = $generator->getBarcode('081231723897', $generator::TYPE_CODE_128);
 
