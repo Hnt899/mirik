@@ -75,7 +75,7 @@ use kartik\select2\Select2;
             ]
         ]); ?>
         <?= $form->field($model, 'date_shipment')->widget(DatePicker::class, [
-            'options' => ['placeholder' => 'Введите дату', 'value' => !$model->date_shipment ? date("d.m.Y") : date('d.m.Y', strtotime($model->date_shipment))],
+            'options' => ['placeholder' => 'Введите дату', 'value' => (empty($model->date_shipment) || strtotime($model->date_shipment) <= 0) ? date("d.m.Y") : date('d.m.Y', strtotime($model->date_shipment))],
             'name' => 'date_shipment',
             'type' => DatePicker::TYPE_COMPONENT_PREPEND,
             'pluginOptions' => [

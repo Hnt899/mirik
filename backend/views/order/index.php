@@ -528,10 +528,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 'format' => 'html',
                 'content' => function ($model) {
-                    if(!empty($model->date_admission)) {
+                    if(!empty($model->date_admission) && strtotime($model->date_admission) > 0) {
                         return date('d.m.Y', strtotime($model->date_admission));
                     } else {
-                        return '(Нет значения)';
+                        return '(Нет)';
                     }
                 }
             ],
@@ -556,10 +556,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 'format' => 'html',
 
                 'content' => function ($model) {
-                    if(!empty($model->date_shipment)) {
+                    if(!empty($model->date_shipment) && strtotime($model->date_shipment) > 0) {
                         return date('d.m.Y', strtotime($model->date_shipment));
                     } else {
-                        return '(Нет значения)';
+                        return '(Нет)';
                     }
                 }
             ],
