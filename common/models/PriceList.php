@@ -89,6 +89,23 @@ class PriceList extends \yii\db\ActiveRecord
 
         return $models;
     }
+
+    public function getTotalThickness(){
+        $frames = $this->getFrames();
+        $glasses = $this->getGlass();
+
+        $total_thikness = 0;
+
+        foreach($frames as $frame){
+            $total_thikness += is_numeric($frame->thickness) ? $frame->thickness : 0;
+        }
+
+        foreach($glasses as $glass){
+            $total_thikness += is_numeric($glass->thickness) ? $glass->thickness : 0;
+        }
+
+        return $total_thikness;
+    }
     
 
     public static function getPriceLists()

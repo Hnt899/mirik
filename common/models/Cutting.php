@@ -315,6 +315,7 @@ class Cutting extends \yii\db\ActiveRecord
         foreach($orderProductsOwnPositionMap as $productInOrder_id => $pr_arr){
             $curr_arr = [];
             $curr_arr['id'] = $productInOrder_id;
+            $curr_arr['product'] = $pr_arr['product'];
             $curr_arr['position'] = $pr_arr['position'];
             $curr_glasses = $pr_arr['product']->getGlass();
             $curr_frames = $pr_arr['product']->getFrames();
@@ -375,6 +376,167 @@ class Cutting extends \yii\db\ActiveRecord
         $result['total_square'] = round($total_square, 2);
 
         return $result;
+    }
+
+    public static function stacksInfoWithCompare($a, $b){
+        if($a['client_id'] == $b['client_id']) {
+            if ($a['width'] == $b['width']) {
+                return $a['id'] < $b['id'];
+            } else {
+                return $b['width'] > $a['width'];
+            }
+        } else {
+            return $a['client_id'] > $b['client_id'];
+        }
+    }
+
+    public function getStacksInfo(){
+        $cutting_orders = $this->cuttingOrders;
+        $orders = [];
+        foreach($cutting_orders as $cutting_order){
+            $curr_order = $cutting_order->order;
+            if($curr_order){
+                $orders[] = $curr_order;
+            }
+        }
+
+        $result = [
+            'orders' => [],
+            'products' => []
+        ];
+        foreach($orders as $order){
+            $curr_arr = [];
+            $curr_arr['order_id'] = $order->id;
+            if($curr_client = $order->client){
+                $client_name = $curr_client->client;
+            } else {
+                $client_name = '(НЕТ КЛИЕНТА)';
+            }
+            $curr_arr['client'] = $client_name;
+            if(!empty($order->date_shipment)){
+                $curr_date = '(' . date('d.m.Y', strtotime($order->date_shipment)) . ')';
+            } else {
+                $curr_date = '(НЕТ ДАТЫ)';
+            }
+
+            $curr_arr['date'] = $curr_date;
+            $curr_arr['order_comment'] = $order->comment;
+            $curr_arr['delivery_comment'] = $order->delivery;
+
+            $curr_arr['order_string'] = "Задание №{$curr_arr['order_id']}; Клиент {$curr_arr['client']}; {$curr_arr['date']}; {$curr_arr['order_comment']}; {$curr_arr['delivery_comment']}";
+
+            $result['orders'][$order->id] = $curr_arr;
+        }
+
+        $orderProductsOwnPositionMap = $this->getOrderProductsOwnPositionMap();
+
+        foreach($orderProductsOwnPositionMap as $productInOrder_id => $pr_arr){
+            $curr_arr = [];
+            $curr_arr['id'] = $productInOrder_id;
+            $curr_arr['product'] = $pr_arr['product'];
+            $curr_order = $pr_arr['product']->order;
+            if($curr_order){
+                $curr_client = $curr_order->client;
+                if($curr_client){
+                    $curr_client_id = $curr_client->id;
+                } else {
+                    $curr_client_id = 0;
+                }
+            } else {
+                $curr_client_id = 0;
+            }
+            $curr_arr['client_id'] = $curr_client_id;
+            $curr_arr['position'] = $pr_arr['position'];
+            $curr_glasses = $pr_arr['product']->getGlass();
+            $curr_frames = $pr_arr['product']->getFrames();
+            $curr_arr['comment'] = $pr_arr['product']->comment;
+            if(isset($curr_glasses[0])) {
+                $curr_arr['glass_1'] = $curr_glasses[0]->name;
+            } else {
+                $curr_arr['glass_1'] = '';
+            }
+
+            if(isset($curr_frames[0])) {
+                $curr_arr['frame_1'] = $curr_frames[0]->name;
+            } else {
+                $curr_arr['frame_1'] = '';
+            }
+
+            if(isset($curr_glasses[1])) {
+                $curr_arr['glass_2'] = $curr_glasses[1]->name;
+            } else {
+                $curr_arr['glass_2'] = '';
+            }
+
+            if(isset($curr_frames[1])) {
+                $curr_arr['frame_2'] = $curr_frames[1]->name;
+            } else {
+                $curr_arr['frame_2'] = '';
+            }
+
+            if(isset($curr_glasses[2])) {
+                $curr_arr['glass_3'] = $curr_glasses[2]->name;
+            } else {
+                $curr_arr['glass_3'] = '';
+            }
+
+            $curr_arr['width'] = $pr_arr['product']->width;
+            $curr_arr['height'] = $pr_arr['product']->heigth;
+            $curr_arr['count'] = $pr_arr['product']->count;
+
+            if(is_numeric($curr_arr['width']) && is_numeric($curr_arr['height'])){
+                $curr_arr['square'] = round($curr_arr['width'] * $curr_arr['height'] / 1000000 * $curr_arr['count'], 2);
+            } else {
+                $curr_arr['square'] = '';
+            }
+
+            $result['products'][$productInOrder_id] = $curr_arr;
+        }
+
+        usort($result['products'], [Cutting::class, 'stacksInfoWithCompare']);
+
+        $total_count = 0;
+        $total_square = 0;
+        foreach($orders as $order){
+            $total_count += $order->getCountProductsInOrder();
+            $total_square += $order->getTotalSquare();
+        }
+
+        $result['total_count'] = $total_count;
+        $result['total_square'] = round($total_square, 2);
+
+        return $result;
+
+    }
+
+    //Здесь в одну стопку нельзя помещать 2 Клиента.
+    public function getStacks($pyramid_width, $pyramid_length, $stack_distance = 150){
+        $taskToTheWorkshopInfo = $this->getStacksInfo();
+        $pyramid_products = $taskToTheWorkshopInfo['products'];
+        $staks = [];
+        if(!empty($pyramid_products)){
+            $curr_stacks = [];
+            $curr_thickness_sum = 0;
+            $curr_length_sum = 0;
+            $first = true;
+            foreach($pyramid_products as $pyramid_product){
+                if($first){
+                    $curr_length_sum += $pyramid_product->width;
+                    $first = false;
+                }
+
+                for($i = 1; $i <= $pyramid_product['count']; $i++) {
+                    if ($curr_thickness_sum + $pyramid_product['product']->product->getTotalThickness() <= $pyramid_width) {
+                        $curr_stack[] = $pyramid_product['product'];
+                        $curr_thickness_sum += $pyramid_product['product']->product->getTotalThickness();
+                        $first = false;
+                    } else {
+                        $curr_thickness_sum = $pyramid_product['product']->product->getTotalThickness();
+                        $curr_length_sum += $pyramid_product->width;
+                    }
+                }
+            }
+        }
     }
 
 
@@ -2025,7 +2187,21 @@ class Cutting extends \yii\db\ActiveRecord
 
         ]);
 
-        $copy_row_number_plus = $max_page_count - $height_row_number_on_page + 2;
+        if($max_page_count - $height_row_number_on_page > 0) {
+
+            $copy_row_number_plus = $max_page_count - $height_row_number_on_page + 4;
+            $height_row_number_on_page += 4;
+
+        } else {
+
+                $height_row_number_on_page = 1;
+                $sheet_page_number++;
+
+                $copy_row_number_plus = $max_page_count - $height_row_number_on_page + 4;
+
+                $height_row_number_on_page += 4;
+
+        }
 
         $curr_row_number += $copy_row_number_plus;
 
