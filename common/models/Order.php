@@ -1594,4 +1594,289 @@ class Order extends \yii\db\ActiveRecord
         }
 
     }
+
+    public static function getNoCuttingOrdersModels($from_date_shipment = null, $to_date_shipment = null, $from_date_admission = null, $to_date_admission = null, $cutting_id = null){
+        $cutting_model_found = false;
+        if($cutting_id){
+            $cutting_model = Cutting::findOne($cutting_id);
+            if($cutting_model){
+                $cutting_model_found = true;
+            }
+        }
+
+        $add_and_where_array = [];
+        if(!empty($from_date_admission)){
+            $add_and_where_array[] = ['>=', 'date_admission', $from_date_admission];
+        }
+
+        if(!empty($to_date_admission)){
+            $add_and_where_array[] = ['<=', 'date_admission', $to_date_admission];
+        }
+
+        $result_selector = null;
+
+        if($cutting_model_found){
+            $cuttingOrders = $cutting_model->cuttingOrders;
+            $orders = [];
+            foreach($cuttingOrders as $cuttingOrder){
+                $orders[] = $cuttingOrder->order_id;
+            }
+
+            if(!empty($orders)){
+                if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Order::find()->where(['not in', 'id', $orders])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = Order::find()->where(['not in', 'id', $orders])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                           $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Order::find()->where(['not in', 'id', $orders])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = null;
+                }
+            } else {
+                if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Order::find()->where(['>', 'id', 0])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = Order::find()->where(['>', 'id', 0])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Order::find()->where(['>', 'id', 0])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = null;
+                }
+            }
+        } else {
+            if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                $selector = Order::find()->where(['>', 'id', 0])
+                    ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    foreach($add_and_where_array as $add_and_where_item){
+                        $selector = $selector->andWhere($add_and_where_item);
+                    }
+                    $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+            } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                $selector = Order::find()->where(['>', 'id', 0])
+                    ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    foreach($add_and_where_array as $add_and_where_item){
+                        $selector = $selector->andWhere($add_and_where_item);
+                    }
+                    $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+            } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                $selector = Order::find()->where(['>', 'id', 0])
+                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    foreach($add_and_where_array as $add_and_where_item){
+                        $selector = $selector->andWhere($add_and_where_item);
+                    }
+                    $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+            } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                $selector = null;
+            }
+        }
+
+        //var_dump($selector->createCommand()->sql);
+
+        if(empty($selector)){
+            return [
+                'result_selector' => $result_selector,
+                'orders' => []
+            ];
+        } else {
+            $order_list = $selector->all();
+            return [
+                'result_selecor' => $result_selector,
+                'orders' => $order_list
+            ];
+        }
+    }
+
+    public static function getCuttedOrdersModels($from_date_shipment = null, $to_date_shipment = null, $from_date_admission = null, $to_date_admission = null, $cutting_id = null){
+        $cutting_model_found = false;
+        if($cutting_id){
+            $cutting_model = Cutting::findOne($cutting_id);
+            if($cutting_model){
+                $cutting_model_found = true;
+            }
+        }
+
+        $add_and_where_array = [];
+        if(!empty($from_date_admission)){
+            $add_and_where_array[] = ['>=', 'date_admission', $from_date_admission];
+        }
+
+        if(!empty($to_date_admission)){
+            $add_and_where_array[] = ['<=', 'date_admission', $to_date_admission];
+        }
+
+        $result_selector = null;
+
+        if($cutting_model_found){
+            $cuttingOrders = $cutting_model->cuttingOrders;
+            $orders = [];
+            foreach($cuttingOrders as $cuttingOrder){
+                $orders[] = $cuttingOrder->order_id;
+            }
+
+            if(!empty($orders)){
+                if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Order::find()->where(['in', 'id', $orders])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                    foreach($add_and_where_array as $add_and_where_item){
+                        $selector = $selector->andWhere($add_and_where_item);
+                    }
+
+                    $result_selector = $selector;
+                    $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = Order::find()->where(['in', 'id', $orders])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Order::find()->where(['in', 'id', $orders])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = null;
+                }
+            } else {
+                if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Order::find()->where(['>', 'id', 0])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = Order::find()->where(['>', 'id', 0])
+                        ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                    $selector = Order::find()->where(['>', 'id', 0])
+                        ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        foreach($add_and_where_array as $add_and_where_item){
+                            $selector = $selector->andWhere($add_and_where_item);
+                        }
+                        $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+                } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                    $selector = null;
+                }
+            }
+        } else {
+            if(!empty($from_date_shipment) && !empty($to_date_shipment)){
+                $selector = Order::find()->where(['>', 'id', 0])
+                    ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                    ->andWhere('orders.id NOT (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    foreach($add_and_where_array as $add_and_where_item){
+                        $selector = $selector->andWhere($add_and_where_item);
+                    }
+                    $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+            } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
+                $selector = Order::find()->where(['>', 'id', 0])
+                    ->andWhere(['>=', 'date_shipment', $from_date_shipment])
+                    ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    foreach($add_and_where_array as $add_and_where_item){
+                        $selector = $selector->andWhere($add_and_where_item);
+                    }
+                    $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+            } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
+                $selector = Order::find()->where(['>', 'id', 0])
+                    ->andWhere(['<=', 'date_shipment', $to_date_shipment])
+                    ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    foreach($add_and_where_array as $add_and_where_item){
+                        $selector = $selector->andWhere($add_and_where_item);
+                    }
+                    $result_selector = $selector;
+                        $selector = $selector->orderBy(['id' => SORT_ASC]);
+            } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
+                $selector = null;
+            }
+        }
+
+        //var_dump($selector->createCommand()->sql);
+
+        if(empty($selector)){
+            return [
+                'result_selector' => $result_selector,
+                'orders' => []
+            ];
+        } else {
+            $order_list = $selector->all();
+            return [
+                'result_selecor' => $result_selector,
+                'orders' => $order_list
+            ];
+        }
+    }
 }
