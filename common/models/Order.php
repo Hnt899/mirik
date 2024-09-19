@@ -1920,11 +1920,41 @@ class Order extends \yii\db\ActiveRecord
         } else {
             $result['to_date_admission'] = null;
         }
+
+        if(isset($_GET['cutted']) && is_numeric($_GET['cutted'])){
+            $result['cutted'] = $_GET['cutted'];
+        } else {
+            $result['cutted'] = null;
+        }
+
+        if(isset($_GET['without_date_shipment_only']) && is_numeric($_GET['without_date_shipment_only'])){
+            if($_GET['without_date_shipment_only'] == 0) {
+                $result['without_date_shipment_only'] = false;
+            } else {
+                $result['without_date_shipment_only'] = true;
+            }
+        } else {
+            $result['without_date_shipment_only'] = false;
+        }
+
+        $result['other_params'] = [];
+
+        if(isset($_GET['OrderSearch']) && is_array($_GET['OrderSearch'])){
+            $excluded = ['from_date_shipment', 'to_date_shipment', 'from_date_admission', 'to_date_admission'];
+            foreach($_GET['OrderSearch'] as $key => $other_param){
+                if(in_array($key, $excluded)){
+                    continue;
+                }
+                $result['other_params'][$key] = $other_param;
+            }
+        }
+
+        return $result;
     }
 
     public static function getOrdersTotalInfo($from_date_shipment = null, $to_date_shipment = null, $from_date_admission = null, $to_date_admission = null, $cutted = null, $without_date_shipment_only = false, $other_params = []){
         //if(!empty($from_date_shipment) && !empty($to_date_shipment) || !empty($from_date_shipment) && !empty($to_date_admission)){
-            $selector = Order::find()->joinWith('client')->where(['>', 'id', 0]);
+            $selector = Order::find()->joinWith('client')->where(['>', 'orders.id', 0]);
             if(!$without_date_shipment_only) {
                 if (!empty($from_date_shipment)) {
                     $selector = $selector->andWhere(['>=', 'date_shipment', $from_date_shipment]);
@@ -1962,14 +1992,19 @@ class Order extends \yii\db\ActiveRecord
                     continue;
                 }
 
-                if($k == 'status'){
-                    $selector = $selector->andWhere(['status' => $other_param]);
-                } else {
-                    $selector = $selector->andWhere(['like', $k, $other_param]);
+                if($other_param !== null && $other_param != '') {
+                    if ($k == 'status') {
+                        $selector = $selector->andWhere(['status' => $other_param]);
+                    } else {
+                        $selector = $selector->andWhere(['like', $k, $other_param]);
+                    }
                 }
             }
 
-            $query_row_count = $selector->count();
+            $query_row_count = $selector->distinct()->count();
+
+            //var_dump($query_row_count);
+
             $query_total_count = $query_row_count;
 
             if($query_row_count <= 5000){

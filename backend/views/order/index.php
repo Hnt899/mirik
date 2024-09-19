@@ -434,6 +434,9 @@ $this->params['breadcrumbs'][] = $this->title;
         } else {
             $GET_PARAMS_PART = '';
         }
+
+        //echo '<pre>' . print_r($filterParamsFromGetRequest, true) . '</pre>';
+        //echo '<pre>' . print_r($orders_total_info, true) . '</pre>';
     ?>
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->

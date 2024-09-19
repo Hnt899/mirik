@@ -60,12 +60,24 @@ class OrderController extends Controller
             $model_to_delete->delete();
         }
 
+        $filterParamsFromGetRequest = Order::getFilterParamsFromGetRequest();
 
+        $orders_total_info = Order::getOrdersTotalInfo(
+            $filterParamsFromGetRequest['from_date_shipment'],
+            $filterParamsFromGetRequest['to_date_shipment'],
+            $filterParamsFromGetRequest['from_date_admission'],
+            $filterParamsFromGetRequest['to_date_admission'],
+            $filterParamsFromGetRequest['cutted'],
+            $filterParamsFromGetRequest['without_date_shipment_only'],
+            $filterParamsFromGetRequest['other_params']
+        );
 
 
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
+            'filterParamsFromGetRequest' => $filterParamsFromGetRequest,
+            'orders_total_info' => $orders_total_info
         ]);
     }
 
