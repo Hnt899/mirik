@@ -60,7 +60,7 @@ class OrderSearch extends Order
     public function search($params)
     {
         //$query = Product::find()->joinWith('tags');
-
+        //var_dump(isset($_GET['cutted']) ? $_GET['cutted'] : 'НЕТ');
 
         $query = Order::find()->joinWith('client');
 
@@ -100,6 +100,17 @@ class OrderSearch extends Order
 
 
         $query->andFilterWhere(['LIKE', Client::tableName() . '.client', $this->client_name]);
+
+
+        if(isset($_GET['cutted']) && is_numeric($_GET['cutted'])){
+            if($_GET['cutted'] == 1){
+                //$query->andFilterWhere(['NOT IN', 'orders.id', 'SELECT cutting_orders.order_id FROM cutting_orders']);
+                $query->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+            } elseif($_GET['cutted'] == 2){
+                //$query->andFilterWhere(['IN', 'orders.id', 'SELECT cutting_orders.order_id FROM cutting_orders']);
+                $query->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+            }
+        }
 
 
 

@@ -285,3 +285,115 @@ function getSummaryAjax() {
         }
     });
 }
+
+function addGetParameters(getParameters, href){
+    if(getParameters === undefined || !getParameters || typeof(getParameters) != 'object'){
+        if(!href) {
+            return '' + location.href.toString();
+        } else {
+            return '' + href;
+        }
+    }
+    if(!href) {
+        var questSplit = ('' + location.href.toString()).split('?');
+    } else {
+        var questSplit = ('' + href).split('?');
+    }
+    var url = questSplit[0];
+    if(questSplit.length > 1){
+        var uri = questSplit[1];
+        var paramsStrings = uri.split('&');
+        var found;
+        for(var paramName in getParameters){
+            found = false;
+            for(var index = 0; index < paramsStrings.length; index++){
+                if(paramsStrings[index].indexOf(paramName + '=') === 0){
+                    paramsStrings.splice(index, 1, paramName + '=' + getParameters[paramName]);
+                    found = true;
+                }
+            }
+            if(!found){
+                paramsStrings[paramsStrings.length] = paramName + '=' + getParameters[paramName];
+            }
+        }
+    } else {
+        var paramsStrings = [];
+        for(var paramName in getParameters){
+            paramsStrings[paramsStrings.length] = paramName + '=' + getParameters[paramName];
+        }
+    }
+    return url + '?' + paramsStrings.join('&');
+}
+
+//Получает GET-параметр из строки браузера.
+function getGetParameter(getParameter, defaultValue){
+    if(!defaultValue && defaultValue !== 0 && defaultValue !== '0'){
+        defaultValue = null;
+    }
+    var questSplit = ('' + location.href.toString()).split('?');
+    if(questSplit.length > 1){
+        var uri = questSplit[1];
+        var paramsStrings = uri.split('&');
+        var res_str;
+        var res_split;
+
+        for(var index = 0; index < paramsStrings.length; index++){
+            if(paramsStrings[index].indexOf(getParameter + '=') === 0){
+                res_str = paramsStrings[index];
+                res_split = res_str.split('=');
+                if(res_split.length > 1){
+                    return res_split[1];
+                } else {
+                    return defaultValue;
+                }
+
+            }
+        }
+
+        return defaultValue;
+
+
+    } else {
+        return defaultValue;
+    }
+}
+
+//Удалить get-параметр
+function removeGetParameter1(get_parameter, fromHref) {
+    var get_parameter_index = fromHref.indexOf('?' + get_parameter);
+    if (get_parameter_index == -1) {
+        get_parameter_index = fromHref.indexOf('&' + get_parameter);
+    } else {
+        get_parameter_index++;
+    }
+
+    if (get_parameter_index == -1) {
+        return fromHref;
+    }
+
+    var index = get_parameter_index;
+    var start_index = get_parameter_index;
+
+    do{
+        if(index >= fromHref.length){
+            break;
+        }
+        if((fromHref.charAt(index) == '&') && (index != start_index)){
+            index--;
+            break;
+        }
+        index++;
+    } while(!((fromHref.charAt(index) == '&') && (index != start_index)));
+
+    var end_index = index;
+
+    var result_str = fromHref.replace(fromHref.slice(start_index, end_index),'');
+
+    result_str = removeGetParameter1(get_parameter, result_str);
+
+    if(result_str.charAt(result_str.length - 1) == '?'){
+        result_str = result_str.substr(0, result_str.length - 1);
+    }
+
+    return result_str;
+}

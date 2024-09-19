@@ -490,6 +490,23 @@ $this->params['breadcrumbs'][] = $this->title;
     </div>
 </div>
 
+    <div class="additional-filter row">
+        <div class="col-md-4 col-sm-12 filter-cutted">
+            <label>Раскроенность заказов</label>
+            <select name="filter_cutted">
+                <option value="0" <?if(!isset($_GET['cutted']) || $_GET['cutted'] == 0 || !is_numeric($_GET['cutted'])):?>selected<?endif;?>>(ВСЕ)</option>
+                <option value="1" <?if(isset($_GET['cutted']) && $_GET['cutted'] == 1):?>selected<?endif;?>>Не раскроенные</option>
+                <option value="2" <?if(isset($_GET['cutted']) && $_GET['cutted'] == 2):?>selected<?endif;?>>Раскроенные</option>
+            </select>
+        </div>
+
+        <div class="col-md-4 col-sm-12 filter-without-date-shipment-only">
+            <label>Без даты отгрузки</label>
+            <input type="checkbox" name="filter_without_date_shipment_only"/>
+        </div>
+    </div>
+
+
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -500,11 +517,17 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute' => 'client_name',
                 'content' => function ($model) {
-                    $clients = $model->getClientsList();
+                    //$clients = $model->getClientsList();
 
-                    if (key_exists($model->client_id, $clients)) {
+                    //if (key_exists($model->client_id, $clients)) {
 
-                        return $clients[$model->client_id];
+                        //return $clients[$model->client_id];
+                    //}
+                    $client = $model->client;
+                    if($client){
+                        return $client->client;
+                    } else {
+                        return '(НЕТ)';
                     }
                 }
             ],
@@ -797,5 +820,11 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
    });
+
+$(document).on('change', '.filter-cutted select', function(){
+   var value = $(this).val();
+   $new_href = addGetParameters({'cutted' : value});
+   location.href = $new_href;
+});
 
 </script>
