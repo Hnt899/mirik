@@ -436,7 +436,7 @@ $this->params['breadcrumbs'][] = $this->title;
         }
 
         //echo '<pre>' . print_r($filterParamsFromGetRequest, true) . '</pre>';
-        echo '<pre>' . print_r($orders_total_info, true) . '</pre>';
+        //echo '<pre>' . print_r($orders_total_info, true) . '</pre>';
     ?>
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
@@ -503,6 +503,29 @@ $this->params['breadcrumbs'][] = $this->title;
         <div class="col-md-4 col-sm-12 filter-without-date-shipment-only">
             <label>Без даты отгрузки</label>
             <input type="checkbox" name="filter_without_date_shipment_only" <?if(isset($_GET['without_date_shipment_only']) && $_GET['without_date_shipment_only'] == 1):?>checked<?endif;?>/>
+        </div>
+    </div>
+
+    <div class="total-info-block row">
+        <div class="col-md-2 col-sm-12">
+            <h4>Товаров всего:</h4>
+            <div><?=$orders_total_info['total_product_count'] . ' шт.';?></div>
+        </div>
+        <div class="col-md-2 col-sm-12">
+            <h4>Площадь всего:</h4>
+            <div><?=round($orders_total_info['total_square'], 2) . ' м<sup>2</sup>';?></div>
+        </div>
+        <div class="col-md-2 col-sm-12">
+            <h4>Сумма товаров:</h4>
+            <div><?=round($orders_total_info['products_total_sum'], 2) . ' руб.';?></div>
+        </div>
+        <div class="col-md-2 col-sm-12">
+            <h4>Сумма раскладки:</h4>
+            <div><?=round($orders_total_info['apportions_total_sum'], 2) . ' руб.';?></div>
+        </div>
+        <div class="col-md-2 col-sm-12">
+            <h4>Общая сумма:</h4>
+            <div><?=round($orders_total_info['total_sum'], 2) . ' руб.';?></div>
         </div>
     </div>
 
