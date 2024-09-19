@@ -436,7 +436,7 @@ $this->params['breadcrumbs'][] = $this->title;
         }
 
         //echo '<pre>' . print_r($filterParamsFromGetRequest, true) . '</pre>';
-        //echo '<pre>' . print_r($orders_total_info, true) . '</pre>';
+        echo '<pre>' . print_r($orders_total_info, true) . '</pre>';
     ?>
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
@@ -502,7 +502,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
         <div class="col-md-4 col-sm-12 filter-without-date-shipment-only">
             <label>Без даты отгрузки</label>
-            <input type="checkbox" name="filter_without_date_shipment_only"/>
+            <input type="checkbox" name="filter_without_date_shipment_only" <?if(isset($_GET['without_date_shipment_only']) && $_GET['without_date_shipment_only'] == 1):?>checked<?endif;?>/>
         </div>
     </div>
 
@@ -825,6 +825,16 @@ $(document).on('change', '.filter-cutted select', function(){
    var value = $(this).val();
    $new_href = addGetParameters({'cutted' : value});
    location.href = $new_href;
+});
+
+$(document).on('change', '.filter-without-date-shipment-only input', function(){
+   if($(this).prop('checked')){
+       var value = 1;
+   } else {
+       var value = 0;
+   }
+    $new_href = addGetParameters({'without_date_shipment_only' : value});
+    location.href = $new_href;
 });
 
 </script>

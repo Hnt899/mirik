@@ -112,6 +112,13 @@ class OrderSearch extends Order
             }
         }
 
+        if(isset($_GET['without_date_shipment_only']) && is_numeric($_GET['without_date_shipment_only'])){
+            if($_GET['without_date_shipment_only'] == 1){
+                $query->andWhere("date_shipment='1970-01-01'");
+            } elseif($_GET['without_date_shipment_only'] == 0){
+                //do nothing
+            }
+        }
 
 
         //die();

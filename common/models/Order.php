@@ -1964,7 +1964,7 @@ class Order extends \yii\db\ActiveRecord
                     $selector = $selector->andWhere(['<=', 'date_shipment', $to_date_shipment]);
                 }
             } else {
-                $selector = $selector->andWhere(['not', ['date_shipment' => null]]);
+                $selector = $selector->andWhere("date_shipment='1970-01-01'");
             }
 
 
