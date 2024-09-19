@@ -167,7 +167,14 @@ class OrderSearch extends Order
             ->andFilterWhere(['like', 'status', $this->status]);
 
 
-
+        $dataProvider->setSort([
+            'attributes' => array_merge($dataProvider->getSort()->attributes, [
+                'client_name' => [
+                    'asc' => [Client::tableName() . '.client' => SORT_ASC],
+                    'desc' => [Client::tableName() . '.client' => SORT_DESC]
+                ]
+            ])
+        ]);
 
         return $dataProvider;
     }
