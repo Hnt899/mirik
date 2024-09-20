@@ -146,13 +146,16 @@ class OrderSearch extends Order
             $query->andFilterWhere(['<=', 'date_admission', date('Y-m-d', strtotime($this->to_date_admission))]);
         }
 
+        if(isset($_GET['without_date_shipment_only']) && is_numeric($_GET['without_date_shipment_only'])){
+            //do nothing
+        } else {
+            if ($this->from_date_shipment) {
+                $query->andFilterWhere(['>=', 'date_shipment', date('Y-m-d', strtotime($this->from_date_shipment))]);
+            }
 
-        if ($this->from_date_shipment) {
-            $query->andFilterWhere(['>=', 'date_shipment', date('Y-m-d', strtotime($this->from_date_shipment))]);
-        }
-
-        if ($this->to_date_shipment) {
-            $query->andFilterWhere(['<=', 'date_shipment', date('Y-m-d', strtotime($this->to_date_shipment))]);
+            if ($this->to_date_shipment) {
+                $query->andFilterWhere(['<=', 'date_shipment', date('Y-m-d', strtotime($this->to_date_shipment))]);
+            }
         }
 
         //if ($this->date_shipment) {

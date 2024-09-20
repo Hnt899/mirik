@@ -306,6 +306,15 @@ $this->params['breadcrumbs'][] = $this->title;
         display: inline-block;
     }
 
+    .additional-filter{
+        margin-top: 20px;
+    }
+
+    .total-info-block{
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
 
 </style>
 

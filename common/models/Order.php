@@ -1954,13 +1954,14 @@ class Order extends \yii\db\ActiveRecord
 
     public static function getOrdersTotalInfo($from_date_shipment = null, $to_date_shipment = null, $from_date_admission = null, $to_date_admission = null, $cutted = null, $without_date_shipment_only = false, $other_params = []){
         //if(!empty($from_date_shipment) && !empty($to_date_shipment) || !empty($from_date_shipment) && !empty($to_date_admission)){
+        //for($i = 1; $i < 250; $i++) {
             $selector = Order::find()->joinWith('client')->where(['>', 'orders.id', 0]);
-            if(!$without_date_shipment_only) {
+            if (!$without_date_shipment_only) {
                 if (!empty($from_date_shipment)) {
                     $selector = $selector->andWhere(['>=', 'date_shipment', $from_date_shipment]);
                 }
 
-                if(!empty($to_date_shipment)){
+                if (!empty($to_date_shipment)) {
                     $selector = $selector->andWhere(['<=', 'date_shipment', $to_date_shipment]);
                 }
             } else {
@@ -1968,31 +1969,30 @@ class Order extends \yii\db\ActiveRecord
             }
 
 
-
-            if(!empty($from_date_admission)){
+            if (!empty($from_date_admission)) {
                 $selector = $selector->andWhere(['>=', 'date_admission', $from_date_admission]);
             }
 
-            if(!empty($to_date_admission)){
+            if (!empty($to_date_admission)) {
                 $selector = $selector->andWhere(['<=', 'date_admission', $to_date_admission]);
             }
 
-            if($cutted == 1){
+            if ($cutted == 1) {
                 $selector = $selector->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
-            } elseif($cutted == 2){
+            } elseif ($cutted == 2) {
                 $selector = $selector->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
             }
 
-            if(isset($other_params['client_name'])){
+            if (isset($other_params['client_name'])) {
                 $selector = $selector->andWhere(['LIKE', Client::tableName() . '.client', $other_params['client_name']]);
             }
 
-            foreach($other_params as $k => $other_param){
-                if($k == 'client_name'){
+            foreach ($other_params as $k => $other_param) {
+                if ($k == 'client_name') {
                     continue;
                 }
 
-                if($other_param !== null && $other_param != '') {
+                if ($other_param !== null && $other_param != '') {
                     if ($k == 'status') {
                         $selector = $selector->andWhere(['status' => $other_param]);
                     } else {
@@ -2007,7 +2007,7 @@ class Order extends \yii\db\ActiveRecord
 
             $query_total_count = $query_row_count;
 
-            if($query_row_count <= 5000){
+            if ($query_row_count <= 5000) {
 
                 $orders = $selector->all();
                 $query_total_square = 0;
@@ -2016,15 +2016,19 @@ class Order extends \yii\db\ActiveRecord
                 $query_total_sum = 0;
                 $query_total_product_count = 0;
 
-                foreach($orders as $order){
+
+                foreach ($orders as $order) {
+                    $curr_products_total_sum = $order->getTotalProductSum();
+                    $curr_apportions_total_sum = $order->getTotalApportionSum();
                     $query_total_square += $order->getTotalSquare();
-                    $query_products_total_sum += $order->getTotalProductSum();
-                    $query_apportions_total_sum += $order->getTotalApportionSum();
-                    $query_total_sum += $query_products_total_sum + $query_apportions_total_sum;
+                    $query_products_total_sum += $curr_products_total_sum;
+                    $query_apportions_total_sum += $curr_apportions_total_sum;
+                    $query_total_sum += $curr_products_total_sum + $curr_apportions_total_sum;
                     $query_total_product_count += $order->getCountProductsInOrder();
                 }
 
-                return [
+
+                $result = [
                     'order_total_count' => $query_total_count,
                     'total_square' => $query_total_square,
                     'products_total_sum' => $query_products_total_sum,
@@ -2033,7 +2037,7 @@ class Order extends \yii\db\ActiveRecord
                     'total_product_count' => $query_total_product_count
                 ];
             } else {
-                return [
+                $result = [
                     'order_total_count' => $query_total_count,
                     'total_square' => '',
                     'products_total_sum' => '',
@@ -2042,6 +2046,10 @@ class Order extends \yii\db\ActiveRecord
                     'total_product_count' => ''
                 ];
             }
+
+        //}
+
+        return $result;
 
 
         //}
