@@ -54,6 +54,11 @@ class Order extends \yii\db\ActiveRecord
     const CURRENCY_TYPE_RUB = 1;
     const CURRENCY_TYPE_DOLLAR = 2;
     const CURRENCY_TYPE_EURO = 3;
+
+
+    const ORDER_STATUS_NEW = 1;
+    const ORDER_STATUS_IN_PRODUCTION = 2;
+    const ORDER_STATUS_COMPLETE = 3;
     /**
      * {@inheritdoc}
      */
@@ -87,7 +92,7 @@ class Order extends \yii\db\ActiveRecord
     {
         return [
             //[['date_shipment'], 'required'],
-            [['client_id', 'currency', 'created_by', 'updated_by', 'upd', 'contract_id', 'active', 'last_edit_time'], 'integer'],
+            [['client_id', 'currency', 'created_by', 'updated_by', 'upd', 'contract_id', 'active', 'last_edit_time', 'order_status'], 'integer'],
             [['date_admission', 'date_shipment', 'created_at', 'updated_at'], 'safe'],
             [['all_total', 'coefficient'], 'number'],
             [['title', 'account', 'comment', 'delivery'], 'string', 'max' => 255],
@@ -113,6 +118,14 @@ class Order extends \yii\db\ActiveRecord
         return [
             self::STATUS_NULL => 'Б',
             self::STATUS_NOT_NULL => 'Ч',
+        ];
+    }
+
+    public static function getOrderStatusList(){
+        return [
+            self::ORDER_STATUS_NEW => 'Новый',
+            self::ORDER_STATUS_IN_PRODUCTION => 'В производстве',
+            self::ORDER_STATUS_COMPLETE => 'Готов'
         ];
     }
 
@@ -160,7 +173,8 @@ class Order extends \yii\db\ActiveRecord
             'contract_id' => 'Договор',
             'from_date_admission' => 'С какой даты поступления',
             'to_date_admission' => 'По какую дату поступления',
-            'client_name' => 'Клиент'
+            'client_name' => 'Клиент',
+            'order_status' => 'Состояние'
         ];
     }
 
@@ -1731,7 +1745,7 @@ class Order extends \yii\db\ActiveRecord
         } else {
             $order_list = $selector->all();
             return [
-                'result_selecor' => $result_selector,
+                'result_selector' => $result_selector,
                 'orders' => $order_list
             ];
         }

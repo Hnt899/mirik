@@ -315,6 +315,26 @@ $this->params['breadcrumbs'][] = $this->title;
         margin-bottom: 20px;
     }
 
+    .order-status-text{
+        font-size: 0.5vw;
+        font-weight: bold;
+    }
+
+    .order-status-new{
+        font-size: 0.71vw;
+        color: red;
+    }
+
+    .order-status-in-production{
+        font-size: 0.5vw;
+        color: black;
+    }
+
+    .order-status-complete{
+        font-size: 0.71vw;
+        color: green;
+    }
+
 
 </style>
 
@@ -344,6 +364,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <th>Сумма Раскладки</th>
             <th>Итого</th>
             <th><a href="/admin/order/index?sort=status" data-sort="status">Статус</a></th>
+            <th><a href="/admin/order/index?sort=order_status" data-sort="order_status">Состояние</a></th>
             <th class="action-column">
                 &nbsp;
             </th>
@@ -407,6 +428,9 @@ $this->params['breadcrumbs'][] = $this->title;
             </td>
             <td>
                 <input type="text" class="form-control upper-fixed-input" name="OrderSearch[status]">
+            </td>
+            <td>
+                <input type="text" class="form-control upper-fixed-input" name="OrderSearch[order_status]">
             </td>
             <td>
                 <a class="btn btn-outline-primary" href="/admin/order/update?id=15" title="Редактировать" aria-label="Редактировать" data-pjax="0" style="visibility: hidden;">
@@ -665,6 +689,19 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
 
             'status',
+            [
+              'attribute' => 'order_status',
+              'content' => function($model){
+                    if($model->order_status == 1){
+                        $class = 'order-status-new';
+                    } elseif($model->order_status == 2){
+                        $class = 'order-status-in-production';
+                    } elseif($model->order_status == 3){
+                        $class = 'order-status-complete';
+                    }
+                    return '<div class="order-status-text ' . $class . '">' . Order::getOrderStatusList()[$model->order_status] . '</div>';
+              }
+            ],
 
             [
                 'class' => 'yii\grid\ActionColumn',

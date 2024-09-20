@@ -173,6 +173,12 @@ class Cutting extends \yii\db\ActiveRecord
                 $last_order_id = $ordersProductsPositionMap_item['product']->order->id;
             }
             $cutted_product = $ordersProductsPositionMap_item['product']->getCuttedProduct($last_cell_number);
+
+            $curr_client = $ordersProductsPositionMap[$product_id]['product']->order->client;
+            if($curr_client){
+                $curr_client_name = $curr_client->client;
+            }
+
             foreach($cutted_product as $cutted_product_item){
                 $curr_arr = [
                     'product'       => $ordersProductsPositionMap_item['product'],
@@ -182,7 +188,7 @@ class Cutting extends \yii\db\ActiveRecord
                     'height'        => $ordersProductsPositionMap_item['product']->heigth,
                     'cell_number'   => $cutted_product_item['cell_number'],
                     'position'      => $ordersProductsPositionMap[$product_id]['position'],
-                    'client'        => $ordersProductsPositionMap[$product_id]['product']->order->client->client,
+                    'client'        => $curr_client_name,
                     'own_position'  => $orderProductsOwnPositionMap[$product_id]['position'],
                     'order_id'      => $ordersProductsPositionMap_item['product']->order->id
                 ];
