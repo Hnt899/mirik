@@ -2082,4 +2082,20 @@ class Order extends \yii\db\ActiveRecord
 
         //}
     }
+
+    public function copyModelAsNew(){
+        $old =  $this;
+        $model = new Order;
+        $model->setAttributes($old->getAttributes(), false);
+        $model->id = null;
+        $model->save();
+
+        $new_model_id = $model->id;
+        $products_in_order = $old->productInOrder;
+        foreach($products_in_order as $product_in_order){
+            $product_in_order->copyModelAsNew($new_model_id);
+        }
+
+        return $new_model_id;
+    }
 }

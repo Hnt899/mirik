@@ -6,6 +6,7 @@ use Yii;
 use yii\helpers\ArrayHelper;
 use common\models\OrderProductsApportions;
 use common\models\Order;
+//use common\models\ProductInOrder;
 
 /**
  * This is the model class for table "products_in_order".
@@ -667,6 +668,18 @@ class ProductInOrder extends \yii\db\ActiveRecord
         $result['comment'] = $this->order->comment;
 
         return $result;
+    }
+
+
+    public function copyModelAsNew($order_id = null){
+        $old =  $this;
+        $model = new ProductInOrder;
+        $model->setAttributes($old->getAttributes(), false);
+        $model->id = null;
+        if($order_id) {
+            $model->order_id = $order_id;
+        }
+        $model->save();
     }
 
 

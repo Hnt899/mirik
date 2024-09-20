@@ -82,6 +82,17 @@ class OrderController extends Controller
         ]);
     }
 
+
+    public function actionCopyOrderAsNew($order_id){
+        $old_model = Order::findOne($order_id);
+        if($old_model){
+            $new_model_id = $old_model->copyModelAsNew();
+            return $this->redirect(['update', 'id' => $new_model_id]);
+        } else {
+            return $this->redirect(['index']);
+        }
+    }
+
     /**
      * Lists related Price-List models.
      *
