@@ -19,7 +19,7 @@ $this->params['breadcrumbs'][] = $this->title;
 <style>
 
     table.table-striped th, table td{
-        font-size: 0.75vw;
+        font-size: 0.68vw;
         max-width: 3.3vw !important;
         word-break: break-all !important;
         word-wrap: break-word !important;
@@ -59,8 +59,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
     table.table-striped th:nth-child(6), table.table-striped th:nth-child(7){
-        max-width: 2.35vw !important;
-        font-size: 0.6vw !important;
+        max-width: 2.45vw !important;
+        font-size: 0.55vw !important;
     }
 
 
