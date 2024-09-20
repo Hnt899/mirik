@@ -2090,6 +2090,11 @@ class Order extends \yii\db\ActiveRecord
         $model->id = null;
         $model->save();
 
+        $model->upd = $model->id;
+        $model->title = $model->id;
+        $model->account = $model->id;
+        $model->save(false);
+
         $new_model_id = $model->id;
         $products_in_order = $old->productInOrder;
         foreach($products_in_order as $product_in_order){

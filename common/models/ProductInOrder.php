@@ -680,6 +680,15 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $model->order_id = $order_id;
         }
         $model->save();
+
+        $new_products_in_order_id = $model->id;
+
+        $order_products_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $old->id])->orderBy(['id' => SORT_ASC])->all();
+        foreach($order_products_apportions as $order_products_apportion){
+            $order_products_apportion->copyModelAsNew($new_products_in_order_id);
+        }
+
+        return $model->id;
     }
 
 

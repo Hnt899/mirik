@@ -2,9 +2,10 @@
 
 namespace common\models;
 
+use common\models\ProductInOrder;
 use Yii;
 use yii\helpers\ArrayHelper;
-use common\models\ProductInOrder;
+//use common\models\ProductInOrder;
 use common\models\ApportionDetail;
 
 /**
@@ -199,5 +200,17 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
         return $result;
     }
 
+    public function copyModelAsNew($products_in_order_id = null){
+        $old =  $this;
+        $model = new OrderProductsApportions;
+        $model->setAttributes($old->getAttributes(), false);
+        $model->id = null;
+        if($products_in_order_id) {
+            $model->products_in_order_id = $products_in_order_id;
+        }
+        $model->save();
+
+        return $model->id;
+    }
 
 }
