@@ -69,6 +69,7 @@ class OrderController extends Controller
             $filterParamsFromGetRequest['to_date_admission'],
             $filterParamsFromGetRequest['cutted'],
             $filterParamsFromGetRequest['without_date_shipment_only'],
+            $filterParamsFromGetRequest['order_status'],
             $filterParamsFromGetRequest['other_params']
         );
 

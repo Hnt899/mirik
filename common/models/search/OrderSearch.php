@@ -26,7 +26,7 @@ class OrderSearch extends Order
         return [
             [['id', 'currency', 'created_by', 'updated_by'], 'integer'],
             [['title', 'account', 'comment', 'delivery', 'from_date_admission', 'to_date_admission', 'date_admission', 'from_date_shipment',
-                'to_date_shipment', 'date_shipment', 'status', 'created_at', 'updated_at', 'client_name'], 'safe'],
+                'to_date_shipment', 'date_shipment', 'status', 'order_status', 'created_at', 'updated_at', 'client_name'], 'safe'],
             [['all_total'], 'number'],
         ];
     }
@@ -110,6 +110,10 @@ class OrderSearch extends Order
                 //$query->andFilterWhere(['IN', 'orders.id', 'SELECT cutting_orders.order_id FROM cutting_orders']);
                 $query->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
             }
+        }
+
+        if(isset($_GET['order_status']) && is_numeric($_GET['order_status']) && $_GET['order_status'] > 0){
+            $query->andFilterWhere(['=', 'order_status', $_GET['order_status']]);
         }
 
         if(isset($_GET['without_date_shipment_only']) && is_numeric($_GET['without_date_shipment_only'])){

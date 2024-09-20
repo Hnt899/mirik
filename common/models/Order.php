@@ -1941,6 +1941,12 @@ class Order extends \yii\db\ActiveRecord
             $result['cutted'] = null;
         }
 
+        if(isset($_GET['order_status']) && is_numeric($_GET['order_status']) && $_GET['order_status'] > 0){
+            $result['order_status'] = $_GET['order_status'];
+        } else {
+            $result['order_status'] = null;
+        }
+
         if(isset($_GET['without_date_shipment_only']) && is_numeric($_GET['without_date_shipment_only'])){
             if($_GET['without_date_shipment_only'] == 0) {
                 $result['without_date_shipment_only'] = false;
@@ -1966,7 +1972,7 @@ class Order extends \yii\db\ActiveRecord
         return $result;
     }
 
-    public static function getOrdersTotalInfo($from_date_shipment = null, $to_date_shipment = null, $from_date_admission = null, $to_date_admission = null, $cutted = null, $without_date_shipment_only = false, $other_params = []){
+    public static function getOrdersTotalInfo($from_date_shipment = null, $to_date_shipment = null, $from_date_admission = null, $to_date_admission = null, $cutted = null, $without_date_shipment_only = false, $order_status = null, $other_params = []){
         //if(!empty($from_date_shipment) && !empty($to_date_shipment) || !empty($from_date_shipment) && !empty($to_date_admission)){
         //for($i = 1; $i < 250; $i++) {
             $selector = Order::find()->joinWith('client')->where(['>', 'orders.id', 0]);
@@ -1995,6 +2001,14 @@ class Order extends \yii\db\ActiveRecord
                 $selector = $selector->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
             } elseif ($cutted == 2) {
                 $selector = $selector->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+            }
+
+            if ($order_status == 1) {
+                $selector = $selector->andWhere(['order_status' => 1]);
+            } elseif ($order_status == 2) {
+                $selector = $selector->andWhere(['order_status' => 2]);
+            } elseif($order_status == 3){
+                $selector = $selector->andWhere(['order_status' => 3]);
             }
 
             if (isset($other_params['client_name'])) {

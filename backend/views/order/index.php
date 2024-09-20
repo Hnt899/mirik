@@ -537,6 +537,16 @@ $this->params['breadcrumbs'][] = $this->title;
             <label>Без даты отгрузки</label>
             <input type="checkbox" name="filter_without_date_shipment_only" <?if(isset($_GET['without_date_shipment_only']) && $_GET['without_date_shipment_only'] == 1):?>checked<?endif;?>/>
         </div>
+
+        <div class="col-md-4 col-sm-12 filter-order-status">
+            <label>Состояние заказов</label>
+            <select name="filter_order_status">
+                <option value="0" <?if(!isset($_GET['order_status']) || $_GET['order_status'] == 0 || !is_numeric($_GET['order_status'])):?>selected<?endif;?>>(ВСЕ)</option>
+                <option value="1" <?if(isset($_GET['order_status']) && $_GET['order_status'] == 1):?>selected<?endif;?>>Новые</option>
+                <option value="2" <?if(isset($_GET['order_status']) && $_GET['order_status'] == 2):?>selected<?endif;?>>В производстве</option>
+                <option value="3" <?if(isset($_GET['order_status']) && $_GET['order_status'] == 3):?>selected<?endif;?>>Готовые</option>
+            </select>
+        </div>
     </div>
 
     <div class="total-info-block row">
@@ -905,5 +915,11 @@ $(document).on('change', '.filter-without-date-shipment-only input', function(){
     $new_href = addGetParameters({'without_date_shipment_only' : value});
     location.href = $new_href;
 });
+
+   $(document).on('change', '.filter-order-status select', function(){
+       var value = $(this).val();
+       $new_href = addGetParameters({'order_status' : value});
+       location.href = $new_href;
+   });
 
 </script>
