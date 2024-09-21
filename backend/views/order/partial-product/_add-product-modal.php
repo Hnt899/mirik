@@ -173,6 +173,8 @@ function _updateProductBtnEvent(e){
 
 <?= $form->field($model, 'sum')->textInput(['maxlength' => true, 'id' => 'sum-id', 'name' => '']); ?>
 
+<?= $form->field($model, 'no_guarantee')->checkbox(['maxlength' => true, 'id' => 'no_guarantee-id']); ?>
+
  <?= $form->field($model, 'comment')->textarea(['maxlength' => true]); ?>
 
 <?= Html::submitButton('Добавить', ['class' => 'btn btn-success', 'id' => 'update-product-btn', 'style' => 'display: none;']); ?>

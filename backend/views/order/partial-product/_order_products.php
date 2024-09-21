@@ -118,6 +118,18 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 ],
 
                 [
+                    'attribute' => 'no_guarantee',
+                    'content' => function ($model) {
+                        if($model->no_guarantee){
+                            return 'Да';
+                        } else {
+                            return 'Нет';
+                        }
+
+                    }
+                ],
+
+                [
                     'attribute' => 'comment',
                 ],
                 [

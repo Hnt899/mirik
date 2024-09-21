@@ -335,6 +335,10 @@ $this->params['breadcrumbs'][] = $this->title;
         color: green;
     }
 
+    input[name="OrderSearch[order_status]"]{
+        display: none;
+    }
+
 
 </style>
 

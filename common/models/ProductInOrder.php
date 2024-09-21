@@ -42,7 +42,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
     {
         return [
             [['order_id', 'product_id'], 'required'],
-            [['order_id', 'product_id', 'count', 'width', 'heigth'], 'integer'],
+            [['order_id', 'product_id', 'count', 'width', 'heigth', 'no_guarantee'], 'integer'],
+            [['no_guarantee'], 'default', 'value' => 0],
             [['price', 'square', 'sum'], 'number'],
             [['comment'], 'string', 'max' => 255],
             [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => Order::class, 'targetAttribute' => ['order_id' => 'id']],
@@ -68,7 +69,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'item' => 'Изделие',
             'allocation' => 'Расклад',
             'total' => 'Итого',
-            'sum' => 'Сумма'
+            'sum' => 'Сумма',
+            'no_guarantee' => 'Без гарантии'
         ];
     }
 
