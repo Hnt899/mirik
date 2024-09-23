@@ -70,7 +70,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'allocation' => 'Расклад',
             'total' => 'Итого',
             'sum' => 'Сумма',
-            'no_guarantee' => 'Без гарантии'
+            'no_guarantee' => 'Без гарантии',
+            'product_in_order_checked' => 'Выбран',
         ];
     }
 

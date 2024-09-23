@@ -59,6 +59,9 @@ class Order extends \yii\db\ActiveRecord
     const ORDER_STATUS_NEW = 1;
     const ORDER_STATUS_IN_PRODUCTION = 2;
     const ORDER_STATUS_COMPLETE = 3;
+
+
+    public $product_change_formule;
     /**
      * {@inheritdoc}
      */
@@ -174,7 +177,8 @@ class Order extends \yii\db\ActiveRecord
             'from_date_admission' => 'С какой даты поступления',
             'to_date_admission' => 'По какую дату поступления',
             'client_name' => 'Клиент',
-            'order_status' => 'Состояние'
+            'order_status' => 'Состояние',
+            'product_change_formule' => 'Замена формул у стеклопакетов'
         ];
     }
 

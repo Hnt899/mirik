@@ -2,6 +2,9 @@
 
 use yii\bootstrap4\Html;
 use yii\bootstrap4\Modal;
+use common\models\PriceList;
+use yii\bootstrap4\ActiveForm;
+use kartik\select2\Select2;
 
 /** @var yii\web\View $this */
 /** @var common\models\Order $model */
@@ -54,6 +57,30 @@ Modal::begin([
 </div>
 <?php Modal::end(); ?>
 
+<?php
+Modal::begin([
+    'title' => '<h4>Заменить формулу</h4>',
+    'options' => [
+        'id' => 'productChangeFormule'
+    ],
+]); ?>
+<div class="col-12 modal-product-change-formule">
+    <?php $form_change_formule = ActiveForm::begin(['id' => 'form-product-change-formule']); ?>
+
+    <?= $form_change_formule->field($model, 'product_change_formule')->widget(Select2::class, [
+        'data' => \yii\helpers\ArrayHelper::map(PriceList::find()->all(), 'id', 'title'),
+        'options' => ['placeholder' => 'Выберите формулу', 'id' => 'product-change-formule-price-list-id'],
+        'pluginOptions' => [
+            'allowClear' => true
+        ],
+    ]); ?>
+    <?= Html::submitButton('Заменить', ['class' => 'btn btn-success', 'id' => 'product-change-formule-btn', 'type' => 'button']); ?>
+    <?php ActiveForm::end(); ?>
+</div>
+<?php
+Modal::end();
+?>
+
 <!-- подключение скриптов от Yii -->
 <?php $this->registerJs(
     '$(document).ready(function () {
@@ -72,7 +99,13 @@ Modal::begin([
             }
         });
         
+     
+        
 });
+
+$(document).on("click", "#btn-product-change-formule", function(){
+        $("#productChangeFormule").modal("show");
+    });    
 
 //$(".allocation-btn").click(function(){
 //    let product_id = $(this).data("attr-product_id");

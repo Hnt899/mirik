@@ -7,6 +7,14 @@ use common\models\OrderProductsApportions;
 
 ?>
 
+<style>
+    .table-striped thead th:nth-child(11) a{
+        font-size: 0.56vw !important;
+        width: 2.4vw !important;
+        display: block;
+    }
+</style>
+
 <?
 $START_URI = $_SERVER['REQUEST_URI'];
 $EXP_URI = explode('?', $START_URI, 2);
@@ -31,12 +39,28 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
     <div class="card-title pl-3">
         <h3>Товары :</h3>
     </div>
-    <div class="col-1 m-3 ">
-        <?= Html::button('+ Добавить', [
-            'class' => 'btn btn-outline-success',
-            'id' => 'productFormModalBtn',
-        ]);
-        ?>
+    <div class="row">
+        <div class="col-1 m-3 ">
+            <?= Html::button('+ Добавить', [
+                'class' => 'btn btn-outline-success',
+                'id' => 'productFormModalBtn',
+            ]);
+            ?>
+        </div>
+        <div class="col-1 m-3 ">
+            <?= Html::button('Заменить формулу', [
+                'class' => 'btn btn-outline-success btn-select-all',
+                'id' => 'btn-product-change-formule',
+            ]);
+            ?>
+        </div>
+        <div class="col-1 m-3 ">
+            <?= Html::button('Выбрать всё', [
+                'class' => 'btn btn-outline-success btn-select-all',
+                'id' => 'btn-select-all',
+            ]);
+            ?>
+        </div>
     </div>
     <div class="card-body pt-0">
         <?php Pjax::begin(['id' => 'products-grid']) ?>
@@ -121,7 +145,7 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                     'attribute' => 'no_guarantee',
                     'content' => function ($model) {
                         if($model->no_guarantee){
-                            return 'Да';
+                            return  'Да';
                         } else {
                             return 'Нет';
                         }
@@ -134,7 +158,7 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 ],
                 [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '{update} {delete} {allocation}',
+                    'template' => '{update} {delete} <div>{allocation}</div>',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a(
@@ -179,6 +203,12 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                     ],
                     'buttonOptions' => ['class' => 'btn btn-outline-primary']
                 ],
+                [
+                    'attribute' => 'product_in_order_checked',
+                    'content' => function ($model) {
+                        return '<input type="checkbox" class="product-in-order-checked" data-id="' . $model->id . '"/>';
+                    }
+                ],
             ],
         ]); ?>
 
@@ -196,6 +226,10 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
 
     $(document).on('click', '#productFormModalBtn', function(){
         GLOBAL_ORDER_PRODUCT_TYPE_MODAL = 'ADD';
+    });
+
+    $(document).on('click', '#btn-select-all', function(){
+         $('.product-in-order-checked').prop('checked', true);
     });
 
 </script>
