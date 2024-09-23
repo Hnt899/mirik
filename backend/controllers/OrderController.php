@@ -93,6 +93,14 @@ class OrderController extends Controller
         }
     }
 
+
+    public function actionChangeProductFormule(){
+        if(Yii::$app->request->isAjax){
+            //var_dump(Yii::$app->request->post('order_product_ids'));
+            ProductInOrder::changeProductFormule(Yii::$app->request->post('order_product_ids'), Yii::$app->request->post('price_list_id'));
+        }
+    }
+
     /**
      * Lists related Price-List models.
      *

@@ -74,7 +74,7 @@ Modal::begin([
             'allowClear' => true
         ],
     ]); ?>
-    <?= Html::submitButton('Заменить', ['class' => 'btn btn-success', 'id' => 'product-change-formule-btn', 'type' => 'button']); ?>
+    <?= Html::Button('Заменить', ['class' => 'btn btn-success', 'id' => 'product-change-formule-btn', 'type' => 'button']); ?>
     <?php ActiveForm::end(); ?>
 </div>
 <?php
@@ -105,7 +105,27 @@ Modal::end();
 
 $(document).on("click", "#btn-product-change-formule", function(){
         $("#productChangeFormule").modal("show");
-    });    
+    });
+    
+$(document).on("click", "#product-change-formule-btn", function(){
+    var price_list_id = $("#product-change-formule-price-list-id").val();
+    var order_product_ids = [];
+    $(".product-in-order-checked").each(function(){
+        if($(this).prop("checked")){
+            order_product_ids.push($(this).attr("data-id"));
+        }
+    });
+    
+    $.ajax({
+                url: "' . \Yii::$app->urlManager->createUrl(['/order/change-product-formule']) . '",
+                method: "post",
+                data: {order_product_ids:order_product_ids, price_list_id: price_list_id} ,
+                success: function(data){
+                    $.pjax.reload({container:"#products-grid"});  //Reload GridView
+                    $("#productChangeFormule").modal("hide");
+                }
+            });
+});        
 
 //$(".allocation-btn").click(function(){
 //    let product_id = $(this).data("attr-product_id");

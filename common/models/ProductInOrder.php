@@ -695,4 +695,19 @@ class ProductInOrder extends \yii\db\ActiveRecord
     }
 
 
+    public static function changeProductFormule($order_products_ids=[], $price_list_id){
+
+        if(isset($order_products_ids) && is_array($order_products_ids) && isset($price_list_id) && is_numeric($price_list_id)){
+            foreach($order_products_ids as $order_products_id){
+                $curr_order_product = ProductInOrder::findOne($order_products_id);
+                if($curr_order_product){
+                    $curr_order_product->product_id = $price_list_id;
+                    $curr_order_product->save();
+                }
+            }
+        } else {
+        }
+    }
+
+
 }
