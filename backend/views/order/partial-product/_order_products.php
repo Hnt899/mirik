@@ -8,11 +8,14 @@ use common\models\OrderProductsApportions;
 ?>
 
 <style>
+    /*
     .table-striped thead th:nth-child(11) a{
         font-size: 0.56vw !important;
         width: 2.4vw !important;
         display: block;
     }
+    
+     */
 </style>
 
 <?
