@@ -74,6 +74,8 @@ class CuttingController extends Controller
                         $new_cutting_order = new CuttingOrders;
                         $new_cutting_order->cutting_id = $cutting_id;
                         $new_cutting_order->order_id = $order_id;
+                        $order_model->order_status = 2;
+                        $order_model->save();
                         $new_cutting_order->save();
 
                         $resultCuttingOrders[] = $new_cutting_order;
@@ -288,6 +290,11 @@ class CuttingController extends Controller
 
 
                 foreach($to_delete_models as $to_delete_model){
+                    $curr_order = $to_delete_model->order;
+                    if($curr_order){
+                        $curr_order->order_status = 1;
+                        $curr_order->save();
+                    }
                     $to_delete_model->delete();
                 }
 
@@ -298,6 +305,8 @@ class CuttingController extends Controller
                     $curr_order = Order::findOne($to_add_value);
                     if($curr_order && !$curr_order->orderIsInCuttingOrders()) {
                         $new_cutting_order->save();
+                        $curr_order->order_status = 2;
+                        $curr_order->save();
                     }
                 }
 
@@ -329,6 +338,11 @@ class CuttingController extends Controller
         $cutting_order_model = CuttingOrders::findOne($cutting_order_id);
         if($cutting_order_model){
             $cutting_model = $cutting_order_model->cutting;
+            $order_model = $cutting_order_model->order;
+            if($order_model){
+                $order_model->order_status = 1;
+                $order_model->save();
+            }
             $cutting_order_model->delete();
             if($cutting_model){
                 $cuttingOrders = $cutting_model->cuttingOrders;
