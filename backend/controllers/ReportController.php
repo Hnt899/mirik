@@ -340,6 +340,18 @@ class ReportController extends Controller
             }, $data);
     }
 
+
+    public function actionStickerTest(){
+        $data = Order::stickerTest();
+        return $this->response
+            ->sendFile($data['filePath'])
+            ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                if(file_exists($event->data['filePath'])){
+                    unlink($event->data['filePath']);
+                }
+            }, $data);
+    }
+
     /**
      * Displays a single Report model.
      * @param int $id ID

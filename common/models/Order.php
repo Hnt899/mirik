@@ -343,7 +343,7 @@ class Order extends \yii\db\ActiveRecord
                     'number#' . $i => $j,
                     'order_id#' . $i => $order->id,
                     'date_order#' . $i => date('d.m.Y', strtotime($order->created_at)),
-                    'client_name#' . $i => $order->client->client,
+                    'client_name#' . $i => $order->client ? $order->client->client : '(НЕТ)',
                     'comment#' . $i => $order->delivery,
                     'count#' . $i => $order->countProductsInOrder,
                 ];
@@ -870,6 +870,31 @@ class Order extends \yii\db\ActiveRecord
         $templateProcessor->setValue('total_summary', round($total_summary_all, 2));
 
         $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+    public static function stickerTest(){
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/stickers_test_3_template.docx'));
+
+        $fileName = 'Export-stickers_report-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $templateProcessor->cloneBlock('orders', 5, true, true);
+
+        $orders = [];
+
+        for($i = 1; $i <= 5; $i++){
+            $orders[] = [];
+        }
+
+        //$templateProcessor->cloneRowAndSetValues('num#' . $i, $orders);
+
+        $templateProcessor->saveAs($filePath);
+
+        $file = [];
 
         $file['filePath'] = $filePath;
         $file['fileName'] = $fileName;

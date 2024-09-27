@@ -80,7 +80,16 @@ class ProductInOrder extends \yii\db\ActiveRecord
         if (parent::beforeSave($insert)) {
             $square = $this->getSquare();
             $this->square = $square;
-            $this->price = $this->getRightPrice();
+            if($insert) {
+                $this->price = $this->getRightPrice();
+            } else {
+                $lastRecord = ProductInOrder::findOne($this->id);
+                if($lastRecord->getOneSquare() <= 0.2 && $this->oneSquare() > 0.2 || $lastRecord->getOneSquare() > 0.2 && $this->oneSquare() <= 0.2){
+                    $this->price = $this->getRightPrice();
+                } elseif($this->product_id != $lastRecord->product_id){
+                    $this->price = $this->getRightPrice();
+                }
+            }
             return true;
         }
         return false;
@@ -219,7 +228,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
 
     public function getFinalPrice(){
-        return $this->getRightPrice() * $this->order->getRightCoefficient();
+        return $this->price * $this->order->getRightCoefficient();
     }
 
 
