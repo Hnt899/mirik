@@ -61,6 +61,7 @@ class CuttingController extends Controller
                     $cuttingOrders = $cutting_model->cuttingOrders;
                     $resultCuttingOrders = [];
                     $found = false;
+                    $message = '';
                     foreach($cuttingOrders as $cuttingOrder){
                         if($cuttingOrder->order->id == $order_id){
                             $found = true;
@@ -71,22 +72,28 @@ class CuttingController extends Controller
                     }
 
                     if(!$found){
-                        $new_cutting_order = new CuttingOrders;
-                        $new_cutting_order->cutting_id = $cutting_id;
-                        $new_cutting_order->order_id = $order_id;
-                        $order_model->order_status = 2;
-                        $order_model->save();
-                        $new_cutting_order->save();
+                        if(count($resultCuttingOrders) < 60) {
+                            $new_cutting_order = new CuttingOrders;
+                            $new_cutting_order->cutting_id = $cutting_id;
+                            $new_cutting_order->order_id = $order_id;
+                            $order_model->order_status = 2;
+                            $order_model->save();
+                            $new_cutting_order->save();
 
-                        $resultCuttingOrders[] = $new_cutting_order;
+                            $resultCuttingOrders[] = $new_cutting_order;
+                        } else {
+                            $message = 'Заказов в раскрое должно быть не больше 60-ти!';
+                        }
                     }
 
                     return $this->renderPartial('cutting-selected-orders', [
-                        'cuttingOrders' => $resultCuttingOrders
+                        'cuttingOrders' => $resultCuttingOrders,
+                        'message' => $message
                     ]);
                 } else {
                     return $this->renderPartial('cutting-selected-orders', [
-                        'cuttingOrders' => []
+                        'cuttingOrders' => [],
+                        'message' => ''
                     ]);
                 }
             } else {
@@ -94,11 +101,13 @@ class CuttingController extends Controller
                 if($cutting_model){
                     $cuttingOrders = $cutting_model->cuttingOrders;
                     return $this->renderPartial('cutting-selected-orders', [
-                        'cuttingOrders' => $cuttingOrders
+                        'cuttingOrders' => $cuttingOrders,
+                        'message' => ''
                     ]);
                 } else {
                     return $this->renderPartial('cutting-selected-orders', [
-                        'cuttingOrders' => []
+                        'cuttingOrders' => [],
+                        'message' => ''
                     ]);
                 }
             }

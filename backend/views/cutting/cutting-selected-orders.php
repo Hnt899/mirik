@@ -55,6 +55,9 @@
             <?endforeach;?>
             </tbody>
         </table>
+        <div class="cutting-orders-error-message" style="color: red;">
+            <?=isset($message) ? $message : '';?>
+        </div>
     </div>
 
 </div>

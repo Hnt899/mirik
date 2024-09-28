@@ -1917,7 +1917,7 @@ class Order extends \yii\db\ActiveRecord
         } else {
             $order_list = $selector->all();
             return [
-                'result_selecor' => $result_selector,
+                'result_selector' => $result_selector,
                 'orders' => $order_list
             ];
         }
