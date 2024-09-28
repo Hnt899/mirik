@@ -70,6 +70,19 @@ class Cutting extends \yii\db\ActiveRecord
         return $this->hasMany(CuttingOrders::class, ['cutting_id' => 'id']);
     }
 
+    public function getOrders(){
+        $cuttingOrders = $this->cuttingOrders;
+        $result = [];
+        foreach($cuttingOrders as $cuttingOrder){
+            $curr_order = $cuttingOrder->order;
+            if($curr_order){
+                $result[] = $curr_order;
+            }
+        }
+
+        return $result;
+    }
+
 
     public function getProductsTotalCount(){
         $cuttingOrders = $this->cuttingOrders;

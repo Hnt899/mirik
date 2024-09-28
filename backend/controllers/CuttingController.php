@@ -319,6 +319,13 @@ class CuttingController extends Controller
                     }
                 }
 
+
+                $cutting_model = Cutting::findOne($_POST['cutting_id']);
+
+                if(!count($cutting_model->orders)){
+                    $cutting_model->delete();
+                }
+
                 return json_encode(['success' => true]);
             } else {
                 return json_encode(['success' => true]);
