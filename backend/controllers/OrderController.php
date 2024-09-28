@@ -504,7 +504,10 @@ class OrderController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        if($model && !$model->orderIsInCuttingOrders()){
+            $model->delete();
+        }
 
         $params = ['index'];
 
