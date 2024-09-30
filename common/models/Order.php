@@ -876,13 +876,33 @@ class Order extends \yii\db\ActiveRecord
         return $file;
     }
 
-    public static function stickerTest(){
+    public static function stickerTest($cutting_id){
         $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/stickers_test_3_template.docx'));
 
         $fileName = 'Export-stickers_report-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
         $templateProcessor = new TemplateProcessor($filePathTemplate);
+
+        $cutting_model = Cutting::findOne($cutting_id);
+
+        $productsInfo = $cutting_model->getCuttingProductsStickerInfo();
+
+        $replacements = array(
+            array('barcode_img' => ''),
+            array('customer_name' => 'Superman', 'customer_address' => 'Metropolis'),
+        );
+
         $templateProcessor->cloneBlock('orders', 5, true, true);
+
+        $k = 1;
+
+        foreach($productsInfo as $product_id => $info_value){
+            $templateProcessor->setImageValue('client_barcode#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 20, 'height' => 300, 'ratio' => true));
+            $k++;
+        }
+
+        //$templateProcessor->setImageValue('barcode_img#1', array('path' => $_SERVER['DOCUMENT_ROOT'] . '/backend/runtime/barcode_img.jpg', 'width' => 20, 'height' => 40, /*'ratio' => true*/));
+        //$templateProcessor->setImageValue('barcode1_img#1', array('path' => $_SERVER['DOCUMENT_ROOT'] . '/backend/runtime/barcode_img.jpg', 'width' => 20, 'height' => 40, /*'ratio' => true*/));
 
         $orders = [];
 

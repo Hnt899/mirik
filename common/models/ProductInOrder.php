@@ -664,11 +664,21 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
             // Загрузка изображения
             $source = imagecreatefromjpeg($barcode_file);
+            // изменение размера
 
+            list($width, $height) = getimagesize($barcode_file);
+            $newwidth = 300;
+            $newheight = 20;
+
+            $thumb = imagecreatetruecolor($newwidth, $newheight);
+            imagecopyresized($thumb, $source, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
+            imagejpeg($thumb, $barcode_file);
             // Поворот
-            $rotate = imagerotate($source, 90, 0);
 
-            //file_put_contents($barcode_file, $rotate);
+            $source1 = imagecreatefromjpeg($barcode_file);
+            $rotate = imagerotate($source1, 90, 0);
+
+            file_put_contents($barcode_file, $rotate);
 
             imagejpeg($rotate, $barcode_file);
 

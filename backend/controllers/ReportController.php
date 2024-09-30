@@ -341,8 +341,8 @@ class ReportController extends Controller
     }
 
 
-    public function actionStickerTest(){
-        $data = Order::stickerTest();
+    public function actionStickerTest($cutting_id){
+        $data = Order::stickerTest($cutting_id);
         return $this->response
             ->sendFile($data['filePath'])
             ->on(Response::EVENT_AFTER_SEND, function ($event) {
