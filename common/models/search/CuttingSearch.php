@@ -11,6 +11,8 @@ use common\models\Cutting;
  */
 class CuttingSearch extends Cutting
 {
+    public $from_date_cutting;
+    public $to_date_cutting;
     /**
      * {@inheritdoc}
      */
@@ -19,7 +21,7 @@ class CuttingSearch extends Cutting
         return [
             [['id'], 'integer'],
             [['comment'], 'string'],
-            [['date'], 'safe'],
+            [['date', 'from_date_cutting', 'to_date_cutting'], 'safe'],
         ];
     }
 
@@ -62,11 +64,15 @@ class CuttingSearch extends Cutting
             return $dataProvider;
         }
 
-        //if (array_key_exists('id', $params)) {
-            //$query->andFilterWhere([
-                //'client_id' => $params['id'],
-            //]);
-        //}
+
+        if($this->from_date_cutting) {
+            $query->andFilterWhere(['>=', 'date', date('Y-m-d', strtotime($this->from_date_cutting))]);
+        }
+
+        if($this->to_date_cutting) {
+            $query->andFilterWhere(['<=', 'date', date('Y-m-d', strtotime($this->to_date_cutting))]);
+        }
+
 
         // grid filtering conditions
         $query->andFilterWhere([

@@ -5,6 +5,7 @@ use yii\bootstrap4\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use kartik\date\DatePicker;
 
 /** @var yii\web\View $this */
 /** @var common\models\search\FrameSearch $searchModel */
@@ -34,19 +35,48 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php // echo $this->render('_search', ['model' => $searchModel]); 
     ?>
 
-
+    <div class="global-date-cutting">
+        <label>
+            Период
+        </label>
+        <?
+        echo DatePicker::widget([
+            'model' => $searchModel,
+            'attribute' => 'from_date_cutting',
+            'type' => DatePicker::TYPE_RANGE,
+            'attribute2' => 'to_date_cutting',
+            'options' => ['placeholder' => 'Начало', 'id' => 'global-date-cutting-start'],
+            'options2' => ['placeholder' => 'Конец', 'id' => 'global-date-cutting-end'],
+            'pluginOptions' => [
+                'autoclose'=>true,
+                'format' => 'dd.mm.yyyy'
+            ]
+        ]);
+        ?>
+    </div>
     <div class="row">
         <div class="col-lg-6 col-md-12 cutting-table">
         <?= GridView::widget([
             'dataProvider' => $dataProvider,
-            //'filterModel' => $searchModel,
+            'filterModel' => $searchModel,
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 'id',
                 [
                     'attribute' => 'date',
                     'label' => 'Дата раскроя',
-                    //'attribute' => 'total_count',
+                    'filter' => DatePicker::widget([
+                        'model' => $searchModel,
+                        'attribute' => 'from_date_cutting',
+                        'type' => DatePicker::TYPE_RANGE,
+                        'attribute2' => 'to_date_cutting',
+                        'options' => ['placeholder' => 'Начало'],
+                        'options2' => ['placeholder' => 'Конец'],
+                        'pluginOptions' => [
+                            'autoclose'=>true,
+                            'format' => 'dd.mm.yyyy'
+                        ]
+                    ]),
                     'content' => function ($model) {
                         return date('d.m.Y', strtotime($model->date));
                     }
@@ -164,4 +194,36 @@ $this->params['breadcrumbs'][] = $this->title;
         }, 1000);
 
     });
+
+    $(document).ready(function(){
+        var lastGlobalDateCuttingStart = $('#global-date-cutting-start').val();
+
+        var globalDateCuttingStartTimer = setInterval(function(){
+            var newGlobalDateCuttingStart = $('#global-date-cutting-start').val();
+            if(newGlobalDateCuttingStart != lastGlobalDateCuttingStart){
+                if(newGlobalDateCuttingStart.length == 10 || newGlobalDateCuttingStart == '' || newGlobalDateCuttingStart === null) {
+                    lastGlobalDateCuttingStart = newGlobalDateCuttingStart;
+                    $('#cuttingsearch-from_date_cutting').val(newGlobalDateCuttingStart);
+                    $('#cuttingsearch-from_date_cutting').trigger('change');
+                }
+            }
+        }, 250);
+
+
+        var lastGlobalDateCuttingEnd = $('#global-date-cutting-end').val();
+
+        var globalDateCuttingEndTimer = setInterval(function(){
+            var newGlobalDateCuttingEnd = $('#global-date-cutting-end').val();
+            if(newGlobalDateCuttingEnd != lastGlobalDateCuttingEnd){
+                if(newGlobalDateCuttingEnd.length == 10 || newGlobalDateCuttingEnd == '' || newGlobalDateCuttingEnd === null) {
+                    lastGlobalDateCuttingEnd = newGlobalDateCuttingEnd;
+                    $('#cuttingsearch-to_date_cutting').val(newGlobalDateCuttingEnd);
+                    $('#cuttingsearch-to_date_cutting').trigger('change');
+                }
+            }
+        }, 250);
+        
+    });
+
+
 </script>
