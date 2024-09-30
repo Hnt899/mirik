@@ -78,8 +78,10 @@ class CuttingSearch extends Cutting
         $query->andFilterWhere([
             'id' => $this->id,
             'date' => $this->date,
-            'comment' => $this->comment,
+            //'comment' => $this->comment,
         ]);
+
+        $query->andFilterWhere(['like', 'comment', $this->comment]);
 
         return $dataProvider;
     }

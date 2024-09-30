@@ -23,6 +23,10 @@ $this->params['breadcrumbs'][] = $this->title;
     .cutting-products{
         margin-top: 15px;
     }
+
+    #cuttingsearch-from_date_cutting-kvdate{
+        display: none;
+    }
 </style>
 <div class="frame-index">
 
@@ -35,27 +39,28 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php // echo $this->render('_search', ['model' => $searchModel]); 
     ?>
 
-    <div class="global-date-cutting">
-        <label>
-            Период
-        </label>
-        <?
-        echo DatePicker::widget([
-            'model' => $searchModel,
-            'attribute' => 'from_date_cutting',
-            'type' => DatePicker::TYPE_RANGE,
-            'attribute2' => 'to_date_cutting',
-            'options' => ['placeholder' => 'Начало', 'id' => 'global-date-cutting-start'],
-            'options2' => ['placeholder' => 'Конец', 'id' => 'global-date-cutting-end'],
-            'pluginOptions' => [
-                'autoclose'=>true,
-                'format' => 'dd.mm.yyyy'
-            ]
-        ]);
-        ?>
-    </div>
+
     <div class="row">
         <div class="col-lg-6 col-md-12 cutting-table">
+            <div class="global-date-cutting">
+                <label>
+                    Период
+                </label>
+                <?
+                echo DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'from_date_cutting',
+                    'type' => DatePicker::TYPE_RANGE,
+                    'attribute2' => 'to_date_cutting',
+                    'options' => ['placeholder' => 'Начало', 'id' => 'global-date-cutting-start'],
+                    'options2' => ['placeholder' => 'Конец', 'id' => 'global-date-cutting-end'],
+                    'pluginOptions' => [
+                        'autoclose'=>true,
+                        'format' => 'dd.mm.yyyy'
+                    ]
+                ]);
+                ?>
+            </div>
         <?= GridView::widget([
             'dataProvider' => $dataProvider,
             'filterModel' => $searchModel,
@@ -222,7 +227,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
             }
         }, 250);
-        
+
+
+        $('span.input-group-text.kv-field-separator').text('до');
+
     });
 
 
