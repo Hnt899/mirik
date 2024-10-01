@@ -42,7 +42,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
     {
         return [
             [['order_id', 'product_id'], 'required'],
-            [['order_id', 'product_id', 'count', 'width', 'heigth', 'no_guarantee'], 'integer'],
+            [['order_id', 'product_id', 'count', 'width', 'heigth', 'no_guarantee', 'not_cutted_count'], 'integer'],
             [['no_guarantee'], 'default', 'value' => 0],
             [['price', 'square', 'sum'], 'number'],
             [['comment'], 'string', 'max' => 255],
