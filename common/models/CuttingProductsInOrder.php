@@ -6,7 +6,7 @@ use Yii;
 use common\models\Cutting;
 use common\models\Order;
 use common\models\CuttingOrders;
-use common\models\ProductsInOrder;
+use common\models\ProductInOrder;
 use yii\helpers\ArrayHelper;
 
 /**
@@ -75,6 +75,85 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
     }
 
 
+    public static function getProductInOrderInfo($products_in_order_id){
+        $product_in_order = ProductInOrder::findOne($products_in_order_id);
+        if($product_in_order) {
+            $models = self::find()->where(['products_in_order_id' => $products_in_order_id])->all();
+            $cutted_total_count = 0;
+            foreach ($models as $model) {
+                $cutted_total_count += $model->cutted_count;
+            }
+
+            $product_in_order_total_count = $product_in_order->count;
+            $not_cutted_count = $product_in_order_total_count - $cutted_total_count;
+            if($not_cutted_count < 0){
+                $not_cutted_count = 0;
+                $cutted_total_count = $product_in_order_total_count;
+            }
+
+            return [
+                'cutted_total_count'    => $cutted_total_count,
+                'not_cutted_count'      => $not_cutted_count,
+                'cutted_total_square'   => $product_in_order->getOneSquare() * $cutted_total_count
+            ];
+        } else {
+            return null;
+        }
+    }
+
+    public static function getOrderInfo($order_id){
+        $order = Order::findOne($order_id);
+        if($order){
+            $products_in_order = $order->productInOrder;
+            $not_cutted_count = 0;
+            $cutted_total_count = 0;
+            $cutted_total_square = 0;
+            foreach($products_in_order as $product_in_order){
+                $curr_info = self::getProductInOrderInfo($product_in_order->id);
+                if(is_array($curr_info)){
+                    $not_cutted_count += $curr_info['not_cutted_count'];
+                    $cutted_total_count += $curr_info['cutted_total_count'];
+                    $cutted_total_square += $curr_info['cutted_total_square'];
+                }
+            }
+
+            return [
+                'not_cutted_count'      => $not_cutted_count,
+                'cutted_total_count'    => $cutted_total_count,
+                'cutted_total_square'   => $cutted_total_square
+            ];
+        } else {
+            return null;
+        }
+    }
+
+    public static function getCuttingInfo($cutting_id){
+        $cutting = Cutting::findOne($cutting_id);
+        if($cutting){
+            $orders = $cutting->orders;
+            $not_cutted_count = 0;
+            $cutted_total_count = 0;
+            $cutted_total_square = 0;
+            foreach($orders as $order){
+                $curr_info = self::getOrderInfo($order->id);
+                if(is_array($curr_info)){
+                    $not_cutted_count += $curr_info['not_cutted_count'];
+                    $cutted_total_count += $curr_info['cutted_total_count'];
+                    $cutted_total_square += $curr_info['cutted_total_square'];
+                }
+            }
+
+            return [
+                'not_cutted_count'      => $not_cutted_count,
+                'cutted_total_count'    => $cutted_total_count,
+                'cutted_total_square'   => $cutted_total_square
+            ];
+        } else {
+            return null;
+        }
+    }
+
+
 
     //public static function getGlassList()
     //{
@@ -85,6 +164,7 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
+    /*
     public function attributeLabels()
     {
         return [
@@ -93,4 +173,5 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
             'order_id' => 'Заказ',
         ];
     }
+    */
 }
