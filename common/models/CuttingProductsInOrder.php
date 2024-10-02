@@ -170,6 +170,7 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
         if($cutting_order) {
             $order = $cutting_order->order;
             if($order) {
+                //var_dump($cutted_count);
                 $products_in_order = $order->productInOrder;
                 $curr_count = 0;
                 foreach ($products_in_order as $product_in_order) {
@@ -179,6 +180,8 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
                     } else {
                         $added_count = $cutted_count - $curr_count;
                     }
+
+                    //var_dump($added_count);
 
                     if($added_count > 0) {
                         $model = new CuttingProductsInOrder;
@@ -190,12 +193,12 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
                             if($product_in_order->not_cutted_count < 0){
                                 $product_in_order->not_cutted_count = 0;
                             }
-                            if($product_in_order->save()) {
+                            if($product_in_order->save(false)) {
                                 $curr_count += $added_count;
                             }
                         }
                     } else {
-                        break;
+                        //break;
                     }
 
 

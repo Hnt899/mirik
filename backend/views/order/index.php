@@ -708,6 +708,7 @@ $this->params['breadcrumbs'][] = $this->title;
             [
               'attribute' => 'order_status',
               'content' => function($model){
+                    //return $model->not_cutted_product_count;
                     if($model->order_status == 1){
                         $class = 'order-status-new';
                     } elseif($model->order_status == 2){

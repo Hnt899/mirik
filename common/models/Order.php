@@ -1658,7 +1658,7 @@ class Order extends \yii\db\ActiveRecord
                 $curr_arr['frames'] = $frames;
                 $curr_arr['price_list_item'] = $price_list_item;
                 $curr_arr['count'] = $order_item->getCountProductsInOrder();
-                $curr_arr['not_cutted_count'] = 'Не раскроено';
+                $curr_arr['not_cutted_count'] = $order_item->not_cutted_product_count;
                 $result[] = $curr_arr;
             }
 
