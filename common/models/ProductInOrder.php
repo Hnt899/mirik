@@ -82,15 +82,15 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $this->square = $square;
             if($insert) {
                 $this->price = $this->getRightPrice();
-                $this->not_cutted_count = $this->count;
+                $this->not_cutted_product_count = $this->count;
             } else {
                 $lastRecord = ProductInOrder::findOne($this->id);
-                if($lastRecord->getOneSquare() <= 0.2 && $this->oneSquare() > 0.2 || $lastRecord->getOneSquare() > 0.2 && $this->oneSquare() <= 0.2){
+                if($lastRecord->getOneSquare() <= 0.2 && $this->getOneSquare() > 0.2 || $lastRecord->getOneSquare() > 0.2 && $this->getOneSquare() <= 0.2){
                     $this->price = $this->getRightPrice();
                 } elseif($this->product_id != $lastRecord->product_id){
                     $this->price = $this->getRightPrice();
                 }
-                $ProductInOrderInfo = CuttingProductsInOrder::ProductInOrderInfo($this->id);
+                $ProductInOrderInfo = CuttingProductsInOrder::getProductInOrderInfo($this->id);
                 $this->not_cutted_count = $ProductInOrderInfo['not_cutted_count'];
             }
             return true;

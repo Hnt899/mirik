@@ -56,7 +56,7 @@ class CuttingController extends Controller
     public function actionCuttingAddOrder($cutting_id, $order_id = null){
         if($order_id){
             $order_model = Order::find()->where(['id' => $order_id])->one();
-            if($order_model && !$order_model->orderIsInCuttingOrders()){
+            if($order_model/* && !$order_model->orderIsInCuttingOrders()*/){
                 $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
                 if($cutting_model){
                     $cuttingOrders = $cutting_model->cuttingOrders;
@@ -84,7 +84,10 @@ class CuttingController extends Controller
                             $new_cutting_order->save();
 
                             $resultCuttingOrders[] = $new_cutting_order;
-                            CuttingProductsInOrder::setCuttedCountOfAddedOrder($cutting_id, $order_info['not_cutted_count']);
+                            CuttingProductsInOrder::setCuttedCountOfAddedOrder($new_cutting_order->id, $order_info['not_cutted_count']);
+                            $order_model->save();
+                            $new_cutting_info = CuttingProductsInOrder::getCuttingInfo($cutting_id);
+                            $message = '<pre>' . print_r($new_cutting_info, true) . '</pre>';
                         } else {
                             if($cutting_info['cutted_total_count'] < 60) {
                                 $new_cutting_order = new CuttingOrders;
@@ -95,12 +98,16 @@ class CuttingController extends Controller
                                 $new_cutting_order->save();
 
                                 $resultCuttingOrders[] = $new_cutting_order;
-                                CuttingProductsInOrder::setCuttedCountOfAddedOrder($cutting_id, 60 - ($cutting_info['cutted_total_count'] + $order_info['not_cutted_count']));
-                                $message = 'Раскроены не все стеклопакеты для непревышения 60-ти стеклопакетов в раскрое';
+                                CuttingProductsInOrder::setCuttedCountOfAddedOrder($new_cutting_order->id, 60 - ($cutting_info['cutted_total_count']));
+                                $order_model->save();
+                                $new_cutting_info = CuttingProductsInOrder::getCuttingInfo($cutting_id);
+                                $message = 'Раскроены не все стеклопакеты для непревышения 60-ти стеклопакетов в раскрое ' . '<pre>' . print_r($new_cutting_info, true) . '</pre>' ;
                             } else {
                                 $message = 'В раскрое может быть не более 60-ти стеклопакетов. Этот заказ сюда не поместится.';
                             }
                         }
+
+                        $order_model->save();
                     }
 
                     return $this->renderPartial('cutting-selected-orders', [

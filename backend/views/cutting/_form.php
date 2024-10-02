@@ -109,6 +109,7 @@ use kartik\date\DatePicker;
                             ?>
                             <?
                                 $curr_order = $cuttingOrder->order;
+                                $curr_client = $curr_order->client;
                                 if($curr_order):
                             ?>
                             <tr>
@@ -126,7 +127,7 @@ use kartik\date\DatePicker;
                                     <?=date('d.m.Y', strtotime($curr_order->date_admission));?>
                                 </td>
                                 <td>
-                                    <?=$curr_order->client->client;?>
+                                    <?=$curr_client ? $curr_client->client : '(НЕТ)';?>
                                 </td>
                                 <td class="delete-cutting-order" data-id="<?=$cuttingOrder->id;?>" cutting-id="<?=$cuttingOrder->cutting->id;?>">
                                     X

@@ -105,10 +105,10 @@ class OrderSearch extends Order
         if(isset($_GET['cutted']) && is_numeric($_GET['cutted'])){
             if($_GET['cutted'] == 1){
                 //$query->andFilterWhere(['NOT IN', 'orders.id', 'SELECT cutting_orders.order_id FROM cutting_orders']);
-                $query->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                $query->andWhere('orders.not_cutted_product_count > 0');
             } elseif($_GET['cutted'] == 2){
                 //$query->andFilterWhere(['IN', 'orders.id', 'SELECT cutting_orders.order_id FROM cutting_orders']);
-                $query->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                $query->andWhere('orders.not_cutted_product_count = 0');
             }
         }
 

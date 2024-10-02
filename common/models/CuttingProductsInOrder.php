@@ -39,18 +39,28 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
         ];
     }
 
+/*
+    public function beforeSave($insert)
+    {
+        if(parent::beforeSave($insert)) {
+            if($insert) {
+                $this->date = date('Y-m-d', time());
+            }
+            return true;
+        } else {
+            return false;
+        }
+    }
+*/
 
-    //public function beforeSave($insert)
-    //{
-    //if(parent::beforeSave($insert)) {
-    //if($insert) {
-    //$this->date = date('Y-m-d', time());
-    //}
-    //return true;
-    //} else {
-    //return false;
-    //}
-    //}
+    public function afterSave($insert, $changedAttributes) {
+        parent::afterSave($insert, $changedAttributes);
+        //Yii::$app->session->setFlash('success', 'Запись сохранена');
+        $cuttingOrder = $this->cuttingOrder;
+        if($cuttingOrder) {
+            $cuttingOrder->save();
+        }
+    }
 
 
     /**
@@ -90,12 +100,13 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
                 $not_cutted_count = 0;
                 $cutted_total_count = $product_in_order_total_count;
             }
-
-            return [
+            $result = [
                 'cutted_total_count'    => $cutted_total_count,
                 'not_cutted_count'      => $not_cutted_count,
                 'cutted_total_square'   => $product_in_order->getOneSquare() * $cutted_total_count
             ];
+
+            return $result;
         } else {
             return null;
         }
@@ -188,6 +199,11 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
                     }
 
 
+                }
+                $cutting_order = CuttingOrders::findOne($added_cutting_order_id);
+                if($cutting_order) {
+                    $order = $cutting_order->order;
+                    $order->save();
                 }
             }
         }

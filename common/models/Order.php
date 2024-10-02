@@ -11,6 +11,7 @@ use PhpOffice\PhpWord\IOFactory;
 use common\models\ProductInOrder;
 use common\models\Cutting;
 use common\models\CuttingOrders;
+use common\models\CuttingProductsInOrder;
 //use common\models\Order;
 use PhpOffice\PhpWord\Shared\Html;
 use PhpOffice\PhpWord\Element\Table;
@@ -95,7 +96,8 @@ class Order extends \yii\db\ActiveRecord
     {
         return [
             //[['date_shipment'], 'required'],
-            [['client_id', 'currency', 'created_by', 'updated_by', 'upd', 'contract_id', 'active', 'last_edit_time', 'order_status'], 'integer'],
+            [['client_id', 'currency', 'created_by', 'updated_by', 'upd', 'contract_id', 'active', 'last_edit_time', 'order_status',
+                'total_product_count', 'not_cutted_product_count'], 'integer'],
             [['date_admission', 'date_shipment', 'created_at', 'updated_at'], 'safe'],
             [['all_total', 'coefficient'], 'number'],
             [['title', 'account', 'comment', 'delivery'], 'string', 'max' => 255],
@@ -112,6 +114,15 @@ class Order extends \yii\db\ActiveRecord
 
         $this->coefficient = $this->getRightCoefficient();
         $this->all_total = $this->getTotalSum();
+
+        if(!$insert){
+            $order_info = CuttingProductsInOrder::getOrderInfo($this->id);
+            $total_product_count = $this->getCountProductsInOrder();
+            $not_cutted_product_count = $order_info['not_cutted_count'];
+
+            $this->total_product_count = $total_product_count;
+            $this->not_cutted_product_count = $not_cutted_product_count;
+        }
 
         return parent::beforeSave($insert);
     }
@@ -1547,17 +1558,17 @@ class Order extends \yii\db\ActiveRecord
                     $selector = Order::find()->where(['not in', 'id', $orders])
                                                 ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                                                 ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                                                ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                                                ->andWhere('orders.not_cutted_product_count > 0')
                                                 ->orderBy(['id' => SORT_ASC]);
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = Order::find()->where(['not in', 'id', $orders])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->andWhere('orders.not_cutted_product_count > 0')
                         ->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['not in', 'id', $orders])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->andWhere('orders.not_cutted_product_count > 0')
                         ->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = null;
@@ -1567,17 +1578,17 @@ class Order extends \yii\db\ActiveRecord
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->andWhere('orders.not_cutted_product_count > 0')
                         ->orderBy(['id' => SORT_ASC]);
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->andWhere('orders.not_cutted_product_count > 0')
                         ->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                        ->andWhere('orders.not_cutted_product_count > 0')
                         ->orderBy(['id' => SORT_ASC]);
                 } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = null;
@@ -1588,17 +1599,17 @@ class Order extends \yii\db\ActiveRecord
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                     ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    ->andWhere('orders.not_cutted_product_count > 0')
                     ->orderBy(['id' => SORT_ASC]);
             } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    ->andWhere('orders.not_cutted_product_count > 0')
                     ->orderBy(['id' => SORT_ASC]);
             } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)')
+                    ->andWhere('orders.not_cutted_product_count > 0')
                     ->orderBy(['id' => SORT_ASC]);
             } elseif(empty($from_date_shipment) && empty($to_date_shipment)){
                 $selector = null;
@@ -1690,7 +1701,7 @@ class Order extends \yii\db\ActiveRecord
                     $selector = Order::find()->where(['not in', 'id', $orders])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count > 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1699,7 +1710,7 @@ class Order extends \yii\db\ActiveRecord
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = Order::find()->where(['not in', 'id', $orders])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count > 0');
                         foreach($add_and_where_array as $add_and_where_item){
                            $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1708,7 +1719,7 @@ class Order extends \yii\db\ActiveRecord
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['not in', 'id', $orders])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count > 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1722,7 +1733,7 @@ class Order extends \yii\db\ActiveRecord
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count > 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1731,7 +1742,7 @@ class Order extends \yii\db\ActiveRecord
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count > 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1740,7 +1751,7 @@ class Order extends \yii\db\ActiveRecord
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count > 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1755,7 +1766,7 @@ class Order extends \yii\db\ActiveRecord
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                     ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                    ->andWhere('orders.not_cutted_product_count > 0');
                     foreach($add_and_where_array as $add_and_where_item){
                         $selector = $selector->andWhere($add_and_where_item);
                     }
@@ -1764,7 +1775,7 @@ class Order extends \yii\db\ActiveRecord
             } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                    ->andWhere('orders.not_cutted_product_count > 0');
                     foreach($add_and_where_array as $add_and_where_item){
                         $selector = $selector->andWhere($add_and_where_item);
                     }
@@ -1773,7 +1784,7 @@ class Order extends \yii\db\ActiveRecord
             } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                    ->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                    ->andWhere('orders.not_cutted_product_count > 0');
                     foreach($add_and_where_array as $add_and_where_item){
                         $selector = $selector->andWhere($add_and_where_item);
                     }
@@ -1832,7 +1843,7 @@ class Order extends \yii\db\ActiveRecord
                     $selector = Order::find()->where(['in', 'id', $orders])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count = 0');
                     foreach($add_and_where_array as $add_and_where_item){
                         $selector = $selector->andWhere($add_and_where_item);
                     }
@@ -1842,7 +1853,7 @@ class Order extends \yii\db\ActiveRecord
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = Order::find()->where(['in', 'id', $orders])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count = 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1851,7 +1862,7 @@ class Order extends \yii\db\ActiveRecord
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['in', 'id', $orders])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count = 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1865,7 +1876,7 @@ class Order extends \yii\db\ActiveRecord
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count = 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1874,7 +1885,7 @@ class Order extends \yii\db\ActiveRecord
                 } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count = 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1883,7 +1894,7 @@ class Order extends \yii\db\ActiveRecord
                 } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                     $selector = Order::find()->where(['>', 'id', 0])
                         ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                        ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                        ->andWhere('orders.not_cutted_product_count = 0');
                         foreach($add_and_where_array as $add_and_where_item){
                             $selector = $selector->andWhere($add_and_where_item);
                         }
@@ -1898,7 +1909,7 @@ class Order extends \yii\db\ActiveRecord
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])
                     ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                    ->andWhere('orders.id NOT (SELECT cutting_orders.order_id FROM cutting_orders)');
+                    ->andWhere('orders.not_cutted_product_count = 0');
                     foreach($add_and_where_array as $add_and_where_item){
                         $selector = $selector->andWhere($add_and_where_item);
                     }
@@ -1907,7 +1918,7 @@ class Order extends \yii\db\ActiveRecord
             } elseif(!empty($from_date_shipment) && empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['>=', 'date_shipment', $from_date_shipment])
-                    ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                    ->andWhere('orders.not_cutted_product_count = 0');
                     foreach($add_and_where_array as $add_and_where_item){
                         $selector = $selector->andWhere($add_and_where_item);
                     }
@@ -1916,7 +1927,7 @@ class Order extends \yii\db\ActiveRecord
             } elseif(empty($from_date_shipment) && !empty($to_date_shipment)){
                 $selector = Order::find()->where(['>', 'id', 0])
                     ->andWhere(['<=', 'date_shipment', $to_date_shipment])
-                    ->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                    ->andWhere('orders.not_cutted_product_count = 0');
                     foreach($add_and_where_array as $add_and_where_item){
                         $selector = $selector->andWhere($add_and_where_item);
                     }
@@ -2047,9 +2058,9 @@ class Order extends \yii\db\ActiveRecord
             }
 
             if ($cutted == 1) {
-                $selector = $selector->andWhere('orders.id NOT IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                $selector = $selector->andWhere('orders.not_cutted_product_count > 0');
             } elseif ($cutted == 2) {
-                $selector = $selector->andWhere('orders.id IN (SELECT cutting_orders.order_id FROM cutting_orders)');
+                $selector = $selector->andWhere('orders.not_cutted_product_count = 0');
             }
 
             if ($order_status == 1) {

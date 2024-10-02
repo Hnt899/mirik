@@ -62,6 +62,19 @@ class OrderController extends Controller
 
         $filterParamsFromGetRequest = Order::getFilterParamsFromGetRequest();
 
+        /*
+        $all_orders = Order::find()->all();
+        foreach($all_orders as $order){
+            $products_in_order = $order->productInOrder;
+            foreach($products_in_order as $product_in_order){
+                $product_in_order->not_cutted_count = $product_in_order->count;
+                $product_in_order->save();
+            }
+            $order->save();
+        }
+        */
+
+
         $orders_total_info = Order::getOrdersTotalInfo(
             $filterParamsFromGetRequest['from_date_shipment'],
             $filterParamsFromGetRequest['to_date_shipment'],

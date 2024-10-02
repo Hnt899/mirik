@@ -51,6 +51,23 @@ class CuttingOrders extends \yii\db\ActiveRecord
     //}
 
 
+    public function afterSave($insert, $changedAttributes) {
+        parent::afterSave($insert, $changedAttributes);
+        //Yii::$app->session->setFlash('success', 'Запись сохранена');
+        $order = $this->order;
+        if($order) {
+            $order->save();
+        }
+    }
+
+    public function afterDelete(){
+        $order = $this->order;
+        if($order) {
+            $order->save();
+        }
+    }
+
+
     /**
      * Gets query for [[Cutting]].
      *
