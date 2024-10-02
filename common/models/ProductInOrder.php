@@ -6,7 +6,7 @@ use Yii;
 use yii\helpers\ArrayHelper;
 use common\models\OrderProductsApportions;
 use common\models\Order;
-//use common\models\ProductInOrder;
+use common\models\CuttingProductsInOrder;
 
 /**
  * This is the model class for table "products_in_order".
@@ -82,6 +82,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $this->square = $square;
             if($insert) {
                 $this->price = $this->getRightPrice();
+                $this->not_cutted_count = $this->count;
             } else {
                 $lastRecord = ProductInOrder::findOne($this->id);
                 if($lastRecord->getOneSquare() <= 0.2 && $this->oneSquare() > 0.2 || $lastRecord->getOneSquare() > 0.2 && $this->oneSquare() <= 0.2){
@@ -89,6 +90,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 } elseif($this->product_id != $lastRecord->product_id){
                     $this->price = $this->getRightPrice();
                 }
+                $ProductInOrderInfo = CuttingProductsInOrder::ProductInOrderInfo($this->id);
+                $this->not_cutted_count = $ProductInOrderInfo['not_cutted_count'];
             }
             return true;
         }
