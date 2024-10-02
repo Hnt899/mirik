@@ -8,6 +8,7 @@ use common\models\CuttingOrders;
 use common\models\search\CuttingSearch;
 use common\models\search\OrderSearch;
 use common\models\Order;
+use common\models\CuttingProductsInOrder;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -72,7 +73,9 @@ class CuttingController extends Controller
                     }
 
                     if(!$found){
-                        if(count($resultCuttingOrders) < 60) {
+                        $cutting_info = CuttingProductsInOrder::getCuttingInfo($cutting_id);
+                        $order_info = CuttingProductsInOrder::getOrderInfo($order_id);
+                        if($cutting_info['cutted_total_count'] + $order_info['not_cutted_count'] <= 60) {
                             $new_cutting_order = new CuttingOrders;
                             $new_cutting_order->cutting_id = $cutting_id;
                             $new_cutting_order->order_id = $order_id;

@@ -154,6 +154,46 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
     }
 
 
+    public static function setCuttedCountOfAddedOrder($added_cutting_order_id, $cutted_count){
+        $cutting_order = CuttingOrders::findOne($added_cutting_order_id);
+        if($cutting_order) {
+            $order = $cutting_order->order;
+            if($order) {
+                $products_in_order = $order->productInOrder;
+                $curr_count = 0;
+                foreach ($products_in_order as $product_in_order) {
+                    $curr_product_in_order_info = self::getProductInOrderInfo($product_in_order->id);
+                    if ($curr_count + $curr_product_in_order_info['not_cutted_count'] <= $cutted_count) {
+                        $added_count = $curr_product_in_order_info['not_cutted_count'];
+                    } else {
+                        $added_count = $cutted_count - $curr_count;
+                    }
+
+                    if($added_count > 0) {
+                        $model = new CuttingProductsInOrder;
+                        $model->cutting_order_id = $added_cutting_order_id;
+                        $model->products_in_order_id = $product_in_order->id;
+                        $model->cutted_count = $added_count;
+                        if($model->save()){
+                            $product_in_order->not_cutted_count -= $added_count;
+                            if($product_in_order->not_cutted_count < 0){
+                                $product_in_order->not_cutted_count = 0;
+                            }
+                            if($product_in_order->save()) {
+                                $curr_count += $added_count;
+                            }
+                        }
+                    } else {
+                        break;
+                    }
+
+
+                }
+            }
+        }
+    }
+
+
 
     //public static function getGlassList()
     //{
