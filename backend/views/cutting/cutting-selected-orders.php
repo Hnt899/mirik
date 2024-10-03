@@ -1,3 +1,6 @@
+<?
+use common\models\CuttingProductsInOrder;
+?>
 <style>
     table.cutting-orders-table th, table.cutting-orders-table td{
         padding: 5px;
@@ -31,13 +34,14 @@
                 <?
                     $curr_order = $cuttingOrder->order;
                     $curr_client = $curr_order->client;
+                    $order_info = CuttingProductsInOrder::getCuttingOrderInfo($curr_order->id, $cuttingOrder->cutting->id);
                 ?>
                 <tr>
                     <td>
-                        <?=$curr_order->getCountProductsInOrder();?>
+                        <?=$order_info['cutted_total_count'];//$curr_order->getCountProductsInOrder();?>
                     </td>
                     <td>
-                        <?=round($curr_order->getTotalSquare(), 2);?>
+                        <?=round($order_info['cutted_total_square'], 2);?>
                     </td>
                     <td class="cutting-order-id" order-id="<?=$curr_order->id;?>">
                         <?=$curr_order->id;?>

@@ -3,6 +3,7 @@
 use yii\bootstrap4\Html;
 use yii\widgets\ActiveForm;
 use kartik\date\DatePicker;
+use common\models\CuttingProductsInOrder;
 
 /** @var yii\web\View $this */
 /** @var common\models\Frame $model */
@@ -53,15 +54,17 @@ use kartik\date\DatePicker;
                                     'maxlength' => true
                                 ]) ?>
                             </div>
-
+                            <?
+                                $cutting_info = CuttingProductsInOrder::getCuttingInfo($model->id);
+                            ?>
                             <div class="col-md-6">
                                 <?= $form->field($model, 'productsTotalCount')->textInput([
-                                        'value' => $model->getProductsTotalCount(),
+                                        'value' => $cutting_info['cutted_total_count'],//$model->getProductsTotalCount(),
                                         'readonly' => true
                                 ]) ?>
 
                                 <?= $form->field($model, 'productsTotalSquare')->textInput([
-                                    'value' => round($model->getProductsTotalSquare(), 2),
+                                    'value' => round($cutting_info['cutted_total_square'],2),//round($model->getProductsTotalSquare(), 2),
                                     'readonly' => true
                                 ]) ?>
                             </div>
@@ -111,13 +114,14 @@ use kartik\date\DatePicker;
                                 $curr_order = $cuttingOrder->order;
                                 $curr_client = $curr_order->client;
                                 if($curr_order):
+                                    $order_info = CuttingProductsInOrder::getCuttingOrderInfo($curr_order->id, $model->id);
                             ?>
                             <tr>
                                 <td>
-                                    <?=$curr_order->getCountProductsInOrder();?>
+                                    <?=$order_info['cutted_total_count'];//$curr_order->getCountProductsInOrder();?>
                                 </td>
                                 <td>
-                                    <?=round($curr_order->getTotalSquare(), 2);?>
+                                    <?=round($order_info['cutted_total_square'], 2);?>
                                 </td>
 
                                 <td class="cutting-order-id" order-id="<?=$curr_order->id;?>">

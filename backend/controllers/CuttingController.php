@@ -154,9 +154,10 @@ class CuttingController extends Controller
     public function actionGetTotalValues($cutting_id){
         $cutting_model = Cutting::find()->where(['id' => $cutting_id])->one();
         if($cutting_model){
+            $cutting_info = CuttingProductsInOrder::getCuttingInfo($cutting_id);
             return json_encode([
-               'total_count' => $cutting_model->getProductsTotalCount(),
-               'total_square' => $cutting_model->getProductsTotalSquare()
+               'total_count' => $cutting_info['cutted_total_count'],//$cutting_model->getProductsTotalCount(),
+               'total_square' => $cutting_info['cutted_total_square'],//$cutting_model->getProductsTotalSquare()
             ]);
         } else {
             return json_encode([]);
