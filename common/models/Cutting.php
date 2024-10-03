@@ -131,11 +131,14 @@ class Cutting extends \yii\db\ActiveRecord
 
         $cuttingProductsMap = [];
         foreach($cuttingProducts as $cuttingProduct){
-            $curr_arr = [];
-            $curr_arr['product'] = $cuttingProduct;
-            $curr_arr['id'] = $cuttingProduct->id;
-            $curr_arr['width'] = $cuttingProduct->width;
-            $cuttingProductsMap[] = $curr_arr;
+            $curr_product_info = CuttingProductsInOrder::getCuttingProductInOrderInfo($cuttingProduct->id, $this->id);
+            if($curr_product_info['cutted_total_count'] > 0) {
+                $curr_arr = [];
+                $curr_arr['product'] = $cuttingProduct;
+                $curr_arr['id'] = $cuttingProduct->id;
+                $curr_arr['width'] = $cuttingProduct->width;
+                $cuttingProductsMap[] = $curr_arr;
+            }
         }
 
         usort($cuttingProductsMap, [Cutting::class, 'orderProductsWithCompare']);
