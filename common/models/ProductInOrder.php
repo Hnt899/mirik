@@ -235,10 +235,11 @@ class ProductInOrder extends \yii\db\ActiveRecord
     }
 
 
-    public function getCuttedProduct($last_cell_number = 0){
+    public function getCuttedProduct($cutting_id, $last_cell_number = 0){
         $result = [];
         $cell_number = $last_cell_number;
-        for($i = 1; $i <= $this->count; $i++){
+        $product_in_order_info = CuttingProductsInOrder::getCuttingProductInOrderInfo($this->id, $cutting_id);
+        for($i = 1; $i <= $product_in_order_info['cutted_total_count']; $i++){
             foreach($this->getGlass() as $glass){
                 $cell_number++;
                 $curr_arr = [

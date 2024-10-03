@@ -112,6 +112,37 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
         }
     }
 
+
+    public static function getCuttingProductInOrderInfo($products_in_order_id, $cutting_id){
+        $product_in_order = ProductInOrder::findOne($products_in_order_id);
+        if($product_in_order) {
+            $models = self::find()->where(['products_in_order_id' => $products_in_order_id])->all();
+            $cutted_total_count = 0;
+            foreach ($models as $model) {
+                if($model->cuttingOrder->cutting_id == $cutting_id) {
+                    $cutted_total_count += $model->cutted_count;
+                }
+            }
+            /*
+            $product_in_order_total_count = $product_in_order->count;
+            $not_cutted_count = $product_in_order_total_count - $cutted_total_count;
+            if($not_cutted_count < 0){
+                $not_cutted_count = 0;
+                $cutted_total_count = $product_in_order_total_count;
+            }
+            */
+            $result = [
+                'cutted_total_count'    => $cutted_total_count,
+                //'not_cutted_count'      => $not_cutted_count,
+                'cutted_total_square'   => $product_in_order->getOneSquare() * $cutted_total_count
+            ];
+
+            return $result;
+        } else {
+            return null;
+        }
+    }
+
     public static function getOrderInfo($order_id){
         $order = Order::findOne($order_id);
         if($order){
@@ -138,6 +169,32 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
         }
     }
 
+    public static function getCuttingOrderInfo($order_id, $cutting_id){
+        $order = Order::findOne($order_id);
+        if($order){
+            $products_in_order = $order->productInOrder;
+            $not_cutted_count = 0;
+            $cutted_total_count = 0;
+            $cutted_total_square = 0;
+            foreach($products_in_order as $product_in_order){
+                $curr_info = self::getCuttingProductInOrderInfo($product_in_order->id, $cutting_id);
+                if(is_array($curr_info)){
+                    //$not_cutted_count += $curr_info['not_cutted_count'];
+                    $cutted_total_count += $curr_info['cutted_total_count'];
+                    $cutted_total_square += $curr_info['cutted_total_square'];
+                }
+            }
+
+            return [
+                //'not_cutted_count'      => $not_cutted_count,
+                'cutted_total_count'    => $cutted_total_count,
+                'cutted_total_square'   => $cutted_total_square
+            ];
+        } else {
+            return null;
+        }
+    }
+
     public static function getCuttingInfo($cutting_id){
         $cutting = Cutting::findOne($cutting_id);
         if($cutting){
@@ -146,16 +203,16 @@ class CuttingProductsInOrder extends \yii\db\ActiveRecord
             $cutted_total_count = 0;
             $cutted_total_square = 0;
             foreach($orders as $order){
-                $curr_info = self::getOrderInfo($order->id);
+                $curr_info = self::getCuttingOrderInfo($order->id, $cutting_id);
                 if(is_array($curr_info)){
-                    $not_cutted_count += $curr_info['not_cutted_count'];
+                    //$not_cutted_count += $curr_info['not_cutted_count'];
                     $cutted_total_count += $curr_info['cutted_total_count'];
                     $cutted_total_square += $curr_info['cutted_total_square'];
                 }
             }
 
             return [
-                'not_cutted_count'      => $not_cutted_count,
+                //'not_cutted_count'      => $not_cutted_count,
                 'cutted_total_count'    => $cutted_total_count,
                 'cutted_total_square'   => $cutted_total_square
             ];

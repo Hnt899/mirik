@@ -6,6 +6,7 @@ use Yii;
 use common\models\CuttingOrders;
 use common\models\Order;
 use common\models\ProductInOrder;
+use common\models\CuttingProductsInOrder;
 use yii\helpers\FileHelper;
 use yii\helpers\ArrayHelper;
 use yii\behaviors\BlameableBehavior;
@@ -185,11 +186,13 @@ class Cutting extends \yii\db\ActiveRecord
                 }
                 $last_order_id = $ordersProductsPositionMap_item['product']->order->id;
             }
-            $cutted_product = $ordersProductsPositionMap_item['product']->getCuttedProduct($last_cell_number);
+            $cutted_product = $ordersProductsPositionMap_item['product']->getCuttedProduct($this->id,$last_cell_number);
 
             $curr_client = $ordersProductsPositionMap[$product_id]['product']->order->client;
             if($curr_client){
                 $curr_client_name = $curr_client->client;
+            } else {
+                $curr_client_name = '(НЕТ)';
             }
 
             foreach($cutted_product as $cutted_product_item){
@@ -255,24 +258,35 @@ class Cutting extends \yii\db\ActiveRecord
             $curr_product_list = [];
 
             foreach($curr_products as $k => $curr_product){
-                $curr_price_list_product = $curr_product->product;
-                if($curr_price_list_product){
-                    $curr_price_list_product_name = $curr_price_list_product->title;
-                } else {
-                    $curr_price_list_product_name = '(НЕТ)';
-                }
 
-                $curr_product_list[$curr_product->id] = [
-                    'number' => $k + 1,
-                    'glass_name' => $curr_price_list_product_name,
-                    'width' => $curr_product->width,
-                    'height' => $curr_product->heigth,
-                    'count' => $curr_product->count,
-                ];
+                $curr_product_info = CuttingProductsInOrder::getCuttingProductInOrderInfo($curr_product->id, $this->id);
+                if($curr_product_info['cutted_total_count'] > 0) {
+                    $curr_price_list_product = $curr_product->product;
+                    if ($curr_price_list_product) {
+                        $curr_price_list_product_name = $curr_price_list_product->title;
+                    } else {
+                        $curr_price_list_product_name = '(НЕТ)';
+                    }
+
+                    $curr_product_list[$curr_product->id] = [
+                        'number' => $k + 1,
+                        'glass_name' => $curr_price_list_product_name,
+                        'width' => $curr_product->width,
+                        'height' => $curr_product->heigth,
+                        'count' => $curr_product_info['cutted_total_count'],
+                    ];
+                }
+            }
+
+
+            $total_count = 0;
+
+            foreach($curr_product_list as $curr_product_list_item){
+                $total_count += $curr_product_list_item['count'];
             }
 
             $curr_products_arr = [
-                'total_count' => $order->getCountProductsInOrder(),
+                'total_count' => $total_count,
                 'products' => $curr_product_list,
             ];
 
