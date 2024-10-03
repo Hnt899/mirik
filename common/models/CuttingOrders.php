@@ -56,6 +56,10 @@ class CuttingOrders extends \yii\db\ActiveRecord
         //Yii::$app->session->setFlash('success', 'Запись сохранена');
         $order = $this->order;
         if($order) {
+            $productsInOrder = $order->productInOrder;
+            foreach($productsInOrder as $productInOrder){
+                $productInOrder->save();
+            }
             $order->save();
         }
     }
@@ -63,6 +67,10 @@ class CuttingOrders extends \yii\db\ActiveRecord
     public function afterDelete(){
         $order = $this->order;
         if($order) {
+            $productsInOrder = $order->productInOrder;
+            foreach($productsInOrder as $productInOrder){
+                $productInOrder->save();
+            }
             $order->save();
         }
     }
