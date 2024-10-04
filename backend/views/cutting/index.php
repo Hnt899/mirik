@@ -6,6 +6,7 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use kartik\date\DatePicker;
+use common\models\CuttingProductsInOrder;
 
 /** @var yii\web\View $this */
 /** @var common\models\search\FrameSearch $searchModel */
@@ -90,14 +91,17 @@ $this->params['breadcrumbs'][] = $this->title;
                     'label' => 'шт.',
                     //'attribute' => 'total_count',
                     'content' => function ($model) {
-                        return $model->getProductsTotalCount();
+                        //use common\models\CuttingProductsInOrder;
+                        $cutting_info = CuttingProductsInOrder::getCuttingInfo($model->id);
+                        return $cutting_info['cutted_total_count'];//$model->getProductsTotalCount();
                     }
                 ],
                 [
                     'label' => 'м2',
                     //'attribute' => 'total_square',
                     'content' => function ($model) {
-                        return round($model->getProductsTotalSquare(), 2);
+                        $cutting_info = CuttingProductsInOrder::getCuttingInfo($model->id);
+                        return round($cutting_info['cutted_total_square'], 2);
                     }
                 ],
                 'comment',

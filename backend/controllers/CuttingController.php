@@ -46,7 +46,8 @@ class CuttingController extends Controller
     {
         $searchModel = new CuttingSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $cutting_products_in_order = CuttingOrders::find()->where(['order_id' => 318])->asArray()->all();
+        //return '<pre>' . print_r($cutting_products_in_order, true) . '</pre>';
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -75,7 +76,7 @@ class CuttingController extends Controller
                     if(!$found){
                         $cutting_info = CuttingProductsInOrder::getCuttingInfo($cutting_id);
                         $order_info = CuttingProductsInOrder::getOrderInfo($order_id);
-                        if($cutting_info['cutted_total_count'] + $order_info['not_cutted_count'] <= 60) {
+                        if($cutting_info['cutted_total_count'] + $order_info['not_cutted_count'] <= 70) {
                             $new_cutting_order = new CuttingOrders;
                             $new_cutting_order->cutting_id = $cutting_id;
                             $new_cutting_order->order_id = $order_id;
@@ -87,9 +88,9 @@ class CuttingController extends Controller
                             CuttingProductsInOrder::setCuttedCountOfAddedOrder($new_cutting_order->id, $order_info['not_cutted_count']);
                             $order_model->save();
                             $new_cutting_info = CuttingProductsInOrder::getOrderInfo($order_id);
-                            $message = '<pre>' . print_r($new_cutting_info, true) . '</pre>';
+                            $message = '';//'<pre>' . print_r($new_cutting_info, true) . '</pre>';
                         } else {
-                            if($cutting_info['cutted_total_count'] < 60) {
+                            if($cutting_info['cutted_total_count'] < 70) {
                                 $new_cutting_order = new CuttingOrders;
                                 $new_cutting_order->cutting_id = $cutting_id;
                                 $new_cutting_order->order_id = $order_id;
@@ -98,12 +99,12 @@ class CuttingController extends Controller
                                 $new_cutting_order->save();
 
                                 $resultCuttingOrders[] = $new_cutting_order;
-                                CuttingProductsInOrder::setCuttedCountOfAddedOrder($new_cutting_order->id, 60 - ($cutting_info['cutted_total_count']));
+                                CuttingProductsInOrder::setCuttedCountOfAddedOrder($new_cutting_order->id, 70 - ($cutting_info['cutted_total_count']));
                                 $order_model->save();
                                 $new_cutting_info = CuttingProductsInOrder::getOrderInfo($order_id);
-                                $message = 'Раскроены не все стеклопакеты для непревышения 60-ти стеклопакетов в раскрое ' . '<pre>' . print_r($new_cutting_info, true) . '</pre>' ;
+                                $message = 'Раскроены не все стеклопакеты для непревышения 70-ти стеклопакетов в раскрое ';// . '<pre>' . print_r($new_cutting_info, true) . '</pre>' ;
                             } else {
-                                $message = 'В раскрое может быть не более 60-ти стеклопакетов. Этот заказ сюда не поместится.';
+                                $message = 'В раскрое может быть не более 70-ти стеклопакетов. Этот заказ сюда не поместится.';
                             }
                         }
 

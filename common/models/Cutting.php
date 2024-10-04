@@ -60,6 +60,32 @@ class Cutting extends \yii\db\ActiveRecord
     }
 
 
+    public function beforeDelete()
+    {
+        if(parent::beforeDelete()) {
+            $cuttingOrders = CuttingOrders::find()->where(['cutting_id' => $this->id])->all();
+            $orders = [];
+            foreach($cuttingOrders as $cuttingOrder){
+                $curr_order = $cuttingOrder->order;
+                if($curr_order){
+                    $orders[] = $curr_order;
+                }
+            }
+
+            foreach($cuttingOrders as $cuttingOrder){
+                $cuttingOrder->delete();
+            }
+
+            foreach($orders as $order){
+                $order->save();
+            }
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+
 
     /**
      * Gets query for [[CuttingOrders]].
