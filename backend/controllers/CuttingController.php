@@ -46,8 +46,24 @@ class CuttingController extends Controller
     {
         $searchModel = new CuttingSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-        $cutting_products_in_order = CuttingOrders::find()->where(['order_id' => 318])->asArray()->all();
+        //$cutting_products_in_order = CuttingOrders::find()->where(['order_id' => 318])->asArray()->all();
         //return '<pre>' . print_r($cutting_products_in_order, true) . '</pre>';
+        $cookies = Yii::$app->request->cookies;
+
+        $cutting_get_request = $cookies->getValue('CUTTING_MAIN_INDEX_GET_PARAMS', null);
+        if(empty($_GET) && !empty($cutting_get_request)){
+            $cutting_get_request_arr = json_decode($cutting_get_request, true);
+            //return '<pre>' . print_r(http_build_query($cutting_get_request_arr), true) . '</pre>';
+            return $this->redirect('/admin/cutting/index?' . http_build_query($cutting_get_request_arr));
+        } else {
+            if(!empty($_GET)){
+                $cookies = Yii::$app->response->cookies;
+                $cookies->add(new \yii\web\Cookie([
+                    'name' => 'CUTTING_MAIN_INDEX_GET_PARAMS',
+                    'value' => json_encode($_GET),
+                ]));
+            }
+        }
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
