@@ -903,13 +903,21 @@ class Order extends \yii\db\ActiveRecord
             array('customer_name' => 'Superman', 'customer_address' => 'Metropolis'),
         );
 
-        $templateProcessor->cloneBlock('orders', 5, true, true);
+        $templateProcessor->cloneBlock('orders', count($productsInfo), true, true);
 
         $k = 1;
 
         foreach($productsInfo as $product_id => $info_value){
-            $templateProcessor->setImageValue('client_barcode#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 20, 'height' => 300, 'ratio' => true));
-            $k++;
+            //$templateProcessor->setImageValue('client_barcode#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 20, 'height' => 300, 'ratio' => true));
+            for($count_index = 1; $count_index <= $info_value['cutted_count']; $count_index++) {
+                $templateProcessor->setValue('glass_formule#' . $k, $info_value['formule']);
+                $templateProcessor->setValue('client_name#' . $k, $info_value['client_name']);
+                $templateProcessor->setValue('glass_size#' . $k, $info_value['size']);
+                $templateProcessor->setValue('glass_weight#' . $k, $info_value['weight']);
+                $templateProcessor->setValue('shipment_date#' . $k, $info_value['date_shipment']);
+                $templateProcessor->setValue('account_number#' . $k, $info_value['numberInOrder']);
+                $k++;
+            }
         }
 
         //$templateProcessor->setImageValue('barcode_img#1', array('path' => $_SERVER['DOCUMENT_ROOT'] . '/backend/runtime/barcode_img.jpg', 'width' => 20, 'height' => 40, /*'ratio' => true*/));

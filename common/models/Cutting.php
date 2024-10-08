@@ -627,7 +627,10 @@ class Cutting extends \yii\db\ActiveRecord
         $result = [];
 
         foreach($products as $product){
-            $result[$product->id] = $product->getCuttingStickerInfo();
+            $curr_product_info = $product->getCuttingStickerInfo($this->id);
+            if($curr_product_info) {
+                $result[$product->id] = $curr_product_info;
+            }
         }
 
         return $result;

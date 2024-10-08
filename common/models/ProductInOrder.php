@@ -636,64 +636,76 @@ class ProductInOrder extends \yii\db\ActiveRecord
     }
 
 
-    public function getCuttingStickerInfo(){
+    public function getCuttingStickerInfo($cutting_id){
         $result = [];
-        $result['order_id'] = $this->order->id;
-        $glass_product = $this->product;
-        if($glass_product){
-            $result['formule'] = $glass_product->title;
+        $cutting_product_info = CuttingProductsInOrder::getCuttingProductInOrderInfo($this->id, $cutting_id);
+        if($cutting_product_info && $cutting_product_info['cutted_total_count'] > 0) {
+            $result['cutted_count'] = $cutting_product_info['cutted_total_count'];
+            $result['order_id'] = $this->order->id;
+            $client = $this->order->client;
+            if ($client) {
+                $result['client_name'] = $client->client;
+            } else {
+                $result['client_name'] = '(НЕТ)';
+            }
+            $glass_product = $this->product;
+            if ($glass_product) {
+                $result['formule'] = $glass_product->title;
+            } else {
+                $result['formule'] = '(НЕТ ФОРМУЛЫ)';
+            }
+
+            $result['size'] = $this->width . 'X' . $this->heigth;
+
+            $result['weight'] = round($this->getOneWeight(), 2) . ' г.';
+
+            $result['date_shipment'] = date('d.m.Y', strtotime($this->order->date_shipment));
+
+            $result['numberInOrder'] = $this->order->getCountProductsInOrder() . '/' . $this->getProductNumberInOrder();
+
+
+            $client = $this->order->client;
+
+            if ($client) {
+                $generatorJPG = new \Picqer\Barcode\BarcodeGeneratorJPG();
+
+                $barcode_file_name = md5(rand() . rand() . time()) . '.jpg';
+                $barcode_file = Yii::getAlias('@backend/runtime/' . $barcode_file_name);
+
+                file_put_contents($barcode_file, $generatorJPG->getBarcode($client->id, $generatorJPG::TYPE_CODABAR));
+
+
+                // Загрузка изображения
+                $source = imagecreatefromjpeg($barcode_file);
+                // изменение размера
+
+                list($width, $height) = getimagesize($barcode_file);
+                $newwidth = 300;
+                $newheight = 20;
+
+                $thumb = imagecreatetruecolor($newwidth, $newheight);
+                imagecopyresized($thumb, $source, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
+                imagejpeg($thumb, $barcode_file);
+                // Поворот
+
+                $source1 = imagecreatefromjpeg($barcode_file);
+                $rotate = imagerotate($source1, 90, 0);
+
+                file_put_contents($barcode_file, $rotate);
+
+                imagejpeg($rotate, $barcode_file);
+
+                $result['client_barcode_file'] = $barcode_file;
+            } else {
+                $result['client_barcode_file'] = null;
+            }
+
+            $result['comment'] = $this->order->comment;
+
+            return $result;
         } else {
-            $result['formule'] = '(НЕТ ФОРМУЛЫ)';
+            return null;
         }
-
-        $result['size'] = $this->width . 'X' . $this->heigth;
-
-        $result['weight'] = round($this->getOneWeight(), 2) . ' г.';
-
-        $result['date_shipment'] = date('d.m.Y', strtotime($this->order->date_shipment));
-
-        $result['numberInOrder'] = $this->order->getCountProductsInOrder() . '/' . $this->getProductNumberInOrder();
-
-
-        $client = $this->order->client;
-
-        if($client) {
-            $generatorJPG = new \Picqer\Barcode\BarcodeGeneratorJPG();
-
-            $barcode_file_name = md5(rand() . rand() . time()) . '.jpg';
-            $barcode_file = Yii::getAlias('@backend/runtime/' . $barcode_file_name);
-
-            file_put_contents($barcode_file, $generatorJPG->getBarcode($client->id, $generatorJPG::TYPE_CODABAR));
-
-
-            // Загрузка изображения
-            $source = imagecreatefromjpeg($barcode_file);
-            // изменение размера
-
-            list($width, $height) = getimagesize($barcode_file);
-            $newwidth = 300;
-            $newheight = 20;
-
-            $thumb = imagecreatetruecolor($newwidth, $newheight);
-            imagecopyresized($thumb, $source, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
-            imagejpeg($thumb, $barcode_file);
-            // Поворот
-
-            $source1 = imagecreatefromjpeg($barcode_file);
-            $rotate = imagerotate($source1, 90, 0);
-
-            file_put_contents($barcode_file, $rotate);
-
-            imagejpeg($rotate, $barcode_file);
-
-            $result['client_barcode_file'] = $barcode_file;
-        } else {
-            $result['client_barcode_file'] = null;
-        }
-
-        $result['comment'] = $this->order->comment;
-
-        return $result;
     }
 
 
