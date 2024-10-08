@@ -607,6 +607,37 @@ class OrderController extends Controller
             }
         }
 
+        $cookies = Yii::$app->request->cookies;
+
+        //$cutting_get_request = $cookies->getValue('CUTTING_MAIN_INDEX_GET_PARAMS', null);
+        //if(empty($_GET) && !empty($cutting_get_request)){
+            //$cutting_get_request_arr = json_decode($cutting_get_request, true);
+            ////return '<pre>' . print_r(http_build_query($cutting_get_request_arr), true) . '</pre>';
+            //return $this->redirect('/admin/cutting/index?' . http_build_query($cutting_get_request_arr));
+        //} else {
+            if(!empty($from_date_shipment)){
+                $cookies = Yii::$app->response->cookies;
+                $cookies->add(new \yii\web\Cookie([
+                    'name' => 'CUTTING_FROM_DATE_SHIPMENT',
+                    'value' => $from_date_shipment,
+                ]));
+            } else {
+                $cookies = Yii::$app->response->cookies;
+                $cookies->remove('CUTTING_FROM_DATE_SHIPMENT');
+            }
+
+            if(!empty($from_date_shipment)){
+                $cookies = Yii::$app->response->cookies;
+                $cookies->add(new \yii\web\Cookie([
+                    'name' => 'CUTTING_TO_DATE_SHIPMENT',
+                    'value' => $to_date_shipment,
+                ]));
+            } else {
+                $cookies = Yii::$app->response->cookies;
+                $cookies->remove('CUTTING_TO_DATE_SHIPMENT');
+            }
+        //}
+
         $no_cutting_orders = Order::getNoCuttingOrders($from_date_shipment, $to_date_shipment, $cutting_id);
 
         return $this->renderPartial('no-cutting-orders', [

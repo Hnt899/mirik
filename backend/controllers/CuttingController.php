@@ -295,6 +295,15 @@ class CuttingController extends Controller
 
         $searchModel = new OrderSearch();
 
+        $cookies = Yii::$app->request->cookies;
+        if(!empty($cookies->getValue('CUTTING_FROM_DATE_SHIPMENT', null))) {
+            $searchModel->from_date_shipment = Date('d.m.Y',strtotime($cookies->getValue('CUTTING_FROM_DATE_SHIPMENT', null)));
+        }
+
+        if(!empty($cookies->getValue('CUTTING_TO_DATE_SHIPMENT', null))) {
+            $searchModel->to_date_shipment = Date('d.m.Y', strtotime($cookies->getValue('CUTTING_TO_DATE_SHIPMENT', null)));
+        }
+
         return $this->render('update', [
             'model' => $model,
             'searchModel' => $searchModel

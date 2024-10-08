@@ -35,6 +35,7 @@
                         [
                             'label' => 'Справочники', 'url' => '#', 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest,
                             'items' => [
+                                ['label' => 'Первичные бухгалтерские документы', 'url' => ['/print-document'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Стекла', 'url' => ['/glass'], 'icon' => 'columns', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Рамки', 'url' => ['/frame'], 'icon' => 'window-restore', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Расклад', 'url' => ['/apportion'], 'icon' => 'archive', 'visible' => !Yii::$app->user->isGuest],
