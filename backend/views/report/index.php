@@ -48,4 +48,13 @@ $this->title = 'Отчеты';
     <div class="col-4">
         <?= $this->render('_reports/_volumn-prodaction_type_two', []) ?>
     </div>
+    <div class="col-4">
+        <?= $this->render('_reports/_glasses', []) ?>
+    </div>
+    <div class="col-4">
+        <?= $this->render('_reports/_services', []) ?>
+    </div>
+    <div class="col-4">
+        <?= $this->render('_reports/_materials_cancelling', []) ?>
+    </div>
 </div>

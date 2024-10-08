@@ -26,7 +26,7 @@ HTML;
     <?php Modal::begin([
         'title' => '<h2>Параметры отчета</h2>',
         'toggleButton' => [
-            'label' => 'Стёкла',
+            'label' => 'УПД',
             'tag' => 'button',
             'class' => 'btn btn-success',
         ],
@@ -34,7 +34,7 @@ HTML;
     <?php $form = ActiveForm::begin(['action' => '#', 'method' => 'post']); ?>
     <div class="row">
         <div class="card-title">
-            <h3>Стёкла </h3>
+            <h3>УПД</h3>
         </div>
         <div class="card-body col-12">
             <?= DatePicker::widget([

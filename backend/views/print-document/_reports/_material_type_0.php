@@ -14,7 +14,7 @@ use yii\bootstrap4\ActiveForm;
     <?php Modal::begin([
         'title' => '<h2>Параметры отчета</h2>',
         'toggleButton' => [
-            'label' => 'Списание материалов',
+            'label' => 'Товарная накладная',
             'tag' => 'button',
             'class' => 'btn btn-success',
         ],
@@ -22,7 +22,7 @@ use yii\bootstrap4\ActiveForm;
     <?php $form = ActiveForm::begin(['action' => '#', 'method' => 'post']); ?>
     <div class="row">
         <div class="card-title">
-            <h3>Списание материалов</h3>
+            <h3>Товарная накладная</h3>
         </div>
         <div class="card-body col-12">
             <?= DatePicker::widget([

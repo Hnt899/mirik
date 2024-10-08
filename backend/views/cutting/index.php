@@ -108,7 +108,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '{update} {delete} {XLS} {XLS_COPY} {TASK_TO_WORKSHOP}',
+                    'template' => '<div>{update} {delete} {XLS} {XLS_COPY} {TASK_TO_WORKSHOP}</div><div>{STICKER}</div>',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a('<span class="btn btn-outline-danger">
@@ -129,6 +129,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
                         'TASK_TO_WORKSHOP' => function($url, $model, $key){
                             return '<a class="cutting-shift-task-copy btn btn-outline-primary" href="/admin/report/task-to-the-workshop?cutting_id=' . $model->id . '" style="border: 1px solid; padding: 5px;">ЗЦ</a>';
+                        },
+
+                        'STICKER' => function($url, $model, $key){
+                            return '<a class="cutting-sticker btn btn-outline-primary" href="#' . '" style="border: 1px solid; padding: 5px; width: 100%;">Стикер</a>';
                         }
 
 
