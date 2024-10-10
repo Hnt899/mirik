@@ -921,7 +921,7 @@ class Order extends \yii\db\ActiveRecord
                 $templateProcessor->setValue('glass_size#' . $k, $info_value['size']);
                 $templateProcessor->setValue('glass_weight#' . $k, $info_value['weight']);
                 $templateProcessor->setValue('shipment_date#' . $k, $info_value['date_shipment']);
-                $templateProcessor->setValue('account_number#' . $k, $info_value['numberInOrder']);
+                $templateProcessor->setValue('account_number#' . $k, $info_value['order_id']);
                 $templateProcessor->setImageValue('bk1#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260 , 'ratio' => false));
                 $templateProcessor->setImageValue('bk2#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260 , 'ratio' => false));
                 $k++;
