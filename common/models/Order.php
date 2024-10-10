@@ -903,7 +903,13 @@ class Order extends \yii\db\ActiveRecord
             array('customer_name' => 'Superman', 'customer_address' => 'Metropolis'),
         );
 
-        $templateProcessor->cloneBlock('orders', count($productsInfo), true, true);
+        $count = 0;
+        foreach($productsInfo as $product_id => $info_value){
+            //$templateProcessor->setImageValue('client_barcode#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 20, 'height' => 300, 'ratio' => true));
+            $count += $info_value['cutted_count'];
+        }
+
+        $templateProcessor->cloneBlock('orders', $count, true, true);
 
         $k = 1;
 
@@ -916,6 +922,8 @@ class Order extends \yii\db\ActiveRecord
                 $templateProcessor->setValue('glass_weight#' . $k, $info_value['weight']);
                 $templateProcessor->setValue('shipment_date#' . $k, $info_value['date_shipment']);
                 $templateProcessor->setValue('account_number#' . $k, $info_value['numberInOrder']);
+                $templateProcessor->setImageValue('bk1#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260 , 'ratio' => false));
+                $templateProcessor->setImageValue('bk2#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260 , 'ratio' => false));
                 $k++;
             }
         }
