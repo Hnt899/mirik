@@ -324,9 +324,13 @@ class Order extends \yii\db\ActiveRecord
         return $file;
     }
 
-    public static function exportWordDelivery($date_admission_from, $date_admission_to)
+    public static function exportWordDelivery($date_shipment_from, $date_shipment_to, $client_id = null)
     {
-        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->orderBy('date_shipment')->all();
+        if(!$client_id) {
+            $orders = self::find()->where(['between', 'date_shipment', $date_shipment_from, $date_shipment_to])->orderBy('date_shipment')->all();
+        } else {
+            $orders = self::find()->where(['between', 'date_shipment', $date_shipment_from, $date_shipment_to])->andWhere(['client_id' => $client_id])->orderBy('date_shipment')->all();
+        }
         $fileName = 'Export-delivery-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
         $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/delivery.docx'));
@@ -353,7 +357,7 @@ class Order extends \yii\db\ActiveRecord
                 $row = [
                     'number#' . $i => $j,
                     'order_id#' . $i => $order->id,
-                    'date_order#' . $i => date('d.m.Y', strtotime($order->created_at)),
+                    'date_order#' . $i => date('d.m.Y', strtotime($date_shipment)),
                     'client_name#' . $i => $order->client ? $order->client->client : '(НЕТ)',
                     'comment#' . $i => $order->delivery,
                     'count#' . $i => $order->countProductsInOrder,
@@ -368,8 +372,8 @@ class Order extends \yii\db\ActiveRecord
             $i++;
         };
 
-        $templateProcessor->setValue('date_admission_from', date('d.m.Y', strtotime($date_admission_from)));
-        $templateProcessor->setValue('date_admission_to', date('d.m.Y', strtotime($date_admission_to)));
+        $templateProcessor->setValue('date_admission_from', date('d.m.Y', strtotime($date_shipment_from)));
+        $templateProcessor->setValue('date_admission_to', date('d.m.Y', strtotime($date_shipment_to)));
 
         header("Content-Disposition: attachment; filename='.$fileName.'");
 
@@ -922,6 +926,7 @@ class Order extends \yii\db\ActiveRecord
                 $templateProcessor->setValue('glass_weight#' . $k, $info_value['weight']);
                 $templateProcessor->setValue('shipment_date#' . $k, $info_value['date_shipment']);
                 $templateProcessor->setValue('account_number#' . $k, $info_value['order_id']);
+                $templateProcessor->setValue('comment#' . $k, $info_value['comment']);
                 $templateProcessor->setImageValue('bk1#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260 , 'ratio' => false));
                 $templateProcessor->setImageValue('bk2#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260 , 'ratio' => false));
                 $k++;

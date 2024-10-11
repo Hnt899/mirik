@@ -179,7 +179,8 @@ class ReportController extends Controller
 
             $data = Order::exportWordDelivery(
                 date('Y-m-d', strtotime($postData['delivery_from_date'])),
-                date('Y-m-d', strtotime($postData['delivery_to_date']))
+                date('Y-m-d', strtotime($postData['delivery_to_date'])),
+                (isset($postData['client_id_delivery']) && !empty($postData['client_id_delivery'])) ? $postData['client_id_delivery'] : null
             );
 
             return $this->response

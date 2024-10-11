@@ -4,6 +4,8 @@ use yii\bootstrap4\Html;
 use yii\bootstrap4\Modal;
 use kartik\date\DatePicker;
 use yii\bootstrap4\ActiveForm;
+use common\models\Client;
+use kartik\select2\Select2;
 
 /** @var yii\web\View $this */
 ?>
@@ -37,6 +39,26 @@ use yii\bootstrap4\ActiveForm;
                     'required' => true
                 ]
             ]); ?>
+
+        </div>
+
+
+        <div class="col-12 row d-flex align-items-end">
+            <div class="col-3">
+                <label for="client_id_material"> По клиенту</label>
+            </div>
+
+            <div class="col-9">
+                <?= Select2::widget([
+                    'name' => 'client_id_delivery',
+                    'data' => Client::getClientsList(),
+                    'options' => [
+                        'placeholder' => 'Выберите клиента',
+                        'multiple' => false
+
+                    ],
+                ]); ?>
+            </div>
 
         </div>
 

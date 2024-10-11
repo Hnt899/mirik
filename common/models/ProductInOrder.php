@@ -700,7 +700,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 $result['client_barcode_file'] = null;
             }
 
-            $result['comment'] = $this->order->comment;
+            $result['comment'] = $this->comment;
 
             return $result;
         } else {
