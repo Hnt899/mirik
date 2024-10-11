@@ -194,7 +194,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             if($oneSquare <= 0.2){
                 return $this->price * $coeff * $this->count;
             } else {
-                return $oneSquare * $this->price * $coeff * $this->count;
+                return round($oneSquare * $this->count, 2) * $this->price * $coeff;
             }
         } else {
             return 0;
@@ -203,7 +203,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
     public function getSquare(){
         if(is_numeric($this->width) && is_numeric($this->heigth) && is_numeric($this->count)){
-            return $this->width * $this->heigth / 1000000 * $this->count;
+            return round($this->width * $this->heigth / 1000000 * $this->count, 2);
         } else {
             return 0;
         }

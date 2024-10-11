@@ -1294,7 +1294,7 @@ class Order extends \yii\db\ActiveRecord
             $square_sum += $product->getSquare();
         }
 
-        return $square_sum;
+        return round($square_sum, 2);
     }
 
     public function getTotalProductSum(){
