@@ -60,6 +60,7 @@ use yii\bootstrap4\ActiveForm;
             </div>
 
         </div>
+        <!--
         <div class="col-12 row d-flex align-items-end">
             <div class="col-6">
                 <label for="all_client"> По всем клиентам</label>
@@ -69,6 +70,7 @@ use yii\bootstrap4\ActiveForm;
             </div>
 
         </div>
+        -->
 
         <div class="form-group row col-12 pt-3 d-flex justify-content-between">
             <?= Html::submitButton('Ок', ['class' => 'btn btn-primary col-5', 'id' => 'report-delivery-button', 'name' => 'report-delivery-button']) ?>

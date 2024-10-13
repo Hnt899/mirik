@@ -161,7 +161,7 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 ],
                 [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '{update} {delete} <div>{allocation}</div>',
+                    'template' => '{update} {delete} {allocation}',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a(
@@ -195,11 +195,12 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                         'allocation' => function ($url, $model, $key) {
                             global $GLOBAL_GET_PARAMS_PART;
                             return Html::a(
-                                'Расклад',
+                                'Р',
                                 '/admin/apportion/order-product-apportions?products_in_order_id=' . $model->id . $GLOBAL_GET_PARAMS_PART,
                                 [
                                     'class' => 'btn btn-outline-primary allocation-btn',
-                                    'data-attr-product_id' => $model->id
+                                    'data-attr-product_id' => $model->id,
+                                    'style' => 'max-width: 4%;padding-left: 2.5%;',
                                 ]
                             );
                         },

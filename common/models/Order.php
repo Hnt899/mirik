@@ -385,7 +385,7 @@ class Order extends \yii\db\ActiveRecord
     }
     public static function exportWordRegisterInvoicest($date_admission_from, $date_admission_to)
     {
-        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->orderBy('date_shipment')->all();
+        $orders = self::find()->where(['between', 'date_shipment', $date_admission_from, $date_admission_to])->andWhere(['status' => 0])->orderBy('date_shipment')->all();
         $fileName = 'Export-register-invoicest-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
         $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/register_invoicest.docx'));
@@ -401,12 +401,18 @@ class Order extends \yii\db\ActiveRecord
             $total_square = $order->getTotalSquare();
             $total_all_summary += $total_sum;//$order->summary;
             $total_all_square += $total_square;//$order->squareProductsInOrder;
+            $curr_client = $order->client;
+            if($curr_client){
+                $curr_client_name = $curr_client->client;
+            } else {
+                $curr_client_name = '(НЕТ)';
+            }
             $row = [
                 'number' => $i,
                 'account' => $order->account,
                 'order_id' => $order->id,
                 'date_shipmment' => date('d.m.Y', strtotime($order->date_shipment)),
-                'client' => $order->client->client,
+                'client' => $curr_client_name,//$order->client->client,
                 'summary' => round($total_sum, 2),//$order->summary,
                 'order_square' => round($total_square, 2),//$order->squareProductsInOrder,
             ];

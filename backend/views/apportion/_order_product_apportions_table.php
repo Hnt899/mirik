@@ -32,7 +32,7 @@
                 <?=$last_order_products_apportions_item->price;?>
             </td>
             <td class="apportion-detail-quantity">
-                <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input" step="<?if($last_order_products_apportions_item->apportion->measure_unit == 3):?>0.001<?else:?>1<?endif;?>">
+                <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input" step="<?if($last_order_products_apportions_item->apportion->measure_unit == 3):?>0.1<?else:?>1<?endif;?>">
             </td>
             <td class="apportion-detail-sum">
                 <?=$last_order_products_apportions_item->sum;?>
