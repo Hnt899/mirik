@@ -50,7 +50,9 @@ $this->params['breadcrumbs'][] = $this->title;
         font-size: 0.85vw !important;
     }
 
-    table.table-striped tr>td:nth-child(6), table.table-striped tr>td:nth-child(7){
+    table.table-striped tr>td:nth-child(6),
+    table.table-striped tr>td:nth-child(7),
+    {
         max-width: 2.35vw !important;
         padding-left: 3px !important;
         padding-right: 3px !important;
@@ -58,11 +60,20 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
 
-    table.table-striped th:nth-child(6), table.table-striped th:nth-child(7){
+    table.table-striped th:nth-child(6), table.table-striped th:nth-child(7),
+    {
         max-width: 2.45vw !important;
         font-size: 0.55vw !important;
     }
 
+
+
+
+
+
+    table.table-striped tr>td:nth-child(12){
+        font-weight: bold;
+    }
 
 
     table.table-striped tr>td:nth-child(13), table.table-striped tr>td:nth-child(13){
@@ -114,14 +125,17 @@ $this->params['breadcrumbs'][] = $this->title;
     table.table-striped tr>td:nth-child(4), table.table-striped tr>td:nth-child(4){
         padding-left: 1px !important;
         padding-right: 1px !important;
-        font-size: 0.56vw !important;
+        font-size: 1vw !important;
     }
 
     table.table-striped tr>td:nth-child(5), table.table-striped tr>td:nth-child(5){
         padding-left: 1px !important;
         padding-right: 1px !important;
-        font-size: 0.56vw !important;
+        font-size: 1vw !important;
     }
+
+
+
 
 
 
@@ -270,6 +284,23 @@ $this->params['breadcrumbs'][] = $this->title;
     .table-striped-fixed table th:nth-child(1){
         max-width: 3.5vw !important;
         width: 3.5vw !important;
+    }
+
+
+    table.table-striped th:nth-child(5),
+    table.table-striped th:nth-child(4),
+    table.table-striped th:nth-child(3),
+    table.table-striped th:nth-child(2),
+    table.table-striped th:nth-child(6),
+    table.table-striped th:nth-child(7),
+    table.table-striped th:nth-child(8),
+    table.table-striped th:nth-child(9),
+    table.table-striped th:nth-child(10),
+    table.table-striped th:nth-child(11),
+    table.table-striped th:nth-child(12),
+    table.table-striped th:nth-child(13),
+    table.table-striped th:nth-child(14){
+        font-size: 0.58vw !important;
     }
 
     .global-date-admission, .global-date-shipment{
