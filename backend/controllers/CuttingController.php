@@ -53,14 +53,19 @@ class CuttingController extends Controller
         $cutting_get_request = $cookies->getValue('CUTTING_MAIN_INDEX_GET_PARAMS', null);
         if(empty($_GET) && !empty($cutting_get_request)){
             $cutting_get_request_arr = json_decode($cutting_get_request, true);
+
             //return '<pre>' . print_r(http_build_query($cutting_get_request_arr), true) . '</pre>';
             return $this->redirect('/admin/cutting/index?' . http_build_query($cutting_get_request_arr));
         } else {
             if(!empty($_GET)){
                 $cookies = Yii::$app->response->cookies;
+                $get = $_GET;
+                if(isset($get['page'])){
+                    unset($get['page']);
+                }
                 $cookies->add(new \yii\web\Cookie([
                     'name' => 'CUTTING_MAIN_INDEX_GET_PARAMS',
-                    'value' => json_encode($_GET),
+                    'value' => $get,
                 ]));
             }
         }

@@ -518,7 +518,7 @@ class OrderController extends Controller
     public function actionDelete($id)
     {
         $model = $this->findModel($id);
-        if($model && !$model->orderIsInCuttingOrders()){
+        if($model && !($model->orderIsInCuttingOrders() && $model->not_cutted_product_count == 0)){
             $model->delete();
         }
 

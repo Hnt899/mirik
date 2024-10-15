@@ -196,7 +196,7 @@ Modal::begin([
 
 
     <div class="dropdown">
-        <button onclick="myFunction()" class="dropbtn" type="button">Выпадающий</button>
+        <button onclick="myFunction()" class="dropbtn" type="button">Выберите формулу</button>
         <div id="myDropdown" class="dropdown-content">
             <input type="text" placeholder="Поиск.." id="myInput" onkeyup="filterFunction()">
             <?
