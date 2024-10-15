@@ -16,6 +16,9 @@ use common\models\OrderProductsApportions;
     }
     
      */
+    table.table-striped thead th:nth-child(2){
+        width: 11vw;
+    }
 </style>
 
 <?
@@ -179,6 +182,7 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                                     }
                                     return false;
                                     ",
+                                    'style' => 'width: 30%;'
                                 ]
                             );
                         },
@@ -188,7 +192,8 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                                 '#',
                                 [
                                     'class' => 'btn btn-outline-primary update-product',
-                                    'data-attr-product_id' => $model->id
+                                    'data-attr-product_id' => $model->id,
+                                    'style' => 'display: inline-block; width: 20%;'
                                 ]
                             );
                         },
@@ -200,7 +205,7 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                                 [
                                     'class' => 'btn btn-outline-primary allocation-btn',
                                     'data-attr-product_id' => $model->id,
-                                    'style' => 'max-width: 4%;padding-left: 2.5%;',
+                                    'style' => 'max-width: 4%;padding-left: 2.5%; margin-left:1%;',
                                 ]
                             );
                         },

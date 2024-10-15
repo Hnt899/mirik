@@ -1,10 +1,137 @@
+<!--
+<link rel="stylesheet" href="/backend/web/js/select2-develop/dist/css/select2.min.css">
+<script src="/backend/web/js/select2-develop/dist/js/select2.min.js"></script>
+<script src="/backend/web/js/select2-develop/dist/js/i18n/ru.js"></script>
+-->
+<!--
+<script>
+    $(document).ready(function() {
+        $('.js-select-formula').select2({
+            placeholder: "Выберите формулу",
+            maximumSelectionLength: 2,
+            language: "ru"
+        });
+    });
+</script>
+-->
+
+
+<!--
+<link href="https://www.malketiya.com/listgrid/DropDown.css" rel="stylesheet" />
+<script src="https://www.malketiya.com/listgrid/DropDown.js"> </script>
+-->
+<!--
+<select class="js-example-basic-single" name="state" id="selectBox0" onchange="changeFunc0();">
+    <option value="Alabama">Alabama</option>
+    <option value="Wyoming">Wyoming</option>
+</select>
+-->
+
+<!--
+<script>
+    var selectedValue1;
+    var selectedValue0;
+    $(document).ready(function() {
+        $('.js-example-basic-single').select2({tags: true});
+    });
+</script>
+-->
+
+
+<script>
+    /* Когда пользователь нажимает на кнопку,
+переключение между скрытием и отображением раскрывающегося содержимого */
+    function myFunction() {
+        document.getElementById("myDropdown").classList.toggle("show");
+    }
+
+    function filterFunction() {
+        var input, filter, ul, li, a, i;
+        input = document.getElementById("myInput");
+        filter = input.value.toUpperCase();
+        div = document.getElementById("myDropdown");
+        a = div.getElementsByTagName("a");
+        for (i = 0; i < a.length; i++) {
+            txtValue = a[i].textContent || a[i].innerText;
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                a[i].style.display = "";
+            } else {
+                a[i].style.display = "none";
+            }
+        }
+    }
+</script>
+
+
+<style>
+    /* Кнопка выпадающего списка */
+    .dropbtn {
+        background-color: #4CAF50;
+        color: white;
+        padding: 16px;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+    }
+
+    /* Кнопка выпадающего меню при наведении и фокусировке */
+    .dropbtn:hover, .dropbtn:focus {
+        background-color: #3e8e41;
+    }
+
+    /* Поле поиска */
+    #myInput {
+        box-sizing: border-box;
+        background-image: url('searchicon.png');
+        background-position: 14px 12px;
+        background-repeat: no-repeat;
+        font-size: 16px;
+        padding: 14px 20px 12px 45px;
+        border: none;
+        border-bottom: 1px solid #ddd;
+    }
+
+    /* Поле поиска, когда он получает фокус/нажал на */
+    #myInput:focus {outline: 3px solid #ddd;}
+
+    /* Контейнер <div> - необходим для размещения выпадающего содержимого */
+    .dropdown {
+        position: relative;
+        display: inline-block;
+    }
+
+    /* Выпадающее содержимое (скрыто по умолчанию) */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #f6f6f6;
+        min-width: 230px;
+        border: 1px solid #ddd;
+        z-index: 1;
+    }
+
+    /* Ссылки внутри выпадающего списка */
+    .dropdown-content a {
+        color: black;
+        padding: 12px 16px;
+        text-decoration: none;
+        display: block;
+    }
+
+    /* Изменение цвета выпадающих ссылок при наведении курсора */
+    .dropdown-content a:hover {background-color: #f1f1f1}
+
+    /* Показать выпадающее меню (используйте JS, чтобы добавить этот класс в .dropdown-content содержимого, когда пользователь нажимает на кнопку выпадающего списка) */
+    .show {display:block;}
+</style>
+
 <?php
 
 use yii\bootstrap4\Html;
 use yii\bootstrap4\Modal;
 use common\models\PriceList;
 use yii\bootstrap4\ActiveForm;
-use kartik\select2\Select2;
+//use kartik\select2\Select2;
 
 /** @var yii\web\View $this */
 /** @var common\models\Order $model */
@@ -67,13 +194,54 @@ Modal::begin([
 <div class="col-12 modal-product-change-formule">
     <?php $form_change_formule = ActiveForm::begin(['id' => 'form-product-change-formule']); ?>
 
-    <?= $form_change_formule->field($model, 'product_change_formule')->widget(Select2::class, [
+
+    <div class="dropdown">
+        <button onclick="myFunction()" class="dropbtn" type="button">Выпадающий</button>
+        <div id="myDropdown" class="dropdown-content">
+            <input type="text" placeholder="Поиск.." id="myInput" onkeyup="filterFunction()">
+            <?
+            $formulas = \yii\helpers\ArrayHelper::map(PriceList::find()->orderBy(['title' => SORT_ASC])->all(), 'id', 'title');
+            foreach($formulas as $key => $formula):
+            ?>
+            <a href="#<?=$key;?>" value="<?=$key;?>"><?=$formula;?></a>
+            <?endforeach;?>
+        </div>
+    </div>
+
+
+    <select class="js-select-formula" name="Order[product_change_formule]" id="product-change-formule-price-list-id" style="display: none;">
+        <option value=""></option>
+        <?
+            $formulas = \yii\helpers\ArrayHelper::map(PriceList::find()->orderBy(['title' => SORT_ASC])->all(), 'id', 'title');
+            foreach($formulas as $key => $formula):
+        ?>
+
+                <option value="<?=$key?>"><?=$formula;?></option>
+
+        <?endforeach;?>
+    </select>
+
+
+    <script>
+        $(document).on('click', '#myDropdown a', function(event){
+            event.preventDefault();
+            var value = $(this).attr('value');
+            $('select#product-change-formule-price-list-id option').prop('selected', false);
+            $('select#product-change-formule-price-list-id option[value=' + value + ']').prop('selected', true);
+            $('#myDropdown.dropdown-content').removeClass('show');
+            $('.dropdown button').text($('select#product-change-formule-price-list-id option[value="' + value + '"]').text());
+            //alert($('select#product-change-formule-price-list-id').val());
+        });
+    </script>
+
+
+    <?/*= $form_change_formule->field($model, 'product_change_formule')->widget(Select2::class, [
         'data' => \yii\helpers\ArrayHelper::map(PriceList::find()->all(), 'id', 'title'),
         'options' => ['placeholder' => 'Выберите формулу', 'id' => 'product-change-formule-price-list-id'],
         'pluginOptions' => [
             'allowClear' => true
         ],
-    ]); ?>
+    ]); */?>
     <?= Html::Button('Заменить', ['class' => 'btn btn-success', 'id' => 'product-change-formule-btn', 'type' => 'button']); ?>
     <?php ActiveForm::end(); ?>
 </div>

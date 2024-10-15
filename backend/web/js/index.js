@@ -91,7 +91,9 @@ $(document).ready(function () {
     var square = null;
 
     $(document).on("change", '#price-list-id', function (e) {
-        let id = $(this).select2("data")[0].id;
+        //let id = $(this).select2("data")[0].id;
+
+        let id = $(this).val();
 
         //alert('id');
         //alert(id);
