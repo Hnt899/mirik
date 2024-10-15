@@ -250,7 +250,7 @@ function _updateProductBtnEvent(e){
 </div>
 
 
-<select class="js-select-formula1" name="Order[product_id]" id="price-list-id" style="display: none;">
+<select class="js-select-formula1" name="ProductInOrder[product_id]" id="price-list-id" style="display: none;">
     <option value=""></option>
     <?
     $formulas = \yii\helpers\ArrayHelper::map(PriceList::find()->orderBy(['title' => SORT_ASC])->all(), 'id', 'title');
