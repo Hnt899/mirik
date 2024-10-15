@@ -257,7 +257,7 @@ function _updateProductBtnEvent(e){
     foreach($formulas as $key => $formula):
         ?>
 
-        <option value="<?=$key?>"><?=$formula;?></option>
+        <option value="<?=$key?>" <?if($key == $model->product_id):?>selected<?endif;?>><?=$formula;?></option>
 
     <?endforeach;?>
 </select>
@@ -274,6 +274,11 @@ function _updateProductBtnEvent(e){
         $('.dropdown1 button').text($('select#price-list-id option[value="' + value + '"]').text());
         $('select#price-list-id').trigger('change');
         //alert($('select#product-change-formule-price-list-id').val());
+    });
+
+    $(document).ready(function(){
+        var value = $('select#price-list-id').val();
+        $('.dropdown1 button').text($('select#price-list-id option[value="' + value + '"]').text());
     });
 </script>
 
