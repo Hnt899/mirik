@@ -17,13 +17,14 @@ use PhpOffice\PhpWord\Shared\Html;
 use PhpOffice\PhpWord\Element\Table;
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
-use PhpOffice\PhpSpreadsheet\Style\Font;
+//use PhpOffice\PhpSpreadsheet\Style\Font;
 use PhpOffice\PhpWord\TemplateProcessor;
 use PhpOffice\PhpWord\SimpleType\JcTable;
 use PhpOffice\PhpWord\SimpleType\TblWidth;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
+use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};;
 
 /**
  * This is the model class for table "orders".
@@ -201,6 +202,812 @@ class Order extends \yii\db\ActiveRecord
     public function getClient()
     {
         return $this->hasOne(Client::class, ['id' => 'client_id']);
+    }
+
+
+    public function getOrderShiftTaskInfo(){
+        //$cutting_orders = CuttingOrders::find()->where(['cutting_id' => $this->id])->orderBy(['order_id' => SORT_ASC])->all();
+        //$orders = [];
+        //foreach($cutting_orders as $cutting_order){
+            //$curr_order = $cutting_order->order;
+            //if($curr_order){
+                //$orders[] = $curr_order;
+            //}
+        //}
+
+        $orders = [$this];
+
+        $result = [];
+        foreach($orders as $order){
+            $curr_arr = [];
+            $curr_products_arr = [];
+            $curr_arr['order_id'] = $order->id;
+            $curr_arr['cutting_date'] = date('d.m.Y', strtotime($order->date_shipment));
+            if($order->client) {
+                $curr_arr['client'] = $order->client->client;
+            } else {
+                $curr_arr['client'] = '(Без Клиента)';
+            }
+
+            if($order->date_shipment) {
+                $curr_arr['shipment_date'] = date('d.m.Y', strtotime($order->date_shipment));
+            } else {
+                $curr_arr['shipment_date'] = '(Без даты отгрузки)';
+            }
+
+            $curr_arr['order_comment'] = $order->comment;
+            $curr_arr['delivery_comment'] = $order->delivery;
+
+            $curr_products = ProductInOrder::find()->where(['order_id' => $order->id])->orderBy(['id' => SORT_ASC])->all();
+
+            $curr_product_list = [];
+
+            foreach($curr_products as $k => $curr_product){
+
+                //$curr_product_info = CuttingProductsInOrder::getCuttingProductInOrderInfo($curr_product->id, $this->id);
+                //if($curr_product_info['cutted_total_count'] > 0) {
+                    $curr_price_list_product = $curr_product->product;
+                    if ($curr_price_list_product) {
+                        $curr_price_list_product_name = $curr_price_list_product->title;
+                    } else {
+                        $curr_price_list_product_name = '(НЕТ)';
+                    }
+
+                    $curr_product_list[$curr_product->id] = [
+                        'number' => $k + 1,
+                        'glass_name' => $curr_price_list_product_name,
+                        'width' => $curr_product->width,
+                        'height' => $curr_product->heigth,
+                        'count' => $curr_product->count//$curr_product_info['cutted_total_count'],
+                    ];
+                //}
+            }
+
+
+            $total_count = 0;
+
+            foreach($curr_product_list as $curr_product_list_item){
+                $total_count += $curr_product_list_item['count'];
+            }
+
+            $curr_products_arr = [
+                'total_count' => $total_count,
+                'products' => $curr_product_list,
+            ];
+
+            $curr_arr['products'] = $curr_products_arr;
+
+            $result[$order->id] = $curr_arr;
+
+
+        }
+
+        //echo '<pre>' . print_r($result, true) . '</pre>';
+
+
+
+        return $result;
+    }
+
+
+    public function getOrderShiftTaskExcelFile($is_copy = false){
+
+        $fileName = 'Order-shift-task-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
+        $fileName2 = 'Order-shift-task-' . $this->id . '-' . date('Y-m-d-H-i') . '_COPY_2.xlsx';
+        $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
+        $filePath2 = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName2));
+
+
+        $cuttingShiftTaskInfo = $this->getOrderShiftTaskInfo();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $curr_row_number = 1;
+        $max_page_count = 45;
+        $sheet_page_number = 1;
+        $height_row_number_on_page = 1;
+
+        $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+        $sheet->setCellValue('A' . $curr_row_number , date('d.m.Y', strtotime($this->date_shipment)));
+
+        //$curr_row_number++;
+        //$height_row_number_on_page++;
+
+        //$sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+        //$sheet->setCellValue('A' . $curr_row_number, 'Сменное задание № ' . $this->id);
+
+        //$sheet->getStyle('A' . $curr_row_number - 1)->applyFromArray([
+        //    'font' => [
+        //        //'name' => 'Arial',
+        //        'bold' => true,
+        //        'italic' => false,
+        //        //'underline' => Font::UNDERLINE_DOUBLE,
+        //        'strikethrough' => false,
+        //        //'color' => [
+        //        //'rgb' => '808080'
+        //        //]
+        //        'size' => 20
+        //    ],
+
+        //]);
+
+        //$sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+        //    'font' => [
+        //        //'name' => 'Arial',
+        //        'bold' => true,
+        //        'italic' => false,
+        //        //'underline' => Font::UNDERLINE_DOUBLE,
+        //        'strikethrough' => false,
+        //        //'color' => [
+        //        //'rgb' => '808080'
+        //        //]
+        //        'size' => 20
+        //    ],
+
+        //]);
+
+
+        $sheet->getColumnDimension('A')->setWidth(8);
+        $sheet->getColumnDimension('B')->setWidth(40);
+        $sheet->getColumnDimension('C')->setWidth(10);
+        $sheet->getColumnDimension('D')->setWidth(10);
+        $sheet->getColumnDimension('E')->setWidth(10);
+
+        $total_count = 0;
+
+        foreach($cuttingShiftTaskInfo as $order_id => $order_values){
+            $curr_row_number++;
+            $curr_row_number++;
+            $height_row_number_on_page += 2;
+            if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
+                $height_row_number_on_page = 1;
+                $sheet_page_number++;
+            }
+            $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+            $sheet->setCellValue('A' . $curr_row_number, 'Задание № ' . $order_id);
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 18
+                ],
+
+            ]);
+
+            $curr_row_number++;
+            $curr_row_number++;
+
+            $height_row_number_on_page += 2;
+            if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
+                $height_row_number_on_page = 1;
+                $sheet_page_number++;
+            }
+
+            $sheet->setCellValue('A' . $curr_row_number, 'Клиент ' . $order_values['client']);
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 18
+                ],
+
+            ]);
+
+            $curr_row_number++;
+            //$curr_row_number++;
+
+            $height_row_number_on_page += 1;
+            if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
+                $height_row_number_on_page = 1;
+                $sheet_page_number++;
+            }
+
+            $sheet->mergeCells('A' . $curr_row_number . ':B' . $curr_row_number);
+            $sheet->mergeCells('C' . $curr_row_number . ':E' . $curr_row_number);
+
+            //$sheet->mergeCells('A' . $curr_row_number . ':A' . $curr_row_number + 3);
+            //$sheet->mergeCells('C' . $curr_row_number . ':E' . $curr_row_number + 3);
+
+
+            if(!empty($order_values['order_comment']) && strlen($order_values['order_comment']) <= 50){
+
+            } else {
+                $result_str = '';
+                $curr_page = 1;
+                for($i = 1; $i <= strlen($order_values['order_comment']); $i++){
+                    if(ceil($i / 50) > $curr_page){
+                        $result_str .= PHP_EOL . mb_substr($order_values['order_comment'], $i - 1, 1);
+                        $curr_page++;
+                    } else {
+                        $result_str .= mb_substr($order_values['order_comment'], $i - 1, 1);
+                    }
+                }
+
+                $order_values['order_comment'] = $result_str;
+            }
+
+
+            if(!empty($order_values['delivery_comment']) && strlen($order_values['delivery_comment']) <= 50){
+
+            } else {
+                $result_str = '';
+                $curr_page = 1;
+                for($i = 1; $i <= strlen($order_values['delivery_comment']); $i++){
+                    if(ceil($i / 50) > $curr_page){
+                        $result_str .= PHP_EOL . mb_substr($order_values['delivery_comment'], $i - 1, 1);
+                        $curr_page++;
+                    } else {
+                        $result_str .= mb_substr($order_values['delivery_comment'], $i - 1, 1);
+                    }
+                }
+
+                $order_values['delivery_comment'] = $result_str;
+            }
+
+            $sheet->setCellValue('A' . $curr_row_number, $order_values['order_comment']);
+            $sheet->setCellValue('C' . $curr_row_number, $order_values['delivery_comment']);
+
+
+            $sheet->getRowDimension($curr_row_number)->setRowHeight(46);
+            $sheet->getRowDimension($curr_row_number)->setRowHeight(46);
+
+            $height_row_number_on_page += 6;
+            if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
+                $height_row_number_on_page = 1;
+                $sheet_page_number++;
+            }
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setWrapText(true);
+
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+
+            ]);
+
+            $sheet->getStyle('C' . $curr_row_number)->getAlignment()->setWrapText(true);
+
+
+            $curr_row_number++;
+            //$curr_row_number++;
+            //$curr_row_number++;
+
+            $height_row_number_on_page += 1;
+            if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
+                $height_row_number_on_page = 1;
+                $sheet_page_number++;
+            }
+
+            $sheet->setCellValue('A' . $curr_row_number, '№пп');
+            $sheet->setCellValue('B' . $curr_row_number, 'СТЕКЛОПАКЕТ');
+            $sheet->setCellValue('C' . $curr_row_number, 'Ширина');
+            $sheet->setCellValue('D' . $curr_row_number, 'Высота');
+            $sheet->setCellValue('E' . $curr_row_number, 'Кол-во');
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 13
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 13
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 13
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 13
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 13
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+
+
+            foreach($order_values['products']['products'] as $product_id => $product_values){
+                $curr_row_number++;
+                $height_row_number_on_page += 1;
+                if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
+                    $height_row_number_on_page = 1;
+                    $sheet_page_number++;
+                }
+                $sheet->setCellValue('A' . $curr_row_number, $product_values['number']);
+                $sheet->setCellValue('B' . $curr_row_number, $product_values['glass_name']);
+                $sheet->setCellValue('C' . $curr_row_number, $product_values['width']);
+                $sheet->setCellValue('D' . $curr_row_number, $product_values['height']);
+                $sheet->setCellValue('E' . $curr_row_number, $product_values['count']);
+
+                $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_DOUBLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+            }
+
+            $curr_row_number++;
+
+            $height_row_number_on_page += 1;
+            if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
+                $height_row_number_on_page = 1;
+                $sheet_page_number++;
+            }
+
+            $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+
+            $sheet->setCellValue('A' . $curr_row_number, 'Итого по заказу № ' . $order_id);
+            $sheet->setCellValue('E' . $curr_row_number, $order_values['products']['total_count']);
+
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_DOUBLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 16
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $total_count += $order_values['products']['total_count'];
+
+            //$sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+            //$sheet->setCellValue('A' . $curr_row_number , $order_values[]);
+        }
+
+        $curr_row_number++;
+        $curr_row_number++;
+
+        $height_row_number_on_page += 2;
+        if(ceil($height_row_number_on_page / $max_page_count) > $sheet_page_number){
+            $height_row_number_on_page = 1;
+            $sheet_page_number++;
+        }
+
+
+        $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+
+        $sheet->setCellValue('A' . $curr_row_number, 'Итого по сменноу заданию № ' . $this->id);
+
+
+        $sheet->setCellValue('E' . $curr_row_number, $total_count);
+
+        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                //'underline' => Font::UNDERLINE_DOUBLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 22
+            ],
+            //'borders' => [
+            //'allBorders' => [
+            //'borderStyle' => Border::BORDER_THIN,
+            //'color' => [
+            //'rgb' => '808080'
+            //]
+            //],
+            //],
+
+        ]);
+
+        $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => false,
+                'italic' => false,
+                //'underline' => Font::UNDERLINE_DOUBLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 22
+            ],
+            //'borders' => [
+            //'allBorders' => [
+            //'borderStyle' => Border::BORDER_THIN,
+            //'color' => [
+            //'rgb' => '808080'
+            //]
+            //],
+            //],
+
+        ]);
+
+        // Выбросим исключение в случае, если не удастся сохранить файл
+        try {
+            if(!$is_copy) {
+                header("Content-Disposition: attachment; filename='.$fileName.'");
+
+                $writer = new Xlsx($spreadsheet);
+                $writer->save($filePath);
+
+                $file = [];
+
+                $file['filePath'] = $filePath;
+                $file['fileName'] = $fileName;
+                $file['filePath2'] = $filePath2;
+                $file['fileName2'] = $fileName2;
+            } else {
+                header("Content-Disposition: attachment; filename='.$fileName2.'");
+                $writer1 = new Xlsx($spreadsheet);
+                $writer1->save($filePath2);
+
+                $file = [];
+
+                $file['filePath'] = $filePath;
+                $file['fileName'] = $fileName;
+                $file['filePath2'] = $filePath2;
+                $file['fileName2'] = $fileName2;
+            }
+
+            return $file;
+
+        } catch (PhpOffice\PhpSpreadsheet\Writer\Exception $e) {
+            echo $e->getMessage();
+        }
     }
 
 

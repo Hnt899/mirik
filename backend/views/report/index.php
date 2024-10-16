@@ -57,4 +57,7 @@ $this->title = 'Отчеты';
     <div class="col-4">
         <?= $this->render('_reports/_materials_cancelling', []) ?>
     </div>
+    <div class="col-4">
+        <?= $this->render('_reports/_order_shift_task_report', []) ?>
+    </div>
 </div>

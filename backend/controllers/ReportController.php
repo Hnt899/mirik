@@ -307,6 +307,56 @@ class ReportController extends Controller
         }
     }
 
+    public function actionOrderShiftTaskExcelFile($is_copy = false){
+        $postData = Yii::$app->request->post();
+        if (!empty($postData)) {
+            if(isset($postData['order_id_shift_task']) && is_numeric($postData['order_id_shift_task'])) {
+                $order_id = $postData['order_id_shift_task'];
+                $order_model = Order::findOne($order_id);
+                if ($order_model) {
+                    $data = $order_model->getOrderShiftTaskExcelFile($is_copy);
+
+                    //$data1 = $data;
+
+                    //$GLOBALS['cutting_model'] = $cutting_model;
+
+                    //global $data;
+                    //global $data1;
+                    if (!$is_copy) {
+                        return $this->response
+                            ->sendFile($data['filePath'])
+                            ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                                $exp = explode('|', $event->data);
+                                if (isset($exp[0]) && file_exists($exp[0])) {
+                                    unlink($exp[0]);
+                                }
+                                if (isset($exp[1]) && file_exists($exp[1])) {
+                                    unlink($exp[1]);
+                                }
+                                //$this->redirect(array('report/cutting-shift-task-excel-file','cutting_id'=>$GLOBALS['cutting_model']->id, 'is_copy'=>true));
+                            }, $data['filePath'] . '|' . $data['filePath2']);
+                    } else {
+
+
+                        //return '<pre>' . print_r($data1, true) . '</pre>';
+
+                        return $this->response
+                            ->sendFile($data['filePath2'])
+                            ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                                $exp = explode('|', $event->data);
+                                if (isset($exp[0]) && file_exists($exp[0])) {
+                                    unlink($exp[0]);
+                                }
+                                if (isset($exp[1]) && file_exists($exp[1])) {
+                                    unlink($exp[1]);
+                                }
+                            }, $data['filePath'] . '|' . $data['filePath2']);
+                    }
+                }
+            }
+        }
+    }
+
     public function actionTaskToTheWorkshop($cutting_id){
         $cutting_model = Cutting::findOne($cutting_id);
         if($cutting_model) {
