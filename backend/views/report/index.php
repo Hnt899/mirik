@@ -17,10 +17,11 @@ $this->title = 'Отчеты';
 ?>
 
 <div class="report-index row">
-
+<!--
     <div class="col-4">
         <?= $this->render('_reports/_all-orders', []) ?>
     </div>
+    -->
     <div class="col-4">
         <?= $this->render('_reports/_delivery', []) ?>
     </div>
