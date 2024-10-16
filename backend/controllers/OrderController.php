@@ -49,6 +49,47 @@ class OrderController extends Controller
         $searchModel = new OrderSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
+
+        // get the number of data items in the current page
+        $count = $dataProvider->getCount();
+
+        // get the total number of data items across all pages
+        $totalCount = $dataProvider->getTotalCount();
+
+        //var_dump($count);
+        //var_dump($totalCount);
+
+        $page_count = ceil($totalCount / $count);
+
+        //die();
+
+        $cookies = Yii::$app->request->cookies;
+
+        $order_get_request = $cookies->getValue('ORDER_MAIN_INDEX_GET_PARAMS', null);
+        if(empty($_GET) && !empty($order_get_request)){
+            $order_get_request_arr = json_decode(is_array($order_get_request) ? json_encode($order_get_request) : $order_get_request, true);
+            if(!isset($order_get_request_arr['page']) && $page_count > 1){
+                $order_get_request_arr['page'] = $page_count;
+            }
+            //return '<pre>' . print_r(http_build_query($cutting_get_request_arr), true) . '</pre>';
+            return $this->redirect('/admin/order/index?' . http_build_query($order_get_request_arr));
+        } else {
+            if(!empty($_GET)){
+                $cookies = Yii::$app->response->cookies;
+                $get = $_GET;
+                if(isset($get['page'])){
+                    unset($get['page']);
+                }
+                $cookies->add(new \yii\web\Cookie([
+                    'name' => 'ORDER_MAIN_INDEX_GET_PARAMS',
+                    'value' => json_encode($get),
+                ]));
+            }
+        }
+
+
+
+
         //$to_delete = Order::find(['active' => 0])->all();
 
         $res = Yii::$app->db->createCommand('SELECT id FROM orders Where active != :active_value AND ' . time() . ' - last_edit_time > :last_edit_time_value', [':active_value' => 1, ':last_edit_time_value' => 2])->queryAll();

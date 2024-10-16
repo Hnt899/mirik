@@ -46,14 +46,27 @@ class CuttingController extends Controller
     {
         $searchModel = new CuttingSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-        //$cutting_products_in_order = CuttingOrders::find()->where(['order_id' => 318])->asArray()->all();
-        //return '<pre>' . print_r($cutting_products_in_order, true) . '</pre>';
+
+        // get the number of data items in the current page
+        $count = $dataProvider->getCount();
+
+        // get the total number of data items across all pages
+        $totalCount = $dataProvider->getTotalCount();
+
+        //var_dump($count);
+        //var_dump($totalCount);
+
+        $page_count = ceil($totalCount / $count);
+
+
         $cookies = Yii::$app->request->cookies;
 
         $cutting_get_request = $cookies->getValue('CUTTING_MAIN_INDEX_GET_PARAMS', null);
         if(empty($_GET) && !empty($cutting_get_request)){
             $cutting_get_request_arr = json_decode(is_array($cutting_get_request) ? json_encode($cutting_get_request) : $cutting_get_request, true);
-
+            if(!isset($cutting_get_request_arr['page']) && $page_count > 1){
+                $cutting_get_request_arr['page'] = $page_count;
+            }
             //return '<pre>' . print_r(http_build_query($cutting_get_request_arr), true) . '</pre>';
             return $this->redirect('/admin/cutting/index?' . http_build_query($cutting_get_request_arr));
         } else {
