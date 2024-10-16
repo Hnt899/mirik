@@ -222,7 +222,11 @@ class Order extends \yii\db\ActiveRecord
             $curr_arr = [];
             $curr_products_arr = [];
             $curr_arr['order_id'] = $order->id;
-            $curr_arr['cutting_date'] = date('d.m.Y', strtotime($order->date_shipment));
+            if($order->date_admission) {
+                $curr_arr['cutting_date'] = date('d.m.Y', strtotime($order->date_admission));
+            } else {
+                $curr_arr['cutting_date'] = '(НЕТ ДАТЫ)';
+            }
             if($order->client) {
                 $curr_arr['client'] = $order->client->client;
             } else {
@@ -309,7 +313,11 @@ class Order extends \yii\db\ActiveRecord
         $height_row_number_on_page = 1;
 
         $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
-        $sheet->setCellValue('A' . $curr_row_number , date('d.m.Y', strtotime($this->date_shipment)));
+        if($this->date_admission) {
+            $sheet->setCellValue('A' . $curr_row_number, date('d.m.Y', strtotime($this->date_admission)));
+        } else {
+            $sheet->setCellValue('A' . $curr_row_number, '(НЕТ ДАТЫ)');
+        }
 
         //$curr_row_number++;
         //$height_row_number_on_page++;
@@ -923,58 +931,58 @@ class Order extends \yii\db\ActiveRecord
         }
 
 
-        $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+        //$sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
 
-        $sheet->setCellValue('A' . $curr_row_number, 'Итого по сменноу заданию № ' . $this->id);
+        //$sheet->setCellValue('A' . $curr_row_number, 'Итого по сменноу заданию № ' . $this->id);
 
 
-        $sheet->setCellValue('E' . $curr_row_number, $total_count);
+        //$sheet->setCellValue('E' . $curr_row_number, $total_count);
 
-        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
-            'font' => [
-                //'name' => 'Arial',
-                'bold' => true,
-                'italic' => false,
-                //'underline' => Font::UNDERLINE_DOUBLE,
-                'strikethrough' => false,
-                //'color' => [
-                //'rgb' => '808080'
-                //]
-                'size' => 22
-            ],
-            //'borders' => [
-            //'allBorders' => [
-            //'borderStyle' => Border::BORDER_THIN,
-            //'color' => [
-            //'rgb' => '808080'
-            //]
-            //],
-            //],
+        //$sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+        //    'font' => [
+        //        //'name' => 'Arial',
+        //        'bold' => true,
+        //        'italic' => false,
+        //        //'underline' => Font::UNDERLINE_DOUBLE,
+        //        'strikethrough' => false,
+        //        //'color' => [
+        //        //'rgb' => '808080'
+        //        //]
+        //        'size' => 22
+        //    ],
+        //    //'borders' => [
+        //    //'allBorders' => [
+        //    //'borderStyle' => Border::BORDER_THIN,
+        //    //'color' => [
+        //    //'rgb' => '808080'
+        //    //]
+        //    //],
+        //    //],
 
-        ]);
+        //]);
 
-        $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
-            'font' => [
-                //'name' => 'Arial',
-                'bold' => false,
-                'italic' => false,
-                //'underline' => Font::UNDERLINE_DOUBLE,
-                'strikethrough' => false,
-                //'color' => [
-                //'rgb' => '808080'
-                //]
-                'size' => 22
-            ],
-            //'borders' => [
-            //'allBorders' => [
-            //'borderStyle' => Border::BORDER_THIN,
-            //'color' => [
-            //'rgb' => '808080'
-            //]
-            //],
-            //],
+        //$sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+        //    'font' => [
+        //        //'name' => 'Arial',
+        //        'bold' => false,
+        //        'italic' => false,
+        //        //'underline' => Font::UNDERLINE_DOUBLE,
+        //        'strikethrough' => false,
+        //        //'color' => [
+        //        //'rgb' => '808080'
+        //        //]
+        //        'size' => 22
+        //    ],
+        //    //'borders' => [
+        //    //'allBorders' => [
+        //    //'borderStyle' => Border::BORDER_THIN,
+        //    //'color' => [
+        //    //'rgb' => '808080'
+        //    //]
+        //    //],
+        //    //],
 
-        ]);
+        //]);
 
         // Выбросим исключение в случае, если не удастся сохранить файл
         try {
