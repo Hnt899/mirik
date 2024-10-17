@@ -56,7 +56,11 @@ class CuttingController extends Controller
         //var_dump($count);
         //var_dump($totalCount);
 
-        $page_count = ceil($totalCount / $count);
+        if($count > 0) {
+            $page_count = ceil($totalCount / $count);
+        } else {
+            $page_count = 0;
+        }
 
 
         $cookies = Yii::$app->request->cookies;

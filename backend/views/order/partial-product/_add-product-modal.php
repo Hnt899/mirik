@@ -239,7 +239,7 @@ function _updateProductBtnEvent(e){
 <div class="dropdown1">
     <button onclick="myFunction1()" class="dropbtn1" type="button">Выберите формулу</button>
     <div id="myDropdown1" class="dropdown-content1">
-        <input type="text" placeholder="Поиск.." id="myInput1" onkeyup="filterFunction1()">
+        <input type="text" placeholder="Поиск.." id="myInput1" onkeyup="filterFunction1()" tabindex="1">
         <?
         $formulas = \yii\helpers\ArrayHelper::map(PriceList::find()->orderBy(['title' => SORT_ASC])->all(), 'id', 'title');
         foreach($formulas as $key => $formula):
@@ -294,21 +294,21 @@ function _updateProductBtnEvent(e){
 
 <?= $form->field($model, 'id')->hiddenInput([])->label(false); ?>
 
-<?= $form->field($model, 'width')->textInput(['maxlength' => true, 'id' => 'width']); ?>
+<?= $form->field($model, 'width')->textInput(['maxlength' => true, 'id' => 'width', 'tabindex' => 2]); ?>
 
-<?= $form->field($model, 'heigth')->textInput(['maxlength' => true, 'id' => 'height']); ?>
+<?= $form->field($model, 'heigth')->textInput(['maxlength' => true, 'id' => 'height', 'tabindex' => 3]); ?>
 
-<?= $form->field($model, 'count')->textInput(['maxlength' => true]); ?>
+<?= $form->field($model, 'count')->textInput(['maxlength' => true, 'tabindex' => 3]); ?>
 
-<?= $form->field($model, 'square')->textInput(['maxlength' => true, 'id' => 'square']); ?>
+<?= $form->field($model, 'square')->textInput(['maxlength' => true, 'id' => 'square', 'tabindex' => 5]); ?>
 
-<?= $form->field($model, 'price')->textInput(['maxlength' => true, 'id' => 'price-id']); ?>
+<?= $form->field($model, 'price')->textInput(['maxlength' => true, 'id' => 'price-id', 'tabindex' => 6]); ?>
 
-<?= $form->field($model, 'sum')->textInput(['maxlength' => true, 'id' => 'sum-id', 'name' => '']); ?>
+<?= $form->field($model, 'sum')->textInput(['maxlength' => true, 'id' => 'sum-id', 'name' => '', 'tabindex' => 7]); ?>
 
-<?= $form->field($model, 'no_guarantee')->checkbox(['maxlength' => true, 'id' => 'no_guarantee-id']); ?>
+<?= $form->field($model, 'no_guarantee')->checkbox(['maxlength' => true, 'id' => 'no_guarantee-id', 'tabindex' => 8]); ?>
 
- <?= $form->field($model, 'comment')->textarea(['maxlength' => true]); ?>
+ <?= $form->field($model, 'comment')->textarea(['maxlength' => true, 'tabindex' => 4]); ?>
 
 <?= Html::submitButton('Добавить', ['class' => 'btn btn-success', 'id' => 'update-product-btn', 'style' => 'display: none;']); ?>
 
