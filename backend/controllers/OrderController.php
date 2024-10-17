@@ -214,12 +214,13 @@ class OrderController extends Controller
         $modelProductInOrder = new ProductInOrder();
             if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
                 $params = ['index'];
-                foreach ($_GET as $param_name => $param_value) {
-                    if ($param_value == 'products_in_order_id') {
-                        continue;
-                    }
-                    $params[$param_name] = $param_value;
-                }
+
+                //foreach ($_GET as $param_name => $param_value) {
+                    //if ($param_value == 'products_in_order_id') {
+                        //continue;
+                    //}
+                    //$params[$param_name] = $param_value;
+                //}
 
                 //if(isset($_GET['page']) && is_numeric($_GET['page'])){
                 //$params['page'] = $_GET['page'];
@@ -608,7 +609,7 @@ class OrderController extends Controller
 
     public function autoGenerateIdOrder(Order $model)
     {
-        $model->date_shipment = Carbon::tomorrow();
+        $model->date_shipment = date('Y-m-d', time() + 48 * 3600);//Carbon::tomorrow();
         $model->date_admission = Carbon::today();
         $model->save();
         $model->upd = $model->id;
