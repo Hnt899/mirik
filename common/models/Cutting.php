@@ -320,7 +320,7 @@ class Cutting extends \yii\db\ActiveRecord
                 $zero_block .= '0';
             }
             $curr_body_item['number'] = $zero_block . $number;
-            
+
 
             $free_space_for_client = 16 - strlen($curr_item['order_id']);
 
@@ -372,8 +372,14 @@ class Cutting extends \yii\db\ActiveRecord
                 $lead_zero = '';
             }
 
+            $zero_count_after_marked_number = 4 - (strlen($letters[$curr_letter_index] . $lead_zero . $number) - 3);
+
+            $zero_after_marked_number_block = '';
+            for($i = 1; $i <= $zero_count_after_marked_number; $i++){
+                $zero_after_marked_number_block .= ' ';
+            }
             $lead_zeros_0 = '000000000000000';
-            $curr_body_item['marked_number'] = $lead_zeros_0 . $letters[$curr_letter_index] . $lead_zero . $number . '   ';
+            $curr_body_item['marked_number'] = $lead_zeros_0 . $letters[$curr_letter_index] . $lead_zero . $number . $zero_after_marked_number_block;
             $curr_body_item['date'] = date('dmY', strtotime($this->date)) . '000000000';
             $curr_body_item['last_zero'] = '0';
 
