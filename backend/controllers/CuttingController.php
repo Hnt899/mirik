@@ -13,6 +13,7 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\Url;
+use yii\helpers\FileHelper;
 
 /**
  * ApportionController implements the CRUD actions for Apportion model.
@@ -248,6 +249,62 @@ class CuttingController extends Controller
             return $this->renderPartial('get-cutting-glasses', [
                 'cuttingProducts' => []
             ]);
+        }
+    }
+
+    public function actionCuttingExport($cutting_id){
+        $cutting_model = Cutting::findOne($cutting_id);
+        if($cutting_model){
+            //return '<pre>' . print_r($cutting_model->CuttingExportInfo(), true) . '</pre>';
+            $cutting_export_info = $cutting_model->CuttingExportInfo();
+            $fileName = "'$cutting_id'" . '.ASC';
+            $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
+
+            $file=fopen($filePath,"w+");
+            $header = iconv('utf-8//IGNORE', 'windows-1251//IGNORE', $cutting_export_info['header']['client_and_cutting_id'] . $cutting_export_info['header']['date'] . PHP_EOL);
+            fwrite($file, $header);
+            $header = iconv('utf-8//IGNORE', 'windows-1251//IGNORE', $cutting_export_info['header']['count'] . PHP_EOL);
+            fwrite($file, $header);
+            //fwrite($file,'текст');
+
+            foreach($cutting_export_info['body'] as $body_item){
+                $curr_str = $body_item['glass_name']
+                            . $body_item['number']
+                            . $body_item['client']
+                            . $body_item['order_id']
+                            . $body_item['zeros'] . ','
+                            . $body_item['zeros_second_block'] . ','
+                            . $body_item['width'] . ','
+                            . $body_item['height'] . ','
+                            . $body_item['simple_zero']
+                            . $body_item['marked_number']
+                            . $body_item['date'] . ','
+                            . $body_item['last_zero'];
+                $curr_str = iconv('utf-8//IGNORE', 'windows-1251//IGNORE', $curr_str . PHP_EOL);
+                fwrite($file, $curr_str);
+            }
+
+            fclose($file);
+
+            if (file_exists($filePath)) {
+                // сбрасываем буфер вывода PHP, чтобы избежать переполнения памяти выделенной под скрипт
+                // если этого не сделать файл будет читаться в память полностью!
+                if (ob_get_level()) {
+                    ob_end_clean();
+                }
+                // заставляем браузер показать окно сохранения файла
+                header('Content-Description: File Transfer');
+                header('Content-Type: application/octet-stream');
+                header('Content-Disposition: attachment; filename=' . basename($filePath));
+                header('Content-Transfer-Encoding: binary');
+                header('Expires: 0');
+                header('Cache-Control: must-revalidate');
+                header('Pragma: public');
+                header('Content-Length: ' . filesize($filePath));
+                // читаем файл и отправляем его пользователю
+                readfile($filePath);
+                //exit;
+            }
         }
     }
 

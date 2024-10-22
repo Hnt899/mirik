@@ -251,6 +251,143 @@ class Cutting extends \yii\db\ActiveRecord
     }
 
 
+    public function CuttingExportInfo(){
+        $cutting_glass_table = $this->getCuttingGlassTable();
+        $header = [];
+        $client = '(НЕТ КЛИЕНТА)';
+        if(isset($cutting_glass_table[0])){
+            if(isset($cutting_glass_table[0]['client'])){
+                $client = $cutting_glass_table[0]['client'];
+            }
+        }
+
+        $header['client'] = $client;
+        $header['cutting_id'] = $this->id;
+
+        $client_length = mb_strlen($client . ',' . $header['cutting_id']);
+        $space_count = 32 - $client_length;
+        $space_block = '';
+
+        $header['client_and_cutting_id'] = $client . ',' . $header['cutting_id'] . $space_block;
+
+        $client_and_cutting_length = mb_strlen($header['client_and_cutting_id']);
+        $space_count = 32 - $client_and_cutting_length;
+
+        if($space_count >= 0){
+            $space_block = '';
+            for($i = 1; $i <= $space_count; $i++){
+                $space_block .= ' ';
+            }
+            $header['client_and_cutting_id'] .= $space_block;
+        } else {
+            $header['client_and_cutting_id'] = mb_substr($header['client_and_cutting_id'], 0, 32);
+        }
+
+        $product_count = count($cutting_glass_table);
+        $product_count_length = strlen($product_count);
+        $zero_count = 8 - $product_count_length;
+        $zero_block = '';
+        for($i = 1; $i <= $zero_count; $i++){
+            $zero_block .= '0';
+        }
+        $header['date'] = date('dmY', strtotime($this->date)) . $zero_block . $product_count . 'V3';
+        $header['count'] = $zero_block . $product_count;
+
+        $body = [];
+        $counter_max_count = 0;
+
+        $letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е'];
+        $curr_letter_index = 0;
+        foreach($cutting_glass_table as $k => $curr_item){
+            $counter_max_count++;
+            if($counter_max_count > 70){
+                $curr_letter_index++;
+                $counter_max_count = 1;
+            }
+            $curr_body_item = [];
+            $curr_length = mb_strlen($curr_item['glass_name']);
+            $space_count = 16 - $curr_length;
+            $space_block = '';
+            for($i = 1; $i < $space_count; $i++){
+                $space_block .= ' ';
+            }
+            $curr_body_item['glass_name'] = $curr_item['glass_name'] . $space_block;
+            $number = $k + 1;
+            $number_length = strlen($number);
+            $zero_count = 5 - $number_length;
+            $zero_block = '';
+            for($i = 1; $i <= $zero_count; $i++){
+                $zero_block .= '0';
+            }
+            $curr_body_item['number'] = $zero_block . $number;
+
+            $free_space_for_client = 16 - strlen($curr_item['order_id']);
+
+            $client_full_length = mb_strlen($curr_item['client']);
+
+            if($client_full_length <= $free_space_for_client){
+                $curr_client = $curr_item['client'];
+                $space_count = $free_space_for_client - $client_full_length;
+                $space_block = '';
+                for($i = 1; $i <= $space_count; $i++){
+                    $space_block .= ' ';
+                }
+            } else {
+                $curr_client = mb_substr($curr_item['client'], 0, $free_space_for_client);
+                $space_block = '';
+            }
+
+            $curr_body_item['client'] = $curr_client . $space_block;//$curr_item['client'];
+            $curr_body_item['order_id'] = $curr_item['order_id'] . '                ';
+            $curr_body_item['zeros'] = '000000';
+            $curr_body_item['zeros_second_block'] = '0000Y00000001000000';
+            $curr_width = round($curr_item['width']);
+            $curr_width_length = strlen($curr_width);
+            $zero_count = 7 - $curr_width_length;
+            $zero_block = '';
+            for($i = 1; $i <= $zero_count; $i++){
+                $zero_block .= '0';
+            }
+
+            $curr_body_item['width'] = $zero_block . $curr_width;
+
+            $curr_height = round($curr_item['height']);
+            $curr_height_length = strlen($curr_height);
+            $zero_count = 7 - $curr_height_length;
+            $zero_block = '';
+            for($i = 1; $i <= $zero_count; $i++){
+                $zero_block .= '0';
+            }
+
+            $curr_body_item['height'] = $zero_block . $curr_height;
+
+
+
+            $curr_body_item['simple_zero'] = '0' . '                                        ';
+
+            if($number < 10){
+                $lead_zero = '0';
+            } else {
+                $lead_zero = '';
+            }
+
+            $lead_zeros_0 = '000000000000000';
+            $curr_body_item['marked_number'] = $lead_zeros_0 . $letters[$curr_letter_index] . $lead_zero . $number . '   ';
+            $curr_body_item['date'] = date('dmY', strtotime($this->date)) . '000000000';
+            $curr_body_item['last_zero'] = '0';
+
+            $body[] = $curr_body_item;
+
+        }
+
+        return [
+            'header' => $header,
+            'body'  => $body
+        ];
+
+    }
+
+
     public function getCuttingShiftTaskInfo(){
         $cutting_orders = CuttingOrders::find()->where(['cutting_id' => $this->id])->orderBy(['order_id' => SORT_ASC])->all();
         $orders = [];
@@ -445,6 +582,10 @@ class Cutting extends \yii\db\ActiveRecord
 
         return $result;
     }
+
+
+
+
 
     public static function stacksInfoWithCompare($a, $b){
         if($a['client_id'] == $b['client_id']) {
