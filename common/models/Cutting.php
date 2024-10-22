@@ -306,7 +306,7 @@ class Cutting extends \yii\db\ActiveRecord
             }
             $curr_body_item = [];
             $curr_length = mb_strlen($curr_item['glass_name']);
-            $space_count = 16 - $curr_length;
+            $space_count = 17 - $curr_length;
             $space_block = '';
             for($i = 1; $i < $space_count; $i++){
                 $space_block .= ' ';
@@ -320,6 +320,7 @@ class Cutting extends \yii\db\ActiveRecord
                 $zero_block .= '0';
             }
             $curr_body_item['number'] = $zero_block . $number;
+            
 
             $free_space_for_client = 16 - strlen($curr_item['order_id']);
 
