@@ -268,7 +268,7 @@ class Cutting extends \yii\db\ActiveRecord
         $space_count = 32 - $client_length;
         $space_block = '';
 
-        $header['client_and_cutting_id'] = $client . ',' . $header['cutting_id'] . $space_block;
+        $header['client_and_cutting_id'] = $client . ',' . $header['cutting_id'];
 
         $client_and_cutting_length = mb_strlen($header['client_and_cutting_id']);
         $space_count = 32 - $client_and_cutting_length;
@@ -280,7 +280,11 @@ class Cutting extends \yii\db\ActiveRecord
             }
             $header['client_and_cutting_id'] .= $space_block;
         } else {
-            $header['client_and_cutting_id'] = mb_substr($header['client_and_cutting_id'], 0, 32);
+            $cutting_id_length = strlen($header['cutting_id']);
+            $client_length = 31 - $cutting_id_length;
+            $client_block = mb_substr($header['client'], 0, $client_length);
+            $header['client_and_cutting_id'] = $client_block . ',' . $header['cutting_id'];
+            //$header['client_and_cutting_id'] = mb_substr($header['client_and_cutting_id'], 0, 32);
         }
 
         $product_count = count($cutting_glass_table);
