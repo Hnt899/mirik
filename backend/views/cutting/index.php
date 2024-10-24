@@ -108,7 +108,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '<div>{update} {delete} {XLS} {XLS_COPY} {TASK_TO_WORKSHOP}</div><div>{STICKER}</div>',
+                    'template' => '<div>{update} {delete} {XLS} {XLS_COPY} {TASK_TO_WORKSHOP}</div><div>{STICKER}</div><div>{EXPORT}</div>',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a('<span class="btn btn-outline-danger">
@@ -133,6 +133,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
                         'STICKER' => function($url, $model, $key){
                             return '<a class="cutting-sticker btn btn-outline-primary" href="#' . '" style="border: 1px solid; padding: 5px; width: 100%;">Стикер</a>';
+                        },
+
+                        'EXPORT' => function($url, $model, $key){
+                            return '<a class="cutting-shift-task-copy btn btn-outline-primary" href="/admin/cutting/cutting-export?cutting_id=' . $model->id . '" style="border: 1px solid; padding: 5px; min-width: 100%;">В Opty Way</a>';
                         }
 
 

@@ -266,8 +266,8 @@ class CuttingController extends Controller
             $header = iconv('utf-8//IGNORE', 'windows-1251//IGNORE', $cutting_export_info['header']['count'] . PHP_EOL);
             fwrite($file, $header);
             //fwrite($file,'текст');
-
-            foreach($cutting_export_info['body'] as $body_item){
+            $body_count = count($cutting_export_info['body']);
+            foreach($cutting_export_info['body'] as $k => $body_item){
                 $curr_str = $body_item['glass_name']
                             . $body_item['number']
                             . $body_item['client']
@@ -280,7 +280,11 @@ class CuttingController extends Controller
                             . $body_item['marked_number']
                             . $body_item['date'] . ','
                             . $body_item['last_zero'];
-                $curr_str = iconv('utf-8//IGNORE', 'windows-1251//IGNORE', $curr_str . PHP_EOL);
+                if($k >= $body_count - 1){
+                    $curr_str = iconv('utf-8//IGNORE', 'windows-1251//IGNORE', $curr_str);
+                } else {
+                    $curr_str = iconv('utf-8//IGNORE', 'windows-1251//IGNORE', $curr_str . PHP_EOL);
+                }
                 fwrite($file, $curr_str);
             }
 
@@ -303,6 +307,9 @@ class CuttingController extends Controller
                 header('Content-Length: ' . filesize($filePath));
                 // читаем файл и отправляем его пользователю
                 readfile($filePath);
+                if(file_exists($filePath)){
+                    unlink($filePath);
+                }
                 //exit;
             }
         }
