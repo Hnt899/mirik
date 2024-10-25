@@ -11,6 +11,7 @@ use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\TemplateProcessor;
 use yii\db\ActiveRecord as ActiveRecord;
+use common\models\Order;
 
 /**
  * This is the model class for table "clients".
@@ -224,5 +225,64 @@ class Client extends ActiveRecord
             'client_type' => 'Тип клиента',
             'phones' => 'Телефоны',
         ];
+    }
+
+    public function getPaymentSumToDate($date, $status_id = null, $contract_id = null){
+        $date = Order::getRightDateFormat($date);
+        //var_dump($this->id);
+        if($contract_id){
+            if(!is_numeric($status_id)) {
+                $command = Yii::$app->db->createCommand("SELECT count(summary)  FROM payments WHERE date<'$date' AND client_id={$this->id} AND contract_id=$contract_id");
+                $sum = $command->queryScalar();
+                //var_dump($sum);
+                return $sum;
+            } else {
+                $command = Yii::$app->db->createCommand("SELECT count(summary)  FROM payments WHERE date<'$date' AND client_id={$this->id} AND contract_id=$contract_id AND type=$status_id");
+                $sum = $command->queryScalar();
+                //var_dump($sum);
+                return $sum;
+            }
+        } else {
+            //$sql = "SELECT count(id) FROM payments WHERE date<$date AND client_id={$this->id}";
+            //var_dump($sql);
+            if(!is_numeric($status_id)) {
+                $command = Yii::$app->db->createCommand("SELECT sum(summary) FROM payments WHERE date<'$date' AND client_id={$this->id}");
+                $sum = $command->queryScalar();
+                //var_dump($sum);
+                return $sum;
+            } else {
+                $command = Yii::$app->db->createCommand("SELECT sum(summary) FROM payments WHERE date<'$date' AND client_id={$this->id} AND type=$status_id");
+                $sum = $command->queryScalar();
+                //var_dump($sum);
+                return $sum;
+            }
+        }
+    }
+
+    public function getOrderSumToDate($date, $status_id = null, $contract_id = null){
+        $date = Order::getRightDateFormat($date);
+        if($contract_id){
+            $orders = Order::find()->where(['client_id' => $this->id])->
+            andWhere(['<', 'date_admission' , $date])->
+            andWhere(['contract_id' => $contract_id]);
+            if(is_numeric($status_id)){
+                $orders = $orders->andWhere(['status' => $status_id]);
+            }
+            $orders = $orders->all();
+        } else {
+            $orders = Order::find()->where(['client_id' => $this->id])->
+            andWhere(['<', 'date_admission' , $date]);
+            if(is_numeric($status_id)){
+                $orders = $orders->andWhere(['status' => $status_id]);
+            }
+            $orders = $orders->all();
+        }
+
+        $sum = 0;
+        foreach($orders as $order){
+            $sum += $order->getTotalSum();
+        }
+
+        return $sum;
     }
 }

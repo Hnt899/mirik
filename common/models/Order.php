@@ -2798,7 +2798,7 @@ class Order extends \yii\db\ActiveRecord
     }
 
 
-    private static function getRightDateFormat($wrong_format){
+    public static function getRightDateFormat($wrong_format){
         $exp = explode('.', $wrong_format);
         if(isset($exp[0]) && isset($exp[1]) && isset($exp[2])) {
             $d = $exp[0];

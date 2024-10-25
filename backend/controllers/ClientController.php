@@ -163,15 +163,28 @@ class ClientController extends Controller
         if ($this->request->post()) {
             $postData = $this->request->post('Payment');
 
+            //var_dump($postData);
+
+            //die();
+
             if (($payment = Payment::findOne($postData['id'])) && $payment->load($this->request->post()) && $payment->save()) {
-                return true;
+                //if($payment->client_id = $client_id && $payment->save()) {
+                    return true;
+                //}
             } else {
                 $payment = new Payment();
 
                 if ($payment->load($this->request->post()) && $payment->save()) {
-                    return true;
+                    //if($payment->client_id = $client_id && $payment->save()) {
+                        $id = $payment->id;
+                        //var_dump('client_id=' . $payment->client_id);
+                        //var_dump('date=' . $payment->date);
+                        return true;
+                    //}
                 }
             }
+        } else {
+            //var_dump('NO POST');
         }
 
         if (($paymentModel = Payment::findOne($id)) === null && $client_id !== null) {
@@ -230,6 +243,15 @@ class ClientController extends Controller
             ->on(Response::EVENT_AFTER_SEND, function ($event) {
                 unlink($event->data);
             }, $data['filePath']);
+    }
+
+    public function actionClientTest($client_id, $date, $status_id){
+        $client = Client::findOne($client_id);
+        if($client){
+            $str1 = '<pre>' . print_r($client->getPaymentSumToDate($date, $status_id), true) . '</pre>';
+            $str2 = '<pre>' . print_r($client->getOrderSumToDate($date, $status_id), true) . '</pre>';
+            return $str1 . $str2;
+        }
     }
 
     /**

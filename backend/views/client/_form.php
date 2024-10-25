@@ -16,6 +16,10 @@ use yii\widgets\ActiveForm;
     <div class="card">
         <div class="card-body">
 
+            <?
+                var_dump($model->id);
+            ?>
+
 
             <?php $form = ActiveForm::begin(['id' => 'client_form']); ?>
 
