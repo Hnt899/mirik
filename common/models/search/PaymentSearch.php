@@ -68,13 +68,14 @@ class PaymentSearch extends Payment
         }
 
         // grid filtering conditions
+        $client_id = isset($_GET['id']) ? $_GET['id'] : $this->client_id;
         $query->andFilterWhere([
             'id' => $this->id,
             'date' => $this->date,
             'type' => $this->type,
             'summary' => $this->summary,
             'contract_id' => $this->contract_id,
-            'client_id' => $this->client_id,
+            'client_id' => $client_id,//$this->client_id,
             'status' => $this->status,
         ]);
 

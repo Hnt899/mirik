@@ -15,12 +15,7 @@ use yii\widgets\ActiveForm;
 <div class="client-form mt-5">
     <div class="card">
         <div class="card-body">
-
-            <?
-                var_dump($model->id);
-            ?>
-
-
+            
             <?php $form = ActiveForm::begin(['id' => 'client_form']); ?>
 
             <?= Tabs::widget([
