@@ -12,6 +12,7 @@ use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\TemplateProcessor;
 use yii\db\ActiveRecord as ActiveRecord;
 use common\models\Order;
+use common\models\Payment;
 
 /**
  * This is the model class for table "clients".
@@ -284,5 +285,24 @@ class Client extends ActiveRecord
         }
 
         return $sum;
+    }
+
+    public function getClientOrdersByPeriod($date_admission_start, $date_admission_end, $status){
+        $date_admission_start = Order::getRightDateFormat($date_admission_start);
+        $date_admission_end = Order::getRightDateFormat($date_admission_end);
+        $orders = Order::find()->where(['status' => $status, 'client_id' => $this->id])->
+                    andWhere(['>=', 'date_admission', $date_admission_start])->
+                    andWhere(['<=', 'date_admission', $date_admission_end])->all();
+        return $orders;
+    }
+
+
+    public function getClientPaymentsByPeriod($date_start, $date_end, $type){
+        $date_start = Order::getRightDateFormat($date_start);
+        $date_end = Order::getRightDateFormat($date_end);
+        $payments = Payment::find()->where(['type' => $type, 'client_id' => $this->id])->
+                        andWhere(['>=', 'date', $date_start])->
+                        andWhere(['<=', 'date', $date_end])->all();
+        return $payments;
     }
 }
