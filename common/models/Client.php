@@ -400,7 +400,7 @@ class Client extends ActiveRecord
                 }
 
                 if(count($payments)){
-                    while(count($payments) && strtotime($payments[0]->date) <= strtotime($curr_date)){
+                    while(count($payments) && isset($payments[0]) && strtotime($payments[0]->date) <= strtotime($curr_date)){
                         unset($payments[0]);
                     }
                 }
@@ -445,12 +445,45 @@ class Client extends ActiveRecord
             }
 
             if(count($payments)){
-                while(count($payments) && strtotime($payments[0]->date) <= strtotime($curr_date)){
+                while(count($payments) && isset($payments[0]) && strtotime($payments[0]->date) <= strtotime($curr_date)){
                     unset($payments[0]);
                 }
             }
 
         }
+
+        if(isset($curr_date)) {
+            $between_orders_start_date = $curr_date;
+        } else {
+            $between_orders_start_date = Order::getRightDateFormat($date_start);
+        }
+
+        $between_orders_end_date = Order::getRightDateFormat($date_end);
+
+
+        $next_payments = [];
+
+        foreach ($payments as $payment) {
+            if (strtotime($payment->date) > strtotime($between_orders_start_date) && strtotime($payment->date) <= strtotime($between_orders_end_date)) {
+                $next_payments[] = $payment;
+            }
+        }
+
+        foreach ($next_payments as $next_payment) {
+            $curr_date = $next_payment->date;
+            $curr_table_row = Client::getPaymentCurrArr($curr_start_sum, $next_payment);
+            if ($curr_table_row) {
+                $result_table[] = $curr_table_row;
+                $curr_start_sum = $curr_table_row['debt'];
+            }
+        }
+
+        if (count($payments)) {
+            while (count($payments) && isset($payments[0]) && strtotime($payments[0]->date) <= strtotime($curr_date)) {
+                unset($payments[0]);
+            }
+        }
+
 
 
         return [

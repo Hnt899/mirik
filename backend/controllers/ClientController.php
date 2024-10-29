@@ -245,12 +245,13 @@ class ClientController extends Controller
             }, $data['filePath']);
     }
 
-    public function actionClientTest($client_id, $date, $status_id){
+    public function actionClientTest($client_id, $date, $date_end, $status_id){
         $client = Client::findOne($client_id);
         if($client){
-            $str1 = '<pre>' . print_r($client->getPaymentSumToDate($date, $status_id), true) . '</pre>';
-            $str2 = '<pre>' . print_r($client->getOrderSumToDate($date, $status_id), true) . '</pre>';
-            return $str1 . $str2;
+            $str1 = '<pre>' . print_r($client->getPaymentSumToDate($date_end, $status_id), true) . '</pre>';
+            $str2 = '<pre>' . print_r($client->getOrderSumToDate($date_end, $status_id), true) . '</pre>';
+            $str3 = '<pre>' . print_r($client->getClientCardTableByPeriod($date, $date_end, $status_id), true) . '</pre>';
+            return $str1 . $str2 . $str3;
         }
     }
 
