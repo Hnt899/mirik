@@ -287,22 +287,177 @@ class Client extends ActiveRecord
         return $sum;
     }
 
-    public function getClientOrdersByPeriod($date_admission_start, $date_admission_end, $status){
+    public function getClientOrdersByPeriod($date_admission_start, $date_admission_end, $status, $contract_id = null){
         $date_admission_start = Order::getRightDateFormat($date_admission_start);
         $date_admission_end = Order::getRightDateFormat($date_admission_end);
         $orders = Order::find()->where(['status' => $status, 'client_id' => $this->id])->
                     andWhere(['>=', 'date_admission', $date_admission_start])->
-                    andWhere(['<=', 'date_admission', $date_admission_end])->all();
+                    andWhere(['<=', 'date_admission', $date_admission_end]);
+        if($contract_id){
+            $orders = $orders->andWhere(['contract_id' => $contract_id]);
+        }
+
+        $orders = $orders->orderBy(['date_admission' => SORT_ASC])->all();
         return $orders;
     }
 
 
-    public function getClientPaymentsByPeriod($date_start, $date_end, $type){
+    public function getClientPaymentsByPeriod($date_start, $date_end, $type, $contract_id = null){
         $date_start = Order::getRightDateFormat($date_start);
         $date_end = Order::getRightDateFormat($date_end);
         $payments = Payment::find()->where(['type' => $type, 'client_id' => $this->id])->
                         andWhere(['>=', 'date', $date_start])->
-                        andWhere(['<=', 'date', $date_end])->all();
+                        andWhere(['<=', 'date', $date_end]);
+        if($contract_id){
+            $payments = $payments->andWhere(['contract_id' => $contract_id]);
+        }
+
+        $payments = $payments->orderBy(['date' => SORT_ASC])->all();
         return $payments;
+    }
+
+
+    private static function getPaymentCurrArr($start_sum, $payment_model){
+        $result = [];
+        if(is_numeric($payment_model->summary) && $payment_model->summary > 0) {
+            $result['id'] = $payment_model->id;
+            $result['date_admission'] = date('d.m.Y', strtotime($payment_model->date));
+            $result['date_shipment'] = '';
+            $result['order_sum'] = '';
+            $result['pay_sum'] = $payment_model->summary;
+            $result['debt'] = $start_sum - $payment_model->summary;
+        } else {
+            return null;
+        }
+
+        return $result;
+    }
+
+    private static function getOrderCurrArr($start_sum, $order_model){
+        $result = [];
+        $total_sum = $order_model->getTotalSum();
+        if($total_sum > 0) {
+            $result['id'] = $order_model->id;
+            $result['date_admission'] = date('d.m.Y', strtotime($order_model->date_admission));
+            $result['date_shipment'] = (!empty($order_model->date_shipment) && strtotime($order_model->date_shipment) > 0) ? date('d.m.Y', strtotime($order_model->date_shipment)) : '';
+            $result['order_sum'] = $total_sum;
+            $result['pay_sum'] = '';
+            $result['debt'] = $start_sum + $total_sum;
+        } else {
+            return null;
+        }
+
+        return $result;
+    }
+
+    public function getClientCardTableByPeriod($date_start, $date_end, $type){
+        $orders = $this->getClientOrdersByPeriod($date_start, $date_end, $type);
+        $payments = $this->getClientPaymentsByPeriod($date_start, $date_end, $type);
+        if($type == 0){
+            if(is_numeric($this->remains_type_one)){
+                $remains = $this->remains_type_one;
+            } else {
+                $remains = 0;
+            }
+        } elseif($type == 1) {
+            if(is_numeric($this->remains_type_two)){
+                $remains = $this->remains_type_two;
+            } else {
+                $remains = 0;
+            }
+        } else {
+            return null;
+        }
+
+        $payment_sum = $this->getPaymentSumToDate($date_start);
+        $order_sum = $this->getOrderSumToDate($date_start);
+
+        $start_sum = $payment_sum - $order_sum + $remains;
+
+        $result_table = [];
+
+        $curr_start_sum = $start_sum;
+        $curr_date = Order::getRightDateFormat($date_start);
+
+        foreach($orders as $k => $order){
+            if($k == 0){
+                $pred_payments = [];
+                foreach($payments as $k1 => $payment){
+                    if(strtotime($payment->date) <= strtotime($order->date_admission)){
+                        $pred_payments[] = $payment;
+                    } else {
+                        break;
+                    }
+                }
+
+                foreach($pred_payments as $pred_payment){
+                    $curr_date = $pred_payment->date;
+                    $curr_table_row = Client::getPaymentCurrArr($curr_start_sum, $pred_payment);
+                    if($curr_table_row) {
+                        $result_table[] = $curr_table_row;
+                        $curr_start_sum = $curr_table_row['debt'];
+                    }
+                }
+
+                if(count($payments)){
+                    while(count($payments) && strtotime($payments[0]->date) <= strtotime($curr_date)){
+                        unset($payments[0]);
+                    }
+                }
+
+
+            }
+
+
+            $curr_table_row = Client::getOrderCurrArr($curr_start_sum, $order);
+
+            if(!empty($order->date_admission) && strtotime($order->date_admission) > 0){
+                $curr_date = $order->date_admission;
+            }
+
+            if($curr_table_row){
+                $result_table[] = $curr_table_row;
+                $curr_start_sum = $curr_table_row['debt'];
+            }
+
+            $between_orders_start_date = $curr_date;
+            if(isset($orders[$k + 1])){
+                $between_orders_end_date = $orders[$k + 1]->date_admission;
+            } else {
+                $between_orders_end_date = Order::getRightDateFormat($date_end);
+            }
+
+            $next_payments = [];
+
+            foreach($payments as $payment){
+                if(strtotime($payment->date) > strtotime($between_orders_start_date) && strtotime($payment->date) <= strtotime($between_orders_end_date)){
+                    $next_payments[] = $payment;
+                }
+            }
+
+            foreach($next_payments as $next_payment){
+                $curr_date = $next_payment->date;
+                $curr_table_row = Client::getPaymentCurrArr($curr_start_sum, $next_payment);
+                if($curr_table_row) {
+                    $result_table[] = $curr_table_row;
+                    $curr_start_sum = $curr_table_row['debt'];
+                }
+            }
+
+            if(count($payments)){
+                while(count($payments) && strtotime($payments[0]->date) <= strtotime($curr_date)){
+                    unset($payments[0]);
+                }
+            }
+
+        }
+
+
+        return [
+            'start_sum' => $start_sum,
+            'table'     => $result_table
+        ];
+
+
     }
 }
