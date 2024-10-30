@@ -41,7 +41,7 @@ class OrderSearch extends Order
     }
 
 
-    private function getRightDateFormat($wrong_format){
+    public static function getRightDateFormat($wrong_format){
         $exp = explode('.', $wrong_format);
         $d = $exp[0];
         $m = $exp[1];

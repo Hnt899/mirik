@@ -320,7 +320,7 @@ class Client extends ActiveRecord
     private static function getPaymentCurrArr($start_sum, $payment_model){
         $result = [];
         if(is_numeric($payment_model->summary) && $payment_model->summary > 0) {
-            $result['id'] = $payment_model->id;
+            $result['id'] = $payment_model->comment_order;
             $result['date_admission'] = date('d.m.Y', strtotime($payment_model->date));
             $result['date_shipment'] = '';
             $result['order_sum'] = '';
@@ -379,6 +379,12 @@ class Client extends ActiveRecord
         $curr_start_sum = $start_sum;
         $curr_date = Order::getRightDateFormat($date_start);
 
+        $total = [
+            'order_sum' => 0,
+            'payed_sum' => 0,
+            'total_debt' => 0 - $start_sum
+        ];
+
         foreach($orders as $k => $order){
             if($k == 0){
                 $pred_payments = [];
@@ -396,6 +402,8 @@ class Client extends ActiveRecord
                     if($curr_table_row) {
                         $result_table[] = $curr_table_row;
                         $curr_start_sum = $curr_table_row['debt'];
+                        $total['payed_sum'] += $curr_table_row['pay_sum'];
+                        $total['total_debt'] = $curr_table_row['debt'];
                     }
                 }
 
@@ -418,6 +426,8 @@ class Client extends ActiveRecord
             if($curr_table_row){
                 $result_table[] = $curr_table_row;
                 $curr_start_sum = $curr_table_row['debt'];
+                $total['order_sum'] += $curr_table_row['order_sum'];
+                $total['total_debt'] = $curr_table_row['debt'];
             }
 
             $between_orders_start_date = $curr_date;
@@ -441,6 +451,8 @@ class Client extends ActiveRecord
                 if($curr_table_row) {
                     $result_table[] = $curr_table_row;
                     $curr_start_sum = $curr_table_row['debt'];
+                    $total['payed_sum'] += $curr_table_row['pay_sum'];
+                    $total['total_debt'] = $curr_table_row['debt'];
                 }
             }
 
@@ -475,6 +487,8 @@ class Client extends ActiveRecord
             if ($curr_table_row) {
                 $result_table[] = $curr_table_row;
                 $curr_start_sum = $curr_table_row['debt'];
+                $total['payed_sum'] += $curr_table_row['pay_sum'];
+                $total['total_debt'] = $curr_table_row['debt'];
             }
         }
 
@@ -488,7 +502,8 @@ class Client extends ActiveRecord
 
         return [
             'start_sum' => $start_sum,
-            'table'     => $result_table
+            'table'     => $result_table,
+            'total'     => $total
         ];
 
 
