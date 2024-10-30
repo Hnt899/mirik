@@ -327,7 +327,7 @@ class Client extends ActiveRecord
             $orders = $orders->andWhere(['contract_id' => $contract_id]);
         }
 
-        $orders = $orders->andWhere(["date_shipment='1970-01-01'"]);
+        $orders = $orders->andWhere("date_shipment='1970-01-01'");
 
         $orders = $orders->orderBy(['date_admission' => SORT_ASC])->all();
         return $orders;
@@ -378,6 +378,8 @@ class Client extends ActiveRecord
         } else {
             return null;
         }
+
+        return $result;
     }
 
     public function getClientCardTableByPeriod($date_start, $date_end, $type, $contract_id = null){
@@ -537,6 +539,27 @@ class Client extends ActiveRecord
         ];
 
 
+    }
+
+
+    public function getClientWithoutDateShipmentCardTableByPeriod($date_start, $date_end, $type, $contract_id = null){
+        $orders = $this->getClientOrdersWithoutDateShipmentByPeriod($date_start, $date_end, $type, $contract_id);
+        $result_table = [];
+        $total = [
+            'order_sum' => 0
+        ];
+        foreach($orders as $order){
+            $curr_table_row = Client::getOrderWothoutDateShipmentCurrArr($order);
+            if($curr_table_row){
+                $result_table[] = $curr_table_row;
+                $total['order_sum'] += $curr_table_row['order_sum'];
+            }
+        }
+
+        return [
+            'table' => $result_table,
+            'total' => $total
+        ];
     }
 
     public function getClientCardExcelFile(){

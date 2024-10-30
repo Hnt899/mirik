@@ -251,7 +251,8 @@ class ClientController extends Controller
             $str1 = '<pre>' . print_r($client->getPaymentSumToDate($date_end, $status_id), true) . '</pre>';
             $str2 = '<pre>' . print_r($client->getOrderSumToDate($date_end, $status_id), true) . '</pre>';
             $str3 = '<pre>' . print_r($client->getClientCardTableByPeriod($date, $date_end, $status_id), true) . '</pre>';
-            return $str1 . $str2 . $str3;
+            $str4 = '<pre>' . print_r($client->getClientWithoutDateShipmentCardTableByPeriod($date, $date_end, $status_id), true) . '</pre>';
+            return $str1 . $str2 . $str3 . $str4;
         }
     }
 
