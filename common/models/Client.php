@@ -13,6 +13,9 @@ use PhpOffice\PhpWord\TemplateProcessor;
 use yii\db\ActiveRecord as ActiveRecord;
 use common\models\Order;
 use common\models\Payment;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
 
 /**
  * This is the model class for table "clients".
@@ -566,7 +569,7 @@ class Client extends ActiveRecord
         $fileName = 'client-card-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
         $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
 
-        $taskToTheWorkshopInfo = $this->taskToTheWorkshopInfo();
+        //$taskToTheWorkshopInfo = $this->taskToTheWorkshopInfo();
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -583,6 +586,48 @@ class Client extends ActiveRecord
 
         $curr_row_number = 1;
         $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+        $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->setCellValue('A' . $curr_row_number, 'Карточка клиента');
+        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                'underline' => Font::UNDERLINE_SINGLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 12
+            ],
+            'borders' => [
+                'allBorders' => [
+                    //'borderStyle' => Border::BORDER_THIN,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                ],
+            ],
+
+        ]);
+
+        try {
+
+            header("Content-Disposition: attachment; filename='.$fileName.'");
+
+            $writer = new Xlsx($spreadsheet);
+            $writer->save($filePath);
+
+            $file = [];
+
+            $file['filePath'] = $filePath;
+            $file['fileName'] = $fileName;
+
+            return $file;
+
+        } catch (PhpOffice\PhpSpreadsheet\Writer\Exception $e) {
+            echo $e->getMessage();
+        }
     }
 
 
