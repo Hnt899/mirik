@@ -565,7 +565,9 @@ class Client extends ActiveRecord
         ];
     }
 
-    public function getClientCardExcelFile(){
+    public function getClientCardExcelFile($date_start, $date_end, $type=null, $contract_id = null){
+        $date_start = Order::getRightDateFormat($date_start);
+        $date_end = Order::getRightDateFormat($date_end);
         $fileName = 'client-card-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
         $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
 
@@ -583,6 +585,14 @@ class Client extends ActiveRecord
             ->setRight(0.02)
             ->setTop(0.2)
             ->setBottom(0.2);
+
+        $sheet->getColumnDimension('A')->setWidth(8);
+        $sheet->getColumnDimension('B')->setWidth(12);
+        $sheet->getColumnDimension('C')->setWidth(15);
+        $sheet->getColumnDimension('D')->setWidth(16);
+        $sheet->getColumnDimension('E')->setWidth(17);
+        $sheet->getColumnDimension('F')->setWidth(11);
+        $sheet->getColumnDimension('G')->setWidth(18);
 
         $curr_row_number = 1;
         $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
@@ -610,6 +620,196 @@ class Client extends ActiveRecord
             ],
 
         ]);
+
+        $curr_row_number++;
+        $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+        $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->setCellValue('A' . $curr_row_number, 'За период приема заказов с ' . date('d.m.Y', strtotime($date_start)) . ' по ' . date('d.m.Y', strtotime($date_end)));
+
+
+        if(!is_numeric($type) || $type == 0) {
+            $curr_row_number++;
+            $curr_row_number++;
+
+            $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->setCellValue('A' . $curr_row_number, 'Статус 0');
+
+
+
+            $table_0 = $this->getClientCardTableByPeriod($date_start, $date_end, 0, $contract_id);
+            $curr_row_number++;
+
+            $sheet->setCellValue('A' . $curr_row_number, '№ п/п');
+            $sheet->setCellValue('B' . $curr_row_number, 'Документ');
+            $sheet->setCellValue('C' . $curr_row_number, 'Дата приёма');
+            $sheet->setCellValue('D' . $curr_row_number, 'Дата отгрузки');
+            $sheet->setCellValue('E' . $curr_row_number, 'Стоимость заказа');
+            $sheet->setCellValue('F' . $curr_row_number, 'Оплачено');
+            $sheet->setCellValue('G' . $curr_row_number, 'Задолженность');
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+        }
 
         try {
 
