@@ -317,6 +317,23 @@ class Client extends ActiveRecord
     }
 
 
+    public function getClientOrdersWithoutDateShipmentByPeriod($date_admission_start, $date_admission_end, $status, $contract_id = null){
+        $date_admission_start = Order::getRightDateFormat($date_admission_start);
+        $date_admission_end = Order::getRightDateFormat($date_admission_end);
+        $orders = Order::find()->where(['status' => $status, 'client_id' => $this->id])->
+        andWhere(['>=', 'date_admission', $date_admission_start])->
+        andWhere(['<=', 'date_admission', $date_admission_end]);
+        if($contract_id){
+            $orders = $orders->andWhere(['contract_id' => $contract_id]);
+        }
+
+        $orders = $orders->andWhere(["date_shipment='1970-01-01'"]);
+
+        $orders = $orders->orderBy(['date_admission' => SORT_ASC])->all();
+        return $orders;
+    }
+
+
     private static function getPaymentCurrArr($start_sum, $payment_model){
         $result = [];
         if(is_numeric($payment_model->summary) && $payment_model->summary > 0) {
@@ -338,7 +355,7 @@ class Client extends ActiveRecord
         $total_sum = $order_model->getTotalSum();
         if($total_sum > 0) {
             $result['id'] = $order_model->id;
-            $result['date_admission'] = date('d.m.Y', strtotime($order_model->date_admission));
+            $result['date_admission'] = (!empty($order_model->date_admission) && strtotime($order_model->date_admission) > 0) ? date('d.m.Y', strtotime($order_model->date_admission)) : '';
             $result['date_shipment'] = (!empty($order_model->date_shipment) && strtotime($order_model->date_shipment) > 0) ? date('d.m.Y', strtotime($order_model->date_shipment)) : '';
             $result['order_sum'] = $total_sum;
             $result['pay_sum'] = '';
@@ -350,9 +367,22 @@ class Client extends ActiveRecord
         return $result;
     }
 
-    public function getClientCardTableByPeriod($date_start, $date_end, $type){
-        $orders = $this->getClientOrdersByPeriod($date_start, $date_end, $type);
-        $payments = $this->getClientPaymentsByPeriod($date_start, $date_end, $type);
+    private static function getOrderWothoutDateShipmentCurrArr($order_model){
+        $total_sum = $order_model->getTotalSum();
+        if($total_sum > 0) {
+            $result = [
+                'id' => $order_model->id,
+                'date_admission' => (!empty($order_model->date_admission) && strtotime($order_model->date_admission) > 0) ? date('d.m.Y', strtotime($order_model->date_admission)) : '',
+                'order_sum' => $total_sum
+            ];
+        } else {
+            return null;
+        }
+    }
+
+    public function getClientCardTableByPeriod($date_start, $date_end, $type, $contract_id = null){
+        $orders = $this->getClientOrdersByPeriod($date_start, $date_end, $type, $contract_id);
+        $payments = $this->getClientPaymentsByPeriod($date_start, $date_end, $type, $contract_id);
         if($type == 0){
             if(is_numeric($this->remains_type_one)){
                 $remains = $this->remains_type_one;
@@ -508,4 +538,29 @@ class Client extends ActiveRecord
 
 
     }
+
+    public function getClientCardExcelFile(){
+        $fileName = 'client-card-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
+        $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
+
+        $taskToTheWorkshopInfo = $this->taskToTheWorkshopInfo();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+
+        //$sheet->getPageSetup()->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+
+
+        $sheet->getPageMargins()
+            ->setLeft(0.02)
+            ->setRight(0.02)
+            ->setTop(0.2)
+            ->setBottom(0.2);
+
+        $curr_row_number = 1;
+        $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+    }
+
+
 }
