@@ -320,12 +320,12 @@ class Client extends ActiveRecord
     }
 
 
-    public function getClientOrdersWithoutDateShipmentByPeriod($date_admission_start, $date_admission_end, $status, $contract_id = null){
-        $date_admission_start = Order::getRightDateFormat($date_admission_start);
-        $date_admission_end = Order::getRightDateFormat($date_admission_end);
-        $orders = Order::find()->where(['status' => $status, 'client_id' => $this->id])->
-        andWhere(['>=', 'date_admission', $date_admission_start])->
-        andWhere(['<=', 'date_admission', $date_admission_end]);
+    public function getClientOrdersWithoutDateShipment($status, $contract_id = null){
+        //$date_admission_start = Order::getRightDateFormat($date_admission_start);
+        //$date_admission_end = Order::getRightDateFormat($date_admission_end);
+        $orders = Order::find()->where(['status' => $status, 'client_id' => $this->id]);
+        //andWhere(['>=', 'date_admission', $date_admission_start])->
+        //andWhere(['<=', 'date_admission', $date_admission_end]);
         if($contract_id){
             $orders = $orders->andWhere(['contract_id' => $contract_id]);
         }
@@ -545,8 +545,8 @@ class Client extends ActiveRecord
     }
 
 
-    public function getClientWithoutDateShipmentCardTableByPeriod($date_start, $date_end, $type, $contract_id = null){
-        $orders = $this->getClientOrdersWithoutDateShipmentByPeriod($date_start, $date_end, $type, $contract_id);
+    public function getClientWithoutDateShipmentCardTable($type, $contract_id = null){
+        $orders = $this->getClientOrdersWithoutDateShipment($type, $contract_id);
         $result_table = [];
         $total = [
             'order_sum' => 0
@@ -1390,7 +1390,7 @@ class Client extends ActiveRecord
             $sheet->getStyle('G' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
 
-            $table_0_without_date_shipment = $this->getClientWithoutDateShipmentCardTableByPeriod($date_start, $date_end, 0, $contract_id);
+            $table_0_without_date_shipment = $this->getClientWithoutDateShipmentCardTable(0, $contract_id);
 
             $curr_row_number++;
             $curr_row_number++;
@@ -2354,7 +2354,7 @@ class Client extends ActiveRecord
             $sheet->getStyle('G' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
 
-            $table_1_without_date_shipment = $this->getClientWithoutDateShipmentCardTableByPeriod($date_start, $date_end, 1, $contract_id);
+            $table_1_without_date_shipment = $this->getClientWithoutDateShipmentCardTable(1, $contract_id);
 
             $curr_row_number++;
             $curr_row_number++;
@@ -2586,9 +2586,9 @@ class Client extends ActiveRecord
 
         $total_debt_start = $table_0['start_sum'] + $table_1['start_sum'];
         $total_order_sum = $table_0['total']['order_sum'] +
-                            $table_1['total']['order_sum'] +
-                            $table_0_without_date_shipment['total']['order_sum'] +
-                            $table_1_without_date_shipment['total']['order_sum'];
+                            $table_1['total']['order_sum'];// +
+                            //$table_0_without_date_shipment['total']['order_sum'] +
+                            //$table_1_without_date_shipment['total']['order_sum'];
         $total_payed_sum = $table_0['total']['payed_sum'] + $table_1['total']['payed_sum'];
         $total_debt_end = $table_0['total']['total_debt'] + $table_1['total']['total_debt'];
 
