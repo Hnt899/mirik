@@ -290,6 +290,33 @@ class Client extends ActiveRecord
         return $sum;
     }
 
+    public function getOrderSumToDateShipment($date, $status_id = null, $contract_id = null){
+        $date = Order::getRightDateFormat($date);
+        if($contract_id){
+            $orders = Order::find()->where(['client_id' => $this->id])->
+            andWhere(['<', 'date_shipment' , $date])->
+            andWhere(['contract_id' => $contract_id]);
+            if(is_numeric($status_id)){
+                $orders = $orders->andWhere(['status' => $status_id]);
+            }
+            $orders = $orders->all();
+        } else {
+            $orders = Order::find()->where(['client_id' => $this->id])->
+            andWhere(['<', 'date_shipment' , $date]);
+            if(is_numeric($status_id)){
+                $orders = $orders->andWhere(['status' => $status_id]);
+            }
+            $orders = $orders->all();
+        }
+
+        $sum = 0;
+        foreach($orders as $order){
+            $sum += $order->getTotalSum();
+        }
+
+        return $sum;
+    }
+
     public function getClientOrdersByPeriod($date_admission_start, $date_admission_end, $status, $contract_id = null){
         $date_admission_start = Order::getRightDateFormat($date_admission_start);
         $date_admission_end = Order::getRightDateFormat($date_admission_end);
@@ -318,6 +345,22 @@ class Client extends ActiveRecord
         $payments = $payments->orderBy(['date' => SORT_ASC])->all();
         return $payments;
     }
+
+
+    public function getClientOrdersByDateShipmentPeriod($date_shipment_start, $date_shipment_end, $status, $contract_id = null){
+        $date_shipment_start = Order::getRightDateFormat($date_shipment_start);
+        $date_shipment_end = Order::getRightDateFormat($date_shipment_end);
+        $orders = Order::find()->where(['status' => $status, 'client_id' => $this->id])->
+        andWhere(['>=', 'date_shipment', $date_shipment_start])->
+        andWhere(['<=', 'date_shipment', $date_shipment_end]);
+        if($contract_id){
+            $orders = $orders->andWhere(['contract_id' => $contract_id]);
+        }
+
+        $orders = $orders->orderBy(['date_shipment' => SORT_ASC])->all();
+        return $orders;
+    }
+
 
 
     public function getClientOrdersWithoutDateShipment($status, $contract_id = null){
@@ -406,6 +449,165 @@ class Client extends ActiveRecord
 
         $payment_sum = $this->getPaymentSumToDate($date_start);
         $order_sum = $this->getOrderSumToDate($date_start);
+
+        $start_sum = $payment_sum - $order_sum + $remains;
+
+        $result_table = [];
+
+        $curr_start_sum = $start_sum;
+        $curr_date = Order::getRightDateFormat($date_start);
+
+        $total = [
+            'order_sum' => 0,
+            'payed_sum' => 0,
+            'total_debt' => 0 - $start_sum
+        ];
+
+        foreach($orders as $k => $order){
+            if($k == 0){
+                $pred_payments = [];
+                foreach($payments as $k1 => $payment){
+                    if(strtotime($payment->date) <= strtotime($order->date_admission)){
+                        $pred_payments[] = $payment;
+                    } else {
+                        break;
+                    }
+                }
+
+                foreach($pred_payments as $pred_payment){
+                    $curr_date = $pred_payment->date;
+                    $curr_table_row = Client::getPaymentCurrArr($curr_start_sum, $pred_payment);
+                    if($curr_table_row) {
+                        $result_table[] = $curr_table_row;
+                        $curr_start_sum = $curr_table_row['debt'];
+                        $total['payed_sum'] += $curr_table_row['pay_sum'];
+                        $total['total_debt'] = $curr_table_row['debt'];
+                    }
+                }
+
+                if(count($payments)){
+                    while(count($payments) && isset($payments[0]) && strtotime($payments[0]->date) <= strtotime($curr_date)){
+                        unset($payments[0]);
+                    }
+                }
+
+
+            }
+
+
+            $curr_table_row = Client::getOrderCurrArr($curr_start_sum, $order);
+
+            if(!empty($order->date_admission) && strtotime($order->date_admission) > 0){
+                $curr_date = $order->date_admission;
+            }
+
+            if($curr_table_row){
+                $result_table[] = $curr_table_row;
+                $curr_start_sum = $curr_table_row['debt'];
+                $total['order_sum'] += $curr_table_row['order_sum'];
+                $total['total_debt'] = $curr_table_row['debt'];
+            }
+
+            $between_orders_start_date = $curr_date;
+            if(isset($orders[$k + 1])){
+                $between_orders_end_date = $orders[$k + 1]->date_admission;
+            } else {
+                $between_orders_end_date = Order::getRightDateFormat($date_end);
+            }
+
+            $next_payments = [];
+
+            foreach($payments as $payment){
+                if(strtotime($payment->date) > strtotime($between_orders_start_date) && strtotime($payment->date) <= strtotime($between_orders_end_date)){
+                    $next_payments[] = $payment;
+                }
+            }
+
+            foreach($next_payments as $next_payment){
+                $curr_date = $next_payment->date;
+                $curr_table_row = Client::getPaymentCurrArr($curr_start_sum, $next_payment);
+                if($curr_table_row) {
+                    $result_table[] = $curr_table_row;
+                    $curr_start_sum = $curr_table_row['debt'];
+                    $total['payed_sum'] += $curr_table_row['pay_sum'];
+                    $total['total_debt'] = $curr_table_row['debt'];
+                }
+            }
+
+            if(count($payments)){
+                while(count($payments) && isset($payments[0]) && strtotime($payments[0]->date) <= strtotime($curr_date)){
+                    unset($payments[0]);
+                }
+            }
+
+        }
+
+        if(isset($curr_date)) {
+            $between_orders_start_date = $curr_date;
+        } else {
+            $between_orders_start_date = Order::getRightDateFormat($date_start);
+        }
+
+        $between_orders_end_date = Order::getRightDateFormat($date_end);
+
+
+        $next_payments = [];
+
+        foreach ($payments as $payment) {
+            if (strtotime($payment->date) > strtotime($between_orders_start_date) && strtotime($payment->date) <= strtotime($between_orders_end_date)) {
+                $next_payments[] = $payment;
+            }
+        }
+
+        foreach ($next_payments as $next_payment) {
+            $curr_date = $next_payment->date;
+            $curr_table_row = Client::getPaymentCurrArr($curr_start_sum, $next_payment);
+            if ($curr_table_row) {
+                $result_table[] = $curr_table_row;
+                $curr_start_sum = $curr_table_row['debt'];
+                $total['payed_sum'] += $curr_table_row['pay_sum'];
+                $total['total_debt'] = $curr_table_row['debt'];
+            }
+        }
+
+        if (count($payments)) {
+            while (count($payments) && isset($payments[0]) && strtotime($payments[0]->date) <= strtotime($curr_date)) {
+                unset($payments[0]);
+            }
+        }
+
+
+
+        return [
+            'start_sum' => $start_sum,
+            'table'     => $result_table,
+            'total'     => $total
+        ];
+
+
+    }
+
+    public function getClientCardTableByDateShipmentPeriod($date_start, $date_end, $type, $contract_id = null){
+        $orders = $this->getClientOrdersByDateShipmentPeriod($date_start, $date_end, $type, $contract_id);
+        $payments = $this->getClientPaymentsByPeriod($date_start, $date_end, $type, $contract_id);
+        if($type == 0){
+            if(is_numeric($this->remains_type_one)){
+                $remains = $this->remains_type_one;
+            } else {
+                $remains = 0;
+            }
+        } elseif($type == 1) {
+            if(is_numeric($this->remains_type_two)){
+                $remains = $this->remains_type_two;
+            } else {
+                $remains = 0;
+            }
+        } else {
+            return null;
+        }
+
+        $payment_sum = $this->getPaymentSumToDate($date_start);
+        $order_sum = $this->getOrderSumToDateShipment($date_start);
 
         $start_sum = $payment_sum - $order_sum + $remains;
 
@@ -2589,6 +2791,2077 @@ class Client extends ActiveRecord
                             $table_1['total']['order_sum'];// +
                             //$table_0_without_date_shipment['total']['order_sum'] +
                             //$table_1_without_date_shipment['total']['order_sum'];
+        $total_payed_sum = $table_0['total']['payed_sum'] + $table_1['total']['payed_sum'];
+        $total_debt_end = $table_0['total']['total_debt'] + $table_1['total']['total_debt'];
+
+        $curr_row_number++;
+        $curr_row_number++;
+
+        $sheet->setCellValue('A' . $curr_row_number, 'Задолженность на начало периода:');
+        $sheet->setCellValue('D' . $curr_row_number, $total_debt_start);
+        $sheet->mergeCells('A' . $curr_row_number . ':C' . $curr_row_number);
+
+        $curr_row_number++;
+        $sheet->setCellValue('A' . $curr_row_number, 'Сумма всех заказов за период:');
+        $sheet->setCellValue('D' . $curr_row_number, $total_order_sum);
+        $sheet->mergeCells('A' . $curr_row_number . ':C' . $curr_row_number);
+
+        $curr_row_number++;
+        $sheet->setCellValue('A' . $curr_row_number, 'Оплачено за период:');
+        $sheet->setCellValue('D' . $curr_row_number, $total_payed_sum);
+        $sheet->mergeCells('A' . $curr_row_number . ':C' . $curr_row_number);
+
+        $curr_row_number++;
+        $sheet->setCellValue('A' . $curr_row_number, 'Задолженность на конец периода:');
+        $sheet->setCellValue('D' . $curr_row_number, $total_debt_end);
+        $sheet->mergeCells('A' . $curr_row_number . ':C' . $curr_row_number);
+
+
+
+        try {
+
+            header("Content-Disposition: attachment; filename='.$fileName.'");
+
+            $writer = new Xlsx($spreadsheet);
+            $writer->save($filePath);
+
+            $file = [];
+
+            $file['filePath'] = $filePath;
+            $file['fileName'] = $fileName;
+
+            return $file;
+
+        } catch (PhpOffice\PhpSpreadsheet\Writer\Exception $e) {
+            echo $e->getMessage();
+        }
+    }
+
+
+    public function getClientCardByDateShipmentExcelFile($date_start, $date_end, $type=null, $contract_id = null){
+        $date_start = Order::getRightDateFormat($date_start);
+        $date_end = Order::getRightDateFormat($date_end);
+        $fileName = 'client-card-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
+        $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
+
+        //$taskToTheWorkshopInfo = $this->taskToTheWorkshopInfo();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+
+        //$sheet->getPageSetup()->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+
+
+        $sheet->getPageMargins()
+            ->setLeft(0.02)
+            ->setRight(0.02)
+            ->setTop(0.2)
+            ->setBottom(0.2);
+
+        $sheet->getColumnDimension('A')->setWidth(8);
+        $sheet->getColumnDimension('B')->setWidth(12);
+        $sheet->getColumnDimension('C')->setWidth(15);
+        $sheet->getColumnDimension('D')->setWidth(16);
+        $sheet->getColumnDimension('E')->setWidth(17);
+        $sheet->getColumnDimension('F')->setWidth(11);
+        $sheet->getColumnDimension('G')->setWidth(17);
+
+        $curr_row_number = 1;
+        $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+        $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->setCellValue('A' . $curr_row_number, 'Карточка клиента');
+        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                'underline' => Font::UNDERLINE_SINGLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 12
+            ],
+            'borders' => [
+                'allBorders' => [
+                    //'borderStyle' => Border::BORDER_THIN,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                ],
+            ],
+
+        ]);
+
+
+
+        $curr_row_number++;
+
+
+        $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+        $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->setCellValue('A' . $curr_row_number, 'За период приема заказов с ' . date('d.m.Y', strtotime($date_start)) . ' по ' . date('d.m.Y', strtotime($date_end)));
+
+        $curr_row_number++;
+        $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+        $sheet->setCellValue('A' . $curr_row_number, $this->client);
+        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                'underline' => Font::UNDERLINE_SINGLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 16
+            ],
+            'borders' => [
+                'allBorders' => [
+                    //'borderStyle' => Border::BORDER_THIN,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                ],
+            ],
+
+        ]);
+
+        if(!is_numeric($type) || $type == 0) {
+            $curr_row_number++;
+            $curr_row_number++;
+
+            $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->setCellValue('A' . $curr_row_number, 'Статус 0');
+
+
+
+            $table_0 = $this->getClientCardTableByDateShipmentPeriod($date_start, $date_end, 0, $contract_id);
+            $curr_row_number++;
+
+            $sheet->setCellValue('A' . $curr_row_number, '№ п/п');
+            $sheet->setCellValue('B' . $curr_row_number, 'Документ');
+            $sheet->setCellValue('C' . $curr_row_number, 'Дата приёма');
+            $sheet->setCellValue('D' . $curr_row_number, 'Дата отгрузки');
+            $sheet->setCellValue('E' . $curr_row_number, 'Стоимость заказа');
+            $sheet->setCellValue('F' . $curr_row_number, 'Оплачено');
+            $sheet->setCellValue('G' . $curr_row_number, 'Задолженность');
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $curr_row_number++;
+            $sheet->mergeCells('A' . $curr_row_number . ':F' . $curr_row_number);
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $sheet->setCellValue('A' . $curr_row_number, 'НА НАЧАЛО ПЕРИОДА');
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+            $sheet->setCellValue('G' . $curr_row_number, $table_0['start_sum']);
+
+            foreach($table_0['table'] as $k => $table_row){
+                $curr_row_number++;
+                $sheet->setCellValue('A' . $curr_row_number, $k + 1);
+                $sheet->setCellValue('B' . $curr_row_number, $table_row['id']);
+                $sheet->setCellValue('C' . $curr_row_number, $table_row['date_admission']);
+                $sheet->setCellValue('D' . $curr_row_number, $table_row['date_shipment']);
+                $sheet->setCellValue('E' . $curr_row_number, $table_row['order_sum']);
+                $sheet->setCellValue('F' . $curr_row_number, $table_row['pay_sum']);
+                $sheet->setCellValue('G' . $curr_row_number, $table_row['debt']);
+
+                $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+
+                $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+                $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('B' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+                $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+
+                $sheet->getStyle('C' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+                $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('D' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+                $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('E' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+                $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('F' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+                $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('G' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+
+            }
+
+            $curr_row_number++;
+            $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+            $sheet->setCellValue('A' . $curr_row_number, 'Итого за период');
+            $sheet->setCellValue('E' . $curr_row_number, $table_0['total']['order_sum']);
+            $sheet->setCellValue('F' . $curr_row_number, $table_0['total']['payed_sum']);
+            $sheet->setCellValue('G' . $curr_row_number, $table_0['total']['total_debt']);
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('E' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+            $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('F' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('G' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+
+            $table_0_without_date_shipment = $this->getClientWithoutDateShipmentCardTable(0, $contract_id);
+
+            $curr_row_number++;
+            $curr_row_number++;
+
+            $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+            $sheet->setCellValue('A' . $curr_row_number, 'Примечание: заказы статус 0 без даты отгрузки');
+
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $curr_row_number++;
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('B' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('C' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('D' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+            $sheet->setCellValue('A' . $curr_row_number, '№ п/п');
+            $sheet->setCellValue('B' . $curr_row_number, 'Документ');
+            $sheet->setCellValue('C' . $curr_row_number, 'Дата приёма');
+            $sheet->setCellValue('D' . $curr_row_number, 'Стоимость');
+
+            foreach($table_0_without_date_shipment['table'] as $k => $table_item){
+                $curr_row_number++;
+                $sheet->setCellValue('A' . $curr_row_number, $k + 1);
+                $sheet->setCellValue('B' . $curr_row_number, $table_item['id']);
+                $sheet->setCellValue('C' . $curr_row_number, $table_item['date_admission']);
+                $sheet->setCellValue('D' . $curr_row_number, $table_item['order_sum']);
+
+                $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+                $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('B' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+                $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('C' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+                $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('D' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            }
+
+
+        }
+
+        if(!is_numeric($type) || $type == 1) {
+            $curr_row_number++;
+            $curr_row_number++;
+
+            $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->setCellValue('A' . $curr_row_number, 'Статус 1');
+
+
+
+            $table_1 = $this->getClientCardTableByDateShipmentPeriod($date_start, $date_end, 1, $contract_id);
+            $curr_row_number++;
+
+            $sheet->setCellValue('A' . $curr_row_number, '№ п/п');
+            $sheet->setCellValue('B' . $curr_row_number, 'Документ');
+            $sheet->setCellValue('C' . $curr_row_number, 'Дата приёма');
+            $sheet->setCellValue('D' . $curr_row_number, 'Дата отгрузки');
+            $sheet->setCellValue('E' . $curr_row_number, 'Стоимость заказа');
+            $sheet->setCellValue('F' . $curr_row_number, 'Оплачено');
+            $sheet->setCellValue('G' . $curr_row_number, 'Задолженность');
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $curr_row_number++;
+            $sheet->mergeCells('A' . $curr_row_number . ':F' . $curr_row_number);
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $sheet->setCellValue('A' . $curr_row_number, 'НА НАЧАЛО ПЕРИОДА');
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 14
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => false,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+            $sheet->setCellValue('G' . $curr_row_number, $table_1['start_sum']);
+
+            foreach($table_1['table'] as $k => $table_row){
+                $curr_row_number++;
+                $sheet->setCellValue('A' . $curr_row_number, $k + 1);
+                $sheet->setCellValue('B' . $curr_row_number, $table_row['id']);
+                $sheet->setCellValue('C' . $curr_row_number, $table_row['date_admission']);
+                $sheet->setCellValue('D' . $curr_row_number, $table_row['date_shipment']);
+                $sheet->setCellValue('E' . $curr_row_number, $table_row['order_sum']);
+                $sheet->setCellValue('F' . $curr_row_number, $table_row['pay_sum']);
+                $sheet->setCellValue('G' . $curr_row_number, $table_row['debt']);
+
+                $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+
+                $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+                $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('B' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+                $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+
+                $sheet->getStyle('C' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+                $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('D' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+                $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('E' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+                $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('F' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+                $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('G' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+
+            }
+
+            $curr_row_number++;
+            $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+            $sheet->setCellValue('A' . $curr_row_number, 'Итого за период');
+            $sheet->setCellValue('E' . $curr_row_number, $table_1['total']['order_sum']);
+            $sheet->setCellValue('F' . $curr_row_number, $table_1['total']['payed_sum']);
+            $sheet->setCellValue('G' . $curr_row_number, $table_1['total']['total_debt']);
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+
+
+            $sheet->getStyle('E' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('E' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+            $sheet->getStyle('F' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('F' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            $sheet->getStyle('G' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            $sheet->getStyle('G' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+
+            $table_1_without_date_shipment = $this->getClientWithoutDateShipmentCardTable(1, $contract_id);
+
+            $curr_row_number++;
+            $curr_row_number++;
+
+            $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+            $sheet->setCellValue('A' . $curr_row_number, 'Примечание: заказы статус 1 без даты отгрузки');
+
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $curr_row_number++;
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('B' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('C' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('D' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+            $sheet->setCellValue('A' . $curr_row_number, '№ п/п');
+            $sheet->setCellValue('B' . $curr_row_number, 'Документ');
+            $sheet->setCellValue('C' . $curr_row_number, 'Дата приёма');
+            $sheet->setCellValue('D' . $curr_row_number, 'Стоимость');
+
+            foreach($table_1_without_date_shipment['table'] as $k => $table_item){
+                $curr_row_number++;
+                $sheet->setCellValue('A' . $curr_row_number, $k + 1);
+                $sheet->setCellValue('B' . $curr_row_number, $table_item['id']);
+                $sheet->setCellValue('C' . $curr_row_number, $table_item['date_admission']);
+                $sheet->setCellValue('D' . $curr_row_number, $table_item['order_sum']);
+
+                $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+                $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('B' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+                $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('C' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+                $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => false,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 12
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+
+                $sheet->getStyle('D' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            }
+
+
+        }
+
+        $total_debt_start = $table_0['start_sum'] + $table_1['start_sum'];
+        $total_order_sum = $table_0['total']['order_sum'] +
+            $table_1['total']['order_sum'];// +
+        //$table_0_without_date_shipment['total']['order_sum'] +
+        //$table_1_without_date_shipment['total']['order_sum'];
         $total_payed_sum = $table_0['total']['payed_sum'] + $table_1['total']['payed_sum'];
         $total_debt_end = $table_0['total']['total_debt'] + $table_1['total']['total_debt'];
 

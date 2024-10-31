@@ -268,6 +268,18 @@ class ClientController extends Controller
             }, $data['filePath']);
     }
 
+
+    public function actionClientCardByDateShipmentTest($client_id, $date, $date_end, $status_id){
+        $client = Client::findOne($client_id);
+        $data = $client->getClientCardByDateShipmentExcelFile($date, $date_end, null);
+
+        return $this->response
+            ->sendFile($data['filePath'])
+            ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                unlink($event->data);
+            }, $data['filePath']);
+    }
+
     /**
      * Finds the Client model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
