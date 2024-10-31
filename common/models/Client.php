@@ -295,6 +295,7 @@ class Client extends ActiveRecord
         if($contract_id){
             $orders = Order::find()->where(['client_id' => $this->id])->
             andWhere(['<', 'date_shipment' , $date])->
+            andWhere("date_shipment != '1970-01-01'")->
             andWhere(['contract_id' => $contract_id]);
             if(is_numeric($status_id)){
                 $orders = $orders->andWhere(['status' => $status_id]);
@@ -302,7 +303,8 @@ class Client extends ActiveRecord
             $orders = $orders->all();
         } else {
             $orders = Order::find()->where(['client_id' => $this->id])->
-            andWhere(['<', 'date_shipment' , $date]);
+            andWhere(['<', 'date_shipment' , $date])->
+            andWhere("date_shipment != '1970-01-01'");
             if(is_numeric($status_id)){
                 $orders = $orders->andWhere(['status' => $status_id]);
             }
@@ -450,7 +452,7 @@ class Client extends ActiveRecord
         $payment_sum = $this->getPaymentSumToDate($date_start);
         $order_sum = $this->getOrderSumToDate($date_start);
 
-        $start_sum = $payment_sum - $order_sum + $remains;
+        $start_sum = -$payment_sum + $order_sum - $remains;
 
         $result_table = [];
 
@@ -609,7 +611,7 @@ class Client extends ActiveRecord
         $payment_sum = $this->getPaymentSumToDate($date_start);
         $order_sum = $this->getOrderSumToDateShipment($date_start);
 
-        $start_sum = $payment_sum - $order_sum + $remains;
+        $start_sum = -$payment_sum + $order_sum - $remains;
 
         $result_table = [];
 
@@ -619,7 +621,7 @@ class Client extends ActiveRecord
         $total = [
             'order_sum' => 0,
             'payed_sum' => 0,
-            'total_debt' => 0 - $start_sum
+            'total_debt' => $start_sum
         ];
 
         foreach($orders as $k => $order){
