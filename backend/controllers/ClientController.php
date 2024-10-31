@@ -259,7 +259,7 @@ class ClientController extends Controller
 
     public function actionClientCardTest($client_id, $date, $date_end, $status_id){
         $client = Client::findOne($client_id);
-        $data = $client->getClientCardExcelFile($date, $date_end, $status_id);
+        $data = $client->getClientCardExcelFile($date, $date_end, null);
 
         return $this->response
             ->sendFile($data['filePath'])
