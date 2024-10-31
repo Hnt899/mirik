@@ -621,11 +621,40 @@ class Client extends ActiveRecord
 
         ]);
 
+
+
         $curr_row_number++;
+
+
         $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
         $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
         $sheet->setCellValue('A' . $curr_row_number, 'За период приема заказов с ' . date('d.m.Y', strtotime($date_start)) . ' по ' . date('d.m.Y', strtotime($date_end)));
 
+        $curr_row_number++;
+        $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+        $sheet->setCellValue('A' . $curr_row_number, $this->client);
+        $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+            'font' => [
+                //'name' => 'Arial',
+                'bold' => true,
+                'italic' => false,
+                'underline' => Font::UNDERLINE_SINGLE,
+                'strikethrough' => false,
+                //'color' => [
+                //'rgb' => '808080'
+                //]
+                'size' => 16
+            ],
+            'borders' => [
+                'allBorders' => [
+                    //'borderStyle' => Border::BORDER_THIN,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                ],
+            ],
+
+        ]);
 
         if(!is_numeric($type) || $type == 0) {
             $curr_row_number++;
@@ -2554,6 +2583,36 @@ class Client extends ActiveRecord
 
 
         }
+
+        $total_debt_start = $table_0['start_sum'] + $table_1['start_sum'];
+        $total_order_sum = $table_0['total']['order_sum'] +
+                            $table_1['total']['order_sum'] +
+                            $table_0_without_date_shipment['total']['order_sum'] +
+                            $table_1_without_date_shipment['total']['order_sum'];
+        $total_payed_sum = $table_0['total']['payed_sum'] + $table_1['total']['payed_sum'];
+        $total_debt_end = $table_0['total']['total_debt'] + $table_1['total']['total_debt'];
+
+        $curr_row_number++;
+        $curr_row_number++;
+
+        $sheet->setCellValue('A' . $curr_row_number, 'Задолженность на начало периода:');
+        $sheet->setCellValue('D' . $curr_row_number, $total_debt_start);
+        $sheet->mergeCells('A' . $curr_row_number . ':C' . $curr_row_number);
+
+        $curr_row_number++;
+        $sheet->setCellValue('A' . $curr_row_number, 'Сумма всех заказов за период:');
+        $sheet->setCellValue('D' . $curr_row_number, $total_order_sum);
+        $sheet->mergeCells('A' . $curr_row_number . ':C' . $curr_row_number);
+
+        $curr_row_number++;
+        $sheet->setCellValue('A' . $curr_row_number, 'Оплачено за период:');
+        $sheet->setCellValue('D' . $curr_row_number, $total_payed_sum);
+        $sheet->mergeCells('A' . $curr_row_number . ':C' . $curr_row_number);
+
+        $curr_row_number++;
+        $sheet->setCellValue('A' . $curr_row_number, 'Задолженность на конец периода:');
+        $sheet->setCellValue('D' . $curr_row_number, $total_debt_end);
+        $sheet->mergeCells('A' . $curr_row_number . ':C' . $curr_row_number);
 
 
 
