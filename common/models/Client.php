@@ -1360,6 +1360,126 @@ class Client extends ActiveRecord
 
             $sheet->getStyle('G' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
+
+            $table_0_without_date_shipment = $this->getClientWithoutDateShipmentCardTableByPeriod($date_start, $date_end, 0, $contract_id);
+
+            $curr_row_number++;
+            $curr_row_number++;
+
+            $sheet->mergeCells('A' . $curr_row_number . ':D' . $curr_row_number);
+            $sheet->setCellValue('A' . $curr_row_number, 'Примечание: заказы статус 0 без даты отгрузки');
+
+            $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $curr_row_number++;
+
+            $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            $sheet->getStyle('B' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('B' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            $sheet->getStyle('C' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('C' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+
+            $sheet->getStyle('D' . $curr_row_number)->applyFromArray([
+                'font' => [
+                    //'name' => 'Arial',
+                    'bold' => true,
+                    'italic' => false,
+                    //'underline' => Font::UNDERLINE_SINGLE,
+                    'strikethrough' => false,
+                    //'color' => [
+                    //'rgb' => '808080'
+                    //]
+                    'size' => 12
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                    ],
+                ],
+
+            ]);
+
+            //$sheet->getStyle('D' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+            $sheet->setCellValue('A' . $curr_row_number, '№ п/п');
+            $sheet->setCellValue('B' . $curr_row_number, 'Документ');
+            $sheet->setCellValue('C' . $curr_row_number, 'Дата приёма');
+            $sheet->setCellValue('D' . $curr_row_number, 'Стоимость');
+
+
         }
 
 
