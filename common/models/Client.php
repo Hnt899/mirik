@@ -13,6 +13,7 @@ use PhpOffice\PhpWord\TemplateProcessor;
 use yii\db\ActiveRecord as ActiveRecord;
 use common\models\Order;
 use common\models\Payment;
+use common\models\Contract;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
@@ -345,6 +346,12 @@ class Client extends ActiveRecord
         }
 
         $payments = $payments->orderBy(['date' => SORT_ASC])->all();
+
+        //if($type == 1){
+        //    var_dump($payments);
+        //    die();
+        //}
+
         return $payments;
     }
 
@@ -628,7 +635,7 @@ class Client extends ActiveRecord
             if($k == 0){
                 $pred_payments = [];
                 foreach($payments as $k1 => $payment){
-                    if(strtotime($payment->date) <= strtotime($order->date_admission)){
+                    if(strtotime($payment->date) <= strtotime($order->date_shipment)){
                         $pred_payments[] = $payment;
                     } else {
                         break;
@@ -772,7 +779,7 @@ class Client extends ActiveRecord
     public function getClientCardExcelFile($date_start, $date_end, $type=null, $contract_id = null){
         $date_start = Order::getRightDateFormat($date_start);
         $date_end = Order::getRightDateFormat($date_end);
-        $fileName = 'client-card-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
+        $fileName = 'client-card-by-date-admission-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
         $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
 
         //$taskToTheWorkshopInfo = $this->taskToTheWorkshopInfo();
@@ -859,6 +866,40 @@ class Client extends ActiveRecord
             ],
 
         ]);
+
+
+        if(is_numeric($contract_id)){
+            $contract = Contract::findOne($contract_id);
+            if($contract){
+                $contract_name = !empty($contract->name) ? $contract->name : '№ ' . $contract->id;
+                $curr_row_number++;
+                $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+                $sheet->setCellValue('A' . $curr_row_number, 'по договору ' . $contract_name);
+
+                $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => true,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            //'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+            }
+        }
 
         if(!is_numeric($type) || $type == 0) {
             $curr_row_number++;
@@ -2843,7 +2884,7 @@ class Client extends ActiveRecord
     public function getClientCardByDateShipmentExcelFile($date_start, $date_end, $type=null, $contract_id = null){
         $date_start = Order::getRightDateFormat($date_start);
         $date_end = Order::getRightDateFormat($date_end);
-        $fileName = 'client-card-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
+        $fileName = 'client-card-by-date-shipment-' . $this->id . '-' . date('Y-m-d-H-i') . '.xlsx';
         $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
 
         //$taskToTheWorkshopInfo = $this->taskToTheWorkshopInfo();
@@ -2930,6 +2971,40 @@ class Client extends ActiveRecord
             ],
 
         ]);
+
+
+        if(is_numeric($contract_id)){
+            $contract = Contract::findOne($contract_id);
+            if($contract){
+                $contract_name = !empty($contract->name) ? $contract->name : '№ ' . $contract->id;
+                $curr_row_number++;
+                $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
+                $sheet->setCellValue('A' . $curr_row_number, 'по договору ' . $contract_name);
+
+                $sheet->getStyle('A' . $curr_row_number)->applyFromArray([
+                    'font' => [
+                        //'name' => 'Arial',
+                        'bold' => true,
+                        'italic' => false,
+                        //'underline' => Font::UNDERLINE_SINGLE,
+                        'strikethrough' => false,
+                        //'color' => [
+                        //'rgb' => '808080'
+                        //]
+                        'size' => 16
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            //'borderStyle' => Border::BORDER_THIN,
+                            //'color' => [
+                            //'rgb' => '808080'
+                            //]
+                        ],
+                    ],
+
+                ]);
+            }
+        }
 
         if(!is_numeric($type) || $type == 0) {
             $curr_row_number++;

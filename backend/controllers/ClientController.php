@@ -257,9 +257,9 @@ class ClientController extends Controller
     }
 
 
-    public function actionClientCardTest($client_id, $date, $date_end, $status_id){
+    public function actionClientCardTest($client_id, $date, $date_end, $status_id, $contract_id = null){
         $client = Client::findOne($client_id);
-        $data = $client->getClientCardExcelFile($date, $date_end, null);
+        $data = $client->getClientCardExcelFile($date, $date_end, null, $contract_id);
 
         return $this->response
             ->sendFile($data['filePath'])
@@ -269,9 +269,9 @@ class ClientController extends Controller
     }
 
 
-    public function actionClientCardByDateShipmentTest($client_id, $date, $date_end, $status_id){
+    public function actionClientCardByDateShipmentTest($client_id, $date, $date_end, $status_id, $contract_id = null){
         $client = Client::findOne($client_id);
-        $data = $client->getClientCardByDateShipmentExcelFile($date, $date_end, null);
+        $data = $client->getClientCardByDateShipmentExcelFile($date, $date_end, null, $contract_id);
 
         return $this->response
             ->sendFile($data['filePath'])
