@@ -462,7 +462,7 @@ class Client extends ActiveRecord
         $total = [
             'order_sum' => 0,
             'payed_sum' => 0,
-            'total_debt' => 0 - $start_sum
+            'total_debt' => $start_sum
         ];
 
         foreach($orders as $k => $order){
@@ -658,8 +658,8 @@ class Client extends ActiveRecord
 
             $curr_table_row = Client::getOrderCurrArr($curr_start_sum, $order);
 
-            if(!empty($order->date_admission) && strtotime($order->date_admission) > 0){
-                $curr_date = $order->date_admission;
+            if(!empty($order->date_shipment) && strtotime($order->date_shipment) > 0){
+                $curr_date = $order->date_shipment;
             }
 
             if($curr_table_row){
@@ -671,7 +671,7 @@ class Client extends ActiveRecord
 
             $between_orders_start_date = $curr_date;
             if(isset($orders[$k + 1])){
-                $between_orders_end_date = $orders[$k + 1]->date_admission;
+                $between_orders_end_date = $orders[$k + 1]->date_shipment;
             } else {
                 $between_orders_end_date = Order::getRightDateFormat($date_end);
             }
