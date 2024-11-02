@@ -456,8 +456,8 @@ class Client extends ActiveRecord
             return null;
         }
 
-        $payment_sum = $this->getPaymentSumToDate($date_start);
-        $order_sum = $this->getOrderSumToDate($date_start);
+        $payment_sum = $this->getPaymentSumToDate($date_start, $type, $contract_id);
+        $order_sum = $this->getOrderSumToDate($date_start, $type, $contract_id);
 
         $start_sum = -$payment_sum + $order_sum - $remains;
 
@@ -615,8 +615,8 @@ class Client extends ActiveRecord
             return null;
         }
 
-        $payment_sum = $this->getPaymentSumToDate($date_start);
-        $order_sum = $this->getOrderSumToDateShipment($date_start);
+        $payment_sum = $this->getPaymentSumToDate($date_start, $type, $contract_id);
+        $order_sum = $this->getOrderSumToDateShipment($date_start, $type, $contract_id);
 
         $start_sum = -$payment_sum + $order_sum - $remains;
 
