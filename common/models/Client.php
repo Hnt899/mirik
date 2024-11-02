@@ -2944,7 +2944,7 @@ class Client extends ActiveRecord
 
         $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);
         $sheet->getStyle('A' . $curr_row_number)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-        $sheet->setCellValue('A' . $curr_row_number, 'За период приема заказов с ' . date('d.m.Y', strtotime($date_start)) . ' по ' . date('d.m.Y', strtotime($date_end)));
+        $sheet->setCellValue('A' . $curr_row_number, 'За период отгрузки заказов с ' . date('d.m.Y', strtotime($date_start)) . ' по ' . date('d.m.Y', strtotime($date_end)));
 
         $curr_row_number++;
         $sheet->mergeCells('A' . $curr_row_number . ':G' . $curr_row_number);

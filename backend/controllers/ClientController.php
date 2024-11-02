@@ -280,6 +280,40 @@ class ClientController extends Controller
             }, $data['filePath']);
     }
 
+    public function actionClientCard(){
+        $postData = $_POST;
+        if(isset($postData['client_id'])){
+            $client = Client::findOne($postData['client_id']);
+            if($client){
+                if($postData['date_type'] == 'date_admission'){
+                    if(isset($postData['contract_id']) && !empty($postData['contract_id'])) {
+                        $data = $client->getClientCardExcelFile($postData['from_date_client_card'], $postData['to_date_client_card'] , null, $postData['contract_id']);
+                    } else {
+                        $data = $client->getClientCardExcelFile($postData['from_date_client_card'], $postData['to_date_client_card'] , null, null);
+                    }
+                } elseif($postData['date_type'] == 'date_shipment'){
+                    if(isset($postData['contract_id']) && !empty($postData['contract_id'])) {
+                        $data = $client->getClientCardByDateShipmentExcelFile($postData['from_date_client_card'], $postData['to_date_client_card'] , null, $postData['contract_id']);
+                    } else {
+                        $data = $client->getClientCardByDateShipmentExcelFile($postData['from_date_client_card'], $postData['to_date_client_card'] , null, null);
+                    }
+                }
+
+                return $this->response
+                    ->sendFile($data['filePath'])
+                    ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                        unlink($event->data);
+                    }, $data['filePath']);
+
+            }
+        }
+    }
+
+
+    public function actionClientCardParamsModal($client_id){
+        return $this->renderPartial('_form_client_card_modal');
+    }
+
     /**
      * Finds the Client model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
