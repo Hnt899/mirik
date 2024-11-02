@@ -314,6 +314,14 @@ class ClientController extends Controller
         return $this->renderPartial('_form_client_card_modal');
     }
 
+
+    public function actionContractSelectBlock($client_id){
+        $contracts = Contract::find()->where(['client_id' => $client_id])->all();
+        return $this->renderPartial('_contract_select_block', [
+            'contracts' => $contracts
+        ]);
+    }
+
     /**
      * Finds the Client model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.

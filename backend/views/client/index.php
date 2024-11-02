@@ -144,7 +144,8 @@ Modal::begin([
             $contracts = Contract::find()->where(['client_id' => 3])->all();
             ?>
 
-            <div class="col-9">
+            <div class="col-9" id="client-card-modal-contract-select-block">
+                <!--
                 <div class="dropdown">
                     <button onclick="myFunction()" class="dropbtn" type="button">Выберите договор</button>
                     <div id="myDropdown" class="dropdown-content">
@@ -170,19 +171,21 @@ Modal::begin([
                     <?endforeach;?>
                 </select>
 
-                <script>
-                    $(document).on('click', '#myDropdown a', function(event){
-                        event.preventDefault();
-                        var value = $(this).attr('value');
-                        $('select#client-card-contract-id option').prop('selected', false);
-                        $('select#client-card-contract-id option[value=' + value + ']').prop('selected', true);
-                        $('#myDropdown.dropdown-content').removeClass('show');
-                        $('.dropdown button').text($('select#client-card-contract-id option[value="' + value + '"]').text());
-                        //alert($('select#product-change-formule-price-list-id').val());
-                    });
-                </script>
+                -->
 
             </div>
+
+            <script>
+                $(document).on('click', '#myDropdown a', function(event){
+                    event.preventDefault();
+                    var value = $(this).attr('value');
+                    $('select#client-card-contract-id option').prop('selected', false);
+                    $('select#client-card-contract-id option[value=' + value + ']').prop('selected', true);
+                    $('#myDropdown.dropdown-content').removeClass('show');
+                    $('.dropdown button').text($('select#client-card-contract-id option[value="' + value + '"]').text());
+                    //alert($('select#product-change-formule-price-list-id').val());
+                });
+            </script>
 
         </div>
         <div class="col-12 row d-flex align-items-end">
@@ -252,7 +255,7 @@ Modal::end();
             'credit',
             [
                 'class' => 'yii\grid\ActionColumn',
-                'template' => '{update} {delete}',
+                'template' => '{update} {delete} {Client_card}',
                 'buttons' => [
                     'delete' => function ($url, $model, $key) {
                         return Html::a('<span class="btn btn-outline-danger">
@@ -263,6 +266,10 @@ Modal::end();
                             'data-pjax' => '0',
                         ]);
                     },
+
+                    'Client_card' => function($url, $model, $key){
+                        return '<button class="client-card-button-in-the-list" data-id="' . $model->id . '">КК</button>';
+                    }
                 ],
                 'buttonOptions' => ['class' => 'btn btn-outline-primary']
             ],
@@ -274,16 +281,21 @@ Modal::end();
 
 <?php $this->registerJs(
     '$(document).ready(function () {
-        $("#client-card-report").modal("show");
+        //$("#client-card-report").modal("show");
         
-        //$.ajax({
-                //url: "' . \Yii::$app->urlManager->createUrl(['/client/client-card-params-modal?client_id=3']) . '",
-                //method: "post",
-                //dataType: "html",
-                //success: function(data){
-                    //$("#client-card-content").html(data);
-                    //$("#client-card-report").modal("show");
-                //}
-            //});
+        $(document).on("click", ".client-card-button-in-the-list", function(){
+                var self = this;
+                $.ajax({
+                    url: "' . \Yii::$app->urlManager->createUrl(['/client/contract-select-block?']) . '" + "client_id=" + $(self).attr("data-id"),
+                    method: "post",
+                    dataType: "html",
+                    success: function(data){
+                        $("#client-card-modal-contract-select-block").html(data);
+                        $("#client-card-content input[name=\"" + "client_id" + "\"]").val($(self).attr("data-id"));
+                        $("#client-card-report").modal("show");
+                    }
+                });
+        });
+        
 })');
 ?>
