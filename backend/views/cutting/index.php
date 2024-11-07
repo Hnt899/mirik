@@ -258,7 +258,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
         var self = this;
         $.ajax({
-            url: '/admin/report/sticker-test-new?cutting_id=' + cutting_id,
+            url: '/admin/report/sticker-test-single-file?cutting_id=' + cutting_id,
             method: 'get',
             dataType: 'json',
             success: function(data){

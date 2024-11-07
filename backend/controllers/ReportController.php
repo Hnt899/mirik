@@ -427,6 +427,21 @@ class ReportController extends Controller
         return json_encode($files);
     }
 
+    public function actionStickerTestSingleFile($cutting_id){
+        $files = [];
+        $data = Order::stickerTestNew($cutting_id);
+        $files[] = '/backend/runtime/' . $data['fileName'];
+        //$last_k = 0;
+        //do{
+            //$data = Order::stickerTest($cutting_id, $last_k);
+            //$last_k += 6;
+            //$files[] = '/backend/runtime/' . $data['fileName'];
+        //} while(!$data['stop']);
+
+        //return '<pre>' . print_r($files, true) . '</pre>';
+        return json_encode($files);
+    }
+
     /**
      * Displays a single Report model.
      * @param int $id ID
