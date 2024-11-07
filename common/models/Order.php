@@ -1713,10 +1713,10 @@ class Order extends \yii\db\ActiveRecord
         return $file;
     }
 
-    public static function stickerTest($cutting_id){
-        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/stickers_test_3_template.docx'));
+    public static function stickerTest($cutting_id, $last_k = 1){
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/stickers_test_4_template.docx'));
 
-        $fileName = 'Export-stickers_report-' . date('Y-m-d-H-i') . '.docx';
+        $fileName = 'Export-stickers_report-' . date('Y-m-d-H-i') . '_last_k_' . $last_k . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
         $templateProcessor = new TemplateProcessor($filePathTemplate);
 
@@ -1735,35 +1735,45 @@ class Order extends \yii\db\ActiveRecord
             $count += $info_value['cutted_count'];
         }
 
-        $templateProcessor->cloneBlock('orders', $count, true, true);
+        $templateProcessor->cloneBlock('orders', 6, true, true);
 
         $k = 1;
+        $pred_k = 1;
+        $stop = true;
 
         foreach($productsInfo as $product_id => $info_value){
             //$templateProcessor->setImageValue('client_barcode#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 20, 'height' => 300, 'ratio' => true));
-            for($count_index = 1; $count_index <= $info_value['cutted_count']; $count_index++) {
-                $templateProcessor->setValue('glass_formule#' . $k, $info_value['formule']);
-                $templateProcessor->setValue('client_name#' . $k, $info_value['client_name']);
-                $templateProcessor->setValue('glass_size#' . $k, $info_value['size']);
-                $templateProcessor->setValue('glass_weight#' . $k, $info_value['weight']);
-                $templateProcessor->setValue('shipment_date#' . $k, $info_value['date_shipment']);
-                $templateProcessor->setValue('account_number#' . $k, $info_value['order_id']);
-                $templateProcessor->setValue('comment#' . $k, $info_value['comment']);
-                $templateProcessor->setImageValue('bk1#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260 , 'ratio' => false));
-                $templateProcessor->setImageValue('bk2#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260 , 'ratio' => false));
-                $k++;
+            if($info_value['client_barcode_file']) {
+                for ($count_index = 1; $count_index <= $info_value['cutted_count']; $count_index++) {
+                    if($pred_k > $last_k) {
+                        $templateProcessor->setValue('glass_formule#' . $k, $info_value['formule']);
+                        $templateProcessor->setValue('client_name#' . $k, $info_value['client_name']);
+                        $templateProcessor->setValue('glass_size#' . $k, $info_value['size']);
+                        $templateProcessor->setValue('gs#' . $k, $info_value['size']);
+                        $templateProcessor->setValue('glass_weight#' . $k, $info_value['weight']);
+                        $templateProcessor->setValue('shipment_date#' . $k, $info_value['date_shipment']);
+                        $templateProcessor->setValue('account_number#' . $k, $info_value['order_id']);
+                        $templateProcessor->setValue('comment#' . $k, $info_value['comment']);
+                        $templateProcessor->setImageValue('bk1#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
+                        $templateProcessor->setImageValue('bk2#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
+                        $k++;
+                        $stop = false;
+                    }
+                    $pred_k++;
+                }
             }
         }
+
 
         //$templateProcessor->setImageValue('barcode_img#1', array('path' => $_SERVER['DOCUMENT_ROOT'] . '/backend/runtime/barcode_img.jpg', 'width' => 20, 'height' => 40, /*'ratio' => true*/));
         //$templateProcessor->setImageValue('barcode1_img#1', array('path' => $_SERVER['DOCUMENT_ROOT'] . '/backend/runtime/barcode_img.jpg', 'width' => 20, 'height' => 40, /*'ratio' => true*/));
 
-        $orders = [];
+        //$orders = [];
 
-        for($i = 1; $i <= 5; $i++){
-            $orders[] = [];
-        }
-
+        //for($i = 1; $i <= 5; $i++){
+            //$orders[] = [];
+        //}
+            
         //$templateProcessor->cloneRowAndSetValues('num#' . $i, $orders);
 
         $templateProcessor->saveAs($filePath);
@@ -1772,6 +1782,9 @@ class Order extends \yii\db\ActiveRecord
 
         $file['filePath'] = $filePath;
         $file['fileName'] = $fileName;
+        $file['stop'] = $stop;
+        $file['cutting_id'] = $cutting_id;
+        $file['last_k'] = $last_k;
         return $file;
     }
 

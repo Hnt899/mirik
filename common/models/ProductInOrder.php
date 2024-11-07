@@ -655,9 +655,9 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 $result['formule'] = '(НЕТ ФОРМУЛЫ)';
             }
 
-            $result['size'] = $this->width . 'X' . $this->heigth;
+            $result['size'] = $this->width . ' x ' . $this->heigth;
 
-            $result['weight'] = round($this->getOneWeight(), 2) . ' г.';
+            $result['weight'] = round($this->getOneWeight() / 1000, 2) . ' кг.';
 
             $result['date_shipment'] = date('d.m.Y', strtotime($this->order->date_shipment));
 
