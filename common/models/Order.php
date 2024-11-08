@@ -1821,7 +1821,7 @@ class Order extends \yii\db\ActiveRecord
             //$templateProcessor->setImageValue('client_barcode#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 20, 'height' => 300, 'ratio' => true));
             if($info_value['client_barcode_file']) {
                 for ($count_index = 1; $count_index <= $info_value['cutted_count']; $count_index++) {
-                    if($k <= 15) {
+                    //if($k <= 15) {
                         $templateProcessor->setValue('glass_formule__n_' . $k, $info_value['formule']);
                         if(mb_strlen($info_value['client_name']) <= 14) {
                             $templateProcessor->setValue('c_n__n_' . $k, $info_value['client_name']);
@@ -1840,7 +1840,7 @@ class Order extends \yii\db\ActiveRecord
                         $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
                         $k++;
                         //$stop = false;
-                    }
+                    //}
                     //$pred_k++;
                 }
             }
