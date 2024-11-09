@@ -1823,13 +1823,36 @@ class Order extends \yii\db\ActiveRecord
                 for ($count_index = 1; $count_index <= $info_value['cutted_count']; $count_index++) {
                     //if($k <= 15) {
                         $templateProcessor->setValue('glass_formule__n_' . $k, $info_value['formule']);
-                        if(mb_strlen($info_value['client_name']) <= 14) {
-                            $templateProcessor->setValue('c_n__n_' . $k, $info_value['client_name']);
-                            $templateProcessor->setValue('c_ns__n_' . $k, '');
+                        $templateProcessor->setValue('e_c__n_' . $k, 'Класс');
+                        //if($k <= 36) {
+                            $templateProcessor->setValue('e_c1__n_' . $k, 'энергоэффективности:');
+                            $templateProcessor->setValue('e_c2__n_' . $k, 'A++');
+                        //}
+                        //if(mb_strlen($info_value['client_name']) <= 14) {
+                        //    $templateProcessor->setValue('c_n__n_' . $k, $info_value['client_name']);
+                        //    $templateProcessor->setValue('c_ns__n_' . $k, '');
+                        //} else {
+                        //    $templateProcessor->setValue('c_n__n_' . $k, '');
+                        //    $templateProcessor->setValue('c_ns__n_' . $k, $info_value['client_name']);
+                        //}
+
+                        if(mb_strlen($info_value['client_name']) <= 14){
+                            $client_str_1 = $info_value['client_name'];
+                            $client_str_2 = '';
                         } else {
-                            $templateProcessor->setValue('c_n__n_' . $k, '');
-                            $templateProcessor->setValue('c_ns__n_' . $k, $info_value['client_name']);
+                            $client_str_1 = mb_substr($info_value['client_name'],0, 14);
+                            $client_str_2 = mb_substr($info_value['client_name'], 14);
+                            if(mb_strlen($client_str_2) > 14){
+                                $client_str_2 = mb_substr($client_str_2, 0, 14);
+                            }
                         }
+
+                        $templateProcessor->setValue('c_ns__n_' . $k, $client_str_1);
+                        $templateProcessor->setValue('c_n__n_' . $k, $client_str_2);
+
+                        $templateProcessor->setValue('c_ns__n_' . $k, 'Клиент');
+                        $templateProcessor->setValue('c_n__n_' . $k, 'Клиент');
+
                         $templateProcessor->setValue('glass_size__n_' . $k, $info_value['size']);
                         $templateProcessor->setValue('gs__n_' . $k, $info_value['size']);
                         $templateProcessor->setValue('g_w__n_' . $k, $info_value['weight']);

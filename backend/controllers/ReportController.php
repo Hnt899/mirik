@@ -392,25 +392,25 @@ class ReportController extends Controller
     }
 
 
-    public function actionStickerTest($cutting_id, $last_k = 0){
-        $data = Order::stickerTest($cutting_id, $last_k);
-        if(!$data['stop']) {
+    public function actionStickerTest($cutting_id){
+        $data = Order::stickerTestNew($cutting_id);
+        //if(!$data['stop']) {
             return $this->response
                 ->sendFile($data['filePath'])
                 ->on(Response::EVENT_AFTER_SEND, function ($event) {
                     if (file_exists($event->data['filePath'])) {
                         unlink($event->data['filePath']);
                     }
-                    $this->redirect('sticker-test', [
-                        'cutting_id' => $event->data['cutting_id'],
-                        'last_k'    => $event->data['last_k'] + 6
-                    ]);
+                    //$this->redirect('sticker-test', [
+                        //'cutting_id' => $event->data['cutting_id'],
+                        //'last_k'    => $event->data['last_k'] + 6
+                    //]);
                 }, $data);
-        } else {
-            if (file_exists($data['filePath'])) {
-                unlink($data['filePath']);
-            }
-        }
+        //} else {
+            //if (file_exists($data['filePath'])) {
+            //    unlink($data['filePath']);
+            //}
+        //}
     }
 
 

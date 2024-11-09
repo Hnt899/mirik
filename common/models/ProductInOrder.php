@@ -642,6 +642,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         if($cutting_product_info && $cutting_product_info['cutted_total_count'] > 0) {
             $result['cutted_count'] = $cutting_product_info['cutted_total_count'];
             $result['order_id'] = $this->order->id;
+            $result['order_upd'] = $this->order->upd;
             $client = $this->order->client;
             if ($client) {
                 $result['client_name'] = $client->client;
@@ -654,6 +655,10 @@ class ProductInOrder extends \yii\db\ActiveRecord
             } else {
                 $result['formule'] = '(НЕТ ФОРМУЛЫ)';
             }
+
+            $result['width'] = $this->width;
+
+            $result['height'] = $this->heigth;
 
             $result['size'] = $this->width . ' x ' . $this->heigth;
 

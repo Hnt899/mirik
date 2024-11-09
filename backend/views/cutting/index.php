@@ -108,7 +108,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 [
                     'class' => 'yii\grid\ActionColumn',
-                    'template' => '<div>{update} {delete} {XLS} {XLS_COPY} {TASK_TO_WORKSHOP}</div><div>{STICKER}</div><div>{EXPORT}</div>',
+                    'template' => '<div>{update} {delete} {XLS} {XLS_COPY} {TASK_TO_WORKSHOP}</div><div>{STICKER} {EXPORT}</div>',
                     'buttons' => [
                         'delete' => function ($url, $model, $key) {
                             return Html::a('<span class="btn btn-outline-danger">
@@ -132,11 +132,11 @@ $this->params['breadcrumbs'][] = $this->title;
                         },
 
                         'STICKER' => function($url, $model, $key){
-                            return '<a class="cutting-sticker btn btn-outline-primary" href="#' . '" data-id="' . $model->id . '" style="border: 1px solid; padding: 5px; width: 100%;">Стикер</a>';
+                            return '<a class="cutting-sticker btn btn-outline-primary" href="/admin/report/sticker-test?cutting_id=' . $model->id . '" data-id="' . $model->id . '" style="border: 1px solid; padding: 5px; width: 37%;">Стикер</a>';
                         },
 
                         'EXPORT' => function($url, $model, $key){
-                            return '<a class="cutting-shift-task-copy btn btn-outline-primary" href="/admin/cutting/cutting-export?cutting_id=' . $model->id . '" data-id="' . $model->id . '" style="border: 1px solid; padding: 5px; min-width: 100%;">В Opty Way</a>';
+                            return '<a class="cutting-shift-task-copy btn btn-outline-primary" href="/admin/cutting/cutting-export?cutting_id=' . $model->id . '" data-id="' . $model->id . '" style="border: 1px solid; padding: 5px; min-width: 37%;">В Opty Way</a>';
                         }
 
 
@@ -251,37 +251,37 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
 
-    $(document).on('click', 'a.cutting-sticker', function(event){
-        event.preventDefault();
-        var cutting_id = $(this).attr('data-id');
+    //$(document).on('click', 'a.cutting-sticker', function(event){
+    //    event.preventDefault();
+    //    var cutting_id = $(this).attr('data-id');
 
 
-        var self = this;
-        $.ajax({
-            url: '/admin/report/sticker-test-single-file?cutting_id=' + cutting_id,
-            method: 'get',
-            dataType: 'json',
-            success: function(data){
-                //$('.cutting-orders').html(data);
+    //    var self = this;
+    //    $.ajax({
+    //        url: '/admin/report/sticker-test-single-file?cutting_id=' + cutting_id,
+    //        method: 'get',
+    //        dataType: 'json',
+    //        success: function(data){
+    //            //$('.cutting-orders').html(data);
+    //
+    //                    $('.cutting-sticker-files').empty();
+    //                    $.each(data, function(i, val){
+    //                       $('<a href="' + val + '" download></a>').appendTo($('.cutting-sticker-files'));
+    //                    });
 
-                        $('.cutting-sticker-files').empty();
-                        $.each(data, function(i, val){
-                           $('<a href="' + val + '" download></a>').appendTo($('.cutting-sticker-files'));
-                        });
+    //                    var index = 0;
+    //                    var downloadTimer = setInterval(function(){
+    //                        if(index >= $('.cutting-sticker-files a').length){
+    //                            clearInterval(downloadTimer);
+    //                            return;
+    //                        }
+    //                        $('.cutting-sticker-files a').eq(index).get(0).click();
+    //                        index++;
+    //                    }, 1000);
+    //                }
+    //        });
 
-                        var index = 0;
-                        var downloadTimer = setInterval(function(){
-                            if(index >= $('.cutting-sticker-files a').length){
-                                clearInterval(downloadTimer);
-                                return;
-                            }
-                            $('.cutting-sticker-files a').eq(index).get(0).click();
-                            index++;
-                        }, 1000);
-                    }
-            });
-
-    });
+    //});
 
 
 </script>
