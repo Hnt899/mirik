@@ -785,6 +785,8 @@ class Cutting extends \yii\db\ActiveRecord
             }
         }
 
+        usort($result, [Cutting::class, 'orderProductsWithCompare']);
+
         return $result;
     }
 

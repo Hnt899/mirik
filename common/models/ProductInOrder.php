@@ -643,6 +643,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $result['cutted_count'] = $cutting_product_info['cutted_total_count'];
             $result['order_id'] = $this->order->id;
             $result['order_upd'] = $this->order->upd;
+            $result['id'] = $result['order_id'];
             $client = $this->order->client;
             if ($client) {
                 $result['client_name'] = $client->client;
