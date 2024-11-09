@@ -401,6 +401,14 @@ class ReportController extends Controller
                     if (file_exists($event->data['filePath'])) {
                         unlink($event->data['filePath']);
                     }
+
+                    foreach($event->data['files_to_delete'] as $curr_file_path){
+                        if(file_exists($curr_file_path)){
+                            unlink($curr_file_path);
+                        }
+                    }
+
+
                     //$this->redirect('sticker-test', [
                         //'cutting_id' => $event->data['cutting_id'],
                         //'last_k'    => $event->data['last_k'] + 6

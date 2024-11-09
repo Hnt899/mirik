@@ -1869,6 +1869,12 @@ class Order extends \yii\db\ActiveRecord
             }
         }
 
+        $files_to_delete = [];
+
+        foreach($productsInfo as $product_id => $info_value){
+            $files_to_delete[] = $info_value['client_barcode_file'];
+        }
+
 
         //$templateProcessor->setImageValue('barcode_img#1', array('path' => $_SERVER['DOCUMENT_ROOT'] . '/backend/runtime/barcode_img.jpg', 'width' => 20, 'height' => 40, /*'ratio' => true*/));
         //$templateProcessor->setImageValue('barcode1_img#1', array('path' => $_SERVER['DOCUMENT_ROOT'] . '/backend/runtime/barcode_img.jpg', 'width' => 20, 'height' => 40, /*'ratio' => true*/));
@@ -1889,6 +1895,7 @@ class Order extends \yii\db\ActiveRecord
         $file['fileName'] = $fileName;
         //$file['stop'] = $stop;
         $file['cutting_id'] = $cutting_id;
+        $file['files_to_delete'] = $files_to_delete;
         //$file['last_k'] = $last_k;
         return $file;
     }
