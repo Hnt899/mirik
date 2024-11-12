@@ -1851,15 +1851,19 @@ class Order extends \yii\db\ActiveRecord
                         $templateProcessor->setValue('c_ns__n_' . $k, $client_str_1);
                         $templateProcessor->setValue('c_n__n_' . $k, $client_str_2);
 
-                        $templateProcessor->setValue('c_ns__n_' . $k, 'Клиент');
-                        $templateProcessor->setValue('c_n__n_' . $k, 'Клиент');
+                        //$templateProcessor->setValue('c_ns__n_' . $k, 'Клиент');
+                        //$templateProcessor->setValue('c_n__n_' . $k, 'Клиент');
 
                         $templateProcessor->setValue('glass_size__n_' . $k, $info_value['size']);
                         $templateProcessor->setValue('gs__n_' . $k, $info_value['size']);
                         $templateProcessor->setValue('g_w__n_' . $k, $info_value['weight']);
                         $templateProcessor->setValue('ship_date__n_' . $k, $info_value['date_shipment']);
                         $templateProcessor->setValue('a_n__n_' . $k, $info_value['order_id']);
-                        $templateProcessor->setValue('comment__n_' . $k, 'Комментарий'/*$info_value['comment']*/);
+                        if(mb_strlen($info_value['comment']) <= 14) {
+                            $templateProcessor->setValue('comment__n_' . $k, $info_value['comment']);
+                        } else {
+                            $templateProcessor->setValue('comment__n_' . $k, mb_substr($info_value['comment'], 0, 14));
+                        }
                         $templateProcessor->setImageValue('bk1__n_' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
                         $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $info_value['client_barcode_file_1'], 'width' => 10, 'height' => 130, 'ratio' => false));
                         $k++;
@@ -1873,7 +1877,12 @@ class Order extends \yii\db\ActiveRecord
         $files_to_delete = [];
 
         foreach($productsInfo as $product_id => $info_value){
-            $files_to_delete[] = $info_value['client_barcode_file'];
+            if(!empty($info_value['client_barcode_file']) && mb_strlen($info_value['client_barcode_file'])) {
+                $files_to_delete[] = $info_value['client_barcode_file'];
+            }
+            if(!empty($info_value['client_barcode_file_1']) && mb_strlen($info_value['client_barcode_file_1'])) {
+                $files_to_delete[] = $info_value['client_barcode_file_1'];
+            }
         }
 
 
