@@ -643,7 +643,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $result['cutted_count'] = $cutting_product_info['cutted_total_count'];
             $result['order_id'] = $this->order->id;
             $result['order_upd'] = $this->order->upd;
-            $result['id'] = $result['order_id'];
+            $result['id'] = $this->id;
             $client = $this->order->client;
             if ($client) {
                 $result['client_name'] = $client->client;
@@ -663,7 +663,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
             $result['size'] = $this->width . ' x ' . $this->heigth;
 
-            $result['weight'] = round($this->getOneWeight() / 1000, 2) . ' кг.';
+            $result['weight'] = round($this->getOneWeight(), 2) . ' кг.';
 
             $result['date_shipment'] = date('d.m.Y', strtotime($this->order->date_shipment));
 

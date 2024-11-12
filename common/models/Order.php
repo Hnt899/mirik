@@ -1811,7 +1811,7 @@ class Order extends \yii\db\ActiveRecord
             $count += $info_value['cutted_count'];
         }
 
-        $templateProcessor->cloneBlock('orders', 6, true, true);
+        //$templateProcessor->cloneBlock('orders', 6, true, true);
 
         $k = 1;
         //$pred_k = 1;
@@ -1824,6 +1824,7 @@ class Order extends \yii\db\ActiveRecord
                     //if($k <= 15) {
                         $templateProcessor->setValue('glass_formule__n_' . $k, $info_value['formule']);
                         $templateProcessor->setValue('e_c__n_' . $k, 'Класс');
+                        $templateProcessor->setValue('nio__n_' . $k, $info_value['numberInOrder']);
                         //if($k <= 36) {
                             $templateProcessor->setValue('e_c1__n_' . $k, 'энергоэффективности:');
                             $templateProcessor->setValue('e_c2__n_' . $k, 'A++');

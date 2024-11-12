@@ -140,7 +140,11 @@ class Cutting extends \yii\db\ActiveRecord
     static function orderProductsWithCompare($a, $b)
     {
         if($a['width'] == $b['width']){
-            return $a['id'] < $b['id'];
+            if($a['order_id'] == $b['order_id']) {
+                return $a['id'] < $b['id'];
+            } else {
+                return $a['order_id'] < $b['order_id'];
+            }
         } else {
             return $b['width'] > $a['width'];
         }
@@ -163,6 +167,7 @@ class Cutting extends \yii\db\ActiveRecord
                 $curr_arr['product'] = $cuttingProduct;
                 $curr_arr['id'] = $cuttingProduct->id;
                 $curr_arr['width'] = $cuttingProduct->width;
+                $curr_arr['order_id'] = $cuttingProduct->order_id;
                 $cuttingProductsMap[] = $curr_arr;
             }
         }
@@ -527,6 +532,7 @@ class Cutting extends \yii\db\ActiveRecord
             if($curr_product_info['cutted_total_count'] > 0) {
                 $curr_arr = [];
                 $curr_arr['id'] = $productInOrder_id;
+                $curr_arr['order_id'] = $pr_arr['product']->order_id;
                 $curr_arr['product'] = $pr_arr['product'];
                 $curr_arr['position'] = $pr_arr['position'];
                 $curr_glasses = $pr_arr['product']->getGlass();
