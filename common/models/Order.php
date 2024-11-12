@@ -1790,7 +1790,7 @@ class Order extends \yii\db\ActiveRecord
 
 
     public static function stickerTestNew($cutting_id){
-        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/stickers_test_4_template_70.docx'));
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/stickers_test_new_template_70.docx'));
 
         $fileName = 'Export-stickers_report-' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
@@ -1859,9 +1859,9 @@ class Order extends \yii\db\ActiveRecord
                         $templateProcessor->setValue('g_w__n_' . $k, $info_value['weight']);
                         $templateProcessor->setValue('ship_date__n_' . $k, $info_value['date_shipment']);
                         $templateProcessor->setValue('a_n__n_' . $k, $info_value['order_id']);
-                        $templateProcessor->setValue('comment__n_' . $k, $info_value['comment']);
+                        $templateProcessor->setValue('comment__n_' . $k, 'Комментарий'/*$info_value['comment']*/);
                         $templateProcessor->setImageValue('bk1__n_' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
-                        $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
+                        $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $info_value['client_barcode_file_1'], 'width' => 10, 'height' => 130, 'ratio' => false));
                         $k++;
                         //$stop = false;
                     //}

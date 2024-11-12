@@ -702,8 +702,40 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 imagejpeg($rotate, $barcode_file);
 
                 $result['client_barcode_file'] = $barcode_file;
+
+
+                $generatorJPG = new \Picqer\Barcode\BarcodeGeneratorJPG();
+
+                $barcode_file_name = md5(rand() . rand() . time()) . '.jpg';
+                $barcode_file = Yii::getAlias('@backend/runtime/' . $barcode_file_name);
+
+                file_put_contents($barcode_file, $generatorJPG->getBarcode($client->id, $generatorJPG::TYPE_CODABAR));
+
+
+                // Загрузка изображения
+                $source = imagecreatefromjpeg($barcode_file);
+                // изменение размера
+
+                list($width, $height) = getimagesize($barcode_file);
+                $newwidth = 130;
+                $newheight = 10;
+
+                $thumb = imagecreatetruecolor($newwidth, $newheight);
+                imagecopyresized($thumb, $source, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
+                imagejpeg($thumb, $barcode_file);
+                // Поворот
+
+                $source1 = imagecreatefromjpeg($barcode_file);
+                $rotate = imagerotate($source1, 90, 0);
+
+                file_put_contents($barcode_file, $rotate);
+
+                imagejpeg($rotate, $barcode_file);
+
+                $result['client_barcode_file_1'] = $barcode_file;
             } else {
                 $result['client_barcode_file'] = null;
+                $result['client_barcode_file_1'] = null;
             }
 
             $result['comment'] = $this->comment;
