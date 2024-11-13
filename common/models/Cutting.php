@@ -140,10 +140,14 @@ class Cutting extends \yii\db\ActiveRecord
     static function orderProductsWithCompare($a, $b)
     {
         if($a['width'] == $b['width']){
-            if($a['order_id'] == $b['order_id']) {
-                return $a['id'] < $b['id'];
+            if($a['height'] == $b['height']) {
+                if ($a['order_id'] == $b['order_id']) {
+                    return $a['id'] < $b['id'];
+                } else {
+                    return $a['order_id'] < $b['order_id'];
+                }
             } else {
-                return $a['order_id'] < $b['order_id'];
+                return $b['height'] > $a['height'];
             }
         } else {
             return $b['width'] > $a['width'];
@@ -166,7 +170,8 @@ class Cutting extends \yii\db\ActiveRecord
                 $curr_arr = [];
                 $curr_arr['product'] = $cuttingProduct;
                 $curr_arr['id'] = $cuttingProduct->id;
-                $curr_arr['width'] = $cuttingProduct->width;
+                $curr_arr['width'] = is_numeric($cuttingProduct->width) ? $cuttingProduct->width : 0;
+                $curr_arr['height'] = is_numeric($cuttingProduct->heigth) ? $cuttingProduct->heigth : 0;
                 $curr_arr['order_id'] = $cuttingProduct->order_id;
                 $cuttingProductsMap[] = $curr_arr;
             }
@@ -568,8 +573,8 @@ class Cutting extends \yii\db\ActiveRecord
                     $curr_arr['glass_3'] = '';
                 }
 
-                $curr_arr['width'] = $pr_arr['product']->width;
-                $curr_arr['height'] = $pr_arr['product']->heigth;
+                $curr_arr['width'] = is_numeric($pr_arr['product']->width) ? $pr_arr['product']->width : 0;
+                $curr_arr['height'] = is_numeric($pr_arr['product']->heigth) ? $pr_arr['product']->heigth : 0;
                 $curr_arr['count'] = $curr_product_info['cutted_total_count'];//$pr_arr['product']->count;
 
                 if (is_numeric($curr_arr['width']) && is_numeric($curr_arr['height'])) {
