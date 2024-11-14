@@ -1496,6 +1496,7 @@ class Order extends \yii\db\ActiveRecord
 
     public static function exportWordMaterial($from_date, $to_date, $client_id = null, $order_id = null, $order_type = null)
     {
+        
         if($order_id){
             if(!is_numeric($order_type)) {
                 $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['id' => $order_id]);
@@ -1519,6 +1520,7 @@ class Order extends \yii\db\ActiveRecord
         }
 
         $orders = $orders->all();
+
         //var_dump($from_date);
         //var_dump($to_date);
         //var_dump($client_id);
@@ -1837,14 +1839,29 @@ class Order extends \yii\db\ActiveRecord
                         //    $templateProcessor->setValue('c_ns__n_' . $k, $info_value['client_name']);
                         //}
 
-                        if(mb_strlen($info_value['client_name']) <= 14){
+
+                        $info_value['client_name'] = 'О-о-о-чень длинное название Клиента';
+                        $info_value['comment'] = 'О-о-о-чень длинный текст Комментария';
+
+                        if(mb_strlen($info_value['client_name']) <= 25){
                             $client_str_1 = $info_value['client_name'];
                             $client_str_2 = '';
                         } else {
-                            $client_str_1 = mb_substr($info_value['client_name'],0, 14);
-                            $client_str_2 = mb_substr($info_value['client_name'], 14);
-                            if(mb_strlen($client_str_2) > 14){
-                                $client_str_2 = mb_substr($client_str_2, 0, 14);
+                            $client_str_1 = mb_substr($info_value['client_name'],0, 25);
+                            $client_str_2 = mb_substr($info_value['client_name'], 25);
+                            if(mb_strlen($client_str_2) > 25){
+                                $client_str_2 = mb_substr($client_str_2, 0, 25);
+                            }
+                        }
+
+                        if(mb_strlen($info_value['comment']) <= 25){
+                            $comment_str_1 = $info_value['comment'];
+                            $comment_str_2 = '';
+                        } else {
+                            $comment_str_1 = mb_substr($info_value['comment'],0, 25);
+                            $comment_str_2 = mb_substr($info_value['comment'], 25);
+                            if(mb_strlen($comment_str_2) > 25){
+                                $comment_str_2 = mb_substr($comment_str_2, 0, 25);
                             }
                         }
 
@@ -1859,11 +1876,14 @@ class Order extends \yii\db\ActiveRecord
                         $templateProcessor->setValue('g_w__n_' . $k, $info_value['weight']);
                         $templateProcessor->setValue('ship_date__n_' . $k, $info_value['date_shipment']);
                         $templateProcessor->setValue('a_n__n_' . $k, $info_value['order_id']);
-                        if(mb_strlen($info_value['comment']) <= 14) {
+                        if(mb_strlen($info_value['comment']) <= 25) {
                             $templateProcessor->setValue('comment__n_' . $k, $info_value['comment']);
                         } else {
-                            $templateProcessor->setValue('comment__n_' . $k, mb_substr($info_value['comment'], 0, 14));
+                            $templateProcessor->setValue('comment__n_' . $k, mb_substr($info_value['comment'], 0, 25));
                         }
+
+                        $templateProcessor->setValue('comment1__n_' . $k, $comment_str_2);
+
                         $templateProcessor->setImageValue('bk1__n_' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
                         $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $info_value['client_barcode_file_1'], 'width' => 10, 'height' => 130, 'ratio' => false));
                         $k++;
