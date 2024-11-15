@@ -717,7 +717,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 // изменение размера
 
                 list($width, $height) = getimagesize($barcode_file);
-                $newwidth = 130;
+                $newwidth = 150;
                 $newheight = 10;
 
                 $thumb = imagecreatetruecolor($newwidth, $newheight);

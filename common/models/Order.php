@@ -1840,8 +1840,8 @@ class Order extends \yii\db\ActiveRecord
                         //}
 
 
-                        $info_value['client_name'] = 'О-о-о-чень длинное название Клиента';
-                        $info_value['comment'] = 'О-о-о-чень длинный текст Комментария';
+                        //$info_value['client_name'] = 'О-о-о-чень длинное название Клиента';
+                        //$info_value['comment'] = 'О-о-о-чень длинный текст Комментария';
 
                         if(mb_strlen($info_value['client_name']) <= 25){
                             $client_str_1 = $info_value['client_name'];
@@ -1885,7 +1885,7 @@ class Order extends \yii\db\ActiveRecord
                         $templateProcessor->setValue('comment1__n_' . $k, $comment_str_2);
 
                         $templateProcessor->setImageValue('bk1__n_' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
-                        $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $info_value['client_barcode_file_1'], 'width' => 10, 'height' => 130, 'ratio' => false));
+                        $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $info_value['client_barcode_file_1'], 'width' => 10, 'height' => 150, 'ratio' => false));
                         $k++;
                         //$stop = false;
                     //}
