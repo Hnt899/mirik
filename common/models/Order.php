@@ -1646,6 +1646,195 @@ class Order extends \yii\db\ActiveRecord
         return $file;
     }
 
+
+    public static function getNoDoubleMaterialsNew(&$result, $materials){
+        //$result = [];
+        foreach($materials as $material){
+            $found = false;
+            for($j = 0; $j < count($result); $j++){
+                if(
+                    $result[$j]['indexed_material_type'] == $material['indexed_material_type'] &&
+                    $result[$j]['id'] == $material['id']
+                ){
+                    $found = true;
+                    $result[$j]['value'] = $result[$j]['value'] + $material['value'];
+                    if(isset($result[$j]['value_1']) && isset($material['value_1'])){
+                        $result[$j]['value_1'] = $result[$j]['value_1'] + $material['value_1'];
+                    }
+                    break;
+                }
+            }
+
+            if(!$found){
+                $result[] = $material;
+            }
+        }
+
+        return $result;
+    }
+
+
+    public static function exportWordMaterialNew($from_date, $to_date, $client_id = null, $order_id = null, $order_type = null)
+    {
+
+        if($order_id){
+            if(!is_numeric($order_type)) {
+                $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['id' => $order_id]);
+            } else {
+                $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['id' => $order_id])->andWhere(['status' => $order_type]);
+            }
+        } else {
+            if (!$client_id) {
+                if(!is_numeric($order_type)) {
+                    $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date]);
+                } else {
+                    $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['status' => $order_type]);
+                }
+            } else {
+                if(!is_numeric($order_type)) {
+                    $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id]);
+                } else {
+                    $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id])->andWhere(['status' => $order_type]);
+                }
+            }
+        }
+
+        $orders = $orders->all();
+
+        //var_dump($from_date);
+        //var_dump($to_date);
+        //var_dump($client_id);
+        //var_dump($order_id);
+        //var_dump($order_type);
+        //die();
+
+        $fileName = 'Export-material-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        if(is_numeric($order_type) && $order_type == 0) {
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials_type_zero.docx'));
+        } elseif(is_numeric($order_type) && $order_type == 1){
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials_type_one.docx'));
+        } else {
+            $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials.docx'));
+        }
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $i = 1;
+
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($from_date)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
+        //$products = Order::getAllProductsInOrderByDate($from_date, $to_date, $order_id, $client_id, $order_type);
+
+
+
+        $materials = [];
+
+
+        foreach($orders as $order){
+            $products = $order->productInOrder;
+            foreach($products as $product){
+                $curr_materials = $product->getMaterials();
+
+                $material_types = array_keys($curr_materials);
+                $curr_materials_free = [];
+                foreach($material_types as $material_type){
+                    foreach($curr_materials[$material_type] as $mat_item){
+                        $curr_materials_free[] = $mat_item;
+                    }
+                }
+
+                self::getNoDoubleMaterialsNew($materials, $curr_materials_free);
+
+                $curr_materials = null;
+                unset($curr_materials);
+
+                $curr_materials_free = null;
+                unset($curr_materials_free);
+
+                $material_types = null;
+                unset($material_types);
+
+            }
+
+
+            $products = null;
+            unset($products);
+
+
+            $order = null;
+            unset($order);
+
+
+
+
+        }
+
+
+        //foreach($products as $product){
+        //    $curr_materials = $product->getMaterials();
+
+        //    $material_types = array_keys($curr_materials);
+
+        //    foreach($material_types as $material_type){
+        //        foreach($curr_materials[$material_type] as $mat_item){
+        //            $materials[] = $mat_item;
+        //        }
+        //    }
+
+
+        //}
+
+
+        //$materials = self::getNoDoubleMaterials($materials);
+
+        usort($materials, [Order::class, 'materialsOrdering']);
+
+
+        $valuesProducts = [];
+
+
+        foreach ($materials as $key => $material) {
+            $rowMaterial = [
+                'number' => $key + 1,
+                'name_product' => $material['material_type'] . ' ' . $material['name'],
+                'count' => round($material['value'], 2) . ' ' . $material['value_unity'],
+            ];
+            $valuesProducts[] = $rowMaterial;
+        }
+
+        //foreach ($products as $key => $product) {
+        //$rowProduct = [
+        //'number' => $key + 1,
+        //'name_product' => '',
+        //'count' => $product->count,
+        //];
+        //$valuesProducts[] = $rowProduct;
+        //}
+        $templateProcessor->cloneRowAndSetValues('number', $valuesProducts);
+
+        $values = [];
+
+        foreach ($orders as $order) {
+
+            $row = [
+                'order_id' => $order->id,
+                'client' => $order->client ? $order->client->client : '(НЕТ)',
+                'date_order' => (!empty($order->date_shipment)) ? date('d.m.Y', strtotime($order->date_shipment)) : '(Нет даты отгрузки)',
+                'count_order' => $order->countProductsInOrder,
+                'square_order' => round($order->getTotalSquare(), 2),
+            ];
+            $values[] = $row;
+        }
+
+        $templateProcessor->cloneRowAndSetValues('order_id', $values);
+
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+
     public static function exportWordMaterialReconciliationReport($from_date, $to_date, $client_id = null, $all_client_reconciliation_report = null)
     {
         if (!$client_id || $all_client_reconciliation_report == 1) {
@@ -1824,7 +2013,11 @@ class Order extends \yii\db\ActiveRecord
             if($info_value['client_barcode_file']) {
                 for ($count_index = 1; $count_index <= $info_value['cutted_count']; $count_index++) {
                     //if($k <= 15) {
-                        $templateProcessor->setValue('glass_formule__n_' . $k, $info_value['formule']);
+                        if(mb_strlen($info_value['formule']) <= 26) {
+                            $templateProcessor->setValue('glass_formule__n_' . $k, $info_value['formule']);
+                        } else {
+                            $templateProcessor->setValue('glass_formule__n_' . $k, mb_substr($info_value['formule'], 0, 16));
+                        }
                         $templateProcessor->setValue('e_c__n_' . $k, 'Класс');
                         $templateProcessor->setValue('nio__n_' . $k, $info_value['numberInOrder']);
                         //if($k <= 36) {

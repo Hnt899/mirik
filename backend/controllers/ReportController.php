@@ -78,7 +78,7 @@ class ReportController extends Controller
 
         if (!empty($postData)) {
 
-            $data = Order::exportWordMaterial(
+            $data = Order::exportWordMaterialNew(
                 date('Y-m-d', strtotime($postData['from_date_material'])),
                 date('Y-m-d', strtotime($postData['to_date_material'])),
                 $postData['client_id_material'],
