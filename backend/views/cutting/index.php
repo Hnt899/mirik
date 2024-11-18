@@ -247,6 +247,16 @@ $this->params['breadcrumbs'][] = $this->title;
 
         $('span.input-group-text.kv-field-separator').text('до');
 
+        //alert($('#w1 ul.pagination .page-link[data-page="0"]').length);
+
+        var href = $('#w1 ul.pagination .page-link[data-page="0"]').attr('href');
+        var href_split = href.split('?');
+        if(!href_split[1]) {
+            $('#w1 ul.pagination .page-link[data-page="0"]').attr('href', $('#w1 ul.pagination .page-link[data-page="0"]').attr('href') + '?page=1');
+        } else {
+            $('#w1 ul.pagination .page-link[data-page="0"]').attr('href', $('#w1 ul.pagination .page-link[data-page="0"]').attr('href') + '&page=1');
+        }
+
     });
 
 
