@@ -1699,6 +1699,8 @@ class Order extends \yii\db\ActiveRecord
             }
         }
 
+        $orders = $orders->orderBy(['id' => SORT_ASC]);
+
         $orders = $orders->all();
 
         //var_dump($from_date);
@@ -1981,11 +1983,7 @@ class Order extends \yii\db\ActiveRecord
 
 
     public static function stickerTestNew($cutting_id){
-        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/stickers_test_new_template_70.docx'));
 
-        $fileName = 'Export-stickers_report-' . date('Y-m-d-H-i') . '.docx';
-        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
-        $templateProcessor = new TemplateProcessor($filePathTemplate);
 
         $cutting_model = Cutting::findOne($cutting_id);
 
@@ -2001,6 +1999,14 @@ class Order extends \yii\db\ActiveRecord
             //$templateProcessor->setImageValue('client_barcode#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 20, 'height' => 300, 'ratio' => true));
             $count += $info_value['cutted_count'];
         }
+
+
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/Different_sticker_count/stickers_test_new_template_' . $count . '.docx'));
+
+        $fileName = 'Export-stickers_report_' . $cutting_id . '_' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+
 
         //$templateProcessor->cloneBlock('orders', 6, true, true);
 
