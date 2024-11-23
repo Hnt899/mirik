@@ -71,6 +71,7 @@ class OrderController extends Controller
         $order_get_request = $cookies->getValue('ORDER_MAIN_INDEX_GET_PARAMS', null);
         if(empty($_GET) && !empty($order_get_request)){
             $order_get_request_arr = json_decode(is_array($order_get_request) ? json_encode($order_get_request) : $order_get_request, true);
+            //var_dump($order_get_request);
             if(!isset($order_get_request_arr['page']) && $page_count > 1){
                 $order_get_request_arr['page'] = $page_count;
             }
@@ -80,6 +81,9 @@ class OrderController extends Controller
             if(!empty($_GET)){
                 $cookies = Yii::$app->response->cookies;
                 $get = $_GET;
+                //unset($get['OrderSearch']['order_status']);
+                //unset($get['id']);
+                //var_dump($get);
                 if(isset($get['page'])){
                     unset($get['page']);
                 }

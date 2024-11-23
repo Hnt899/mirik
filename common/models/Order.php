@@ -109,7 +109,7 @@ class Order extends \yii\db\ActiveRecord
     }
     public function beforeSave($insert)
     {
-        parent::beforeSave($insert);
+        //parent::beforeSave($insert);
 
         $this->date_admission = date('Y-m-d', strtotime($this->date_admission));
         $this->date_shipment = date('Y-m-d', strtotime($this->date_shipment));
@@ -3291,6 +3291,10 @@ class Order extends \yii\db\ActiveRecord
             //var_dump($query_row_count);
 
             $query_total_count = $query_row_count;
+
+            //var_dump('order_status=' . $order_status);
+
+            //die();
 
             if ($query_row_count <= 5000) {
 

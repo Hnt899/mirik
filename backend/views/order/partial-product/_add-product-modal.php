@@ -52,6 +52,8 @@ use yii\bootstrap4\ActiveForm;
         min-width: 230px;
         border: 1px solid #ddd;
         z-index: 1;
+        max-height: 75vh;
+        overflow: scroll;
     }
 
     /* Ссылки внутри выпадающего списка */
