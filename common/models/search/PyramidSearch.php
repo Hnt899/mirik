@@ -42,7 +42,7 @@ class PyramidSearch extends Pyramid
      */
     public function search($params)
     {
-        $query = Glass::find();
+        $query = Pyramid::find();
 
         // add conditions that should always apply here
 
