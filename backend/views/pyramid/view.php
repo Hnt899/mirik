@@ -7,7 +7,7 @@ use yii\widgets\DetailView;
 /** @var common\models\Glass $model */
 
 $this->title = $model->name;
-$this->params['breadcrumbs'][] = ['label' => 'Glasses', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Pyramids', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
@@ -31,12 +31,10 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'name',
-            'thickness',
-            'triplex',
-            'li_opt_name',
-            'weight',
-            'in_report',
-            'waste_ratio',
+            'symbol_code',
+            'length',
+            'width',
+            'count',
         ],
     ]) ?>
 
