@@ -72,7 +72,7 @@ class PyramidSearch extends Pyramid
         ]);
 
         $query->andFilterWhere(['like', 'name', $this->name])
-            ->andFilterWhere(['like', 'symbol_code', $this->symbol_code])->orderBy(['id' => 'ASC']);
+            ->andFilterWhere(['like', 'symbol_code', $this->symbol_code])->orderBy(['length' => SORT_DESC]);
 
         return $dataProvider;
     }
