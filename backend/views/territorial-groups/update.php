@@ -6,7 +6,7 @@ use yii\bootstrap4\Html;
 /** @var common\models\Glass $model */
 
 $this->title = 'Редактирование: ' . $model->name;
-$this->params['breadcrumbs'][] = ['label' => 'Пирамиды', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Территориальные группы', 'url' => ['index']];
 $this->params['breadcrumbs'][] = 'Редактирование';
 ?>
 <div class="glass-update">

@@ -10,7 +10,7 @@ use yii\grid\GridView;
 /** @var common\models\search\GlassSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Пирамиды';
+$this->title = 'Территориальные группы';
 ?>
 <div class="glass-index">
 
@@ -31,28 +31,23 @@ $this->title = 'Пирамиды';
                         #
                     </th>
                     <th>
-                        <a href="/admin/pyramid/index?sort=name" data-sort="name">
+                        <a href="/admin/territorial-groups/index?sort=name" data-sort="name">
                             Наименование
                         </a>
                     </th>
                     <th>
-                        <a href="/admin/pyramid/index?sort=symbol_code" data-sort="symbol_code">
+                        <a href="/admin/territorial-groups/index?sort=symbol_code" data-sort="symbol_code">
                             Символьный код
                         </a>
                     </th>
                     <th>
-                        <a href="/admin/pyramid/index?sort=length" data-sort="length">
-                            Длина
+                        <a href="/admin/territorial-groups/index?sort=location" data-sort="location">
+                            Локация
                         </a>
                     </th>
                     <th>
-                        <a href="/admin/pyramid/index?sort=width" data-sort="width">
-                            Ширина
-                        </a>
-                    </th>
-                    <th>
-                        <a href="/admin/pyramid/index?sort=count" data-sort="count">
-                            Количество
+                        <a href="/admin/territorial-groups/index?sort=pyramids" data-sort="pyramids">
+                            Пирамиды
                         </a>
                     </th>
                     <th class="action-column">
@@ -64,23 +59,20 @@ $this->title = 'Пирамиды';
                         &nbsp;
                     </td>
                     <td>
-                        <input type="text" class="form-control upper-fixed-input" name="PyramidSearch[name]">
+                        <input type="text" class="form-control upper-fixed-input" name="TerritorialGroupsSearch[name]">
                     </td>
                     <td>
-                        <input type="text" class="form-control upper-fixed-input" name="PyramidSearch[symbol_code]">
+                        <input type="text" class="form-control upper-fixed-input" name="TerritorialGroupsSearch[symbol_code]">
                     </td>
                     <td>
-                        <input type="text" class="form-control upper-fixed-input" name="PyramidSearch[length]">
+                        <input type="text" class="form-control upper-fixed-input" name="TerritorialGroupsSearch[location]">
                     </td>
                     <td>
-                        <input type="text" class="form-control upper-fixed-input" name="PyramidSearch[width]">
+                        <input type="text" class="form-control upper-fixed-input" name="TerritorialGroupsSearch[pyramids]">
                     </td>
                     <td>
-                        <input type="text" class="form-control upper-fixed-input" name="PyramidSearch[count]">
-                    </td>
-                    <td>
-                        <a class="btn btn-outline-primary" href="/admin/pyramid/update?id=1" title="Редактировать" aria-label="Редактировать" data-pjax="0" style="visibility: hidden;"><svg aria-hidden="true" style="display:inline-block;font-size:inherit;height:1em;overflow:visible;vertical-align:-.125em;width:1em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M498 142l-46 46c-5 5-13 5-17 0L324 77c-5-5-5-12 0-17l46-46c19-19 49-19 68 0l60 60c19 19 19 49 0 68zm-214-42L22 362 0 484c-3 16 12 30 28 28l122-22 262-262c5-5 5-13 0-17L301 100c-4-5-12-5-17 0zM124 340c-5-6-5-14 0-20l154-154c6-5 14-5 20 0s5 14 0 20L144 340c-6 5-14 5-20 0zm-36 84h48v36l-64 12-32-31 12-65h36v48z"></path></svg></a>
-                        <a class="btn btn-outline-primary" href="/admin/pyramid/update?id=1" title="Редактировать" aria-label="Редактировать" data-pjax="0" style="visibility: hidden;"><svg aria-hidden="true" style="display:inline-block;font-size:inherit;height:1em;overflow:visible;vertical-align:-.125em;width:1em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M498 142l-46 46c-5 5-13 5-17 0L324 77c-5-5-5-12 0-17l46-46c19-19 49-19 68 0l60 60c19 19 19 49 0 68zm-214-42L22 362 0 484c-3 16 12 30 28 28l122-22 262-262c5-5 5-13 0-17L301 100c-4-5-12-5-17 0zM124 340c-5-6-5-14 0-20l154-154c6-5 14-5 20 0s5 14 0 20L144 340c-6 5-14 5-20 0zm-36 84h48v36l-64 12-32-31 12-65h36v48z"></path></svg></a>
+                        <a class="btn btn-outline-primary" href="/admin/territorial-groups/update?id=1" title="Редактировать" aria-label="Редактировать" data-pjax="0" style="visibility: hidden;"><svg aria-hidden="true" style="display:inline-block;font-size:inherit;height:1em;overflow:visible;vertical-align:-.125em;width:1em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M498 142l-46 46c-5 5-13 5-17 0L324 77c-5-5-5-12 0-17l46-46c19-19 49-19 68 0l60 60c19 19 19 49 0 68zm-214-42L22 362 0 484c-3 16 12 30 28 28l122-22 262-262c5-5 5-13 0-17L301 100c-4-5-12-5-17 0zM124 340c-5-6-5-14 0-20l154-154c6-5 14-5 20 0s5 14 0 20L144 340c-6 5-14 5-20 0zm-36 84h48v36l-64 12-32-31 12-65h36v48z"></path></svg></a>
+                        <a class="btn btn-outline-primary" href="/admin/territorial-groups/update?id=1" title="Редактировать" aria-label="Редактировать" data-pjax="0" style="visibility: hidden;"><svg aria-hidden="true" style="display:inline-block;font-size:inherit;height:1em;overflow:visible;vertical-align:-.125em;width:1em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M498 142l-46 46c-5 5-13 5-17 0L324 77c-5-5-5-12 0-17l46-46c19-19 49-19 68 0l60 60c19 19 19 49 0 68zm-214-42L22 362 0 484c-3 16 12 30 28 28l122-22 262-262c5-5 5-13 0-17L301 100c-4-5-12-5-17 0zM124 340c-5-6-5-14 0-20l154-154c6-5 14-5 20 0s5 14 0 20L144 340c-6 5-14 5-20 0zm-36 84h48v36l-64 12-32-31 12-65h36v48z"></path></svg></a>
                     </td>
                 </tr>
             </thead>
@@ -95,9 +87,25 @@ $this->title = 'Пирамиды';
 
             'name',
             'symbol_code',
-            'length',
-            'width',
-            'count',
+            'location',
+            [
+                'attribute' => 'pyramids',
+                'format' => 'html',
+                'value' => function($data) {
+                    $pyramidsListJson = $data->pyramids;
+                    if(!empty($pyramidsListJson)){
+                        $pyramidsList = $data->getPyramidModels();
+                        $str = '';
+                        foreach($pyramidsList as $pyramidItem){
+                            $str .= '<div style="margin-top: 14px;">' . $pyramidItem['name'] . '</div>';
+                        }
+
+                        return $str;
+                    } else {
+                        return '';
+                    }
+                }
+            ],
             [
                 'class' => 'yii\grid\ActionColumn',
                 'template' => '{update} {delete}',

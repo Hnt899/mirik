@@ -11,7 +11,7 @@ use yii\filters\VerbFilter;
 /**
  * GlassController implements the CRUD actions for Glass model.
  */
-class PyramidController extends Controller
+class TerritorialGroupsController extends Controller
 {
     /**
      * @inheritDoc
@@ -70,7 +70,21 @@ class PyramidController extends Controller
         $model = new TerritorialGroups();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
+            $pyramids_unique = array_unique(isset($_POST['TerritorialGroups']['pyramids']) && is_array($_POST['TerritorialGroups']['pyramids']) ? $_POST['TerritorialGroups']['pyramids'] : []);
+            $pyramids = [];
+            $k = 0;
+            foreach($pyramids_unique as $pyramid_item_value){
+                $pyramids[] = $pyramid_item_value;
+            }
+
+            $pyramids = json_encode($pyramids);
+
+            //$model->pyramids = $pyramids;
+
+            $post = $_POST;
+            $post['TerritorialGroups']['pyramids'] = $pyramids;
+
+            if ($model->load($post) && $model->pyramids = $pyramids && $model->save()) {
                 return $this->redirect(['index']);
             }
         } else {
@@ -93,7 +107,21 @@ class PyramidController extends Controller
     {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        $pyramids_unique = array_unique(isset($_POST['TerritorialGroups']['pyramids']) && is_array($_POST['TerritorialGroups']['pyramids']) ? $_POST['TerritorialGroups']['pyramids'] : []);
+        $pyramids = [];
+        $k = 0;
+        foreach($pyramids_unique as $pyramid_item_value){
+            $pyramids[] = $pyramid_item_value;
+        }
+
+        $pyramids = json_encode($pyramids);
+
+        //$model->pyramids = $pyramids;
+
+        $post = $_POST;
+        $post['TerritorialGroups']['pyramids'] = $pyramids;
+
+        if ($this->request->isPost && $model->load($post) && $model->save()) {
             return $this->redirect(['index']);
         }
 

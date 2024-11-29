@@ -9,7 +9,7 @@ use common\models\TerritorialGroups;
 /**
  * GlassSearch represents the model behind the search form of `common\models\Glass`.
  */
-class PyramidSearch extends TerritorialGroups
+class TerritorialGroupsSearch extends TerritorialGroups
 {
     /**
      * {@inheritdoc}
@@ -67,7 +67,7 @@ class PyramidSearch extends TerritorialGroups
 
         $query->andFilterWhere(['like', 'name', $this->name])
             ->andFilterWhere(['like', 'symbol_code', $this->symbol_code])
-            ->andFilterWhere(['like', 'location'])->orderBy(['id' => SORT_ASC]);
+            ->andFilterWhere(['like', 'location', $this->location])->orderBy(['id' => SORT_ASC]);
 
         return $dataProvider;
     }

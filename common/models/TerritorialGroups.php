@@ -72,9 +72,8 @@ class TerritorialGroups extends \yii\db\ActiveRecord
             'id' => 'ID',
             'name' => 'Наименование',
             'symbol_code' => 'Символьный код',
-            'length' => 'Длина',
-            'width' => 'Ширина',
-            'count' => 'Количество',
+            'location' => 'Локация',
+            'pyramids' => 'Пирамиды',
         ];
     }
 }
