@@ -37,6 +37,7 @@ class TerritorialGroups extends \yii\db\ActiveRecord
             [['location'], 'string', 'max' => 256],
             [['pyramids'], 'string', 'max' => 1024],
             [['symbol_code'], 'string', 'max' => 32],
+            [['symbol_code'], 'unique', 'message' => 'Символьный код уже используется']
         ];
     }
 

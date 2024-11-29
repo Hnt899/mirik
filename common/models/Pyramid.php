@@ -38,6 +38,7 @@ class Pyramid extends \yii\db\ActiveRecord
             [['count'], 'integer'],
             [['name'], 'string', 'max' => 64],
             [['symbol_code'], 'string', 'max' => 32],
+            [['symbol_code'], 'unique', 'message' => 'Символьный код уже используется']
         ];
     }
 
