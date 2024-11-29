@@ -6,6 +6,7 @@ use yii\bootstrap4\Html;
 /** @var common\models\Glass $model */
 
 $this->title = 'Добавить пирамиду';
+$this->params['breadcrumbs'][] = ['label' => 'Пирамиды', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="glass-create">
