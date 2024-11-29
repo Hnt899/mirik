@@ -27,7 +27,7 @@ use common\models\Pyramid;
                         $all_pyramids = Pyramid::getPyramidList();
                     ?>
 
-                    <div class="update-client-pyramids">
+                    <div class="update-client-pyramids" style="margin-bottom: 30px;">
                         <!--form-control placeholder-style-->
                         <label class="control-label">Пирамиды</label>
                         <?
