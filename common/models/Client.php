@@ -14,6 +14,7 @@ use yii\db\ActiveRecord as ActiveRecord;
 use common\models\Order;
 use common\models\Payment;
 use common\models\Contract;
+use common\models\TerritorialGroups;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
@@ -63,6 +64,7 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
  * @property string|null $updated_at
  * @property string|null $deleted_at
  * @property int $client_type
+ * @property int $territorial_group_id
  * 
  */
 class Client extends ActiveRecord
@@ -160,6 +162,8 @@ class Client extends ActiveRecord
                     'remains_type_two'
                 ], 'string', 'max' => 255
             ],
+            [['territorial_group_id'], 'integer'],
+            [['territorial_group_id'], 'exist', 'skipOnError' => true, 'targetClass' => TerritorialGroups::class, 'targetAttribute' => ['territorial_group_id' => 'id']],
         ];
     }
 
@@ -229,6 +233,7 @@ class Client extends ActiveRecord
             'coefficient' => 'Коэффициент',
             'client_type' => 'Тип клиента',
             'phones' => 'Телефоны',
+            'territorial_group_id' => 'Территориальная группа',
         ];
     }
 
