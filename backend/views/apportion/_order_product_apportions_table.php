@@ -20,7 +20,7 @@
     </th>
     </thead>
     <tbody>
-    <?foreach($last_order_products_apportions as $last_order_products_apportions_item):?>
+    <?php foreach($last_order_products_apportions as $last_order_products_apportions_item):?>
         <tr class="apportion-detail-tr" order_products_apportions_id="<?=$last_order_products_apportions_item->id;?>">
             <td class="apportion-detail-apportion">
                 <?=$last_order_products_apportions_item->apportion->apportion->name;?>
@@ -32,7 +32,7 @@
                 <?=$last_order_products_apportions_item->price;?>
             </td>
             <td class="apportion-detail-quantity">
-                <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input" step="<?if($last_order_products_apportions_item->apportion->measure_unit == 3):?>0.1<?else:?>1<?endif;?>">
+                <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input" step="<?php if($last_order_products_apportions_item->apportion->measure_unit == 3):?>0.1<?php else:?>1<?php endif;?>">
             </td>
             <td class="apportion-detail-sum">
                 <?=$last_order_products_apportions_item->sum;?>
@@ -41,6 +41,6 @@
                 <button type="button" class="apportion-detail-delete-button">Удалить</button>
             </td>
         </tr>
-    <?endforeach;?>
+    <?php endforeach;?>
     </tbody>
 </table>

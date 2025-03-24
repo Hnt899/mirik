@@ -35,11 +35,11 @@ use yii\widgets\MaskedInput;
             <div class="update-client-phones">
                 <!--form-control placeholder-style-->
                 <label class="control-label">Телефоны</label>
-                <?
+                <?php
                     $phoneListJson = $model->phones;
                     if(!empty($phoneListJson)):
                 ?>
-                    <?
+                        <?php
                         $phoneList = json_decode($phoneListJson, true);
                         foreach($phoneList as $phoneItem):
                         ?>
@@ -50,8 +50,8 @@ use yii\widgets\MaskedInput;
                                 <button type="button" class="delete-phone-item">Удалить номер</button>
                             </div>
 
-                        <?endforeach;?>
-                <?
+                <?php endforeach;?>
+                    <?php
                     endif;
                 ?>
                 <!--
@@ -72,7 +72,7 @@ use yii\widgets\MaskedInput;
 
 
             <!--
-            <?/*= $form->field($model, 'phonenumber')->widget(MaskedInput::class, [
+            <?php php/*= $form->field($model, 'phonenumber')->widget(MaskedInput::class, [
                 'mask' => '+7 (999) 999-99-99',
                 'options' => [
                     'class' => 'form-control placeholder-style',

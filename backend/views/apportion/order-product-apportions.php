@@ -40,7 +40,7 @@ $this->params['breadcrumbs'][] = $this->title;
 </style>
 
 
-<?
+<?php
 $START_URI = $_SERVER['REQUEST_URI'];
 $EXP_URI = explode('?', $START_URI, 2);
 if(isset($EXP_URI[1])){
@@ -56,7 +56,7 @@ if(isset($EXP_URI[1])){
 $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
 ?>
 
-<?
+<?php
 $return_to_order_params = ['/order/update', 'id' => $last_products_in_order->order->id, 'tab_products' => 1];
 foreach($_GET as $param_name => $param_value){
     if($param_name != 'id') {
@@ -71,7 +71,7 @@ foreach($_GET as $param_name => $param_value){
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
 
     <p>
-        <?//= Html::a('Добавить', ['create'], ['class' => 'btn btn-success']) ?>
+        <?php //= Html::a('Добавить', ['create'], ['class' => 'btn btn-success']) ?>
 
         <?= Html::a('Вернуться в заказ', $return_to_order_params, ['class' => 'btn btn-success']); ?>
     </p>
@@ -136,7 +136,7 @@ foreach($_GET as $param_name => $param_value){
             </th>
         </thead>
         <tbody>
-            <?foreach($last_order_products_apportions as $last_order_products_apportions_item):?>
+        <?php foreach($last_order_products_apportions as $last_order_products_apportions_item):?>
                 <tr class="apportion-detail-tr" order_products_apportions_id="<?=$last_order_products_apportions_item->id;?>">
                     <td class="apportion-detail-apportion">
                         <?=$last_order_products_apportions_item->apportion->apportion->name;?>
@@ -148,7 +148,7 @@ foreach($_GET as $param_name => $param_value){
                         <?=$last_order_products_apportions_item->price;?>
                     </td>
                     <td class="apportion-detail-quantity">
-                        <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input" step="<?if($last_order_products_apportions_item->apportion->measure_unit == 3):?>0.1<?else:?>1<?endif;?>">
+                        <input type="number" value="<?=$last_order_products_apportions_item->quantity;?>" class="apportion-detail-quantity-input" step="<?php if($last_order_products_apportions_item->apportion->measure_unit == 3):?>0.1<?php else:?>1<?php endif;?>">
                     </td>
                     <td class="apportion-detail-sum">
                         <?=$last_order_products_apportions_item->sum;?>
@@ -157,7 +157,7 @@ foreach($_GET as $param_name => $param_value){
                         <button type="button" class="apportion-detail-delete-button">Удалить</button>
                     </td>
                 </tr>
-            <?endforeach;?>
+        <?php endforeach;?>
         </tbody>
     </table>
 </div>

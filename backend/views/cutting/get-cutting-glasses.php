@@ -8,7 +8,7 @@
         width: 100%;
     }
 </style>
-<?
+<?php
 //echo '<pre>' . print_r($cuttingProducts, true) . '</pre>';
 ?>
 
@@ -24,7 +24,7 @@
     <th>Поз. №</th>
     </thead>
     <tbody>
-    <?
+    <?php
     foreach($cuttingProducts as $cuttingProduct):
         ?>
         <tr>
@@ -54,6 +54,6 @@
             </td>
         </tr>
 
-    <?endforeach;?>
+    <?php endforeach;?>
     </tbody>
 </table>

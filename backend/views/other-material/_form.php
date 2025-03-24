@@ -62,7 +62,7 @@ use yii\widgets\ActiveForm;
 
                 <?= $form->field($model, 'corners')->textInput() ?>
 
-                <?//= $form->field($model, 'butyl')->textInput() ?>
+                <?php //= $form->field($model, 'butyl')->textInput() ?>
 
                 <?= $form->field($model, 'stoppers')->textInput() ?>
 

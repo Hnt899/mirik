@@ -49,7 +49,7 @@ use common\models\GlassManufacturerCertificate;
 
                                 <?= $form->field($model, 'name') ?>
 
-                                <?
+                                <?php
                                     $gms_models = GlassManufacturerCertificate::find()
                                         ->where(['certificate_id' => $model->id])
                                         ->orderBy('id')
@@ -83,8 +83,8 @@ use common\models\GlassManufacturerCertificate;
                                         </tr>
                                         </thead>
                                         <tbody>
-                                            <?foreach($gms_models as $gms_model_item):?>
-                                                <?if($gms_model_item->glass_type != 1){continue;}?>
+                                        <?php foreach($gms_models as $gms_model_item):?>
+                                            <?php if($gms_model_item->glass_type != 1){continue;}?>
                                                 <tr>
                                                     <td style="display: none;">
                                                         <input type="hidden" name="GlassManufacturerCertificate[id][id_<?=$gms_model_item->id;?>]" value="<?=$gms_model_item->id;?>">
@@ -105,7 +105,7 @@ use common\models\GlassManufacturerCertificate;
                                                         <button type="button" class="delete-certificate">Удалить</button>
                                                     </td>
                                                 </tr>
-                                            <?endforeach;?>
+                                        <?php endforeach;?>
                                         <!--
                                             <tr>
                                                 <td style="display: none;">
@@ -151,8 +151,8 @@ use common\models\GlassManufacturerCertificate;
                                         </tr>
                                         </thead>
                                         <tbody>
-                                        <?foreach($gms_models as $gms_model_item):?>
-                                            <?if($gms_model_item->glass_type != 2){continue;}?>
+                                        <?php foreach($gms_models as $gms_model_item):?>
+                                            <?php if($gms_model_item->glass_type != 2){continue;}?>
                                             <tr>
                                                 <td style="display: none;">
                                                     <input type="hidden" name="GlassManufacturerCertificate[id][id_<?=$gms_model_item->id;?>]" value="<?=$gms_model_item->id;?>">
@@ -173,7 +173,7 @@ use common\models\GlassManufacturerCertificate;
                                                     <button type="button" class="delete-certificate">Удалить</button>
                                                 </td>
                                             </tr>
-                                        <?endforeach;?>
+                                        <?php endforeach;?>
                                         <!--
                                             <tr>
                                                 <td style="display: none;">
@@ -219,8 +219,8 @@ use common\models\GlassManufacturerCertificate;
                                         </tr>
                                         </thead>
                                         <tbody>
-                                        <?foreach($gms_models as $gms_model_item):?>
-                                            <?if($gms_model_item->glass_type != 3){continue;}?>
+                                        <?php foreach($gms_models as $gms_model_item):?>
+                                            <?php if($gms_model_item->glass_type != 3){continue;}?>
                                             <tr>
                                                 <td style="display: none;">
                                                     <input type="hidden" name="GlassManufacturerCertificate[id][id_<?=$gms_model_item->id;?>]" value="<?=$gms_model_item->id;?>">
@@ -241,7 +241,7 @@ use common\models\GlassManufacturerCertificate;
                                                     <button type="button" class="delete-certificate">Удалить</button>
                                                 </td>
                                             </tr>
-                                        <?endforeach;?>
+                                        <?php endforeach;?>
                                         <!--
                                         <tr>
                                             <td style="display: none;">
@@ -286,8 +286,8 @@ use common\models\GlassManufacturerCertificate;
                                         </tr>
                                         </thead>
                                         <tbody>
-                                        <?foreach($gms_models as $gms_model_item):?>
-                                            <?if($gms_model_item->glass_type != 4){continue;}?>
+                                        <?php foreach($gms_models as $gms_model_item):?>
+                                            <?php if($gms_model_item->glass_type != 4){continue;}?>
                                             <tr>
                                                 <td style="display: none;">
                                                     <input type="hidden" name="GlassManufacturerCertificate[id][id_<?=$gms_model_item->id;?>]" value="<?=$gms_model_item->id;?>">
@@ -308,7 +308,7 @@ use common\models\GlassManufacturerCertificate;
                                                     <button type="button" class="delete-certificate">Удалить</button>
                                                 </td>
                                             </tr>
-                                        <?endforeach;?>
+                                        <?php endforeach;?>
                                         <!--
                                             <tr>
                                                 <td style="display: none;">
@@ -416,7 +416,7 @@ use common\models\GlassManufacturerCertificate;
                         <!--
                         <div class="box-body row">
                             <div class="col-md-12">
-                                <?/*= $form->field($model, 'glass_id')->widget(Select2::class, [
+                                <?php/*= $form->field($model, 'glass_id')->widget(Select2::class, [
                                     'data' => Glass::getGlassList(),
                                     'pluginOptions' => [
                                         'allowClear' => false

@@ -54,7 +54,7 @@ use common\models\CuttingProductsInOrder;
                                     'maxlength' => true
                                 ]) ?>
                             </div>
-                            <?
+                            <?php
                                 $cutting_info = CuttingProductsInOrder::getCuttingInfo($model->id);
                             ?>
                             <div class="col-md-6">
@@ -81,12 +81,12 @@ use common\models\CuttingProductsInOrder;
             <div class="row">
                 <div class="col-md-4">
                     <p>
-                        <?//= Html::a('Добавить заказ', ['cutting-add-new-orders', 'cutting_id' => $model->id], ['class' => 'btn btn-success']) ?>
+                        <?php //= Html::a('Добавить заказ', ['cutting-add-new-orders', 'cutting_id' => $model->id], ['class' => 'btn btn-success']) ?>
                     </p>
                 </div>
             </div>
 
-            <?
+            <?php
             $cuttingOrders = $model->cuttingOrders;
             ?>
             <div class="row">
@@ -107,10 +107,10 @@ use common\models\CuttingProductsInOrder;
                             <th>Клиент</th>
                         </thead>
                         <tbody>
-                        <?
+                        <?php
                         foreach($cuttingOrders as $cuttingOrder):
                             ?>
-                            <?
+                            <?php
                                 $curr_order = $cuttingOrder->order;
                                 $curr_client = $curr_order->client;
                                 if($curr_order):
@@ -137,16 +137,16 @@ use common\models\CuttingProductsInOrder;
                                     X
                                 </td>
                             </tr>
-                            <?endif;?>
+                                <?php endif;?>
 
-                        <?endforeach;?>
+                        <?php endforeach;?>
                         </tbody>
                     </table>
                     </div>
                 </div>
 
             </div>
-            <?
+            <?php
             //$cuttingProducts = [];
             //foreach($cuttingOrders as $cuttingOrder){
                 //$cuttingProducts = array_merge($cuttingProducts, $cuttingOrder->order->productInOrder);
@@ -162,7 +162,7 @@ use common\models\CuttingProductsInOrder;
                     </h2>
                     <div class="no-cutting-orders-period-container">
                          <div class="no-cutting-orders-period">
-                    <?
+                             <?php
                     echo DatePicker::widget([
                         'model' => $searchModel,
                         'attribute' => 'from_date_shipment',
@@ -192,8 +192,7 @@ use common\models\CuttingProductsInOrder;
             </div>
 
 
-
-            <?//endif;?>
+            <?php //endif;?>
 
             <div class="row">
                 <div class="col-md-4">

@@ -11,7 +11,7 @@ use common\models\ApportionDetail;
 ?>
 
 
-<?
+<?php
 function getMesureUnits(){
     $str = '';
     foreach(ApportionDetail::getUnitList() as $key => $value){
@@ -34,7 +34,7 @@ function getMesureUnits(){
                         <div class="box-body col-md-12">
                             <?= $form->field($model, 'name')->textInput(['maxlength' => true, 'readonly' => true]) ?>
 
-                            <?/*= $form->field($model, 'unit')->widget(Select2::class, [
+                            <?php php/*= $form->field($model, 'unit')->widget(Select2::class, [
                                 'data' => $model->getUnitList(),
                                 'options' => ['multiple' => false],
                                 'pluginOptions' => [
@@ -45,12 +45,12 @@ function getMesureUnits(){
                                 ],
                             ])*/ ?>
 
-                            <?/*= $form->field($model, 'cost')->textInput([
+                            <?php php/*= $form->field($model, 'cost')->textInput([
                                 'type' => 'number',
                                 'step' => "any"
                             ]) */?>
 
-                            <?$apportion_details = $model->apportionDetails;?>
+                            <?php $apportion_details = $model->apportionDetails;?>
                             <div class="update-apportion-details" style="margin-top: 20px;">
                                 <!--<label class="control-label">Детали</label>-->
                                 <table class="details-table">
@@ -71,7 +71,7 @@ function getMesureUnits(){
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <?
+                                    <?php
                                     foreach($apportion_details as $key_index => $apportionDetailItem):
                                         ?>
                                         <tr class="detail-item" style="margin-top:14px;">
@@ -83,19 +83,19 @@ function getMesureUnits(){
                                             </td>
                                             <td>
                                                 <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="SelectedApportionDetails[<?=$key_index;?>][measure_unit]" readonly disabled>
-                                                    <?foreach(ApportionDetail::getUnitList() as $key => $value):?>
-                                                        <option <?if($apportionDetailItem->measure_unit == $key):?> selected <?endif;?> value="<?=$key?>" readonly><?=$value;?></option>
-                                                    <?endforeach;?>
+                                                    <?php foreach(ApportionDetail::getUnitList() as $key => $value):?>
+                                                        <option <?php if($apportionDetailItem->measure_unit == $key):?> selected <?php endif;?> value="<?=$key?>" readonly><?=$value;?></option>
+                                                    <?php endforeach;?>
                                                 </select>
                                             </td>
                                             <td>
                                                 <input type="text" class="form-control placeholder-style curr-detail-price" placeholder="Цена" name="SelectedApportionDetails[<?=$key_index;?>][price]" readonly value="<?=$apportionDetailItem->price;?>"/>
                                             </td>
                                             <td>
-                                                <input type="number" class="form-control placeholder-style curr-detail-quantity" placeholder="Количество" name="SelectedApportionDetails[<?=$key_index;?>][quantity]" value="0" step="<?if($apportionDetailItem->measure_unit == 3):?>0.1<?else:?>1<?endif;?>"/>
+                                                <input type="number" class="form-control placeholder-style curr-detail-quantity" placeholder="Количество" name="SelectedApportionDetails[<?=$key_index;?>][quantity]" value="0" step="<?php if($apportionDetailItem->measure_unit == 3):?>0.1<?php else:?>1<?php endif;?>"/>
                                             </td>
                                         </tr>
-                                    <?endforeach;?>
+                                    <?php endforeach;?>
                                     </tbody>
                                 </table>
                             </div>

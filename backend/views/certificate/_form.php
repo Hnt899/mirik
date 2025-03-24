@@ -210,13 +210,13 @@ use kartik\select2\Select2;
                                     <button type="button" class="btn btn-success add-manufacturer-certificate">Добавить сертификат</button>
                                 </div>
 
-                                <?//= $form->field($model, 'glass_float_id')->fileInput() ?>
+                                <?php //= $form->field($model, 'glass_float_id')->fileInput() ?>
 
-                                <?//= $form->field($model, 'glass_energo_id')->fileInput() ?>
+                                <?php //= $form->field($model, 'glass_energo_id')->fileInput() ?>
 
-                                <?//= $form->field($model, 'glass_multi_id')->fileInput() ?>
+                                <?php //= $form->field($model, 'glass_multi_id')->fileInput() ?>
 
-                                <?//= $form->field($model, 'glass_tonir_id')->fileInput() ?>
+                                <?php //= $form->field($model, 'glass_tonir_id')->fileInput() ?>
                             </div>
                         </div>
 
@@ -236,7 +236,7 @@ use kartik\select2\Select2;
                         <!--
                         <div class="box-body row">
                             <div class="col-md-12">
-                                <?/*= $form->field($model, 'glass_id')->widget(Select2::class, [
+                                <?php/*= $form->field($model, 'glass_id')->widget(Select2::class, [
                                     'data' => Glass::getGlassList(),
                                     'pluginOptions' => [
                                         'allowClear' => false

@@ -426,7 +426,7 @@ $this->params['breadcrumbs'][] = $this->title;
         </table>
     </div>
 
-    <?
+    <?php
     $START_URI = $_SERVER['REQUEST_URI'];
     $EXP_URI = explode('?', $START_URI, 2);
     if(isset($EXP_URI[1])){
@@ -447,7 +447,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
 
     <p>
-        <?//= Html::a('Добавить заказ', ['create'], ['class' => 'btn btn-success']) ?>
+        <?php //= Html::a('Добавить заказ', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]);
@@ -458,7 +458,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <label>
                 Дата приёма
             </label>
-            <?
+            <?php
             echo DatePicker::widget([
                 'model' => $searchModel,
                 'attribute' => 'from_date_admission',
@@ -478,7 +478,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <label>
                 Дата отгрузки
             </label>
-            <?
+            <?php
             echo DatePicker::widget([
                 'model' => $searchModel,
                 'attribute' => 'from_date_shipment',
@@ -634,7 +634,7 @@ $this->params['breadcrumbs'][] = $this->title;
 </div>
 
 <div class="cutting-selected-orders">
-    <?
+    <?php
         $cutting_model = Cutting::find()->where(['id' => $_GET['cutting_id']])->one();
         if($cutting_model){
             $cuttingOrders = $cutting_model->cuttingOrders;

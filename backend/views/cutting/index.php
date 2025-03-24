@@ -47,7 +47,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <label>
                     Период
                 </label>
-                <?
+                <?php
                 echo DatePicker::widget([
                     'model' => $searchModel,
                     'attribute' => 'from_date_cutting',

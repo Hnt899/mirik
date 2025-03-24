@@ -21,7 +21,7 @@ use common\models\OrderProductsApportions;
     }
 </style>
 
-<?
+<?php
 $START_URI = $_SERVER['REQUEST_URI'];
 $EXP_URI = explode('?', $START_URI, 2);
 if(isset($EXP_URI[1])){

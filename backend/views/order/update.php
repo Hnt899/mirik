@@ -201,26 +201,26 @@ Modal::begin([
         <button onclick="myFunction()" class="dropbtn" type="button">Выберите формулу</button>
         <div id="myDropdown" class="dropdown-content">
             <input type="text" placeholder="Поиск.." id="myInput" onkeyup="filterFunction()">
-            <?
+            <?php
             $formulas = \yii\helpers\ArrayHelper::map(PriceList::find()->orderBy(['title' => SORT_ASC])->all(), 'id', 'title');
             foreach($formulas as $key => $formula):
             ?>
             <a href="#<?=$key;?>" value="<?=$key;?>"><?=$formula;?></a>
-            <?endforeach;?>
+            <?php endforeach;?>
         </div>
     </div>
 
 
     <select class="js-select-formula" name="Order[product_change_formule]" id="product-change-formule-price-list-id" style="display: none;">
         <option value=""></option>
-        <?
+        <?php
             $formulas = \yii\helpers\ArrayHelper::map(PriceList::find()->orderBy(['title' => SORT_ASC])->all(), 'id', 'title');
             foreach($formulas as $key => $formula):
         ?>
 
                 <option value="<?=$key?>"><?=$formula;?></option>
 
-        <?endforeach;?>
+            <?php endforeach;?>
     </select>
 
 
@@ -237,7 +237,7 @@ Modal::begin([
     </script>
 
 
-    <?/*= $form_change_formule->field($model, 'product_change_formule')->widget(Select2::class, [
+    <?php/*= $form_change_formule->field($model, 'product_change_formule')->widget(Select2::class, [
         'data' => \yii\helpers\ArrayHelper::map(PriceList::find()->all(), 'id', 'title'),
         'options' => ['placeholder' => 'Выберите формулу', 'id' => 'product-change-formule-price-list-id'],
         'pluginOptions' => [

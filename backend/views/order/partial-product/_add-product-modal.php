@@ -242,26 +242,26 @@ function _updateProductBtnEvent(e){
     <button onclick="myFunction1()" class="dropbtn1" type="button">Выберите формулу</button>
     <div id="myDropdown1" class="dropdown-content1">
         <input type="text" placeholder="Поиск.." id="myInput1" onkeyup="filterFunction1()" tabindex="1">
-        <?
+        <?php
         $formulas = \yii\helpers\ArrayHelper::map(PriceList::find()->orderBy(['title' => SORT_ASC])->all(), 'id', 'title');
         foreach($formulas as $key => $formula):
             ?>
             <a href="#<?=$key;?>" value="<?=$key;?>"><?=$formula;?></a>
-        <?endforeach;?>
+        <?php endforeach;?>
     </div>
 </div>
 
 
 <select class="js-select-formula1" name="ProductInOrder[product_id]" id="price-list-id" style="display: none;">
     <option value=""></option>
-    <?
+    <?php
     $formulas = \yii\helpers\ArrayHelper::map(PriceList::find()->orderBy(['title' => SORT_ASC])->all(), 'id', 'title');
     foreach($formulas as $key => $formula):
         ?>
 
-        <option value="<?=$key?>" <?if($key == $model->product_id):?>selected<?endif;?>><?=$formula;?></option>
+        <option value="<?=$key?>" <?php if($key == $model->product_id):?>selected<?php endif;?>><?=$formula;?></option>
 
-    <?endforeach;?>
+    <?php endforeach;?>
 </select>
 
 
@@ -284,7 +284,7 @@ function _updateProductBtnEvent(e){
     });
 </script>
 
-<?/*= $form->field($model, 'product_id')->widget(Select2::class, [
+<?php/*= $form->field($model, 'product_id')->widget(Select2::class, [
     'data' => \yii\helpers\ArrayHelper::map(PriceList::find()->all(), 'id', 'title'),
     'options' => ['placeholder' => 'Выберите формулу', 'id' => 'price-list-id'],
     'pluginOptions' => [

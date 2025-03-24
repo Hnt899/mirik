@@ -23,7 +23,7 @@
     <th>Не раскроено</th>
     </thead>
     <tbody>
-    <?
+    <?php
     foreach($no_cutting_orders as $noCuttingOrder):
         ?>
         <tr order-id="<?=$noCuttingOrder['id'];?>">
@@ -50,6 +50,6 @@
             </td>
         </tr>
 
-    <?endforeach;?>
+    <?php endforeach;?>
     </tbody>
 </table>

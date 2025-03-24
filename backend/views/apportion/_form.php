@@ -11,7 +11,7 @@ use common\models\ApportionDetail;
 ?>
 
 
-<?
+<?php
     function getMesureUnits(){
         $str = '';
         foreach(ApportionDetail::getUnitList() as $key => $value){
@@ -34,7 +34,7 @@ use common\models\ApportionDetail;
                         <div class="box-body col-md-12">
                             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
-                            <?/*= $form->field($model, 'unit')->widget(Select2::class, [
+                            <?php php/*= $form->field($model, 'unit')->widget(Select2::class, [
                                 'data' => $model->getUnitList(),
                                 'options' => ['multiple' => false],
                                 'pluginOptions' => [
@@ -45,12 +45,12 @@ use common\models\ApportionDetail;
                                 ],
                             ])*/ ?>
 
-                            <?/*= $form->field($model, 'cost')->textInput([
+                            <?php php/*= $form->field($model, 'cost')->textInput([
                                 'type' => 'number',
                                 'step' => "any"
                             ]) */?>
 
-                            <?$apportion_details = $model->apportionDetails;?>
+                            <?php $apportion_details = $model->apportionDetails;?>
                             <div class="update-apportion-details" style="margin-top: 20px;">
                                 <!--<label class="control-label">Детали</label>-->
                                 <table class="details-table">
@@ -68,7 +68,7 @@ use common\models\ApportionDetail;
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    <?
+                                    <?php
                                     foreach($apportion_details as $apportionDetailItem):
                                     ?>
                                         <tr class="detail-item" style="margin-top:14px;">
@@ -77,9 +77,9 @@ use common\models\ApportionDetail;
                                             </td>
                                             <td>
                                                 <select class="form-control placeholder-style curr-detail-unit" placeholder="Единица измерения" name="ApportionDetails[measure_unit][]">
-                                                    <?foreach(ApportionDetail::getUnitList() as $key => $value):?>
-                                                        <option <?if($apportionDetailItem->measure_unit == $key):?> selected <?endif;?> value="<?=$key?>"><?=$value;?></option>
-                                                    <?endforeach;?>
+                                                    <?php foreach(ApportionDetail::getUnitList() as $key => $value):?>
+                                                        <option <?php if($apportionDetailItem->measure_unit == $key):?> selected <?php endif;?> value="<?=$key?>"><?=$value;?></option>
+                                                    <?php endforeach;?>
                                                 </select>
                                             </td>
                                             <td>
@@ -89,15 +89,15 @@ use common\models\ApportionDetail;
                                                 <button type="button" class="delete-detail-item">Удалить деталь</button>
                                             </td>
                                         </tr>
-                                    <?endforeach;?>
+                                    <?php endforeach;?>
                                     </tbody>
                                 </table>
-                                <?
+                                <?php
                                 //foreach($apportion_details as $apportionDetailItem):
                                 ?>
 
 
-                                <?//endforeach;?>
+                                <?php //endforeach;?>
 
 
                                 <button type="button" class="btn btn-success add-detail" style="margin-top: 14px;" style="margin-bottom: 20px;">Добавить ещё детали</button>

@@ -110,7 +110,7 @@ $this->title = 'Стекла';
     ]); ?>
 
 
-    <?/*= GridView::widget([
+    <?php php/*= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
@@ -142,7 +142,7 @@ $this->title = 'Стекла';
 
 
 
-    <?/*= GridView::widget([
+    <?php php/*= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [

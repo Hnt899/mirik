@@ -48,7 +48,7 @@ $clients = \yii\helpers\ArrayHelper::map(\common\models\Client::find()->select([
         -->
 
         <div class="contract-id-class">
-            <?
+            <?php
                 $contract_id = $model->contract_id;
                 //if(!empty($contract_id)):
                 ?>
@@ -61,7 +61,7 @@ $clients = \yii\helpers\ArrayHelper::map(\common\models\Client::find()->select([
                     ],
                 ]); ?>
 
-            <?//endif;?>
+            <?php //endif;?>
         </div>
 
         <?= $form->field($model, 'territorial_group_id')->widget(Select2::class, [

@@ -524,7 +524,7 @@ $this->params['breadcrumbs'][] = $this->title;
         <label>
             Дата приёма
         </label>
-    <?
+        <?php
         echo DatePicker::widget([
             'model' => $searchModel,
             'attribute' => 'from_date_admission',
@@ -544,7 +544,7 @@ $this->params['breadcrumbs'][] = $this->title;
         <label>
             Дата отгрузки
         </label>
-        <?
+        <?php
             echo DatePicker::widget([
                 'model' => $searchModel,
                 'attribute' => 'from_date_shipment',
@@ -565,24 +565,30 @@ $this->params['breadcrumbs'][] = $this->title;
         <div class="col-md-4 col-sm-12 filter-cutted">
             <label>Раскроенность заказов</label>
             <select name="filter_cutted">
-                <option value="0" <?if(!isset($_GET['cutted']) || $_GET['cutted'] == 0 || !is_numeric($_GET['cutted'])):?>selected<?endif;?>>(ВСЕ)</option>
-                <option value="1" <?if(isset($_GET['cutted']) && $_GET['cutted'] == 1):?>selected<?endif;?>>Не раскроенные</option>
-                <option value="2" <?if(isset($_GET['cutted']) && $_GET['cutted'] == 2):?>selected<?endif;?>>Раскроенные</option>
+                <option value="0"
+                        <?php if(!isset($_GET['cutted']) || $_GET['cutted'] == 0 || !is_numeric($_GET['cutted'])):?>selected<?php endif;?>>(ВСЕ)</option>
+                <option value="1" <?php if(isset($_GET['cutted']) && $_GET['cutted'] == 1):?>selected<?php endif;?>>Не раскроенные</option>
+                <option value="2" <?php if(isset($_GET['cutted']) && $_GET['cutted'] == 2):?>selected<?php endif;?>>Раскроенные</option>
             </select>
         </div>
 
         <div class="col-md-4 col-sm-12 filter-without-date-shipment-only">
             <label>Без даты отгрузки</label>
-            <input type="checkbox" name="filter_without_date_shipment_only" <?if(isset($_GET['without_date_shipment_only']) && $_GET['without_date_shipment_only'] == 1):?>checked<?endif;?>/>
+            <input type="checkbox" name="filter_without_date_shipment_only"
+                   <?php if(isset($_GET['without_date_shipment_only']) && $_GET['without_date_shipment_only'] == 1):?>checked<?php endif;?>/>
         </div>
 
         <div class="col-md-4 col-sm-12 filter-order-status">
             <label>Состояние заказов</label>
             <select name="filter_order_status">
-                <option value="0" <?if(!isset($_GET['order_status']) || $_GET['order_status'] == 0 || !is_numeric($_GET['order_status'])):?>selected<?endif;?>>(ВСЕ)</option>
-                <option value="1" <?if(isset($_GET['order_status']) && $_GET['order_status'] == 1):?>selected<?endif;?>>Новые</option>
-                <option value="2" <?if(isset($_GET['order_status']) && $_GET['order_status'] == 2):?>selected<?endif;?>>В производстве</option>
-                <option value="3" <?if(isset($_GET['order_status']) && $_GET['order_status'] == 3):?>selected<?endif;?>>Готовые</option>
+                <option value="0"
+                        <?php if(!isset($_GET['order_status']) || $_GET['order_status'] == 0 || !is_numeric($_GET['order_status'])):?>selected<?php endif;?>>(ВСЕ)</option>
+                <option value="1"
+                        <?php if(isset($_GET['order_status']) && $_GET['order_status'] == 1):?>selected<?php endif;?>>Новые</option>
+                <option value="2"
+                        <?php if(isset($_GET['order_status']) && $_GET['order_status'] == 2):?>selected<?php endif;?>>В производстве</option>
+                <option value="3"
+                        <?php if(isset($_GET['order_status']) && $_GET['order_status'] == 3):?>selected<?php endif;?>>Готовые</option>
             </select>
         </div>
     </div>

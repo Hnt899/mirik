@@ -19,11 +19,11 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'name') ?>
 
-    <?//= $form->field($model, 'thickness') ?>
+    <?php //= $form->field($model, 'thickness') ?>
 
-    <?//= $form->field($model, 'weight') ?>
+    <?php //= $form->field($model, 'weight') ?>
 
-    <?//= $form->field($model, 'sieve') ?>
+    <?php //= $form->field($model, 'sieve') ?>
 
     <?php // echo $form->field($model, 'theokol') ?>
 

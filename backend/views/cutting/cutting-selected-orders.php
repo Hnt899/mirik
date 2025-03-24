@@ -1,4 +1,4 @@
-<?
+<?php
 use common\models\CuttingProductsInOrder;
 ?>
 <style>
@@ -28,10 +28,10 @@ use common\models\CuttingProductsInOrder;
             <th>Клиент</th>
             </thead>
             <tbody>
-            <?
+            <?php
             foreach($cuttingOrders as $cuttingOrder):
                 ?>
-                <?
+                <?php
                     $curr_order = $cuttingOrder->order;
                     $curr_client = $curr_order->client;
                     $order_info = CuttingProductsInOrder::getCuttingOrderInfo($curr_order->id, $cuttingOrder->cutting->id);
@@ -57,7 +57,7 @@ use common\models\CuttingProductsInOrder;
                     </td>
                 </tr>
 
-            <?endforeach;?>
+            <?php endforeach;?>
             </tbody>
         </table>
         <div class="cutting-orders-error-message" style="color: red;">
