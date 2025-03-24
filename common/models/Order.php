@@ -63,6 +63,7 @@ class Order extends \yii\db\ActiveRecord
     const ORDER_STATUS_NEW = 1;
     const ORDER_STATUS_IN_PRODUCTION = 2;
     const ORDER_STATUS_COMPLETE = 3;
+    const ORDER_STATUS_SHIPPED = 4;
 
 
     public $product_change_formule;
@@ -145,7 +146,8 @@ class Order extends \yii\db\ActiveRecord
         return [
             self::ORDER_STATUS_NEW => 'Новый',
             self::ORDER_STATUS_IN_PRODUCTION => 'В производстве',
-            self::ORDER_STATUS_COMPLETE => 'Готов'
+            self::ORDER_STATUS_COMPLETE => 'Готов',
+            self::ORDER_STATUS_SHIPPED => 'Отгружен'
         ];
     }
 
