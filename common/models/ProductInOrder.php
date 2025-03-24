@@ -105,7 +105,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
      */
     public function getOrder()
     {
-        return $this->hasOne(Order::class, ['id' => 'order_id']);
+        return $this->hasOne(Order::class, ['id' => 'order_id']);//->inverseOf('productInOrder');
     }
 
     public function getGlass()
@@ -152,6 +152,16 @@ class ProductInOrder extends \yii\db\ActiveRecord
     public function getProduct()
     {
         return $this->hasOne(PriceList::class, ['id' => 'product_id']);
+    }
+    /**
+     * Gets query for [[OrderProductsApportions]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getOrderProductApportions()
+    {
+        return $this->hasMany(OrderProductsApportions::class, ['products_in_order_id' => 'id'])
+            ->orderBy(['apportion_id' => 'asc', 'id' => 'asc']);
     }
     /**
      * Gets query for [[allocations_in_product]].
@@ -768,7 +778,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
     }
 
 
-    public static function changeProductFormule($order_products_ids=[], $price_list_id){
+    public static function changeProductFormule($order_products_ids=[], $price_list_id = null){
 
         if(isset($order_products_ids) && is_array($order_products_ids) && isset($price_list_id) && is_numeric($price_list_id)){
             foreach($order_products_ids as $order_products_id){

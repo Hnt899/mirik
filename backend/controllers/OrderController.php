@@ -2,6 +2,11 @@
 
 namespace backend\controllers;
 
+use common\models\OrderProductsApportions;
+use common\models\PropsOrganization;
+use Da\QrCode\QrCode;
+use PhpOffice\PhpWord\Element\Table;
+use PhpOffice\PhpWord\TemplateProcessor;
 use Yii;
 use Exception;
 use Carbon\Carbon;
@@ -706,4 +711,291 @@ class OrderController extends Controller
             return false;
         }
     }
+
+    public function numberToWords($number) {
+        $words = [
+            0 => 'ноль',
+            1 => 'один',
+            2 => 'два',
+            3 => 'три',
+            4 => 'четыре',
+            5 => 'пять',
+            6 => 'шесть',
+            7 => 'семь',
+            8 => 'восемь',
+            9 => 'девять',
+            10 => 'десять',
+            11 => 'одиннадцать',
+            12 => 'двенадцать',
+            13 => 'тринадцать',
+            14 => 'четырнадцать',
+            15 => 'пятнадцать',
+            16 => 'шестнадцать',
+            17 => 'семнадцать',
+            18 => 'восемнадцать',
+            19 => 'девятнадцать',
+            20 => 'двадцать',
+            30 => 'тридцать',
+            40 => 'сорок',
+            50 => 'пятьдесят',
+            60 => 'шестьдесят',
+            70 => 'семьдесят',
+            80 => 'восемьдесят',
+            90 => 'девяносто',
+            100 => 'сто',
+            200 => 'двести',
+            300 => 'триста',
+            400 => 'четыреста',
+            500 => 'пятьсот',
+            600 => 'шестьсот',
+            700 => 'семьсот',
+            800 => 'восемьсот',
+            900 => 'девятьсот',
+        ];
+
+        if ($number < 0) {
+            return 'минус ' . $this->numberToWords(-$number);
+        }
+
+        if ($number < 21) {
+            return $words[$number];
+        }
+
+        if ($number < 100) {
+            $tens = floor($number / 10) * 10;
+            $units = $number % 10;
+            return $words[$tens] . ($units ? ' ' . $words[$units] : '');
+        }
+
+        if ($number < 1000) {
+            $hundreds = floor($number / 100) * 100;
+            $remainder = $number % 100;
+            return $words[$hundreds] . ($remainder ? ' ' . $this->numberToWords($remainder) : '');
+        }
+
+        if ($number < 1000000) {
+            $thousands = floor($number / 1000);
+            $remainder = $number % 1000;
+            //var_dump($number);
+            //var_dump($thousands);
+            //var_dump($remainder);
+            //die();
+            $num = mb_substr($thousands, -1);
+            $str = 'тысяч';
+            if ($num == 1) $str .= 'а';
+            else if ($num < 5) $str .= 'и';
+            return $this->numberToWords($thousands) . ' ' . $str . ($remainder ? ' ' . $this->numberToWords($remainder) : '');
+        }
+
+        if ($number < 1000000000) {
+            $millions = floor($number / 1000000);
+            $remainder = $number % 1000000;
+            $num = mb_substr($millions, -1);
+            $str = 'миллион';
+            if ($num == 2) $str .= 'а';
+            else if ($num == 3) $str .= 'а';
+            else if ($num == 4) $str .= 'а';
+            else if ($num != 1) $str .= 'ов';
+            return $this->numberToWords($millions) . ' ' . $str . ($remainder ? ' ' . $this->numberToWords($remainder) : '');
+        }
+
+        return $number; // Возвращаем число, если оно слишком велико
+    }
+
+    public function actionSchet($id){
+        if(($model = Order::findOne(['id' => $id])) !== null) {
+            if (($prop = PropsOrganization::findOne(['id' => 1])) !== null) {
+                $mounts = ["Января","Февраля","Марта","Апреля","Мая","Июня","Июля","Августа","Сентября","Октября","Ноября","Декабря"];
+
+                $date = date('d') . ' ' . $mounts[date('m') - 1] . ' ' . date('Y');
+
+                $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/order_schet.docx'));
+                $fileName = $model->id . '-' . $date . '-' . $model->client->client . '.docx';
+                $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
+
+                $phpWord = new \PhpOffice\PhpWord\PhpWord();
+                $section = $phpWord->addSection();
+                //$table = $section->addTable();
+                $table = new Table(array('borderSize' => 1, 'borderColor' => 'black', 'width' => 100));
+                $table->addRow();
+                $table->addCell(200)->addText("№", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell(400)->addText("Наименование товара", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell(200)->addText("H,мм", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell(200)->addText("B,мм", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell(200)->addText("S,м2", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell(100)->addText("Кол-во,шт", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell()->addText("Цена за м2,руб.", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell()->addText("Цена за ед.,руб.", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell()->addText("Стоимость, руб", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell(400)->addText("Комментарии покупателя", ['bold' => true, 'size' => 9], ['align' => 'center']);
+
+                //Логина расчета
+                $index = 0;
+                $itogo_count = 0;
+                $itogo_square = 0;
+                $itogo_summ = 0;
+                foreach ($model['productInOrder'] as $productInOrder) {
+                    if (!$productInOrder['count']) continue;
+
+                    //var_dump($productInOrder);die();
+                    if (!isset($productsThickness[$productInOrder['product_id']])) {
+                        $price_list = PriceList::find()->where(['id' => $productInOrder['product_id']])->one();
+                        $productsThickness[$productInOrder['product_id']] = round($price_list->getTotalThickness());
+
+                        //$pproducts[] = $productInOrder['product']['title'].' - '.$price_list->getTotalThickness();
+                    }
+                    //var_dump($price_list->getTotalThickness());
+                    //var_dump($productInOrder);
+                    //var_dump($productInOrder->getFinalPrice());
+                    //var_dump($info = OrderProductsApportions::getOrderProductTotalInfo($productInOrder->id));
+                    //var_dump($productInOrder->getProductSum());
+                    //die();
+                    $info = OrderProductsApportions::getOrderProductTotalInfo($productInOrder->id);
+                    //$totalThickness = $productsThickness[$productInOrder['product_id']];
+                    $product = [
+                        'product_id' => $productInOrder['product_id'],
+                        'count' => $productInOrder['count'],
+                        //'is_bilocular' => $productInOrder['product']['is_bilocular'],
+                        'title' => $productInOrder['product']['title'],
+                        //'totalThickness' => $totalThickness,
+                        'width' => @$productInOrder['width'],
+                        'height' => @$productInOrder['heigth'],
+                        'price' => @$productInOrder['price'],
+                        'product_price' => ($productInOrder->getProductSum() + $info['total_sum']) / $productInOrder['count'],//$productInOrder->getFinalPrice(),
+                        'summ' => $productInOrder->getProductSum() + $info['total_sum'], //@$productInOrder['price'] * @$productInOrder['square'],
+                        'square' => @$productInOrder['square'],
+                        'comment' => @$productInOrder['comment'] ?? '-',
+                    ];
+
+                    $table->addRow();
+                    $table->addCell()->addText(++$index, ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText($product['title'], ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText($product['width'], ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText($product['height'], ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText(number_format($product['square'], 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText($product['count'], ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText(number_format($product['price'], 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText(number_format($product['product_price'], 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText(number_format($product['summ'], 2, '.', ' '), ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText($product['comment'], ['size' => 9], ['align' => 'center']);
+
+                    $itogo_count += $productInOrder['count'];
+                    $itogo_square += $productInOrder['square'];
+                    $itogo_summ += $product['summ'];
+                }
+
+                $table->addRow();
+                $cell = $table->addCell();
+                $cell->getStyle()->setGridSpan(4);
+                $cell->setFontStyle('bold');
+                $cell = $cell->addText('ИТОГО', [], ['align' => 'right']);
+
+                $table->addCell()->addText(number_format($itogo_square, 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
+                $table->addCell()->addText(number_format($itogo_count, 0, '.' , ' ' ), ['size' => 9], ['align' => 'center']);
+                $table->addCell()->addText('X', ['size' => 9], ['align' => 'center']);
+                $table->addCell()->addText('X', ['size' => 9], ['align' => 'center']);
+                $table->addCell()->addText(number_format($itogo_summ, 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
+                $table->addCell()->addText('X', ['size' => 9], ['align' => 'center']);
+
+                $templateProcessor = new TemplateProcessor($filePathTemplate);
+                $templateProcessor->setValue('num', $model->id);
+                $templateProcessor->setValue('date', $date);
+
+                $phones = explode(';', $prop->phones);
+                $phones = implode("<w:br/>                                          ", $phones);
+
+                $templateProcessor->setValue('short_name_organization', $prop->name_organization);
+                $templateProcessor->setValue('name_organization', $prop->name_organization);
+                $templateProcessor->setValue('address_organization', $prop->address_organization);
+                $templateProcessor->setValue('email', $prop->email);
+                $templateProcessor->setValue('phones', $phones);
+                $templateProcessor->setValue('kpp', $prop->kpp);
+                $templateProcessor->setValue('inn', $prop->inn);
+                $templateProcessor->setValue('bank_name', $prop->bank_name);
+                $templateProcessor->setValue('payment_account', $prop->payment_account);
+                $templateProcessor->setValue('сorrespondent_account', $prop->сorrespondent_account);
+                $templateProcessor->setValue('bic', $prop->bic);
+                $templateProcessor->setValue('head_name', $prop->head_name);
+
+                $templateProcessor->setValue('client', $model->client->client);
+                $templateProcessor->setValue('client_inn', $model->client->inn);
+                $templateProcessor->setValue('client_address', $model->client->address);
+                $templateProcessor->setValue('client_data', date('d', strtotime($model->date_shipment)) . ' ' . $mounts[date('m', strtotime($model->date_shipment)) - 1] . ' ' . date('Y', strtotime($model->date_shipment)));
+                $templateProcessor->setValue('client_data_zakaza', date('d', strtotime($model->date_admission)) . ' ' . $mounts[date('m', strtotime($model->date_admission)) - 1] . ' ' . date('Y', strtotime($model->date_admission)));
+
+                //var_dump($table);die();
+
+                $templateProcessor->setComplexBlock('table', $table);
+
+
+                $nds = '-';
+                $full_summ = number_format(floor($itogo_summ), 0, '', ' '). ' руб. ' . number_format(fmod($itogo_summ, 1) * 100, 0, '.', ' ') . ' коп.';
+                $templateProcessor->setValue('full_summ', $full_summ);
+
+                $word_summ = $this->numberToWords(floor($itogo_summ));
+                $word_summ = mb_strtoupper(mb_substr($word_summ, 0, 1)) . mb_substr($word_summ, 1);
+                $str = 'рубл';
+                $num = mb_substr(floor($itogo_summ), -1);
+                if ($num == 1) $str .= 'ь';
+                else if ($num == 2) $str .= 'я';
+                else if ($num == 3) $str .= 'я';
+                else if ($num == 4) $str .= 'я';
+                else $str .= 'ей';
+
+                $summa = $full_summ.'<w:br/>'.($word_summ) . ' ' . $str . ' ' . $this->numberToWords((int)(fmod($itogo_summ, 1) * 100), 2, '.', ',') . ' копеек';
+                $nds = null;
+
+                if ($prop->is_nds) {
+                    $nds = $itogo_summ / 1.2 * 0.2;
+                    $summa .= '<w:br/>В том числе НДС 20% ' . number_format(floor($nds), 0, '.', ' '). ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ' ') . ' коп.<w:br/>' ;
+                    $nds = number_format(floor($nds), 0, '.', ' '). ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ',') . ' коп.';
+                }
+
+                $templateProcessor->setValue('total_count', $index);
+                $templateProcessor->setValue('total_summ', $summa);
+                $templateProcessor->setValue('nds', $nds);
+
+                $url_qrcode = 'ST00012|Name='. $prop->name_organization .
+                    '|PersonalAcc=' . $prop->payment_account .
+                    '|BankName='. $prop->bank_name .
+                    '|BIC=' . $prop->bic .
+                    '|CorrespAcc=' . $prop->сorrespondent_account .
+                    '|Sum='. number_format($itogo_summ, 2, '.', '') .
+                    '|Purpose=Оплата по счету № ' . $model->id . ' от ' . date('d.m.Y') . ($prop->is_nds ? ', НДС 20%' : '') .
+                    '|PayeeINN='. $prop->inn .
+                    '|PayerINN='. $model->client->inn .
+                    '|KPP='. ($prop->kpp ?? '0') .
+                    '|PayerAddress='. $prop->address_organization . '|';
+
+                $qrCode = (new QrCode($url_qrcode))
+                    ->setSize(100)
+                    ->setMargin(0)
+                    ->setBackgroundColor(255, 255, 255);
+
+                $qrFile = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/code' . $model->id . '.png'));
+                $qrCode->writeFile($qrFile); // writer defaults to PNG when none is specified
+
+                $templateProcessor->setImageValue('qrcode', array('path' => $qrFile, 'width' => 100, 'height' => 100, 'ratio' => true));
+
+                //$templateProcessor->cloneBlock('block_name', count($orders), true, true);
+
+                $templateProcessor->saveAs($filePath);
+
+                if (ob_get_level()) {
+                    ob_end_clean();
+                }
+
+                header('Content-Description: File Transfer');
+                header('Content-Type: application/vnd.ms-word');
+                header('Content-Disposition: attachment; filename=' . basename($filePath));
+                header('Content-Transfer-Encoding: binary');
+                header('Expires: 0');
+                header('Cache-Control: must-revalidate');
+                header('Pragma: public');
+                header('Content-Length: ' . filesize($filePath));
+                readfile($filePath);
+            }
+        }
+    }
+
 }

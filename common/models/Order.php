@@ -47,6 +47,7 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};;
  * @property int $created_by
  * @property int $updated_by
  * @property int $contract_id
+ * @property int $territorial_group_id
  *
  * @property Client $client
  */
@@ -104,7 +105,10 @@ class Order extends \yii\db\ActiveRecord
             [['all_total', 'coefficient'], 'number'],
             [['title', 'account', 'comment', 'delivery'], 'string', 'max' => 255],
             [['status'], 'string', 'max' => 50],
+
             [['client_id'], 'exist', 'skipOnError' => true, 'targetClass' => Client::class, 'targetAttribute' => ['client_id' => 'id']],
+            [['territorial_group_id'], 'integer'],
+            [['territorial_group_id'], 'exist', 'skipOnError' => true, 'targetClass' => TerritorialGroups::class, 'targetAttribute' => ['territorial_group_id' => 'id']],
         ];
     }
     public function beforeSave($insert)
@@ -191,7 +195,8 @@ class Order extends \yii\db\ActiveRecord
             'to_date_admission' => 'По какую дату поступления',
             'client_name' => 'Клиент',
             'order_status' => 'Состояние',
-            'product_change_formule' => 'Замена формул у стеклопакетов'
+            'product_change_formule' => 'Замена формул у стеклопакетов',
+            'territorial_group_id' => 'Территориальная группа',
         ];
     }
 
@@ -205,6 +210,16 @@ class Order extends \yii\db\ActiveRecord
         return $this->hasOne(Client::class, ['id' => 'client_id']);
     }
 
+
+    /**
+     * Gets query for [[TerritorialGroups]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTerritorialGroup()
+    {
+        return $this->hasOne(TerritorialGroups::class, ['territorial_group_id' => 'id']);
+    }
 
     public function getOrderShiftTaskInfo(){
         //$cutting_orders = CuttingOrders::find()->where(['cutting_id' => $this->id])->orderBy(['order_id' => SORT_ASC])->all();
@@ -2336,7 +2351,9 @@ class Order extends \yii\db\ActiveRecord
      */
     public function getProductInOrder()
     {
-        return $this->hasMany(ProductInOrder::class, ['order_id' => 'id'])->orderBy(['id' => SORT_ASC]);
+        return $this->hasMany(ProductInOrder::class, ['order_id' => 'id'])
+            ->inverseOf('order')
+            ->orderBy(['id' => SORT_ASC]);
     }
 
     /**
@@ -2477,6 +2494,7 @@ class Order extends \yii\db\ActiveRecord
         $products = $this->productInOrder;
         $total_products_sum = 0;
         foreach($products as $product){
+            /** @var $product ProductInOrder */
             $total_products_sum += $product->getProductSum();
         }
 
@@ -2487,7 +2505,7 @@ class Order extends \yii\db\ActiveRecord
         $products = $this->productInOrder;
         $total_apportions_sum = 0;
         foreach($products as $product){
-            $total_apportions_sum += OrderProductsApportions::getOrderProductTotalInfo($product->id)['total_sum'];
+            $total_apportions_sum += OrderProductsApportions::getOrderProductTotalInfo($product->id, $product)['total_sum'];
         }
 
         return $total_apportions_sum;
@@ -3232,7 +3250,9 @@ class Order extends \yii\db\ActiveRecord
     public static function getOrdersTotalInfo($from_date_shipment = null, $to_date_shipment = null, $from_date_admission = null, $to_date_admission = null, $cutted = null, $without_date_shipment_only = false, $order_status = null, $other_params = []){
         //if(!empty($from_date_shipment) && !empty($to_date_shipment) || !empty($from_date_shipment) && !empty($to_date_admission)){
         //for($i = 1; $i < 250; $i++) {
-            $selector = Order::find()->joinWith('client')->where(['>', 'orders.id', 0]);
+            $selector = Order::find()->joinWith('client')   //->addSelect(['order_products_apportions.apportion_id'])
+                ->with(['productInOrder', 'productInOrder.orderProductApportions'])
+                ->where(['>', 'orders.id', 0]);
             if (!$without_date_shipment_only) {
                 if (!empty($from_date_shipment)) {
                     $selector = $selector->andWhere(['>=', 'date_shipment', $from_date_shipment]);

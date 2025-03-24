@@ -1,4 +1,5 @@
 <?php
+/** @var yii\web\View $this */
 
 use yii\widgets\Pjax;
 use common\models\Contract;
@@ -10,6 +11,8 @@ use kartik\select2\Select2;
 
 //var_dump($result);
 //var_dump((int)'123foo');
+$clients = \yii\helpers\ArrayHelper::map(\common\models\Client::find()->select(['id', 'territorial_group_id'])->asArray()->all(), 'id', 'territorial_group_id');
+//var_dump($clients);
 ?>
 <div class="row cold-md-12">
     <div class="col-md-9">
@@ -27,6 +30,8 @@ use kartik\select2\Select2;
                                                                      $(".loading-order-contract_id").remove();
                                                                  }
                                                                 )
+                let clients = '.json_encode($clients).';
+                $("#order-territorial_group_id").val(clients[$(this).val()]).trigger("change");                                                                
             '],
             'pluginOptions' => [
                 'allowClear' => false
@@ -58,6 +63,14 @@ use kartik\select2\Select2;
 
             <?//endif;?>
         </div>
+
+        <?= $form->field($model, 'territorial_group_id')->widget(Select2::class, [
+            'data' => \yii\helpers\ArrayHelper::map(\common\models\TerritorialGroups::find()->all(), 'id', 'name'),
+            'options' => ['placeholder' => 'Выберите территориальную группу'],
+            'pluginOptions' => [
+                'allowClear' => false
+            ],
+        ]); ?>
 
         <?= $form->field($model, 'delivery')->textInput(['maxlength' => true]) ?>
 

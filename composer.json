@@ -39,7 +39,8 @@
         "phpoffice/phpword": "dev-master",
         "phpoffice/phpspreadsheet": "dev-master",
         "kartik-v/yii2-widget-fileinput": "dev-master",
-        "picqer/php-barcode-generator": "dev-main"
+        "picqer/php-barcode-generator": "dev-main",
+        "2amigos/qrcode-library": "^3.1"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

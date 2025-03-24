@@ -1,7 +1,7 @@
 <?php
 
 use yii\helpers\Url;
-use yii\grid\GridView;
+use kartik\grid\GridView;
 use common\models\Order;
 use yii\bootstrap4\Html;
 use yii\grid\ActionColumn;
@@ -486,7 +486,7 @@ $this->params['breadcrumbs'][] = $this->title;
         </table>
     </div>
 
-    <?
+    <?php
         $START_URI = $_SERVER['REQUEST_URI'];
         $EXP_URI = explode('?', $START_URI, 2);
         if(isset($EXP_URI[1])){
@@ -513,6 +513,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?= Html::a('Добавить заказ', ['create'], ['class' => 'btn btn-success']) ?>
+        <a href="javascript:void(0);" class="btn btn-success" id="schet">Счёт на оплату</a>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); 
@@ -616,6 +617,18 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
 
+            [
+                'class' => '\kartik\grid\CheckboxColumn',
+                /*'checkboxOptions' => function($model) {
+                    if(!$model->status){
+                        return ['disabled' => true];
+                    }else{
+                        return [];
+                    }
+                },*/
+                'contentOptions' => ['style' => 'min-width: 45px;'],
+            ],
+
             'title',
             [
                 'attribute' => 'client_name',
@@ -712,7 +725,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
             [
                 'attribute' => 'Сумма товаров',
-                'content' => function ($model) {
+                'content' => function (Order $model) {
 
                     return round($model->getTotalProductSum(), 2);
                 }
@@ -981,3 +994,19 @@ $(document).on('change', '.filter-without-date-shipment-only input', function(){
    });
 
 </script>
+
+<?php
+$js =<<<JS
+$(document).on('click', '#schet', function(){
+    var values = $('input:checkbox:checked').map(function() {return this.value;}).get();
+   //console.log(values);
+   
+   values.map( (order_id) => {
+       //console.log(order_id);
+       var url = '/admin/order/schet?id=' + order_id;
+       window.open(url, '_blank');
+       console.log(url);
+   })
+});
+JS;
+$this->registerJs($js);

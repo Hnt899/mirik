@@ -103,6 +103,16 @@ class Client extends ActiveRecord
         return $this->hasOne(Contract::class, ['client_id' => 'id']);
     }
 
+    /**
+     * Gets query for [[TerritorialGroups]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTerritorialGroup()
+    {
+        return $this->hasOne(TerritorialGroups::class, ['territorial_group_id' => 'id']);
+    }
+
     public static function getClientsList()
     {
         return ArrayHelper::map(self::find()->all(), 'id', 'client');

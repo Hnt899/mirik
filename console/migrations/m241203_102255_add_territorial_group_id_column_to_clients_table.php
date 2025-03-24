@@ -37,7 +37,7 @@ class m241203_102255_add_territorial_group_id_column_to_clients_table extends Mi
     {
         $this->dropForeignKey(
             'fk-clients-territorial_group_id',
-            'cutting_products_in_order'
+            'clients'
         );
 
 

@@ -39,7 +39,7 @@ class TerritorialGroupsSearch extends TerritorialGroups
      */
     public function search($params)
     {
-        $query = TerritorialGroups::find();
+        $query = TerritorialGroups::find()->distinct()->joinWith(['territorialPyramids']);
 
         // add conditions that should always apply here
 

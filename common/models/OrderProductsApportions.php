@@ -134,10 +134,14 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
         return $this->getPureSum();
     }
 
-    public static function getOrderProductTotalInfo($products_in_order_id){
-        $order_product_apportions = OrderProductsApportions::find()
-            ->where(['products_in_order_id' => $products_in_order_id])
-            ->orderBy(['apportion_id' => 'asc', 'id' => 'asc'])->all();
+    public static function getOrderProductTotalInfo($products_in_order_id, $product_in_order = null){
+        if ($product_in_order) {
+            $order_product_apportions = $product_in_order->orderProductApportions;
+        } else {
+            $order_product_apportions = OrderProductsApportions::find()
+                ->where(['products_in_order_id' => $products_in_order_id])
+                ->orderBy(['apportion_id' => 'asc', 'id' => 'asc'])->all();
+        }
 
         $work_sum = null;
 

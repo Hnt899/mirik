@@ -106,7 +106,7 @@ class ClientSearch extends Client
             ->andFilterWhere(['like', 'contract_comment', $this->contract_comment])
             ->andFilterWhere(['like', 'remains_type_one', $this->remains_type_one])
             ->andFilterWhere(['like', 'remains_type_two', $this->remains_type_two])
-            ->andFilterWhere(['like', 'UPPER(phones)', mb_strtoupper($this->phones)]);
+            ->andFilterWhere(['like', 'UPPER(phones)', $this->phones ? mb_strtoupper($this->phones) : null]);
 
         return $dataProvider;
     }

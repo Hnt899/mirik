@@ -62,7 +62,8 @@ class OrderSearch extends Order
         //$query = Product::find()->joinWith('tags');
         //var_dump(isset($_GET['cutted']) ? $_GET['cutted'] : 'НЕТ');
 
-        $query = Order::find()->joinWith('client');
+        $query = Order::find()->distinct()->joinWith(['client'])//->inverseOf('productInOrder.order');
+        ->with(['productInOrder', 'productInOrder.orderProductApportions']);
 
         // add conditions that should always apply here
 
@@ -72,7 +73,8 @@ class OrderSearch extends Order
                 'forcePageParam' => false,
                 'pageSizeParam' => false,
                 'pageSize' => 20
-            ]
+            ],
+            //'sort'=> ['defaultOrder' => [Order::tableName() . '.id' => SORT_DESC]],
         ]);
 
         $this->load($params);
@@ -85,14 +87,14 @@ class OrderSearch extends Order
 
         // grid filtering conditions
         $query->andFilterWhere([
-            'id' => $this->id,
+            Order::tableName() . '.id' => $this->id,
             //'client_id' => $this->client_id,
-            'all_total' => $this->all_total,
-            'currency' => $this->currency,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
+            Order::tableName() . '.all_total' => $this->all_total,
+            Order::tableName() . '.currency' => $this->currency,
+            Order::tableName() . '.created_at' => $this->created_at,
+            Order::tableName() . '.updated_at' => $this->updated_at,
+            Order::tableName() . '.created_by' => $this->created_by,
+            Order::tableName() . '.updated_by' => $this->updated_by,
         ]);
 
 
@@ -113,12 +115,12 @@ class OrderSearch extends Order
         }
 
         if(isset($_GET['order_status']) && is_numeric($_GET['order_status']) && $_GET['order_status'] > 0){
-            $query->andFilterWhere(['=', 'order_status', $_GET['order_status']]);
+            $query->andFilterWhere(['=', Order::tableName() . '.order_status', $_GET['order_status']]);
         }
 
         if(isset($_GET['without_date_shipment_only']) && is_numeric($_GET['without_date_shipment_only'])){
             if($_GET['without_date_shipment_only'] == 1){
-                $query->andWhere("date_shipment='1970-01-01'");
+                $query->andWhere(Order::tableName() . ".date_shipment='1970-01-01'");
             } elseif($_GET['without_date_shipment_only'] == 0){
                 //do nothing
             }
@@ -142,23 +144,23 @@ class OrderSearch extends Order
             //var_dump(strtotime($this->getRightDateFormat($this->from_date_admission)));
 
             //$query->andFilterWhere(['like', 'date_admission', date('Y-m-d', strtotime($this->date_admission))]);
-            $query->andFilterWhere(['>=', 'date_admission', date('Y-m-d', strtotime($this->from_date_admission))]);
+            $query->andFilterWhere(['>=', Order::tableName() . '.date_admission', date('Y-m-d', strtotime($this->from_date_admission))]);
         }
 
         if($this->to_date_admission) {
             //$query->andFilterWhere(['like', 'date_admission', date('Y-m-d', strtotime($this->date_admission))]);
-            $query->andFilterWhere(['<=', 'date_admission', date('Y-m-d', strtotime($this->to_date_admission))]);
+            $query->andFilterWhere(['<=', Order::tableName() . '.date_admission', date('Y-m-d', strtotime($this->to_date_admission))]);
         }
 
         if(isset($_GET['without_date_shipment_only']) && is_numeric($_GET['without_date_shipment_only'])){
             //do nothing
         } else {
             if ($this->from_date_shipment) {
-                $query->andFilterWhere(['>=', 'date_shipment', date('Y-m-d', strtotime($this->from_date_shipment))]);
+                $query->andFilterWhere(['>=', Order::tableName() . '.date_shipment', date('Y-m-d', strtotime($this->from_date_shipment))]);
             }
 
             if ($this->to_date_shipment) {
-                $query->andFilterWhere(['<=', 'date_shipment', date('Y-m-d', strtotime($this->to_date_shipment))]);
+                $query->andFilterWhere(['<=', Order::tableName() . '.date_shipment', date('Y-m-d', strtotime($this->to_date_shipment))]);
             }
         }
 
@@ -167,14 +169,15 @@ class OrderSearch extends Order
         //}
 
 
-        $query->andFilterWhere(['like', 'title', $this->title])
-            ->andFilterWhere(['like', 'account', $this->account])
-            ->andFilterWhere(['like', 'comment', $this->comment])
-            ->andFilterWhere(['like', 'delivery', $this->delivery])
-            ->andFilterWhere(['like', 'status', $this->status]);
+        $query->andFilterWhere(['like', Order::tableName() . '.title', $this->title])
+            ->andFilterWhere(['like', Order::tableName() . '.account', $this->account])
+            ->andFilterWhere(['like', Order::tableName() . '.comment', $this->comment])
+            ->andFilterWhere(['like', Order::tableName() . '.delivery', $this->delivery])
+            ->andFilterWhere(['like', Order::tableName() . '.status', $this->status]);
 
 
         $dataProvider->setSort([
+            //'defaultOrder' => [Order::tableName() . '.id' => SORT_DESC],
             'attributes' => array_merge($dataProvider->getSort()->attributes, [
                 'client_name' => [
                     'asc' => [Client::tableName() . '.client' => SORT_ASC],

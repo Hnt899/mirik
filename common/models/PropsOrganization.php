@@ -26,6 +26,9 @@ use Yii;
  * @property int|null $payment_account
  * @property string|null $edo_operator_code
  * @property int|null $edo_id
+ * @property int|null $is_nds
+ * @property string $phones
+ * @property string $email
  */
 class PropsOrganization extends \yii\db\ActiveRecord
 {
@@ -44,7 +47,7 @@ class PropsOrganization extends \yii\db\ActiveRecord
     {
         return [
             [['name_organization'], 'required'],
-            [['edo_id'], 'integer'],
+            [['edo_id', 'is_nds'], 'integer'],
             [['inn', 'kpp', 'okpo', 'serial_number', 'bic', 'сorrespondent_account', 'payment_account'], 'string'],
             [['edo_id'],  'string', 'length' => 11],
             [['inn'],  'string', 'length' => 12],
@@ -58,12 +61,14 @@ class PropsOrganization extends \yii\db\ActiveRecord
             [['kpp'], 'string', 'length' => 9],
             [['date_signing'], 'safe'],
             [['short_name_organization', 'name_organization', 'address_organization', 'head_name', 'chief_accountant_name', 'authorized_person_name', 'bank_name', 'bank_city', 'edo_operator_code'], 'string', 'max' => 255],
+            [['phones'], 'string', 'max' => 255],
+            [['email'], 'email'],
         ];
     }
 
     public function afterFind()
     {
-        $this->date_signing = date('d.m.Y', strtotime($this->date_signing));
+        $this->date_signing = @date('d.m.Y', strtotime($this->date_signing));
     }
 
     public function beforeSave($insert)
@@ -100,6 +105,9 @@ class PropsOrganization extends \yii\db\ActiveRecord
             'payment_account' => 'р/с',
             'edo_operator_code' => 'Код оператора ЭДО организации',
             'edo_id' => 'Идентификатор участника ЭДО',
+            'is_nds' => 'НДС',
+            'phones' => 'Телефоны',
+            'email' => 'Email',
         ];
     }
 }

@@ -25,6 +25,7 @@ use yii\widgets\MaskedInput;
             <?= $form->field($model, 'delivery_address')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'name_mark')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'address_mark')->textInput(['maxlength' => true]) ?>
+            <?= $form->field($model, 'territorial_group_id')->dropDownList(\yii\helpers\ArrayHelper::map(\common\models\TerritorialGroups::find()->all(), 'id', 'name')) ?>
 
         </div>
         <div class="group-field col-md-6">

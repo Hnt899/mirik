@@ -1,10 +1,10 @@
 <?php
 
+/** @var $model \common\models\PropsOrganization */
 use kartik\date\DatePicker;
-
 ?>
 
-<div class="row pt-3">
+<div class="row pt-3" style="width: 100%;">
     <div class="col-md-6">
         <?= $form->field($model, 'name_organization')->textInput(['maxlength' => true]) ?>
         
@@ -17,6 +17,8 @@ use kartik\date\DatePicker;
         <?= $form->field($model, 'kpp')->textInput() ?>
 
         <?= $form->field($model, 'okpo')->textInput() ?>
+
+        <?= $form->field($model, 'is_nds')->checkbox() ?>
     </div>
 
     <div class="col-md-6">
@@ -39,5 +41,16 @@ use kartik\date\DatePicker;
             ]
         ]); ?>
 
+        <?= $form->field($model, 'phones')->textInput(['placeholder' => 'Телефоны через запятую']) ?>
+
+        <?= $form->field($model, 'email')->textInput() ?>
     </div>
 </div>
+
+<?php
+$css =<<<CSS
+.tab-content {
+    width: 100%;
+}
+CSS;
+$this->registerCss($css);

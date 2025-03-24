@@ -9,7 +9,7 @@ use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 
 /**
- * GlassController implements the CRUD actions for Glass model.
+ * GlassController implements the CRUD actions for TerritorialGroups model.
  */
 class TerritorialGroupsController extends Controller
 {
@@ -32,7 +32,7 @@ class TerritorialGroupsController extends Controller
     }
 
     /**
-     * Lists all Glass models.
+     * Lists all TerritorialGroups models.
      *
      * @return string
      */
@@ -48,7 +48,7 @@ class TerritorialGroupsController extends Controller
     }
 
     /**
-     * Displays a single Glass model.
+     * Displays a single TerritorialGroups model.
      * @param int $id ID
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
@@ -61,30 +61,16 @@ class TerritorialGroupsController extends Controller
     }
 
     /**
-     * Creates a new Glass model.
+     * Creates a new TerritorialGroups model.
      * If creation is successful, the browser will be redirected to the 'view' page.
      * @return string|\yii\web\Response
      */
     public function actionCreate()
     {
-        $model = new TerritorialGroups();
+        $model = new TerritorialGroups(['all_piramids' => 0]);
 
         if ($this->request->isPost) {
-            $pyramids_unique = array_unique(isset($_POST['TerritorialGroups']['pyramids']) && is_array($_POST['TerritorialGroups']['pyramids']) ? $_POST['TerritorialGroups']['pyramids'] : []);
-            $pyramids = [];
-            $k = 0;
-            foreach($pyramids_unique as $pyramid_item_value){
-                $pyramids[] = $pyramid_item_value;
-            }
-
-            $pyramids = json_encode($pyramids);
-
-            //$model->pyramids = $pyramids;
-
-            $post = $_POST;
-            $post['TerritorialGroups']['pyramids'] = $pyramids;
-
-            if ($model->load($post) && $model->pyramids = $pyramids && $model->save()) {
+            if ($model->load($this->request->post()) && $model->save()) {
                 return $this->redirect(['index']);
             }
         } else {
@@ -97,7 +83,7 @@ class TerritorialGroupsController extends Controller
     }
 
     /**
-     * Updates an existing Glass model.
+     * Updates an existing TerritorialGroups model.
      * If update is successful, the browser will be redirected to the 'view' page.
      * @param int $id ID
      * @return string|\yii\web\Response
@@ -107,21 +93,12 @@ class TerritorialGroupsController extends Controller
     {
         $model = $this->findModel($id);
 
-        $pyramids_unique = array_unique(isset($_POST['TerritorialGroups']['pyramids']) && is_array($_POST['TerritorialGroups']['pyramids']) ? $_POST['TerritorialGroups']['pyramids'] : []);
         $pyramids = [];
-        $k = 0;
-        foreach($pyramids_unique as $pyramid_item_value){
-            $pyramids[] = $pyramid_item_value;
-        }
+        foreach ($model->territorialPyramids as $pyramid)
+            $pyramids[] = $pyramid->id;
+        $model->pyramids = $pyramids;
 
-        $pyramids = json_encode($pyramids);
-
-        //$model->pyramids = $pyramids;
-
-        $post = $_POST;
-        $post['TerritorialGroups']['pyramids'] = $pyramids;
-
-        if ($this->request->isPost && $model->load($post) && $model->save()) {
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['index']);
         }
 
@@ -131,7 +108,7 @@ class TerritorialGroupsController extends Controller
     }
 
     /**
-     * Deletes an existing Glass model.
+     * Deletes an existing TerritorialGroups model.
      * If deletion is successful, the browser will be redirected to the 'index' page.
      * @param int $id ID
      * @return \yii\web\Response
@@ -145,10 +122,10 @@ class TerritorialGroupsController extends Controller
     }
 
     /**
-     * Finds the Glass model based on its primary key value.
+     * Finds the TerritorialGroups model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param int $id ID
-     * @return Glass the loaded model
+     * @return TerritorialGroups the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

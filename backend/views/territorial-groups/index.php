@@ -91,19 +91,16 @@ $this->title = 'Территориальные группы';
             [
                 'attribute' => 'pyramids',
                 'format' => 'html',
-                'value' => function($data) {
-                    $pyramidsListJson = $data->pyramids;
-                    if(!empty($pyramidsListJson)){
-                        $pyramidsList = $data->getPyramidModels();
+                'value' => function(\common\models\TerritorialGroups $data) {
+                        if ($data->all_piramids) return 'все';
+
                         $str = '';
-                        foreach($pyramidsList as $pyramidItem){
-                            $str .= '<div style="margin-top: 14px;">' . $pyramidItem['name'] . '</div>';
+                        foreach($data->territorialPyramids as $pyramidItem){
+                            $str .= '<div style="margin-top: 14px;">' . $pyramidItem->name . '</div>';
                         }
 
+                        if (!$str) return 'нет';
                         return $str;
-                    } else {
-                        return '';
-                    }
                 }
             ],
             [

@@ -4,10 +4,13 @@ use yii\bootstrap4\Html;
 use yii\widgets\ActiveForm;
 use kartik\switchinput\SwitchInput;
 use common\models\Pyramid;
+use kartik\select2\Select2;
 
 /** @var yii\web\View $this */
-/** @var common\models\Glass $model */
+/** @var common\models\TerritorialGroups $model */
 /** @var yii\widgets\ActiveForm $form */
+
+$all_pyramids = Pyramid::getPyramidList();
 ?>
 
 <div class="glass-form">
@@ -23,49 +26,19 @@ use common\models\Pyramid;
 
                     <?= $form->field($model, 'location')->textInput(['maxlength' => true]) ?>
 
-                    <?
-                        $all_pyramids = Pyramid::getPyramidList();
-                    ?>
-
                     <div class="update-client-pyramids" style="margin-bottom: 30px;">
                         <!--form-control placeholder-style-->
-                        <label class="control-label">Пирамиды</label>
-                        <?
-                        $pyramidListJson = $model->getPyramidModels();
-                        if(!empty($pyramidListJson)):
-                            ?>
-                            <?
-                            $pyramidsList = $pyramidListJson;
-                            foreach($pyramidsList as $pyramidIndex => $pyramidItem):
-                                ?>
+                        <?= $form->field($model, 'pyramids')->widget(Select2::classname(), [
+                            'bsVersion' => '4.x',
+                            'data' => $all_pyramids,
+                            'theme' => Select2::THEME_KRAJEE,
+                            'options' => ['placeholder' => 'Нет пирамид, кликните для выбора', 'multiple' => true],
+                            'pluginOptions' => [
+                                'allowClear' => true,
+                            ],
+                        ]);?>
 
-                                <div class="pyramid-item" style="margin-top:14px;">
-                                    <select name="TerritorialGroups[pyramids][]" class="pyramid-item-select">
-                                        <?foreach($all_pyramids as $all_pyramids_item_key => $all_pyramids_item):?>
-                                            <option value="<?=$all_pyramids_item_key;?>" <?if($pyramidItem->id == $all_pyramids_item_key):?>selected<?endif;?>><?=$all_pyramids_item;?></option>
-                                        <?endforeach;?>
-                                    </select>
-
-                                    <button type="button" class="delete-pyramid-item">Удалить пирамиду</button>
-                                </div>
-
-                            <?endforeach;?>
-                        <?
-                        endif;
-                        ?>
-                        <!--
-                        <div class="phone-item" style="margin-top:14px;">
-                            <input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер"/>
-                            <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/>
-                        </div>
-                        <div class="phone-item" style="margin-top:14px;">
-                            <input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер"/>
-                            <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/>
-                        </div>
-                        -->
-                        <button type="button" class="btn btn-success add-pyramid" style="margin-top: 14px;">Добавить ещё пирамиды</button>
-
-                        <?//= $form->field($model, 'phones')->textInput(['type' => 'hidden', 'maxlength' => 10000])->label('');?>
+                        <?= $form->field($model, 'all_piramids')->checkbox() ?>
 
                     </div>
 
@@ -82,26 +55,14 @@ use common\models\Pyramid;
 
 </div>
 
-<div class="pyramid-select-hidden" style="display: none;">
-    <div class="pyramid-item" style="margin-top:14px;">
-        <select name="TerritorialGroups[pyramids][]" class="pyramid-item-select">
-            <?foreach($all_pyramids as $all_pyramids_item_key => $all_pyramids_item):?>
-                <option value="<?=$all_pyramids_item_key;?>"><?=$all_pyramids_item;?></option>
-            <?endforeach;?>
-        </select>
-
-        <button type="button" class="delete-pyramid-item">Удалить пирамиду</button>
-    </div>
-</div>
-
-<script>
-    $(document).on('click', '.update-client-pyramids button.add-pyramid', function(){
-        var select_block = $('.pyramid-select-hidden').clone().html();
-        var str = '<div class="pyramid-item" style="margin-top:14px;">' + select_block + '</div>';
-        $(str).insertBefore($(this));
+<?php
+$all = $model->all_piramids;
+$js =<<<JS
+    $(document).on('click', '.field-territorialgroups-all_piramids', function(){
+        if ($('#territorialgroups-all_piramids').is(':checked')) $('.field-territorialgroups-pyramids').hide();
+        else $('.field-territorialgroups-pyramids').show();
     });
 
-    $(document).on('click', '.update-client-pyramids .delete-pyramid-item', function(){
-        $(this).parents('.pyramid-item').remove();
-    });
-</script>
+    if ({$all}) $('.field-territorialgroups-pyramids').hide();
+JS;
+$this->registerJs($js);
