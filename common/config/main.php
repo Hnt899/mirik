@@ -9,5 +9,8 @@ return [
         'cache' => [
             'class' => \yii\caching\FileCache::class,
         ],
+        'info' => [
+            'class' => \common\components\OrganizationInfo::class
+        ],
     ],
 ];

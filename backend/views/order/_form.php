@@ -64,6 +64,9 @@ use backend\widgets\orderwidget\OrderWidget;
                         'label' => 'Товары в заказе',
                         'content' => $this->render('partial-product/_order_products', ['order' => $model, 'productsDataProvider' => $productsDataProvider]),
                     ],
+                ],
+                'tabContentOptions' => [
+                        'style' => 'overflow: auto',
                 ]
             ]);
             ?>

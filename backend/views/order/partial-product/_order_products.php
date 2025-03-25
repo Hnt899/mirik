@@ -1,9 +1,14 @@
 <?php
 
+use common\models\Order;
 use yii\widgets\Pjax;
 use yii\grid\GridView;
 use yii\bootstrap4\Html;
 use common\models\OrderProductsApportions;
+
+/**
+ * @var Order $order
+ */
 
 ?>
 
@@ -16,7 +21,7 @@ use common\models\OrderProductsApportions;
     }
     
      */
-    table.table-striped thead th:nth-child(2){
+    table.table-striped thead th:nth-child(2) {
         width: 11vw;
     }
 </style>
@@ -24,12 +29,12 @@ use common\models\OrderProductsApportions;
 <?php
 $START_URI = $_SERVER['REQUEST_URI'];
 $EXP_URI = explode('?', $START_URI, 2);
-if(isset($EXP_URI[1])){
+if (isset($EXP_URI[1])) {
     //if(isset($_GET['id'])){
-        //$EXP_URI[1] = str_replace('id=' . $_GET['id'] . '&', '', $EXP_URI[1]);
-        //$EXP_URI[1] = str_replace('id=' . $_GET['id'], '', $EXP_URI[1]);
+    //$EXP_URI[1] = str_replace('id=' . $_GET['id'] . '&', '', $EXP_URI[1]);
+    //$EXP_URI[1] = str_replace('id=' . $_GET['id'], '', $EXP_URI[1]);
     //}
-    if(isset($_GET['products_in_order_id'])) {
+    if (isset($_GET['products_in_order_id'])) {
         $EXP_URI[1] = str_replace('products_in_order_id=' . $_GET['products_in_order_id'], '', $EXP_URI[1]);
     }
     $GET_PARAMS_PART = '&' . $EXP_URI[1];
@@ -100,10 +105,10 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
 
 
                 //[
-                    //'attribute' => 'price',
+                //'attribute' => 'price',
                 //],
                 //[
-                    //'attribute' => 'square',
+                //'attribute' => 'square',
                 //],
 
                 [
@@ -117,9 +122,6 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                     'attribute' => 'count',
                 ],
 
-                //[
-                    //'attribute' => 'item',
-                //],
                 [
                     'attribute' => 'item',
                     'content' => function ($model) {
@@ -134,10 +136,62 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                         return round($info['total_sum'], 2);
                     }
                 ],
-                //[
-                    //'attribute' => 'total',
-                //],
+                [
+                    'label' => 'Цена за единицу измерения',
+                    'value' => function ($model) use ($order) {
+                        /** @var \common\models\ProductInOrder $model */
+                        $isNds = Yii::$app->info->get('is_nds');
+                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
+                        $totalPrice = $info['total_sum'] + $model->getProductSum();
+                        $price = $totalPrice / $model->count;
 
+                        if ($order->status == Order::STATUS_NULL && $isNds) {
+                            $price /= 1.2;
+                        }
+
+                        return round($price, 2);
+                    }
+                ],
+                [
+                    'label' => 'Стоимость товаров без налога-всего',
+                    'value' => function ($model) use ($order) {
+                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
+                        $totalPrice = $info['total_sum'] + $model->getProductSum();
+                        $isNds = Yii::$app->info->get('is_nds');
+
+                        /** @var \common\models\ProductInOrder $model */
+                        if ($order->status == Order::STATUS_NULL && $isNds) {
+                            $totalPrice /= 1.2;
+                        }
+
+                        return round($totalPrice, 2);
+                    }
+                ],
+                [
+                    'label' => 'Налоговая ставка',
+                    'value' => function ($model) use ($order) {
+                        /** @var \common\models\ProductInOrder $model */
+                        if ($order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds')) {
+                            return "Без НДС";
+                        }
+
+                        return "20%";
+                    }
+                ],
+                [
+                    'label' => 'Сумма налога',
+                    'value' => function ($model) use ($order) {
+                        /** @var \common\models\ProductInOrder $model */
+                        if ($order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds')) {
+                            return "Без НДС";
+                        }
+
+                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
+                        $totalPrice = $info['total_sum'] + $model->getProductSum();
+
+                        return round($totalPrice / 1.2 * 0.2, 2);
+                    }
+                ],
                 [
                     'attribute' => 'total',
                     'content' => function ($model) {
@@ -150,8 +204,8 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 [
                     'attribute' => 'no_guarantee',
                     'content' => function ($model) {
-                        if($model->no_guarantee){
-                            return  'Да';
+                        if ($model->no_guarantee) {
+                            return 'Да';
                         } else {
                             return 'Нет';
                         }
@@ -229,16 +283,16 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
 <script>
     GLOBAL_ORDER_PRODUCT_TYPE_MODAL = null;
 
-    $(document).on('click', 'a.update-product', function(){
+    $(document).on('click', 'a.update-product', function () {
         GLOBAL_ORDER_PRODUCT_TYPE_MODAL = 'UPDATE';
     });
 
-    $(document).on('click', '#productFormModalBtn', function(){
+    $(document).on('click', '#productFormModalBtn', function () {
         GLOBAL_ORDER_PRODUCT_TYPE_MODAL = 'ADD';
     });
 
-    $(document).on('click', '#btn-select-all', function(){
-         $('.product-in-order-checked').prop('checked', true);
+    $(document).on('click', '#btn-select-all', function () {
+        $('.product-in-order-checked').prop('checked', true);
     });
 
 </script>
