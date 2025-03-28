@@ -173,6 +173,7 @@ class ClientController extends Controller
                 if ($payment->load($this->request->post()) && $payment->save()) {
                     //if($payment->client_id = $client_id && $payment->save()) {
                         $id = $payment->id;
+                        $payment->updateOrderCosts($postData['orders']);
                         //var_dump('client_id=' . $payment->client_id);
                         //var_dump('date=' . $payment->date);
                         return true;

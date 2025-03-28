@@ -20,6 +20,7 @@ use Yii;
  *
  * @property Client $client
  * @property Contract $contract
+ * @property Order[] $orders
  */
 class Payment extends \yii\db\ActiveRecord
 {
@@ -64,6 +65,7 @@ class Payment extends \yii\db\ActiveRecord
             'comment_order' => '№ документа',
             'what_way' => 'Каким образом проводилась оплата',
             'client_id' => 'Клиент',
+            'orders' => 'Относится к заказам'
         ];
     }
 
@@ -141,17 +143,28 @@ class Payment extends \yii\db\ActiveRecord
         $db = Yii::$app->db;
 
         foreach ($orders as $order_id => $cost) {
+            $isEmptyCost = $cost == 0;
+
             $payment = $db->createCommand('SELECT * FROM payment_to_order WHERE order_id = :order_id AND payment_id = :payment_id')
                 ->bindValue(':order_id', $order_id)
                 ->bindValue(':payment_id', $this->id)
                 ->execute();
 
             if ($payment) {
+                if ($isEmptyCost) {
+                    continue;
+                }
+
                 $db->createCommand()->update(
                     'payment_to_order',
                     ['cost' => $cost],
                     ['order_id' => $order_id, 'payment_id' => $this->id]
                 )->execute();
+            } elseif ($isEmptyCost) {
+                $db->createCommand()->delete('payment_to_order', [
+                    'order_id' => $order_id,
+                    'payment_id' => $this->id
+                ])->execute();
             } else {
                 $db->createCommand()->insert('payment_to_order', [
                     'order_id' => $order_id,
@@ -160,5 +173,10 @@ class Payment extends \yii\db\ActiveRecord
                 ])->execute();
             }
         }
+    }
+
+    public function getOrders()
+    {
+        return $this->hasMany(Order::class, ['id' => 'order_id'])->viaTable('payment_to_order', ['payment_id' => 'id']);
     }
 }

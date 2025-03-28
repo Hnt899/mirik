@@ -54,6 +54,18 @@ use kartik\date\DatePicker;
                     'attribute' => 'comment',
                 ],
                 [
+                    'attribute' => 'orders',
+                    'value' => function (\common\models\Payment $model) {
+                        $orders = \yii\helpers\ArrayHelper::getColumn($model->orders, 'id');
+
+                        if (!$orders) {
+                            return "Нет заказов";
+                        }
+
+                        return implode(', ', $orders);
+                    }
+                ],
+                [
                     'class' => 'yii\grid\ActionColumn',
                     'template' => '{update} {delete}',
                     'buttons' => [
