@@ -102,15 +102,6 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                         return round($model->getFinalPrice(), 2);
                     }
                 ],
-
-
-                //[
-                //'attribute' => 'price',
-                //],
-                //[
-                //'attribute' => 'square',
-                //],
-
                 [
                     'attribute' => 'square',
                     'content' => function ($model) {

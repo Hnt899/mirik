@@ -3386,4 +3386,26 @@ class Order extends \yii\db\ActiveRecord
 
         return $new_model_id;
     }
+
+    public function isPayed(): bool
+    {
+        $costPayed = $this->getCostPayed();
+
+        if (!$costPayed) {
+            return false;
+        }
+
+        return $costPayed >= $this->all_total;
+    }
+
+    public function getCostPayed()
+    {
+        $totalCostPayed = Yii::$app->db->createCommand('SELECT SUM(cost) as price FROM payment_to_order WHERE order_id = :orderId', ['orderId' => $this->id])->queryOne();
+
+        if (!$totalCostPayed) {
+            return 0;
+        }
+
+        return $totalCostPayed['price'];
+    }
 }

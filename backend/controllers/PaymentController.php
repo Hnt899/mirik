@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use common\models\Order;
 use common\models\Payment;
 use Yii;
 use yii\web\Controller;
@@ -40,5 +41,12 @@ class PaymentController extends Controller
         }
 
         return false;
+    }
+
+    public function actionOrderFormByContractId($contract_id)
+    {
+        $orders = Order::find()->where(['contract_id' => $contract_id])->all();
+
+        return $this->renderPartial('_orderForm', ['orders' => $orders]);
     }
 }

@@ -163,14 +163,10 @@ class ClientController extends Controller
         if ($this->request->post()) {
             $postData = $this->request->post('Payment');
 
-            //var_dump($postData);
-
-            //die();
-
             if (($payment = Payment::findOne($postData['id'])) && $payment->load($this->request->post()) && $payment->save()) {
-                //if($payment->client_id = $client_id && $payment->save()) {
-                    return true;
-                //}
+                $payment->updateOrderCosts($postData['orders']);
+
+                return true;
             } else {
                 $payment = new Payment();
 

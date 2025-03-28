@@ -66,6 +66,7 @@ class Payment extends \yii\db\ActiveRecord
             'client_id' => 'Клиент',
         ];
     }
+
     public function afterFind()
     {
         $this->date = date('d.m.Y', strtotime($this->date));
@@ -77,7 +78,7 @@ class Payment extends \yii\db\ActiveRecord
 
         if (!empty($this->date)) {
             $this->date = date('Y-m-d', strtotime($this->date));
-        }else {
+        } else {
             $this->date = date("Y-m-d H:i:s");
         }
 
@@ -107,7 +108,6 @@ class Payment extends \yii\db\ActiveRecord
     }
 
 
-
     public static function getContractsList()
     {
         return [
@@ -115,6 +115,7 @@ class Payment extends \yii\db\ActiveRecord
             self::TYPE_СASHLESSL => 'БЕЗНАЛ',
         ];
     }
+
     /**
      * Gets query for [[Client]].
      *
@@ -133,5 +134,31 @@ class Payment extends \yii\db\ActiveRecord
     public function getContract()
     {
         return $this->hasOne(Contract::class, ['id' => 'contract_id']);
+    }
+
+    public function updateOrderCosts(array $orders)
+    {
+        $db = Yii::$app->db;
+
+        foreach ($orders as $order_id => $cost) {
+            $payment = $db->createCommand('SELECT * FROM payment_to_order WHERE order_id = :order_id AND payment_id = :payment_id')
+                ->bindValue(':order_id', $order_id)
+                ->bindValue(':payment_id', $this->id)
+                ->execute();
+
+            if ($payment) {
+                $db->createCommand()->update(
+                    'payment_to_order',
+                    ['cost' => $cost],
+                    ['order_id' => $order_id, 'payment_id' => $this->id]
+                )->execute();
+            } else {
+                $db->createCommand()->insert('payment_to_order', [
+                    'order_id' => $order_id,
+                    'payment_id' => $this->id,
+                    'cost' => $cost
+                ])->execute();
+            }
+        }
     }
 }

@@ -634,6 +634,17 @@ $this->params['breadcrumbs'][] = $this->title;
                 },*/
                 'contentOptions' => ['style' => 'min-width: 45px;'],
             ],
+            [
+                'attribute' => 'is_payed',
+                'label' => "Оплачено?",
+                'content' => function (Order $model) {
+                    $model->isPayed();
+                    return Html::tag('i', '', [
+                            'class' => 'fas fa-circle',
+                        'style' => 'color: ' . ($model->isPayed() ? 'lime' : 'red')
+                    ]);
+                }
+            ],
 
             'title',
             [

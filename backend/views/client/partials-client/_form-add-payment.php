@@ -6,13 +6,44 @@ use kartik\date\DatePicker;
 use kartik\select2\Select2;
 use yii\bootstrap4\ActiveForm;
 
+/**
+ * @var \yii\web\View $this
+ */
 
 ?>
 
 <?php
-$this->registerJs(
-    '$("document").ready(function(){
+$this->registerJsVar('orderUrl', \yii\helpers\Url::to(['payment/order-form-by-contract-id']));
 
+$this->registerJs(
+    /** @lang JavaScript */
+    '
+        $("document").ready(function(){
+            
+        const loadOrders = (contractId) => {
+            $.ajax({
+                url: orderUrl,
+                data: {
+                    contract_id: contractId
+                },
+                success: function(data) {
+                    $(".payment-items").html(data);
+                }
+            })
+        }
+        
+        {
+            
+        }
+        
+        $("#payment-contract_id").on("change", function(e) {
+            loadOrders($(e.currentTarget).val());
+        })
+        
+        if ($("#payment-contract_id").val() != "") {
+            loadOrders($("#payment-contract_id").val());
+        }
+        
         $("#savePayment").on("click", function(e) {
             e.preventDefault();
 
@@ -67,6 +98,7 @@ $this->registerJs(
 <?= $paymentForm->field($paymentModel, 'contract_id')->widget(Select2::class, [
     'data' => Contract::getContractsListByClientId($client_id),
     'language' => 'ru',
+    'id' => 'select-contract',
     'options' => ['placeholder' => 'Выберите договор ...'],
     'pluginOptions' => [
         'allowClear' => true,
@@ -74,7 +106,13 @@ $this->registerJs(
     ],
 ]); ?>
 
+<div class="payment-items">
+
+</div>
+
 <?= $paymentForm->field($paymentModel, 'comment')->textInput(['maxlength' => true]) ?>
+
+
 <?= $paymentForm->field($paymentModel, 'client_id')->hiddenInput()->label(false); ?>
 <?= $paymentForm->field($paymentModel, 'id')->hiddenInput()->label(false); ?>
 
