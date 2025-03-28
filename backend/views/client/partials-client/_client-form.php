@@ -72,7 +72,7 @@ use yii\widgets\MaskedInput;
 
 
             <!--
-            <?php php/*= $form->field($model, 'phonenumber')->widget(MaskedInput::class, [
+            <?php/*= $form->field($model, 'phonenumber')->widget(MaskedInput::class, [
                 'mask' => '+7 (999) 999-99-99',
                 'options' => [
                     'class' => 'form-control placeholder-style',
