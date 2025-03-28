@@ -1,6 +1,7 @@
 <?php
 /**
  * @var \common\models\Order[] $orders
+ * @var integer $payment_id
  */
 
 use yii\bootstrap4\Html;
@@ -15,9 +16,9 @@ $form = new \yii\widgets\ActiveForm();
             <div class="form-group price m-0"><?= Html::input(
                     'number',
                     "Payment[orders][$order->id]",
-                    $order->getCostPayed(),
+                    $payment_id ? $order->getCostPayedByPayment($payment_id) : 0,
                     [
-                            'class' => 'form-control m-0',
+                        'class' => 'form-control m-0',
                         'placeholder' => 'Стоимость (' . ($order->all_total - $order->getCostPayed())  . ')'
                     ]
                 ) ?></div>

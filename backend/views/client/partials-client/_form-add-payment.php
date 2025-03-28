@@ -24,7 +24,8 @@ $this->registerJs(
             $.ajax({
                 url: orderUrl,
                 data: {
-                    contract_id: contractId
+                    contract_id: contractId,
+                    payment_id: $(".field-payment-id input").val()
                 },
                 success: function(data) {
                     $(".payment-items").html(data);

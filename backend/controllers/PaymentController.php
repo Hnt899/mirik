@@ -43,10 +43,10 @@ class PaymentController extends Controller
         return false;
     }
 
-    public function actionOrderFormByContractId($contract_id)
+    public function actionOrderFormByContractId($contract_id, $payment_id = null)
     {
         $orders = Order::find()->where(['contract_id' => $contract_id])->all();
 
-        return $this->renderPartial('_orderForm', ['orders' => $orders]);
+        return $this->renderPartial('_orderForm', ['orders' => $orders, 'payment_id' => $payment_id]);
     }
 }
