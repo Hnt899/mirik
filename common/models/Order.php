@@ -3419,4 +3419,9 @@ class Order extends \yii\db\ActiveRecord
 
         return $totalCostPayed['price'];
     }
+
+    public function getRemainedToPay()
+    {
+        return $this->all_total - $this->getCostPayed();
+    }
 }
