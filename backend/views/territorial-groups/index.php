@@ -124,7 +124,7 @@ $this->title = 'Территориальные группы';
     ]); ?>
 
 
-    <?php/*= GridView::widget([
+    <?php /*= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
@@ -156,7 +156,7 @@ $this->title = 'Территориальные группы';
 
 
 
-    <?php/*= GridView::widget([
+    <?php /*= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [

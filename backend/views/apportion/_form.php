@@ -34,7 +34,7 @@ use common\models\ApportionDetail;
                         <div class="box-body col-md-12">
                             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
-                            <?php/*= $form->field($model, 'unit')->widget(Select2::class, [
+                            <?php /*= $form->field($model, 'unit')->widget(Select2::class, [
                                 'data' => $model->getUnitList(),
                                 'options' => ['multiple' => false],
                                 'pluginOptions' => [
@@ -45,7 +45,7 @@ use common\models\ApportionDetail;
                                 ],
                             ])*/ ?>
 
-                            <?php/*= $form->field($model, 'cost')->textInput([
+                            <?php /*= $form->field($model, 'cost')->textInput([
                                 'type' => 'number',
                                 'step' => "any"
                             ]) */?>

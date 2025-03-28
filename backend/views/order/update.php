@@ -237,7 +237,7 @@ Modal::begin([
     </script>
 
 
-    <?php/*= $form_change_formule->field($model, 'product_change_formule')->widget(Select2::class, [
+    <?php /*= $form_change_formule->field($model, 'product_change_formule')->widget(Select2::class, [
         'data' => \yii\helpers\ArrayHelper::map(PriceList::find()->all(), 'id', 'title'),
         'options' => ['placeholder' => 'Выберите формулу', 'id' => 'product-change-formule-price-list-id'],
         'pluginOptions' => [

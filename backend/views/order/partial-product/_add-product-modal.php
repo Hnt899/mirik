@@ -284,7 +284,7 @@ function _updateProductBtnEvent(e){
     });
 </script>
 
-<?php/*= $form->field($model, 'product_id')->widget(Select2::class, [
+<?php /*= $form->field($model, 'product_id')->widget(Select2::class, [
     'data' => \yii\helpers\ArrayHelper::map(PriceList::find()->all(), 'id', 'title'),
     'options' => ['placeholder' => 'Выберите формулу', 'id' => 'price-list-id'],
     'pluginOptions' => [

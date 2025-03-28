@@ -416,7 +416,7 @@ use common\models\GlassManufacturerCertificate;
                         <!--
                         <div class="box-body row">
                             <div class="col-md-12">
-                                <?php/*= $form->field($model, 'glass_id')->widget(Select2::class, [
+                                <?php /*= $form->field($model, 'glass_id')->widget(Select2::class, [
                                     'data' => Glass::getGlassList(),
                                     'pluginOptions' => [
                                         'allowClear' => false
