@@ -1,5 +1,7 @@
 <?php
 
+use common\models\Order;
+use kartik\select2\Select2;
 use yii\widgets\Pjax;
 use yii\grid\GridView;
 use yii\bootstrap4\Html;
@@ -63,7 +65,19 @@ use kartik\date\DatePicker;
                         }
 
                         return implode(', ', $orders);
-                    }
+                    },
+                    'filter' =>
+                        Select2::widget([
+                            'model' => $paymentSearchModel,
+                            'attribute' => 'orders',
+                            'data' => Order::getList(),
+                            'pluginOptions' => [
+                                'allowClear' => true
+                            ],
+                            'options' => [
+                                'placeholder' => 'Выберите заказ'
+                            ]
+                        ])
                 ],
                 [
                     'class' => 'yii\grid\ActionColumn',

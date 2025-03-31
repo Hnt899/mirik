@@ -11,6 +11,8 @@ use common\models\Payment;
  */
 class PaymentSearch extends Payment
 {
+    public string $orders = '';
+
     /**
      * {@inheritdoc}
      */
@@ -18,7 +20,7 @@ class PaymentSearch extends Payment
     {
         return [
             [['id', 'type', 'contract_id', 'client_id', 'status'], 'integer'],
-            [['date', 'what_way', 'comment', 'comment_order'], 'safe'],
+            [['date', 'what_way', 'comment', 'comment_order', 'orders'], 'safe'],
             [['summary'], 'number'],
         ];
     }
@@ -67,21 +69,30 @@ class PaymentSearch extends Payment
             return $dataProvider;
         }
 
+        if ($this->orders)
+        {
+            $query->select('payments.*');
+            $query
+                ->leftJoin('payment_to_order', 'payment_to_order.payment_id = payments.id')
+                ->leftJoin('orders', 'payment_to_order.order_id = orders.id')
+                ->andFilterWhere(['orders.id' => $this->orders]);
+        }
+
         // grid filtering conditions
         $client_id = isset($_GET['id']) ? $_GET['id'] : $this->client_id;
         $query->andFilterWhere([
-            'id' => $this->id,
-            'date' => $this->date,
-            'type' => $this->type,
-            'summary' => $this->summary,
-            'contract_id' => $this->contract_id,
-            'client_id' => $client_id,//$this->client_id,
-            'status' => $this->status,
+            'payments.id' => $this->id,
+            'payments.date' => $this->date,
+            'payments.type' => $this->type,
+            'payments.summary' => $this->summary,
+            'payments.contract_id' => $this->contract_id,
+            'payments.client_id' => $client_id,//$this->client_id,
+            'payments.status' => $this->status,
         ]);
 
-        $query->andFilterWhere(['like', 'what_way', $this->what_way])
-            ->andFilterWhere(['like', 'comment', $this->comment])
-            ->andFilterWhere(['like', 'comment_order', $this->comment_order]);
+        $query->andFilterWhere(['like', 'payments.what_way', $this->what_way])
+            ->andFilterWhere(['like', 'payments.comment', $this->comment])
+            ->andFilterWhere(['like', 'payments.comment_order', $this->comment_order]);
 
         return $dataProvider;
     }

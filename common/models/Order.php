@@ -3398,6 +3398,11 @@ class Order extends \yii\db\ActiveRecord
         return $costPayed >= $this->all_total;
     }
 
+    public static function getList()
+    {
+        return ArrayHelper::map(self::find()->all(), 'id', 'title');
+    }
+
     public function getCostPayedByPayment($payment_id)
     {
         $totalCostPayed = Yii::$app->db->createCommand('SELECT cost FROM payment_to_order WHERE order_id = :orderId AND payment_id = :payment_id', ['orderId' => $this->id, 'payment_id' => $payment_id])->queryOne();
@@ -3413,7 +3418,7 @@ class Order extends \yii\db\ActiveRecord
     {
         $totalCostPayed = Yii::$app->db->createCommand('SELECT SUM(cost) as price FROM payment_to_order WHERE order_id = :orderId', ['orderId' => $this->id])->queryOne();
 
-        if (!$totalCostPayed) {
+        if ((!$totalCostPayed && !array_key_exists('price', $totalCostPayed)) || $totalCostPayed['price'] == null) {
             return 0;
         }
 
@@ -3422,6 +3427,6 @@ class Order extends \yii\db\ActiveRecord
 
     public function getRemainedToPay()
     {
-        return $this->all_total - $this->getCostPayed();
+        return round($this->getTotalSum() - $this->getCostPayed(), 2);
     }
 }
