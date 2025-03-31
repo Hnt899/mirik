@@ -130,6 +130,10 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 [
                     'label' => 'Цена за единицу измерения',
                     'value' => function ($model) use ($order) {
+                        if ($model->count == 0) {
+                            return 0;
+                        }
+
                         /** @var \common\models\ProductInOrder $model */
                         $isNds = Yii::$app->info->get('is_nds');
                         $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
