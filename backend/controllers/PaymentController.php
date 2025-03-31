@@ -45,7 +45,10 @@ class PaymentController extends Controller
 
     public function actionOrderFormByContractId($contract_id, $payment_id = null)
     {
-        $orders = Order::find()->where(['contract_id' => $contract_id])->all();
+        $orders = Order::find()
+            ->where(['contract_id' => $contract_id])
+            ->andWhere(['!=', 'date_shipment', date('Y-m-d', 0)])
+            ->all();
 
         return $this->renderPartial('_orderForm', ['orders' => $orders, 'payment_id' => $payment_id]);
     }
