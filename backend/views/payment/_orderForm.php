@@ -13,6 +13,7 @@ $form = new \yii\widgets\ActiveForm();
     <?php foreach ($orders as $order) {
         $remainedToPay = $order->getRemainedToPay();
         $isOrderPayedFromPayment = $order->getCostPayedByPayment($payment_id) > 0;
+        $currentPayed = $payment_id ? $order->getCostPayedByPayment($payment_id) : 0;
         ?>
         <?php if ($remainedToPay > 0 || $isOrderPayedFromPayment) { ?>
             <hr>
@@ -22,11 +23,11 @@ $form = new \yii\widgets\ActiveForm();
                     <?= Html::input(
                         'number',
                         "Payment[orders][$order->id]",
-                        $payment_id ? $order->getCostPayedByPayment($payment_id) : 0,
+                            $currentPayed,
                         [
                             'class' => 'form-control m-0',
                             'placeholder' => 'Оплата',
-                            'data-max-price' => $order->all_total,
+                            'data-max-price' => $currentPayed + $remainedToPay,
                         ]
                     ) ?>
                     <p class="text-primary m-0">

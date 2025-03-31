@@ -142,6 +142,17 @@ class Payment extends \yii\db\ActiveRecord
     {
         $db = Yii::$app->db;
 
+        $totalPriceOrders = 0;
+
+        foreach ($orders as $order_id => $cost) {
+            $totalPriceOrders += $cost;
+        }
+
+        if ($totalPriceOrders > $this->summary) {
+            Yii::$app->session->setFlash('danger', 'Цены с оплаты #' . $this->id . ' не были привязаны к заказам, т.к. они превышают стоимость платежа.');
+            return false;
+        }
+
         foreach ($orders as $order_id => $cost) {
             $isEmptyCost = $cost == 0;
 

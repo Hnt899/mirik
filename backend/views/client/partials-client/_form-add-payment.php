@@ -20,46 +20,85 @@ $this->registerJs(
     '
         $("document").ready(function(){
             
-        const loadOrders = (contractId) => {
-            $.ajax({
-                url: orderUrl,
-                data: {
-                    contract_id: contractId,
-                    payment_id: $(".field-payment-id input").val()
-                },
-                success: function(data) {
-                    $(".payment-items").html(data);
-                }
-            })
-        }
-        
-        {
+            const getSummary = () => {
+                return $("#payment-summary").val();
+            }
             
-        }
-        
-        $("#payment-contract_id").on("change", function(e) {
-            loadOrders($(e.currentTarget).val());
-        })
-        
-        if ($("#payment-contract_id").val() != "") {
-            loadOrders($("#payment-contract_id").val());
-        }
-        
-        $("#savePayment").on("click", function(e) {
-            e.preventDefault();
-
-            $.ajax({
-                url: "edit-payment",
-                method: "post",
-                data: $("#paymentForm").serialize() ,
-                success: function(data){
-                    $.pjax.reload({container:"#payments-grid"});  //Reload GridView
-                    $("#paymentFormModal").modal("hide");
-                }
+            const validateOrderPrices = () => {
+                let totalPrice = 0;
+                
+                
+                $(".price input").each(function() {
+                    totalPrice += +($(this).val());
+                })
+                
+                const isOk = totalPrice <= getSummary();
+                
+                toggleSaveButton(isOk);
+            }
+            
+            const toggleSaveButton = (isActive) => {
+                $("#savePayment").prop("disabled", !isActive);
+                $(".price-warning").toggleClass("d-none", isActive);
+            }
+            
+            const loadOrders = (contractId) => {
+                $.ajax({
+                    url: orderUrl,
+                    data: {
+                        contract_id: contractId,
+                        payment_id: $(".field-payment-id input").val()
+                    },
+                    success: function(data) {
+                        $(".payment-items").html(data);
+                         $(".price input").off().on("input", function() {
+                            validateOrderPrices();
+                         })
+                         validateOrderPrices();
+                         setPriceLimitation();
+                    }
+                })
+            }
+            
+            const setPriceLimitation = () => {
+                $(".price input").each(function() {
+                    $(this).on("input", function() {
+                        let max = +$(this).attr("data-max-price");
+                        let min = 0;
+                        let value = +$(this).val() || 0;
+                
+                        if (value > max) {
+                            $(this).val(max.toFixed(2));
+                        } 
+                        else if (value < min) {
+                            $(this).val(min.toFixed(2));
+                        }
+                    })
+                })
+            }
+            
+            $("#payment-contract_id").on("change", function(e) {
+                loadOrders($(e.currentTarget).val());
+            })
+            
+            if ($("#payment-contract_id").val() != "") {
+                loadOrders($("#payment-contract_id").val());
+            }
+            
+            $("#savePayment").on("click", function(e) {
+                e.preventDefault();
+    
+                $.ajax({
+                    url: "edit-payment",
+                    method: "post",
+                    data: $("#paymentForm").serialize() ,
+                    success: function(data){
+                        $.pjax.reload({container:"#payments-grid"});  //Reload GridView
+                        $("#paymentFormModal").modal("hide");
+                    }
+                });
+    
             });
-
-        });
-        
     });'
 );
 ?>
@@ -117,8 +156,9 @@ $this->registerJs(
 <?= $paymentForm->field($paymentModel, 'client_id')->hiddenInput()->label(false); ?>
 <?= $paymentForm->field($paymentModel, 'id')->hiddenInput()->label(false); ?>
 
-<div class="form-group">
+<div class="form-group d-flex">
     <?= Html::submitButton('Добавить', ['class' => 'btn btn-success', 'id' => 'savePayment']) ?>
+    <div class="ml-2 text-danger price-warning d-none">Сумма платежей к заказу не должна превышать стоимость платежа</div>
 </div>
 
 <?php ActiveForm::end(); ?>
