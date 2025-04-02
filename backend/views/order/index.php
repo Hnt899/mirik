@@ -620,6 +620,9 @@ $this->params['breadcrumbs'][] = $this->title;
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
+        'pager' => [
+            'id' => 'orders-pager'
+        ],
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
 
@@ -977,12 +980,12 @@ $this->params['breadcrumbs'][] = $this->title;
            }
        }, 250);
 
-       var href = $('#w1 ul.pagination .page-link[data-page="0"]').attr('href');
+       var href = $('#orders-pager ul.pagination .page-link[data-page="0"]').attr('href');
        var href_split = href.split('?');
        if(!href_split[1]) {
-           $('#w1 ul.pagination .page-link[data-page="0"]').attr('href', $('#w1 ul.pagination .page-link[data-page="0"]').attr('href') + '?page=1');
+           $('#orders-pager ul.pagination .page-link[data-page="0"]').attr('href', $('#orders-pager ul.pagination .page-link[data-page="0"]').attr('href') + '?page=1');
        } else {
-           $('#w1 ul.pagination .page-link[data-page="0"]').attr('href', $('#w1 ul.pagination .page-link[data-page="0"]').attr('href') + '&page=1');
+           $('#orders-pager ul.pagination .page-link[data-page="0"]').attr('href', $('#orders-pager ul.pagination .page-link[data-page="0"]').attr('href') + '&page=1');
        }
 
 
