@@ -15,7 +15,7 @@ $form = new \yii\widgets\ActiveForm();
         $isOrderPayedFromPayment = $order->getCostPayedByPayment($payment_id) > 0;
         $currentPayed = $payment_id ? $order->getCostPayedByPayment($payment_id) : 0;
         ?>
-        <?php if ($remainedToPay >= 0 || $isOrderPayedFromPayment) { ?>
+        <?php if ($remainedToPay > 0 || $isOrderPayedFromPayment) { ?>
             <hr>
             <div class="d-flex justify-content-between align-items-center mt-1">
                 <div class="orderName">Заказ #<?= $order->id ?> (<?= $order->title ?>)</div>
