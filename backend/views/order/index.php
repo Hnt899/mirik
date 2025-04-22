@@ -421,47 +421,6 @@ $this->params['breadcrumbs'][] = $this->title;
                 <input type="text" class="form-control upper-fixed-input" name="OrderSearch[delivery]">
             </td>
             <td>
-                <!--
-                <div id="ordersearch-from_date_admission-kvdate_fixed" class="input-group input-daterange">
-                    <input type="text" id="ordersearch-from_date_admission_fixed" class="form-control krajee-datepicker upper-fixed-input" name="OrderSearch[from_date_admission]" placeholder="Начало" data-datepicker-source="ordersearch-from_date_admission-kvdate" data-datepicker-type="5" data-krajee-kvdatepicker="kvDatepicker_1643d6f1">
-                    <div class="input-group-append">
-                        <span class="input-group-text kv-field-separator">
-                            to
-                        </span>
-                    </div>
-                    <input type="text" id="ordersearch-to_date_admission_fixed" class="form-control upper-fixed-input" name="OrderSearch[to_date_admission]" placeholder="Конец">
-                </div>
-                -->
-            </td>
-            <td>
-                <!--
-                <div id="ordersearch-from_date_shipment-kvdate" class="input-group input-daterange">
-                    <input type="text" id="ordersearch-from_date_shipment" class="form-control krajee-datepicker upper-fixed-input" name="OrderSearch[from_date_shipment]" placeholder="Начало" data-datepicker-source="ordersearch-from_date_shipment-kvdate" data-datepicker-type="5" data-krajee-kvdatepicker="kvDatepicker_1643d6f1">
-                    <div class="input-group-append">
-                        <span class="input-group-text kv-field-separator">
-                            to
-                        </span>
-                    </div>
-                    <input type="text" id="ordersearch-to_date_shipment" class="form-control upper-fixed-input" name="OrderSearch[to_date_shipment]" placeholder="Конец">
-                </div>
-                -->
-            </td>
-            <td>
-                &nbsp;
-            </td>
-            <td>
-                &nbsp;
-            </td>
-            <td>
-                &nbsp;
-            </td>
-            <td>
-                &nbsp;
-            </td>
-            <td>
-                &nbsp;
-            </td>
-            <td>
                 <input type="text" class="form-control upper-fixed-input" name="OrderSearch[status]">
             </td>
             <td>
@@ -514,6 +473,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <p>
         <?= Html::a('Добавить заказ', ['create'], ['class' => 'btn btn-success']) ?>
         <a href="javascript:void(0);" class="btn btn-success" id="schet">Счёт на оплату</a>
+        <a href="javascript:void(0);" class="btn btn-success" id="utd">УПД</a>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); 
@@ -822,15 +782,11 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
    function leftMenuClose(){
-       $('.main-sidebar.sidebar-dark-primary').css('display', 'none');
-       $('.content-wrapper').css('margin-left', 0);
-       $('.left-menu-button').removeClass('opened').addClass('closed');
+       document.body.classList.toggle('sidebar-collapse', true);
    }
 
    function leftMenuOpen(){
-       $('.main-sidebar.sidebar-dark-primary').css('display', 'block');
-       $('.content-wrapper').css('margin-left', 250);
-       $('.left-menu-button').addClass('opened').removeClass('closed');
+       document.body.classList.toggle('sidebar-collapse', false);
    }
 
    $(document).on('click', '.left-menu-button', function(){
@@ -843,7 +799,6 @@ $this->params['breadcrumbs'][] = $this->title;
        } else if($('.left-menu-button>.active').eq(0).hasClass('left-menu-to-close')){
            leftMenuOpen();
        }
-
    });
 
    $(document).ready(function(){
@@ -1019,7 +974,7 @@ $(document).on('change', '.filter-without-date-shipment-only input', function(){
 $js =<<<JS
 $(document).on('click', '#schet', function(){
     var values = $('input:checkbox:checked').map(function() {return this.value;}).get();
-   //console.log(values);
+   console.log(values);
    
    values.map( (order_id) => {
        //console.log(order_id);
@@ -1028,5 +983,14 @@ $(document).on('click', '#schet', function(){
        console.log(url);
    })
 });
+
+$(document).on('click', '#utd', function(){
+    var values = $('input:checkbox:checked').map(function() {return this.value;}).get();
+   
+   values.map( (order_id) => {
+       var url = '/admin/order/utd?id=' + order_id;
+       window.open(url, '_blank');
+   })
+})
 JS;
 $this->registerJs($js);

@@ -23,6 +23,7 @@
                             'items' => [
                                 ['label' => 'Заказы', 'url' => ['/order'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
                                 ['label' => 'Раскрои', 'url' => ['/cutting'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
+                                ['label' => 'УПД', 'url' => ['/utd'], 'icon' => 'shopping-bag', 'visible' => !Yii::$app->user->isGuest],
                             ]
                         ],
                         [

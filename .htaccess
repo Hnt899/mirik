@@ -2,7 +2,10 @@
     Options +FollowSymlinks
     RewriteEngine On
 </IfModule>
- 
+
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
 <IfModule mod_rewrite.c>
     # если /admin, то в backend
     RewriteCond %{REQUEST_URI} ^/(admin)
@@ -22,5 +25,5 @@
     RewriteCond %{REQUEST_URI} !index.php
     RewriteCond %{REQUEST_FILENAME} !-f [OR]
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^.*$ frontend/web/index.php
+    RewriteRule ^.*$ frontend/web/index.html
 </IfModule>

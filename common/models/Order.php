@@ -50,6 +50,7 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};;
  * @property int $territorial_group_id
  *
  * @property Client $client
+ * @property UTD $UTD
  */
 class Order extends \yii\db\ActiveRecord
 {
@@ -212,6 +213,11 @@ class Order extends \yii\db\ActiveRecord
         return $this->hasOne(Client::class, ['id' => 'client_id']);
     }
 
+
+    public function getUtd()
+    {
+        return $this->hasOne(UTD::class, ['utd_id' => 'id']);
+    }
 
     /**
      * Gets query for [[TerritorialGroups]].
@@ -2476,7 +2482,7 @@ class Order extends \yii\db\ActiveRecord
     }
     public function getSummary()
     {
-        return $summary = array_sum(ArrayHelper::getColumn($this->productInOrder, function ($element) {
+        return array_sum(ArrayHelper::getColumn($this->productInOrder, function ($element) {
             return $element['price'];
         }));
     }
