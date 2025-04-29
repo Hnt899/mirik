@@ -3,8 +3,7 @@
 use common\models\Utd;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
-use yii\grid\GridView;
+use kartik\grid\GridView;
 
 /** @var yii\web\View $this */
 /** @var common\models\search\UtdSearch $searchModel */
@@ -12,12 +11,28 @@ use yii\grid\GridView;
 
 $this->title = 'УПД';
 $this->params['breadcrumbs'][] = $this->title;
+
+$this->registerJs(<<<JS
+$('[data-action="download-utd"]').click(function() {
+    const type = $(this).attr('data-type')
+    const url = $(this).attr('data-url')
+    var ids = $('input:checkbox:checked').map(function() {return this.value;}).get();
+    
+    const params = new URLSearchParams();
+    ids.forEach(id => params.append('id[]', id));
+    params.append('type', type);
+    
+    const link = url + "?" + params.toString();
+    window.open(link, '_blank');
+})
+JS);
 ?>
 <div class="utd-index">
 
     <p>
-        <a href="javascript:void(0);" class="btn btn-success" id="schet">PDF</a>
-        <a href="javascript:void(0);" class="btn btn-success" id="utd">XML</a>
+        <button data-action="download-utd" data-type="pdf" data-url="<?= Url::to(['utd/download']) ?>" class="btn btn-success">PDF</button>
+        <button data-action="download-utd" data-type="xml" data-url="<?= Url::to(['utd/download']) ?>" class="btn btn-success">XML</button>
+        <a href="<?= Url::to(['utd/settings']) ?>" class="btn btn-primary">Изменить шаблоны</a>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
@@ -27,30 +42,52 @@ $this->params['breadcrumbs'][] = $this->title;
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
             [
-                    'attribute' => 'check',
-                'format' => 'raw',
-                'label' => '',
-                'value' => function ($model) {
-                    return Html::checkbox('check[]', false);
-                }
+                'class' => '\kartik\grid\CheckboxColumn',
+                'contentOptions' => ['style' => 'min-width: 45px;'],
             ],
             'id',
             [
                     'attribute' => 'order_id',
                 'format' => 'raw',
-                'value' => function ($model) {
-                    return Html::a($model->order->name, Url::to(['order/view', 'id' => $model->order_id]));
+                'value' => function (Utd $model) {
+                    return Html::a($model->orderInfo->title, Url::to(['order/view', 'id' => $model->orderInfo->number]));
                 }
             ],
-            'order_id',
-            'updated_at',
+            'created_at',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Utd $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id' => $model->id]);
-                 }
+                'attribute' => 'client_id',
+                'label' => 'Клиент',
+                'format' => 'raw',
+                'value' => function (Utd $model) {
+                    return $model->orderInfo->buyer->name;
+                }
+            ],
+            [
+                'attribute' => 'Стоимость без налога-всего',
+                'content' => function (Utd $model) {
+                    return $model->orderInfo->price->basePrice;
+                }
+            ],
+
+
+            [
+                'attribute' => 'Сумма налога',
+                'content' => function (Utd $model) {
+                    return $model->orderInfo->price->taxCost;
+                }
+            ],
+
+            [
+                'attribute' => 'Стоимость с налогом-всего',
+                'content' => function (Utd $model) {
+                    return $model->orderInfo->price->totalPrice;
+                }
+            ],
+            [
+                'class' => 'yii\grid\ActionColumn',
+                'template' => '{view}',
+                'buttonOptions' => ['class' => 'btn btn-outline-primary']
             ],
         ],
     ]); ?>

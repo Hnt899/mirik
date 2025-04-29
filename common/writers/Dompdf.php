@@ -3,6 +3,8 @@
 namespace common\writers;
 
 use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
+use PhpOffice\PhpSpreadsheet\Writer\Html;
+use Yii;
 
 class Dompdf extends \PhpOffice\PhpSpreadsheet\Writer\Pdf\Dompdf
 {
@@ -24,13 +26,18 @@ class Dompdf extends \PhpOffice\PhpSpreadsheet\Writer\Pdf\Dompdf
 
         //  Create PDF
         $pdf = $this->createExternalWriterInstance();
-        $pdf->setPaper([0, 0, 800, 2400], $orientation);
+        $pdf->setPaper([0, 0, 600, 1200], $orientation);
+
+        $html = new Html($this->spreadsheet);
+        $html->setUseInlineCss(true);
+        $html->setEmbedImages(false);
+        $html->setPreCalculateFormulas(false);
 
         $options = new \Dompdf\Options();
+        $options->set('isJavascriptEnabled', false);
         $options->set('defaultFont', 'DejaVu Sans');
         $pdf->setOptions($options);
-
-        $pdf->loadHtml($this->generateHTMLAll());
+        $pdf->loadHtml($html->generateHtmlAll());
         $pdf->render();
 
         fwrite($fileHandle, $pdf->output() ?? '');

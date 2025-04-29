@@ -2,14 +2,16 @@
 
 namespace backend\strategy\utd;
 
+use backend\entities\system\FileInfo;
 use Yii;
 
 class XmlMaker extends MakerStrategy
 {
+    public static $type = 'xml';
 
     const UNKNOWN_FIELD = '!!!Не известно!!!';
 
-    public function run()
+    public function run(): FileInfo
     {
         $xml = simplexml_load_string(file_get_contents(Yii::getAlias('@backend/web/templates/utd_example.xml')));
 
@@ -108,6 +110,15 @@ class XmlMaker extends MakerStrategy
         $xml->Документ->Подписант->ФИО['Имя'] = self::UNKNOWN_FIELD;
         $xml->Документ->Подписант->ФИО['Отчество'] = self::UNKNOWN_FIELD;
 
-        file_put_contents(Yii::getAlias('@backend/web/templates/result.xml'), $xml->asXML());
+        $filename = md5(md5(rand().rand().time().$this->orderInfo->number)) . '.xml';
+
+        file_put_contents(Yii::getAlias("@backend/web/storage/$filename"), $xml->asXML());
+
+        $fileInfo = new FileInfo();
+
+        $fileInfo->path = Yii::getAlias("@backend/web/storage/$filename");
+        $fileInfo->name = $filename;
+
+        return $fileInfo;
     }
 }

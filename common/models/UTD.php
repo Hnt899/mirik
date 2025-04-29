@@ -2,18 +2,33 @@
 
 namespace common\models;
 
+use backend\entities\common\Currency;
+use backend\entities\common\Measure;
+use backend\entities\common\OrderProduct;
+use backend\entities\common\Price;
+use backend\entities\common\Person;
+use backend\entities\common\ProductPrice;
+use backend\entities\OrderInfo;
+use backend\lists\OrderProductList;
+use DateTimeImmutable;
 use Yii;
+use yii\behaviors\TimestampBehavior;
+use yii\db\Expression;
+use yii\helpers\FileHelper;
+use const backend\entities\common\Person;
 
 /**
  * This is the model class for table "utds".
  *
  * @property int $id
  * @property int $order_id
+ * @property string $data
  * @property int $created_at
  * @property int $updated_at
  *
- * @property UtdAttachments[] $utdAttachments
+ * @property UtdAttachment[] $utdAttachments
  * @property Order $order
+ * @property OrderInfo $orderInfo
  */
 class Utd extends \yii\db\ActiveRecord
 {
@@ -25,14 +40,27 @@ class Utd extends \yii\db\ActiveRecord
         return 'utds';
     }
 
+    public function behaviors()
+    {
+        return [
+            'timestamp' => [
+                'class' => TimestampBehavior::className(),
+                'createdAtAttribute' => 'created_at',
+                'updatedAtAttribute' => 'updated_at',
+                'value' => new Expression('NOW()'),
+            ],
+        ];
+    }
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['order_id', 'created_at', 'updated_at'], 'required'],
-            [['order_id', 'created_at', 'updated_at'], 'integer'],
+            [['order_id'], 'required'],
+            [['order_id'], 'integer'],
+            ['data', 'safe']
         ];
     }
 
@@ -50,13 +78,41 @@ class Utd extends \yii\db\ActiveRecord
     }
 
     /**
+     * @return OrderInfo
+     */
+    public function getOrderInfo()
+    {
+        return unserialize($this->data, ['allowed_classes' => [
+            OrderInfo::class,
+            Person::class,
+            Currency::class,
+            OrderProductList::class,
+            Price::class,
+            ProductPrice::class,
+            DateTimeImmutable::class,
+            OrderProduct::class,
+            Measure::class
+        ]]);
+    }
+
+    public function beforeDelete()
+    {
+        foreach ($this->utdAttachments as $utdAttachment) {
+            @FileHelper::unlink(Yii::getAlias('@backend/web/storage/' . $utdAttachment->path));
+            $utdAttachment->delete();
+        }
+
+        return parent::beforeDelete();
+    }
+
+    /**
      * Gets query for [[UtdAttachments]].
      *
      * @return \yii\db\ActiveQuery
      */
     public function getUtdAttachments()
     {
-        return $this->hasMany(UtdAttachments::class, ['utd_id' => 'id']);
+        return $this->hasMany(UtdAttachment::class, ['utd_id' => 'id']);
     }
 
     public function getOrder()

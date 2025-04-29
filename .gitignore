@@ -22,6 +22,8 @@ Thumbs.db
 
 /uploads
 
+/backend/web/storage
+
 # composer itself is not needed
 composer.phar
 

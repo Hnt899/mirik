@@ -19,6 +19,15 @@ class VariablesList implements Variables
         return $default;
     }
 
+    public function applyToString($string)
+    {
+        foreach ($this->variables as $name => $value) {
+            $string = str_replace($name, $value, $string);
+        }
+
+        return $string;
+    }
+
     public function remove($name): void
     {
         if (isset($this->variables[$name])) {

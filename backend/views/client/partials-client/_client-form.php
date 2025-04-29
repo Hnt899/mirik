@@ -66,7 +66,7 @@ use yii\widgets\MaskedInput;
                 -->
                 <button type="button" class="btn btn-success add-phone" style="margin-top: 14px;">Добавить ещё телефоны</button>
 
-                <?= $form->field($model, 'phones')->textInput(['type' => 'hidden', 'maxlength' => 10000])->label('');?>
+<!--                --><?php //= $form->field($model, 'phones')->textInput(['type' => 'hidden', 'maxlength' => 10000])->label('');?>
 
             </div>
 

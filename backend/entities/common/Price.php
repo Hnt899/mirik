@@ -4,5 +4,8 @@ namespace backend\entities\common;
 
 class Price
 {
-    public int $price;
+    public float $basePrice;
+    public float $tax;
+    public float $taxCost;
+    public float $totalPrice;
 }

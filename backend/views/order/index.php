@@ -600,6 +600,7 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute' => 'is_payed',
                 'label' => "Оплачено?",
+                'options' => ['style' => 'display:flex; justify-content:center;'],
                 'content' => function (Order $model) {
                     $model->isPayed();
                     return Html::tag('i', '', [
@@ -608,7 +609,20 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]);
                 }
             ],
+            [
+                'attribute' => 'utd',
+                'label' => "УПД",
+                'content' => function (Order $model) {
+                    /** @var \common\models\Utd $utd */
+                    $utd = $model->utd;
 
+                    if ($utd) {
+                        return $utd->updated_at > $model->updated_at ? $utd->id : 'Требуется переоформление';
+                    }
+
+                    return 'Отсутствует';
+                }
+            ],
             'title',
             [
                 'attribute' => 'client_name',
@@ -986,10 +1000,27 @@ $(document).on('click', '#schet', function(){
 
 $(document).on('click', '#utd', function(){
     var values = $('input:checkbox:checked').map(function() {return this.value;}).get();
-   
+    
+    let beginToEnd = values.length;
+    let currentStep = 0;
+    
+    alert("Начато формирование УПД, пожалуйста не закрывайте страницу до завершения. После завершения вы получите уведомление.");
+    
    values.map( (order_id) => {
        var url = '/admin/order/utd?id=' + order_id;
-       window.open(url, '_blank');
+       $.ajax({
+           url: url,
+           success: function (data) {
+               currentStep++;
+               
+               if (currentStep == beginToEnd) {
+                   alert("УПД сформировано.")
+               }
+           },
+           error: function () {
+               alert("При создании УПД возникли проблемы.")
+           }
+       })
    })
 })
 JS;

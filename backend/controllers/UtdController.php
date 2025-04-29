@@ -2,14 +2,18 @@
 
 namespace backend\controllers;
 
-use backend\entities\OrderInfo;
-use backend\services\MakeUtd;
-use common\models\Order;
+use backend\models\UtdTemplate;
 use common\models\Utd;
 use common\models\search\UtdSearch;
+use common\models\UtdAttachment;
+use common\writers\Dompdf;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\UploadedFile;
+use function Symfony\Component\String\s;
 
 /**
  * UtdController implements the CRUD actions for Utd model.
@@ -58,47 +62,99 @@ class UtdController extends Controller
      */
     public function actionView($id)
     {
-        (new MakeUtd(Order::findOne(153)))->run();
+        $model = $this->findModel($id);
 
-        dd(1);
+        if ($model->updated_at < $model->order->updated_at) {
+            \Yii::$app->session->setFlash('warning', 'УПД и заказ имеют различия. Необходима актуализация.');
+        }
 
         return $this->render('view', [
             'model' => $this->findModel($id),
         ]);
     }
 
-    /**
-     * Updates an existing Utd model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id ID
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionUpdate($id)
+    public function actionDownload()
     {
-        $model = $this->findModel($id);
+        $id = \Yii::$app->request->get('id');
+        $type = \Yii::$app->request->get('type');
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        $files = [];
+
+        if (is_array($id) && count($id) == 1) {
+            $id = $id[0];
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+        if (is_array($id)) {
+            foreach (UtdAttachment::findAll(['utd_id' => $id, 'type' => $type]) as $attachment) {
+                $files[] = \Yii::getAlias('@backend/web/storage/' . $attachment->path);
+            }
+        } else if (is_numeric($id)) {
+            $attachment = UtdAttachment::findOne(['utd_id' => $id, 'type' => $type]);
+
+            if ($attachment) {
+                $path = \Yii::getAlias('@backend/web/storage/' . $attachment->path);
+                return $this->response->sendFile($path);
+            }
+
+            $this->layout = false;
+            return $this->renderContent('Не удалось скачать файл');
+        }
+
+        $zipName = 'УПД_' . $type . '_' . date('Y-m-d_H-i-s') . '.zip';
+        $zipPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $zipName;
+
+        $zip = new \ZipArchive();
+        if ($zip->open($zipPath, \ZipArchive::CREATE) !== true) {
+            throw new \Exception("Cannot create zip archive at $zipPath");
+        }
+
+        foreach ($files as $file) {
+            if (file_exists($file)) {
+                $zip->addFile($file, basename($file));
+            }
+        }
+
+        $zip->close();
+
+        if (!file_exists($zipPath)) {
+            throw new \Exception("Failed to create zip archive");
+        }
+
+        return \Yii::$app->response->sendFile($zipPath, $zipName, [
+            'mimeType' => 'application/zip',
+            'inline' => false,
+        ])->on(\yii\web\Response::EVENT_AFTER_SEND, function ($event) {
+            unlink($event->data);
+        }, $zipPath);
     }
 
-    /**
-     * Deletes an existing Utd model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id ID
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionDelete($id)
+    public function actionSettings()
     {
-        $this->findModel($id)->delete();
+        if (\Yii::$app->request->isPost) {
+            $type = \Yii::$app->request->post('type');
+            $utdTemplate = new UtdTemplate();
+            $utdTemplate->scenario = $type == 'pdf' ? UtdTemplate::SCENARIO_PDF : UtdTemplate::SCENARIO_XML;
 
-        return $this->redirect(['index']);
+            switch (\Yii::$app->request->post('action')) {
+                case 'upload':
+                    $utdTemplate->file = UploadedFile::getInstance($utdTemplate, 'file');
+                    $utdTemplate->upload();
+                    return 'ok';
+            }
+        }
+
+        if (\Yii::$app->request->isGet) {
+            $type = \Yii::$app->request->get('type');
+            $utdTemplate = new UtdTemplate();
+            $utdTemplate->scenario = $type == 'pdf' ? UtdTemplate::SCENARIO_PDF : UtdTemplate::SCENARIO_XML;
+
+            switch (\Yii::$app->request->get('action')) {
+                case 'download':
+                    return $utdTemplate->download();
+            }
+        }
+
+        return $this->render('settings');
     }
 
     /**

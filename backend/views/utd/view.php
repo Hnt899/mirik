@@ -1,5 +1,6 @@
 <?php
 
+use yii\bootstrap4\Tabs;
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
@@ -7,33 +8,28 @@ use yii\widgets\DetailView;
 /** @var common\models\Utd $model */
 
 $this->title = $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Utds', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'УПД', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
 <div class="utd-view">
-
-    <h1><?= Html::encode($this->title) ?></h1>
-
-    <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id], [
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
+    <h1>УПД <?= Html::encode($this->title) ?></h1>
+    <?= Tabs::widget([
+        'items' => [
+            [
+                'label' => 'Детальная информация ',
+                'content' => $this->render('partial-product/_utd-info', ['model' => $model]),
+                'active' => true
             ],
-        ]) ?>
-    </p>
-
-    <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id',
-            'order_id',
-            'created_at',
-            'updated_at',
+            [
+                'label' => 'Товары в заказе',
+                'content' => $this->render('partial-product/_utd_products', ['utd' => $model]),
+            ],
         ],
-    ]) ?>
+        'tabContentOptions' => [
+            'style' => 'overflow: auto',
+        ]
+    ]);
+    ?>
 
 </div>

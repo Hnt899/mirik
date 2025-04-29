@@ -3,9 +3,13 @@
 namespace backend\strategy\utd;
 
 use backend\entities\common\OrderProduct;
+use backend\entities\system\FileInfo;
 use backend\lists\VariablesList;
+use common\models\User;
 use common\writers\Dompdf;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Row;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Yii;
 
 /**
@@ -44,38 +48,73 @@ use Yii;
  */
 class PdfMaker extends MakerStrategy
 {
-    public function run()
+    public static $type = 'pdf';
+
+    private VariablesList $orderVariables;
+
+    /** @var VariablesList[] */
+    private array $productVariables = [];
+
+    private function processOrderVariables(Row $row)
     {
-        $orderVariables = new VariablesList();
-        $productVariables = [];
+        $coords = [];
+        $rowIndex = $row->getRowIndex();
+        $worksheet = $row->getWorksheet();
+
+        $this->duplicateRow($worksheet, $rowIndex);
+
+        /*$worksheet->insertNewRowBefore($rowIndex + 1, $this->orderInfo->orderProducts->count());
+
+        foreach ($this->productVariables as $i => $productVariable) {
+            $currentRowIndex = $rowIndex + $i + 1;
+
+            foreach ($coords as $column => $templateValue) {
+                $cellValue = $productVariable->get($templateValue);
+                $finalValue = $cellValue !== null ? $cellValue : $templateValue;
+                $worksheet->setCellValue($column . $currentRowIndex, $finalValue);
+            }
+        }
+
+        // Удаляем оригинальную строку с шаблоном
+        $worksheet->removeRow($rowIndex);*/
+    }
+
+    public function run(): FileInfo
+    {
+        $this->orderVariables = new VariablesList();
 
         $variables = [
             'НОМЕР_ЗАКАЗА' => $this->orderInfo->number,
             'НАИМЕНОВАНИЕ_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->name,
-            'АДРЕС_ОРГАНИЗАЦИИ'  => $this->orderInfo->seller->address,
-            'ИНН_ПРОДАВЦА' =>  $this->orderInfo->seller->inn,
-            'ГРУЗООТПРАВИТЕЛЬ' =>  $this->orderInfo->seller->address,
+            'АДРЕС_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->address,
+            'ИНН_ПРОДАВЦА' => $this->orderInfo->seller->inn,
+            'ГРУЗООТПРАВИТЕЛЬ' => $this->orderInfo->seller->address,
             'ГРУЗОПОЛУЧАТЕЛЬ' => $this->orderInfo->buyer->address,
             'ДОКУМЕНТ_ОТГРУЗКИ' => 'doc',
             'ДАТА_ОТГРУЗКИ' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
             'ПОКУПАТЕЛЬ' => $this->orderInfo->buyer->name,
             'АДРЕС_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->address,
-            'ИНН_ПОКУПАТЕЛЯ'  => $this->orderInfo->buyer->inn,
+            'ИНН_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->inn,
             'НАЗВАНИЕ_ВАЛЮТЫ' => $this->orderInfo->currency->name,
             'КОД_ВАЛЮТЫ' => $this->orderInfo->currency->code,
+            'МАССА_И_ПЛОЩАДЬ' => "Площадь: " . $this->orderInfo->square->value . ' ' . $this->orderInfo->square->name . '; Масса: ' . 0 . ' ' . $this->orderInfo->weight->name,
+            'ОТВЕТСТВЕННЫЙ' => User::find()->all()[0]->username,
+            'ДАТА_УПД' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
+            'ОСНОВАНИЕ_ПЕРЕДАЧИ' => $this->orderInfo->transferBasis,
+            'ИНН_РЕКВИЗИТ' => Yii::$app->info->get('inn')
         ];
 
         /** @var OrderProduct $orderProduct */
-        foreach ($this->orderInfo->orderProducts->getAll() as $orderProduct) {
+        foreach ($this->orderInfo->orderProducts as $orderProduct) {
             $pVariables = [
-                'КОД_ТОВАРА' => $orderProduct->productInOrder->product_id,
+                'КОД_ТОВАРА' => $orderProduct->number,
                 'ЕДИНИЦА_ИЗМЕРЕНИЯ' => $orderProduct->measure->name,
                 'КОЛИЧЕСТВО' => $orderProduct->quantity,
                 'ЦЕНА_ЗА_ЕД_ИЗМ' => $orderProduct->basePrice,
-                'СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО' => 1222,
-                'НАЛОГОВАЯ_СТАВКА' => 13,
-                'СУММА_НАЛОГА' => 243,
-                'ОБЩАЯ_СТОИМОСТЬ' => 1300
+                'СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО' => $orderProduct->price->basePrice,
+                'НАЛОГОВАЯ_СТАВКА' => $orderProduct->price->tax,
+                'СУММА_НАЛОГА' => $orderProduct->price->taxCost,
+                'ОБЩАЯ_СТОИМОСТЬ' => $orderProduct->price->totalPrice
             ];
 
             $productVariable = new VariablesList();
@@ -84,43 +123,99 @@ class PdfMaker extends MakerStrategy
                 $productVariable->add("%" . $key . "%", $value);
             }
 
-            $productVariables[] = $productVariable;
+            $this->productVariables[] = $productVariable;
         }
 
-        dd($productVariables);
-
         foreach ($variables as $key => $value) {
-            $orderVariables->add("%" . $key . "%", $value);
+            $this->orderVariables->add("%" . $key . "%", $value);
         }
 
         $spreadsheet = IOFactory::load(\Yii::getAlias('@backend/web/templates/utd_example.xlsx'));
 
-        $worksheet = $spreadsheet->getActiveSheet();
 
-        $products = [1,2,3,4,5];
+        $worksheet = $spreadsheet->getActiveSheet();
+        $worksheet->setSelectedCell('A1:CC42');
+        $worksheet->getPageSetup()->setFitToPage(true);
 
         foreach ($worksheet->getRowIterator() as $row) {
             $cellIterator = $row->getCellIterator();
-            $cellIterator->setIterateOnlyExistingCells(false);
-
             foreach ($cellIterator as $cell) {
-                $variable = $orderVariables->get($cell->getValue());
-                if ($variable) {
-                    $cell->setValue($variable);
+                $value = $cell->getValue();
+
+                if ($value) {
+                    $cell->setValue($this->orderVariables->applyToString($value));
                 }
 
-                if ($cell->getValue() == '%ПЕРЕЧЕНЬ_ТОВАРОВ%') {
-                    $spreadsheet->getActiveSheet()->insertNewRowBefore($row->getRowIndex(), count($products));
+                if ($value == '%ПЕРЕЧЕНЬ_ТОВАРОВ%') {
+                    $this->processOrderVariables($row);
                 }
             }
         }
 
+
         $writer = new Dompdf($spreadsheet);
-        $writer->save(Yii::getAlias('@backend/web/templates/result.pdf'));
+        $writer->setSheetIndex(0);
+
+        $filename = md5(md5(rand() . rand() . time() . $this->orderInfo->number)) . '.pdf';
+
+        $writer->save(Yii::getAlias("@backend/web/storage/$filename"));
+        $fileInfo = new FileInfo();
+
+        $fileInfo->path = Yii::getAlias("@backend/web/storage/$filename");
+        $fileInfo->name = $filename;
+
+        return $fileInfo;
     }
 
-    private function processAsProduct()
+    private function duplicateRow(Worksheet $spreadsheet, int $rowNumber): void
     {
+        // Проверяем валидность номера строки
+        if ($rowNumber < 1 || $rowNumber > $spreadsheet->getHighestRow()) {
+            throw new \InvalidArgumentException('Invalid row number');
+        }
 
+        // Вставляем новую строку выше оригинальной
+        $spreadsheet->insertNewRowBefore($rowNumber, 1);
+
+        // Копируем значения ячеек и стили
+        $highestColumn = $spreadsheet->getHighestColumn();
+        for ($col = 'A'; $col <= $highestColumn; $col++) {
+            $originalCell = $spreadsheet->getCell($col . ($rowNumber + 1));
+            $newCell = $spreadsheet->getCell($col . $rowNumber);
+
+            // Копируем значение
+            $newCell->setValue($originalCell->getValue());
+
+            // Копируем стиль
+            $newCell->setXfIndex($originalCell->getXfIndex());
+        }
+
+        // Копируем объединенные ячейки
+        $mergedCells = $spreadsheet->getMergeCells();
+        $newMergedCells = [];
+
+        foreach ($mergedCells as $mergedCell) {
+            list($startCell, $endCell) = explode(':', $mergedCell);
+            $startRow = (int) filter_var($startCell, FILTER_SANITIZE_NUMBER_INT);
+            $endRow = (int) filter_var($endCell, FILTER_SANITIZE_NUMBER_INT);
+
+            // Если объединение включает оригинальную строку
+            if ($startRow <= $rowNumber + 1 && $endRow >= $rowNumber + 1) {
+                $newStartCell = preg_replace('/(\d+)/', $rowNumber, $startCell, 1);
+                $newEndCell = preg_replace('/(\d+)/', $rowNumber, $endCell, 1);
+
+                // Разъединяем оригинальные ячейки
+                $spreadsheet->unmergeCells($mergedCell);
+
+                // Добавляем новые объединения
+                $spreadsheet->mergeCells($newStartCell . ':' . $newEndCell);
+                $spreadsheet->mergeCells($startCell . ':' . $endCell);
+            }
+        }
+
+        // Копируем высоту строки
+        $spreadsheet->getRowDimension($rowNumber)->setRowHeight(
+            $spreadsheet->getRowDimension($rowNumber + 1)->getRowHeight()
+        );
     }
 }

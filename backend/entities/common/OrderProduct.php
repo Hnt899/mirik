@@ -6,15 +6,12 @@ use common\models\ProductInOrder;
 
 class OrderProduct
 {
-    public ProductInOrder $productInOrder;
-
+    public int $number;
+    public string $name;
     public float $quantity;
     public Measure $measure;
+    public ProductPrice $price;
+    public int $status;
 
     public float $tax;
-
-    public float $basePrice;
-    public float $taxPrice;
-    public float $totalPrice;
-    public float $priceWithTax;
 }

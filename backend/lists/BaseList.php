@@ -19,4 +19,9 @@ abstract class BaseList
     {
         return $this->list;
     }
+
+    final public function count()
+    {
+        return count($this->list);
+    }
 }

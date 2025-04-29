@@ -182,6 +182,56 @@ class ProductInOrder extends \yii\db\ActiveRecord
         return $this->hasMany(AllocationInProduct::class, ['product_id' => 'id'])->joinWith('allocation');
     }
 
+    public function getUnitPrice()
+    {
+        if ($this->count == 0) {
+            return 0;
+        }
+
+        $isNds = Yii::$app->info->get('is_nds');
+        $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
+        $totalPrice = $info['total_sum'] + $this->getProductSum();
+        $price = $totalPrice / $this->count;
+
+        if ($this->order->status == Order::STATUS_NULL && $isNds) {
+            $price /= 1.2;
+        }
+
+        return round($price, 2);
+    }
+
+    public function getTotalPriceWithoutTax()
+    {
+        $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
+        $totalPrice = $info['total_sum'] + $this->getProductSum();
+        $isNds = Yii::$app->info->get('is_nds');
+
+        /** @var \common\models\ProductInOrder $model */
+        if ($this->order->status == Order::STATUS_NULL && $isNds) {
+            $totalPrice /= 1.2;
+        }
+
+        return round($totalPrice, 2);
+    }
+
+    public function getTotalPrice()
+    {
+        $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
+        return round($info['total_sum'] + $this->getProductSum(), 2);
+    }
+
+    public function getTaxCost()
+    {
+        if ($this->order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds')) {
+            return 0;
+        }
+
+        $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
+        $totalPrice = $info['total_sum'] + $this->getProductSum();
+
+        return round($totalPrice / 1.2 * 0.2, 2);
+    }
+
     public function getAllocationSummary()
     {
         $allocations = $this->allocationsViaApprotion;

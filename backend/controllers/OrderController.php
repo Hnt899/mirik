@@ -2,6 +2,8 @@
 
 namespace backend\controllers;
 
+use backend\entities\OrderInfo;
+use backend\services\MakeUtd;
 use common\models\OrderProductsApportions;
 use common\models\PropsOrganization;
 use Da\QrCode\QrCode;
@@ -255,6 +257,12 @@ class OrderController extends Controller
 
     }
 
+    public function actionUtd($id)
+    {
+        $order = $this->findModel($id);
+
+        return (new MakeUtd($order))->run() ? 'Создано' : 'Ошибка';
+    }
 
     public function actionImportOrderExelNew($id){
 

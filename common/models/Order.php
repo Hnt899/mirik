@@ -51,6 +51,7 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};;
  *
  * @property Client $client
  * @property UTD $UTD
+ * @property ProductInOrder $productInOrder
  */
 class Order extends \yii\db\ActiveRecord
 {
@@ -216,7 +217,7 @@ class Order extends \yii\db\ActiveRecord
 
     public function getUtd()
     {
-        return $this->hasOne(UTD::class, ['utd_id' => 'id']);
+        return $this->hasOne(UTD::class, ['id' => 'id']);
     }
 
     /**
@@ -2507,6 +2508,38 @@ class Order extends \yii\db\ActiveRecord
         }
 
         return $total_products_sum;
+    }
+
+    public function getTotalPriceWithoutTax() {
+        $price = 0;
+
+        foreach ($this->productInOrder as $product) {
+            $price += $product->getTotalPriceWithoutTax();
+        }
+
+        return round($price, 2);
+    }
+
+    public function getTaxCost()
+    {
+        $price = 0;
+
+        foreach ($this->productInOrder as $product) {
+            $price += $product->getTaxCost();
+        }
+
+        return round($price, 2);
+    }
+
+    public function getTotalPrice()
+    {
+        $price = 0;
+
+        foreach ($this->productInOrder as $product) {
+            $price += $product->getTotalPrice();
+        }
+
+        return round($price, 2);
     }
 
     public function getTotalApportionSum(){

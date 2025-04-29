@@ -15,8 +15,9 @@ class m250417_140801_create_utd_tables extends Migration
         $this->createTable('utds', [
             'id' => $this->primaryKey(),
             'order_id' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'data' => $this->text()->notNull(),
+            'created_at' => $this->timestamp()->defaultExpression('NOW()'),
+            'updated_at' => $this->timestamp()->defaultExpression('NOW()'),
         ]);
 
         $this->createTable('utd_attachments', [
@@ -37,11 +38,11 @@ class m250417_140801_create_utd_tables extends Migration
      */
     public function safeDown()
     {
-        $this->dropForeignKey('fk-utd-utd_id', 'utd_attachments');
-        $this->dropIndex('idx-utd-utd_id', 'utd_attachments');
+        $this->dropForeignKey('fk-utd_attachments-utd_id', 'utd_attachments');
+        $this->dropIndex('idx-utd_attachments-utd_id', 'utd_attachments');
 
-        $this->dropIndex('idx-utds-order_id', 'utds');
         $this->dropForeignKey('fk-utds-order_id', 'utds');
+        $this->dropIndex('idx-utds-order_id', 'utds');
 
         $this->dropTable('utd_attachments');
         $this->dropTable('utds');

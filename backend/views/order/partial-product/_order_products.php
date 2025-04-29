@@ -129,37 +129,14 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 ],
                 [
                     'label' => 'Цена за единицу измерения',
-                    'value' => function ($model) use ($order) {
-                        if ($model->count == 0) {
-                            return 0;
-                        }
-
-                        /** @var \common\models\ProductInOrder $model */
-                        $isNds = Yii::$app->info->get('is_nds');
-                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
-                        $totalPrice = $info['total_sum'] + $model->getProductSum();
-                        $price = $totalPrice / $model->count;
-
-                        if ($order->status == Order::STATUS_NULL && $isNds) {
-                            $price /= 1.2;
-                        }
-
-                        return round($price, 2);
+                    'value' => function (\common\models\ProductInOrder $model) {
+                        return $model->getUnitPrice();
                     }
                 ],
                 [
                     'label' => 'Стоимость товаров без налога-всего',
-                    'value' => function ($model) use ($order) {
-                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
-                        $totalPrice = $info['total_sum'] + $model->getProductSum();
-                        $isNds = Yii::$app->info->get('is_nds');
-
-                        /** @var \common\models\ProductInOrder $model */
-                        if ($order->status == Order::STATUS_NULL && $isNds) {
-                            $totalPrice /= 1.2;
-                        }
-
-                        return round($totalPrice, 2);
+                    'value' => function (\common\models\ProductInOrder $model) {
+                        return $model->getTotalPriceWithoutTax();
                     }
                 ],
                 [
@@ -175,24 +152,15 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 ],
                 [
                     'label' => 'Сумма налога',
-                    'value' => function ($model) use ($order) {
-                        /** @var \common\models\ProductInOrder $model */
-                        if ($order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds')) {
-                            return "Без НДС";
-                        }
-
-                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
-                        $totalPrice = $info['total_sum'] + $model->getProductSum();
-
-                        return round($totalPrice / 1.2 * 0.2, 2);
+                    'value' => function (\common\models\ProductInOrder $model) use ($order) {
+                        $cost = $model->getTaxCost();
+                        return $cost == 0 ? 'Без НДС' : $cost;
                     }
                 ],
                 [
                     'attribute' => 'total',
-                    'content' => function ($model) {
-                        //return $model->allocationSummary;
-                        $info = OrderProductsApportions::getOrderProductTotalInfo($model->id);
-                        return round($info['total_sum'] + $model->getProductSum(), 2);
+                    'content' => function (\common\models\ProductInOrder $model) {
+                        return $model->getTotalPrice();
                     }
                 ],
 
