@@ -217,7 +217,7 @@ class Order extends \yii\db\ActiveRecord
 
     public function getUtd()
     {
-        return $this->hasOne(UTD::class, ['id' => 'id']);
+        return $this->hasOne(Utd::class, ['id' => 'id']);
     }
 
     /**
