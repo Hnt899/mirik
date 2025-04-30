@@ -38,13 +38,17 @@ class MakeUtd
                 $model = new Utd([
                     'id' => $this->order->id,
                     'order_id' => $this->order->id,
-                    'data' => serialize($orderInfo),
                 ]);
-            } else {
-                $model->data = serialize($orderInfo);
             }
 
+            $model->data = serialize($orderInfo);
             $model->save();
+
+            $trashAttachmnets = UtdAttachment::findAll(['utd_id' => $model->id]);
+
+            foreach ($trashAttachmnets as $trashAttachmnet) {
+                $trashAttachmnet->delete();
+            }
 
             /** @var MakerStrategy $utdMaker */
             foreach (static::$utdMakers as $utdMaker) {
@@ -63,7 +67,6 @@ class MakeUtd
             $transaction->rollBack();
             throw $e;
         }
-
 
         return true;
     }

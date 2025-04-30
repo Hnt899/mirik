@@ -11,7 +11,7 @@ class VariablesList implements Variables
         $this->variables[$name] = $value;
     }
 
-    public function get($name, $default = false): string
+    public function get($name, $default = false): ?string
     {
         if (isset($this->variables[$name])) {
             return $this->variables[$name];

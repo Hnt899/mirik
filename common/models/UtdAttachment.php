@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use yii\helpers\FileHelper;
 
 /**
  * This is the model class for table "utd_attachments".
@@ -16,13 +17,17 @@ use Yii;
 class UtdAttachment extends \yii\db\ActiveRecord
 {
 
-
     /**
      * {@inheritdoc}
      */
     public static function tableName()
     {
         return 'utd_attachments';
+    }
+
+    public static function primaryKey()
+    {
+        return ['utd_id', 'type'];
     }
 
     /**
@@ -48,6 +53,13 @@ class UtdAttachment extends \yii\db\ActiveRecord
             'type' => 'Type',
             'path' => 'Path',
         ];
+    }
+
+    public function beforeDelete()
+    {
+        @FileHelper::unlink(Yii::getAlias("@backend/web/storage/{$this->path}." . $this->type));
+
+        return parent::beforeDelete();
     }
 
     /**

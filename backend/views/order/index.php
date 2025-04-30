@@ -612,15 +612,18 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute' => 'utd',
                 'label' => "УПД",
+                'format' => 'html',
                 'content' => function (Order $model) {
                     /** @var \common\models\Utd $utd */
                     $utd = $model->utd;
 
                     if ($utd) {
-                        return $utd->updated_at > $model->updated_at ? $utd->id : 'Требуется переоформление';
+                        $result = $utd->updated_at > $model->updated_at ? $utd->id : 'Требуется переоформление';
+                    } else {
+                        $result = 'Отсутствует';
                     }
 
-                    return 'Отсутствует';
+                    return Html::tag('span', $result, ['data-utd' => $model->id]);
                 }
             ],
             'title',
@@ -998,6 +1001,10 @@ $(document).on('click', '#schet', function(){
    })
 });
 
+const setUtdContent = (id, text) => {
+    $("[data-utd='" + id + "']").html(text);
+}
+
 $(document).on('click', '#utd', function(){
     var values = $('input:checkbox:checked').map(function() {return this.value;}).get();
     
@@ -1008,16 +1015,20 @@ $(document).on('click', '#utd', function(){
     
    values.map( (order_id) => {
        var url = '/admin/order/utd?id=' + order_id;
+       setUtdContent(order_id, 'Формируется...')
        $.ajax({
            url: url,
            success: function (data) {
                currentStep++;
+               
+               setUtdContent(order_id, order_id);
                
                if (currentStep == beginToEnd) {
                    alert("УПД сформировано.")
                }
            },
            error: function () {
+               setUtdContent(order_id, 'Ошибка');
                alert("При создании УПД возникли проблемы.")
            }
        })

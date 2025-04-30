@@ -3,6 +3,8 @@
 namespace backend\controllers;
 
 use backend\models\UtdTemplate;
+use backend\strategy\utd\PdfMaker;
+use common\models\Order;
 use common\models\Utd;
 use common\models\search\UtdSearch;
 use common\models\UtdAttachment;
@@ -172,4 +174,9 @@ class UtdController extends Controller
 
         throw new NotFoundHttpException('The requested page does not exist.');
     }
+
+    /*public function actionTest()
+    {
+        (new PdfMaker(Order::findOne(161)))->run();
+    }*/
 }

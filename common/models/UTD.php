@@ -98,7 +98,6 @@ class Utd extends \yii\db\ActiveRecord
     public function beforeDelete()
     {
         foreach ($this->utdAttachments as $utdAttachment) {
-            @FileHelper::unlink(Yii::getAlias('@backend/web/storage/' . $utdAttachment->path));
             $utdAttachment->delete();
         }
 
