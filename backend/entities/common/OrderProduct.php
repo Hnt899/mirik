@@ -2,8 +2,6 @@
 
 namespace backend\entities\common;
 
-use common\models\ProductInOrder;
-
 class OrderProduct
 {
     public int $number;
@@ -12,6 +10,7 @@ class OrderProduct
     public Measure $measure;
     public ProductPrice $price;
     public int $status;
+    public float $weight;
 
     public float $tax;
 }

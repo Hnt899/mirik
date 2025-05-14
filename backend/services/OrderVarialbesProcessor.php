@@ -5,7 +5,6 @@ namespace backend\services;
 use backend\entities\common\OrderProduct;
 use backend\entities\OrderInfo;
 use backend\lists\VariablesList;
-use common\models\User;
 use Yii;
 
 class OrderVarialbesProcessor
@@ -13,6 +12,21 @@ class OrderVarialbesProcessor
     private $orderVariables;
     private $productVariables = [];
     private OrderInfo $orderInfo;
+
+    private static $months = [
+        1 => 'январь',
+        2 => 'февраль',
+        3 => 'март',
+        4 => 'апрель',
+        5 => 'май',
+        6 => 'июнь',
+        7 => 'июль',
+        8 => 'август',
+        9 => 'сентябрь',
+        10 => 'октябрь',
+        11 => 'ноябрь',
+        12 => 'декабрь',
+    ];
 
     public function __construct($orderInfo)
     {
@@ -34,6 +48,7 @@ class OrderVarialbesProcessor
             'НАИМЕНОВАНИЕ_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->name,
             'АДРЕС_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->address,
             'ИНН_ПРОДАВЦА' => $this->orderInfo->seller->inn,
+            'КПП_ПРОДАВЦА' => $this->orderInfo->seller->kpp,
             'ГРУЗООТПРАВИТЕЛЬ' => $this->orderInfo->seller->address,
             'ГРУЗОПОЛУЧАТЕЛЬ' => $this->orderInfo->buyer->address,
             'ДОКУМЕНТ_ОТГРУЗКИ' => 'doc',
@@ -41,6 +56,7 @@ class OrderVarialbesProcessor
             'ПОКУПАТЕЛЬ' => $this->orderInfo->buyer->name,
             'АДРЕС_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->address,
             'ИНН_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->inn,
+            'КПП_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->kpp,
             'НАЗВАНИЕ_ВАЛЮТЫ' => $this->orderInfo->currency->name,
             'КОД_ВАЛЮТЫ' => $this->orderInfo->currency->code,
             'МАССА_И_ПЛОЩАДЬ' => $this->getMassAndSquareText(),
@@ -48,7 +64,14 @@ class OrderVarialbesProcessor
             'ДАТА_УПД' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
             'ОСНОВАНИЕ_ПЕРЕДАЧИ' => $this->orderInfo->transferBasis,
             'ИНН_РЕКВИЗИТ' => Yii::$app->info->get('inn'),
-            'СТАТУС' => $this->getUtdStatus()
+            'СТАТУС' => $this->getUtdStatus(),
+            'ТЕКУЩИЙ_ДЕНЬ' => date('d'),
+            'ТЕКУЩИЙ_МЕСЯЦ' => date('m'),
+            'ТЕКУЩИЙ_МЕСЯЦ_НАЗВАНИЕ' => self::$months[+date('m')],
+            'ТЕКУЩИЙ_ГОД' => date('Y'),
+            'КОЛИЧЕСТВО_ТОВАРОВ' => $this->getCountProducts(),
+            'НОМЕРА_ОПЛАТ' => $this->getPaymentIds(),
+            'ДАТЫ_ОПЛАТ' => $this->getPaymentDates()
         ];
 
         foreach ($variables as $key => $value) {
@@ -63,14 +86,16 @@ class OrderVarialbesProcessor
         $totalTax = 0;
 
         /** @var OrderProduct $orderProduct */
-        foreach ($this->orderInfo->orderProducts->getAll() as $orderProduct) {
+        foreach ($this->orderInfo->orderProducts->getAll() as $i => $orderProduct) {
             $productVariable = new VariablesList();
 
             $pVariables = [
+                'ПОЗИЦИЯ_ТОВАРА' => $i + 1,
                 'КОД_ТОВАРА' => $orderProduct->number,
                 'ЕДИНИЦА_ИЗМЕРЕНИЯ' => $orderProduct->measure->name,
+                'КОД_ЕДИНИЦЫ_ИЗМЕРЕНИЯ' => $orderProduct->measure->code,
                 'КОЛИЧЕСТВО' => $orderProduct->quantity,
-                'ФОРМУЛА' => 0,
+                'ФОРМУЛА' => $orderProduct->weight .  ' кг.',
                 'ЦЕНА_ЗА_ЕД_ИЗМ' => $orderProduct->price->basePrice,
                 'СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО' => $orderProduct->price->basePrice,
                 'НАЛОГОВАЯ_СТАВКА' => $orderProduct->price->tax,
@@ -98,7 +123,7 @@ class OrderVarialbesProcessor
     {
         return "Площадь: " . $this->orderInfo->square->value . ' ' .
             $this->orderInfo->square->name . '; Масса: ' .
-            0 . ' ' . $this->orderInfo->weight->name;
+            $this->orderInfo->weight->value . ' ' . $this->orderInfo->weight->name;
     }
 
     private function getResponsibleUser(): string
@@ -118,10 +143,48 @@ class OrderVarialbesProcessor
 
     private function getUtdStatus()
     {
-        if ($this->orderInfo->status == 1 || Yii::$app->info->get('is_nds')) {
+        if ($this->orderInfo->status == 1 || Yii::$app->info->get('is_nds') == 0) {
             return 2;
         }
 
         return 1;
+    }
+
+    private function getCountProducts()
+    {
+        $count = 0;
+
+        foreach ($this->orderInfo->orderProducts->getAll() as $orderProduct) {
+            $count += $orderProduct->quantity;
+        }
+
+        return $count;
+    }
+
+    private function getPaymentIds()
+    {
+        $ids = [];
+
+        foreach ($this->orderInfo->payments as $payment) {
+            $ids[] = $payment->id;
+        }
+
+        return implode(', ', $ids);
+    }
+
+    private function getPaymentDates()
+    {
+        $dates = [];
+
+        foreach ($this->orderInfo->payments as $payment) {
+            $dates[] = $payment->date;
+        }
+
+        return implode(', ', $dates);
+    }
+
+    private function getDocument()
+    {
+
     }
 }

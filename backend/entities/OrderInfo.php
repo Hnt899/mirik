@@ -5,6 +5,7 @@ namespace backend\entities;
 use backend\entities\common\Contact;
 use backend\entities\common\Currency;
 use backend\entities\common\Measure;
+use backend\entities\common\Payment;
 use backend\entities\common\Price;
 use backend\entities\common\OrderProduct;
 use backend\entities\common\Person;
@@ -22,6 +23,7 @@ class OrderInfo
     public int $number;
     public int $status;
     public string $title;
+    public string $bank;
 
     public Price $price;
 
@@ -30,6 +32,11 @@ class OrderInfo
 
     public Measure $square;
     public Measure $weight;
+
+    /**
+     * @var Payment[]
+     */
+    public array $payments = [];
 
     public Contact $contact;
     public Currency $currency;
@@ -53,7 +60,19 @@ class OrderInfo
 
         $orderInfo->weight = new Measure();
         $orderInfo->weight->name = 'кг';
-        $orderInfo->weight->value = round($order->getTotalSquare(), 2);
+        $orderInfo->weight->value = round($order->getTotalWeight(), 2);
+
+        $contract = $order->client->number_attorney;
+
+        if (!$contract && $order->contract) {
+            $contract = $order->contract->name;
+        }
+
+        if (!$contract) {
+            $contract = '-';
+        }
+
+        $orderInfo->bank = $contract;
 
         $orderInfo->price = new Price();
         $orderInfo->price->basePrice = $order->getTotalPriceWithoutTax();
@@ -64,11 +83,13 @@ class OrderInfo
         $orderInfo->buyer = new Person();
         $orderInfo->buyer->name = $order->client->client;
         $orderInfo->buyer->inn = $order->client->inn;
+        $orderInfo->buyer->kpp = $order->client->kpp;
         $orderInfo->buyer->address = $order->client->address;
 
         $orderInfo->seller = new Person();
         $orderInfo->seller->name = \Yii::$app->info->get('name_organization');
         $orderInfo->seller->inn = \Yii::$app->info->get('inn');
+        $orderInfo->seller->kpp = \Yii::$app->info->get('kpp');
         $orderInfo->seller->address = \Yii::$app->info->get('address');
 
         $orderInfo->currency = ConvertCurrency::convertFromOrder($order);
@@ -94,7 +115,10 @@ class OrderInfo
 
             $orderProduct->measure = new Measure();
             $orderProduct->measure->name = $product->square < 0.2 ? 'шт' : 'м²';
+            $orderProduct->measure->code = $product->square < 0.2 ? '796' : '055';
             $orderProduct->measure->value = $product->square;
+
+            $orderProduct->weight = round($product->getOneWeight() * $product->count, 2);
 
             $orderInfo->orderProducts->add($orderProduct);
         }
@@ -103,6 +127,17 @@ class OrderInfo
 
         if ($order->client->contract_number) {
             $orderInfo->transferBasis = $order->client->contract_number . ', ' . $order->client->contract_date;
+        }
+
+        $payments = Yii::$app->db->createCommand('SELECT * FROM payment_to_order WHERE order_id = :id', ['id' => $order->id])->queryAll();
+
+        foreach ($payments as $payment) {
+            $p = new Payment();
+            $p->id = $payment['payment_id'];
+            $p->cost = $payment['cost'];
+            $p->date = \common\models\Payment::find()->where(['id' => $payment['payment_id']])->one()->date;
+
+            $orderInfo->payments[] = $p;
         }
 
         return $orderInfo;

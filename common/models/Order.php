@@ -2499,6 +2499,18 @@ class Order extends \yii\db\ActiveRecord
         return round($square_sum, 2);
     }
 
+    public function getTotalWeight()
+    {
+        /** @var ProductInOrder[] $products */
+        $products = $this->productInOrder;
+        $weight = 0;
+        foreach($products as $product){
+            $weight += $product->getOneWeight();
+        }
+
+        return round($weight, 2);
+    }
+
     public function getTotalProductSum(){
         $products = $this->productInOrder;
         $total_products_sum = 0;

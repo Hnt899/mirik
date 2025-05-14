@@ -197,6 +197,10 @@ class ProductInOrder extends \yii\db\ActiveRecord
             $price /= 1.2;
         }
 
+        if ($this->square < 0.2) {
+            $price /= $this->square;
+        }
+
         return round($price, 2);
     }
 
