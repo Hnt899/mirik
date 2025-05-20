@@ -2,6 +2,7 @@
 
 namespace common\components;
 
+use common\models\Address;
 use common\models\PropsOrganization;
 use yii\base\Component;
 use yii\helpers\ArrayHelper;
@@ -29,6 +30,8 @@ use yii\helpers\ArrayHelper;
  * @property int|null $is_nds
  * @property string $phones
  * @property string $email
+ * @property Address $legalAddress
+ * @property Address $factAddress
  */
 class OrganizationInfo extends Component
 {
@@ -36,7 +39,12 @@ class OrganizationInfo extends Component
 
     public function init() {
         parent::init();
-        $this->_attributes = PropsOrganization::find()->one()->getAttributes();
+        /** @var PropsOrganization $entity */
+        $entity = PropsOrganization::find()->one();
+        $this->_attributes = $entity->getAttributes();
+
+        $this->_attributes['legalAddress'] = $entity->legalAddress;
+        $this->_attributes['factAddress'] = $entity->factAddress;
     }
 
     public function get($name) {

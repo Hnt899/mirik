@@ -10,6 +10,7 @@ use common\models\Order;
 use common\models\Utd;
 use common\models\UtdAttachment;
 use Psy\Readline\Hoa\Exception;
+use yii\web\HttpException;
 
 class MakeUtd
 {
@@ -27,6 +28,10 @@ class MakeUtd
 
     public function run()
     {
+        if (!$this->order->contract) {
+            throw new HttpException(412, 'У заказа необходимо указать договор.');
+        }
+
         $model = Utd::findOne(['id' => $this->order->id]);
 
         $orderInfo = OrderInfo::formingInfoFromOrder($this->order);
@@ -68,6 +73,8 @@ class MakeUtd
             throw $e;
         }
 
-        return true;
+        return [
+            'success' => true,
+        ];
     }
 }

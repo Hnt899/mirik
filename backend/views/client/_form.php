@@ -26,6 +26,10 @@ use yii\widgets\ActiveForm;
                         'active' => true
                     ],
                     [
+                        'label' => ' Адрес',
+                        'content' => $this->render('partials-client/_address-form', ['model' => $model, 'form' => $form]),
+                    ],
+                    [
                         'label' => ' Информация о руководителе ',
                         'content' => $this->render('partials-client/_company-form', ['model' => $model, 'form' => $form]),
                     ],

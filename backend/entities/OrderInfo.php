@@ -2,16 +2,21 @@
 
 namespace backend\entities;
 
+use backend\entities\common\Address;
+use backend\entities\common\Bank;
 use backend\entities\common\Contact;
 use backend\entities\common\Currency;
+use backend\entities\common\LegalAddress;
 use backend\entities\common\Measure;
 use backend\entities\common\Payment;
 use backend\entities\common\Price;
 use backend\entities\common\OrderProduct;
 use backend\entities\common\Person;
 use backend\entities\common\ProductPrice;
+use backend\entities\common\LegalPerson;
 use backend\lists\OrderProductList;
 use backend\services\ConvertCurrency;
+use common\models\Client;
 use common\models\Order;
 use common\models\OrderProductsApportions;
 use common\models\ProductInOrder;
@@ -23,15 +28,17 @@ class OrderInfo
     public int $number;
     public int $status;
     public string $title;
-    public string $bank;
-
     public Price $price;
 
     public Person $buyer;
-    public Person $seller;
+    public LegalPerson $seller;
 
     public Measure $square;
     public Measure $weight;
+
+    public Bank $bank;
+
+    public bool $isLegalBuyer;
 
     /**
      * @var Payment[]
@@ -64,6 +71,8 @@ class OrderInfo
 
         $contract = $order->client->number_attorney;
 
+        $orderInfo->isLegalBuyer = $order->client->client_type == Client::TYPE_LLC;
+
         if (!$contract && $order->contract) {
             $contract = $order->contract->name;
         }
@@ -72,7 +81,8 @@ class OrderInfo
             $contract = '-';
         }
 
-        $orderInfo->bank = $contract;
+        $orderInfo->bank = new Bank();
+        $orderInfo->bank->contract = $contract;
 
         $orderInfo->price = new Price();
         $orderInfo->price->basePrice = $order->getTotalPriceWithoutTax();
@@ -84,13 +94,48 @@ class OrderInfo
         $orderInfo->buyer->name = $order->client->client;
         $orderInfo->buyer->inn = $order->client->inn;
         $orderInfo->buyer->kpp = $order->client->kpp;
-        $orderInfo->buyer->address = $order->client->address;
+        $orderInfo->buyer->postcode = 0;
 
-        $orderInfo->seller = new Person();
+        $orderInfo->buyer->address = new Address();
+        $addressEntity = $order->client->addressEntity;
+
+        if ($addressEntity) {
+            $orderInfo->buyer->address->postcode = $addressEntity->postcode;
+            $orderInfo->buyer->address->code = $addressEntity->region_code;
+            $orderInfo->buyer->address->region = $addressEntity->region;
+            $orderInfo->buyer->address->city = $addressEntity->city;
+            $orderInfo->buyer->address->street = $addressEntity->street;
+            $orderInfo->buyer->address->house = $addressEntity->housing_number;
+            $orderInfo->buyer->address->apartmentNumber = $addressEntity->apartment_number;
+            $orderInfo->buyer->address->corpus = $addressEntity->corpus;
+        }
+
+        $orderInfo->seller = new LegalPerson();
         $orderInfo->seller->name = \Yii::$app->info->get('name_organization');
         $orderInfo->seller->inn = \Yii::$app->info->get('inn');
         $orderInfo->seller->kpp = \Yii::$app->info->get('kpp');
-        $orderInfo->seller->address = \Yii::$app->info->get('address');
+
+        $orderInfo->seller->legalAddress = new LegalAddress();
+        $orderInfo->seller->factAddress = new LegalAddress();
+
+        /** @var \common\models\Address $legalAddress */
+        $legalAddress = \Yii::$app->info->get('legalAddress');
+        $orderInfo->seller->legalAddress->postcode = $legalAddress->postcode;
+        $orderInfo->seller->legalAddress->region_code = $legalAddress->region_code;
+        $orderInfo->seller->legalAddress->region = $legalAddress->region;
+        $orderInfo->seller->legalAddress->city = $legalAddress->city;
+        $orderInfo->seller->legalAddress->street = $legalAddress->street;
+        $orderInfo->seller->legalAddress->home_number = $legalAddress->housing_number;
+        $orderInfo->seller->legalAddress->building = $legalAddress->building;
+
+        $factAddress = \Yii::$app->info->get('factAddress');
+        $orderInfo->seller->factAddress->postcode = $factAddress->postcode;
+        $orderInfo->seller->factAddress->region_code = $factAddress->region_code;
+        $orderInfo->seller->factAddress->region = $factAddress->region;
+        $orderInfo->seller->factAddress->city = $factAddress->city;
+        $orderInfo->seller->factAddress->street = $factAddress->street;
+        $orderInfo->seller->factAddress->home_number = $factAddress->housing_number;
+        $orderInfo->seller->factAddress->building = $factAddress->building;
 
         $orderInfo->currency = ConvertCurrency::convertFromOrder($order);
 
@@ -103,13 +148,12 @@ class OrderInfo
             $orderProduct = new OrderProduct();
             $orderProduct->number = $product->product_id;
             $orderProduct->name = $product->product->title;
-            $orderProduct->quantity = $product->count;
+
             $orderProduct->status = $order->status;
 
             $orderProduct->price = new ProductPrice();
-            $orderProduct->price->unitPrice = $product->getUnitPrice();
             $orderProduct->price->basePrice = $product->getTotalPriceWithoutTax();
-            $orderProduct->price->tax = $order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds') ? 0 : 20;
+            $orderProduct->price->tax = $order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds') ? "0" : "20";
             $orderProduct->price->taxCost = $product->getTaxCost();
             $orderProduct->price->totalPrice = $product->getTotalPrice();
 
@@ -117,6 +161,15 @@ class OrderInfo
             $orderProduct->measure->name = $product->square < 0.2 ? 'шт' : 'м²';
             $orderProduct->measure->code = $product->square < 0.2 ? '796' : '055';
             $orderProduct->measure->value = $product->square;
+
+            // РАСЧЁТ ПОШТУЧНО
+            if ($product->square < 0.2) {
+                $orderProduct->quantity = $product->count;
+                $orderProduct->price->unitPrice = $product->getUnitPrice();
+            } else { // РАСЧЁТ ПО ПЛОЩАДИ
+                $orderProduct->quantity = $product->square;
+                $orderProduct->price->unitPrice = round($orderProduct->price->basePrice / $product->square, 2);
+            }
 
             $orderProduct->weight = round($product->getOneWeight() * $product->count, 2);
 

@@ -2,7 +2,11 @@
 
 namespace common\models;
 
+use backend\entities\common\Address;
+use backend\entities\common\Bank;
 use backend\entities\common\Currency;
+use backend\entities\common\LegalAddress;
+use backend\entities\common\LegalPerson;
 use backend\entities\common\Measure;
 use backend\entities\common\OrderProduct;
 use backend\entities\common\Price;
@@ -91,7 +95,11 @@ class Utd extends \yii\db\ActiveRecord
             ProductPrice::class,
             DateTimeImmutable::class,
             OrderProduct::class,
-            Measure::class
+            Measure::class,
+            Address::class,
+            Bank::class,
+            LegalAddress::class,
+            LegalPerson::class
         ]]);
     }
 

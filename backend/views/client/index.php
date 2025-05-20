@@ -129,7 +129,6 @@ Modal::begin([
                     'autoclose' => false,
                     'format' => 'dd.mm.yyyy',
                     'todayHighlight' => true,
-
                 ],
                 'options' => [
                     'required' => true
@@ -236,9 +235,8 @@ Modal::end();
                 'attribute' => 'phones',
                 'format' => 'html',
                 'value' => function($data) {
-                    $phoneListJson = $data->phones;
-                    if(!empty($phoneListJson)){
-                        $phoneList = json_decode($phoneListJson, true);
+                    $phoneList = $data->phones;
+                    if(!empty($phoneList)){
                         $str = '';
                         foreach($phoneList as $phoneItem){
                             $str .= '<div style="margin-top: 14px;">' . $phoneItem['phone'] . '</div>' . '<div>' . $phoneItem['description'] . '</div>';

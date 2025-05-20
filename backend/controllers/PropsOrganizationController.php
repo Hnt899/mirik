@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use common\actions\UpdateOrganizationProps;
 use common\models\PropsOrganization;
 use common\models\search\PropsOrganizationSearch;
 use yii\web\Controller;
@@ -94,7 +95,11 @@ class PropsOrganizationController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['update', 'id' => $model->id]);
+            $action = new UpdateOrganizationProps($model, $this->request->post('Address')['legal'], $this->request->post('Address')['fact']);
+
+            if ($action->run()) {
+                return $this->redirect(['update', 'id' => $model->id]);
+            }
         }
 
         return $this->render('update', [

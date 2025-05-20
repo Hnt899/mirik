@@ -26,9 +26,14 @@ use Yii;
  * @property int|null $payment_account
  * @property string|null $edo_operator_code
  * @property int|null $edo_id
+ * @property int $legal_address_id
+ * @property int $fact_address_id
  * @property int|null $is_nds
  * @property string $phones
  * @property string $email
+ *
+ * @property Address $legalAddress
+ * @property Address $factAddress
  */
 class PropsOrganization extends \yii\db\ActiveRecord
 {
@@ -47,11 +52,11 @@ class PropsOrganization extends \yii\db\ActiveRecord
     {
         return [
             [['name_organization'], 'required'],
-            [['edo_id', 'is_nds'], 'integer'],
+            [['edo_id', 'is_nds', 'fact_address_id', 'legal_address_id'], 'integer'],
             [['inn', 'kpp', 'okpo', 'serial_number', 'bic', 'сorrespondent_account', 'payment_account'], 'string'],
-            [['edo_id'],  'string', 'length' => 11],
-            [['inn'],  'string', 'length' => 12],
-            [['inn'],  'match', 'pattern' => '/^[0-9]{12}$/'],
+            [['edo_id'], 'string', 'length' => 11],
+            [['inn'], 'string', 'length' => 12],
+            [['inn'], 'match', 'pattern' => '/^[0-9]{12}$/'],
             [
                 ['inn', 'kpp'], 'unique', 'targetAttribute' => ['inn', 'kpp'],
                 'message' => 'Значения ИНН + КПП должны быть уникальными.'
@@ -63,6 +68,8 @@ class PropsOrganization extends \yii\db\ActiveRecord
             [['short_name_organization', 'name_organization', 'address_organization', 'head_name', 'chief_accountant_name', 'authorized_person_name', 'bank_name', 'bank_city', 'edo_operator_code'], 'string', 'max' => 255],
             [['phones'], 'string', 'max' => 255],
             [['email'], 'email'],
+            [['legal_address_id'], 'exist', 'skipOnError' => true, 'targetClass' => Address::class, 'targetAttribute' => ['legal_address_id' => 'id']],
+            [['fact_address_id'], 'exist', 'skipOnError' => true, 'targetClass' => Address::class, 'targetAttribute' => ['fact_address_id' => 'id']],
         ];
     }
 
@@ -109,5 +116,15 @@ class PropsOrganization extends \yii\db\ActiveRecord
             'phones' => 'Телефоны',
             'email' => 'Email',
         ];
+    }
+
+    public function getLegalAddress()
+    {
+        return $this->hasOne(Address::class, ['id' => 'legal_address_id']);
+    }
+
+    public function getFactAddress()
+    {
+        return $this->hasOne(Address::class, ['id' => 'fact_address_id']);
     }
 }

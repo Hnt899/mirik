@@ -2,6 +2,8 @@
 
 namespace backend\controllers;
 
+use common\actions\UpdateClient;
+use common\actions\CreateClient;
 use Yii;
 use yii\web\Controller;
 use common\models\Client;
@@ -9,7 +11,6 @@ use common\models\Payment;
 use common\models\Contract;
 use yii\filters\VerbFilter;
 use yii\web\NotFoundHttpException;
-use common\models\ContractToClient;
 use common\models\search\ClientSearch;
 use common\models\search\PaymentSearch;
 use common\models\search\ContractSearch;
@@ -76,12 +77,14 @@ class ClientController extends Controller
     public function actionCreate()
     {
         $model = new Client();
-        $contractModel = new Contract();
+
         if ($this->request->isPost) {
+            if ($model->load($this->request->post())) {
+                $action = new CreateClient($model, $this->request->post('Address'));
 
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['index']);
+                if ($action->run()) {
+                    return $this->redirect(['index']);
+                }
             }
         } else {
             $model->loadDefaultValues();
@@ -112,8 +115,11 @@ class ClientController extends Controller
     {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['index']);
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            $action = new UpdateClient($model, $this->request->post('Address'));
+            if ($action->run()) {
+                return $this->redirect(['index']);
+            }
         }
 
         $contractModel = new Contract();

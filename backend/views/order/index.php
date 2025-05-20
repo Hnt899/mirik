@@ -1027,9 +1027,14 @@ $(document).on('click', '#utd', function(){
                    alert("УПД сформировано.")
                }
            },
-           error: function () {
+           error: function (data) {
                setUtdContent(order_id, 'Ошибка');
-               alert("При создании УПД возникли проблемы.")
+               
+               if (data.responseText) {
+                   alert(data.responseText);
+               } else {
+                   alert("При создании УПД возникли проблемы.")
+               }
            }
        })
    })

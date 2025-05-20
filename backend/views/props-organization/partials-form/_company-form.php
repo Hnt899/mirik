@@ -45,6 +45,11 @@ use kartik\date\DatePicker;
 
         <?= $form->field($model, 'email')->textInput() ?>
     </div>
+    <div class="col-md-12">
+        <?= $form->field($model, 'edo_operator_code')->textInput(['maxlength' => true]) ?>
+
+        <?= $form->field($model, 'edo_id')->textInput() ?>
+    </div>
 </div>
 
 <?php

@@ -65,6 +65,9 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
  * @property string|null $deleted_at
  * @property int $client_type
  * @property int $territorial_group_id
+ * @property int $address_id
+ *
+ * @property Address $addressEntity
  * 
  */
 class Client extends ActiveRecord
@@ -142,6 +145,9 @@ class Client extends ActiveRecord
             [
                 [
                     'address',
+                    'name',
+                    'surname',
+                    'lastname',
                     'delivery_address',
                     'name_mark',
                     'address_mark',
@@ -174,6 +180,7 @@ class Client extends ActiveRecord
             ],
             [['territorial_group_id'], 'integer'],
             [['territorial_group_id'], 'exist', 'skipOnError' => true, 'targetClass' => TerritorialGroups::class, 'targetAttribute' => ['territorial_group_id' => 'id']],
+            [['address_id'], 'exist', 'skipOnError' => true, 'targetClass' => Address::class, 'targetAttribute' => ['address_id' => 'id']],
         ];
     }
 
@@ -195,6 +202,14 @@ class Client extends ActiveRecord
     }
 
     /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAddressEntity()
+    {
+        return $this->hasOne(Address::class, ['id' => 'address_id']);
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function attributeLabels()
@@ -210,6 +225,9 @@ class Client extends ActiveRecord
             'name_mark' => 'Имя для этикеток',
             'address_mark' => 'Адрес для этикеток',
             'name_cutting' => 'Имя для раскроя',
+            'surname' => 'Фамилия',
+            'name' => 'Имя',
+            'lastname' => 'Отчество',
             'credit' => 'Кредитная линия',
             'okpo' => 'ОКПО',
             'kpp' => 'КПП',

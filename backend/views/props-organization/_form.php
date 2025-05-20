@@ -24,19 +24,16 @@ use yii\widgets\ActiveForm;
                         'active' => true
                     ],
                     [
+                            'label' => ' Адреса компании',
+                        'content' => $this->render('partials-form/_address-form', ['model' => $model, 'form' => $form]),
+                    ],
+                    [
                         'label' => ' Информация о банке ',
                         'content' => $this->render('partials-form/_bank-form', ['model' => $model, 'form' => $form]),
                     ],
                 ]
             ]);
             ?>
-
-            <div class="col-md-12">
-                <?= $form->field($model, 'edo_operator_code')->textInput(['maxlength' => true]) ?>
-
-                <?= $form->field($model, 'edo_id')->textInput() ?>
-            </div>
-
         </div>
         <div class="form-group">
             <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>

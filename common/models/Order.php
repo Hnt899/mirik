@@ -144,6 +144,11 @@ class Order extends \yii\db\ActiveRecord
         ];
     }
 
+    public function getAddressEntity()
+    {
+//        return $this->hasOne(Address::class, ['id' => 'address_id']);
+    }
+
     public static function getOrderStatusList(){
         return [
             self::ORDER_STATUS_NEW => 'Новый',

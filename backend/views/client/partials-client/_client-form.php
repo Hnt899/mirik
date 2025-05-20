@@ -16,12 +16,18 @@ use yii\widgets\MaskedInput;
         <div class="group-field col-md-6">
             <?= $form->field($model, 'client_type')->widget(Select2::class, [
                 'data' => Client::getTypeList(),
+                'id' => 'select-client-type',
                 'pluginOptions' => [
                     'allowClear' => false
                 ],
             ]);?>
-            <?= $form->field($model, 'client')->label('Клиент') ?>
-            <?= $form->field($model, 'address')->textInput() ?>
+            <?= $form->field($model, 'client')->textInput(['id' => 'fullname-input'])->label('Клиент') ?>
+
+            <?= $form->field($model, 'surname', ['options' => ['data-show-only' => Client::TYPE_IP]])->label('Фамилия') ?>
+            <?= $form->field($model, 'name', ['options' => ['data-show-only' => Client::TYPE_IP]])->label('Имя') ?>
+            <?= $form->field($model, 'lastname', ['options' => ['data-show-only' => Client::TYPE_IP]])->label('Отчество') ?>
+            <?= $form->field($model, 'okpo', ['options' => ['data-show-only' => Client::TYPE_LLC]])->label('ОКПО') ?>
+
             <?= $form->field($model, 'delivery_address')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'name_mark')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'address_mark')->textInput(['maxlength' => true]) ?>
@@ -40,7 +46,8 @@ use yii\widgets\MaskedInput;
                     if(!empty($phoneListJson)):
                 ?>
                         <?php
-                        $phoneList = json_decode($phoneListJson, true);
+                        $phoneList = is_array($phoneListJson) ? $phoneListJson : json_decode($phoneListJson, true);
+
                         foreach($phoneList as $phoneItem):
                         ?>
 
@@ -114,6 +121,37 @@ use yii\widgets\MaskedInput;
         $(str).insertBefore($(this));
     });
 
+    const TYPE_IP = 0;
+    const TYPE_LLC = 1;
+    const TYPE_physical = 2;
+
+    function updateFullName(prefix = '') {
+        let fullName = prefix;
+
+        $("[data-type=fio] input").each((i, e) => {
+            fullName += $(e).val() + ' ';
+        })
+
+        $("#fullname-input").val(fullName)
+    }
+
+    function updateNameState() {
+        const type = $("#client-client_type").val();
+
+        $("[data-show-only]").addClass('d-none');
+        $("[data-show-only=" + type + "]").removeClass('d-none')
+
+        $("[data-show-only="  + TYPE_IP + "]").off().on('keyup', () => {
+            updateFullName(type == TYPE_IP ? 'ИП ' : '')
+        })
+    }
+
+    $(document).ready(() => {
+        $('#client-client_type').on('change', function () {
+            updateNameState();
+        })
+    })
+
     function setPhonesJson(){
         var result = {};
         var index = 0;
@@ -137,6 +175,7 @@ use yii\widgets\MaskedInput;
 
     $(document).ready(function(){
         setPhonesJson();
+        updateNameState();
     });
 
     $(document).on('change', '.update-client-phones .phone-item input', function(){
