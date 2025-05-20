@@ -20,13 +20,14 @@ use yii\widgets\MaskedInput;
                 'pluginOptions' => [
                     'allowClear' => false
                 ],
-            ]);?>
+            ]); ?>
             <?= $form->field($model, 'client')->textInput(['id' => 'fullname-input'])->label('Клиент') ?>
 
-            <?= $form->field($model, 'surname', ['options' => ['data-show-only' => Client::TYPE_IP]])->label('Фамилия') ?>
-            <?= $form->field($model, 'name', ['options' => ['data-show-only' => Client::TYPE_IP]])->label('Имя') ?>
-            <?= $form->field($model, 'lastname', ['options' => ['data-show-only' => Client::TYPE_IP]])->label('Отчество') ?>
-            <?= $form->field($model, 'okpo', ['options' => ['data-show-only' => Client::TYPE_LLC]])->label('ОКПО') ?>
+            <?= $form->field($model, 'surname', ['options' => ['data-show-only' => Client::TYPE_IP, 'data-type' => 'fio']])->label('Фамилия') ?>
+            <?= $form->field($model, 'name', ['options' => ['data-show-only' => Client::TYPE_IP, 'data-type' => 'fio']])->label('Имя') ?>
+            <?= $form->field($model, 'lastname', ['options' => ['data-show-only' => Client::TYPE_IP, 'data-type' => 'fio']])->label('Отчество') ?>
+            <?= $form->field($model, 'okpo', ['options' => ['data-show-only' => Client::TYPE_LLC]]) ?>
+            <?= $form->field($model, 'organization_name', ['options' => ['data-show-only' => Client::TYPE_LLC]]) ?>
 
             <?= $form->field($model, 'delivery_address')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'name_mark')->textInput(['maxlength' => true]) ?>
@@ -42,24 +43,26 @@ use yii\widgets\MaskedInput;
                 <!--form-control placeholder-style-->
                 <label class="control-label">Телефоны</label>
                 <?php
-                    $phoneListJson = $model->phones;
-                    if(!empty($phoneListJson)):
-                ?>
-                        <?php
-                        $phoneList = is_array($phoneListJson) ? $phoneListJson : json_decode($phoneListJson, true);
+                $phoneListJson = $model->phones;
+                if (!empty($phoneListJson)):
+                    ?>
+                    <?php
+                    $phoneList = is_array($phoneListJson) ? $phoneListJson : json_decode($phoneListJson, true);
 
-                        foreach($phoneList as $phoneItem):
+                    foreach ($phoneList as $phoneItem):
                         ?>
 
-                            <div class="phone-item" style="margin-top:14px;">
-                                <input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер" value="<?=$phoneItem['phone'];?>"/>
-                                <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера" value="<?=$phoneItem['description'];?>"/>
-                                <button type="button" class="delete-phone-item">Удалить номер</button>
-                            </div>
+                        <div class="phone-item" style="margin-top:14px;">
+                            <input type="text" class="form-control placeholder-style curr-phonenumber"
+                                   placeholder="Телефонный номер" value="<?= $phoneItem['phone']; ?>"/>
+                            <input type="text" class="form-control placeholder-style curr-phone-description"
+                                   placeholder="Описание номера" value="<?= $phoneItem['description']; ?>"/>
+                            <button type="button" class="delete-phone-item">Удалить номер</button>
+                        </div>
 
-                <?php endforeach;?>
-                    <?php
-                    endif;
+                    <?php endforeach; ?>
+                <?php
+                endif;
                 ?>
                 <!--
                 <div class="phone-item" style="margin-top:14px;">
@@ -71,9 +74,11 @@ use yii\widgets\MaskedInput;
                     <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/>
                 </div>
                 -->
-                <button type="button" class="btn btn-success add-phone" style="margin-top: 14px;">Добавить ещё телефоны</button>
+                <button type="button" class="btn btn-success add-phone" style="margin-top: 14px;">Добавить ещё
+                    телефоны
+                </button>
 
-<!--                --><?php //= $form->field($model, 'phones')->textInput(['type' => 'hidden', 'maxlength' => 10000])->label('');?>
+                <!--                --><?php //= $form->field($model, 'phones')->textInput(['type' => 'hidden', 'maxlength' => 10000])->label('');?>
 
             </div>
 
@@ -90,7 +95,7 @@ use yii\widgets\MaskedInput;
                     'greedy' => false,
                     'clearIncomplete' => true
                 ]
-            ]) */?>
+            ]) */ ?>
             -->
         </div>
     </div>
@@ -116,7 +121,7 @@ use yii\widgets\MaskedInput;
 </div>
 
 <script>
-    $(document).on('click', '.update-client-phones button.add-phone', function(){
+    $(document).on('click', '.update-client-phones button.add-phone', function () {
         var str = '<div class="phone-item" style="margin-top:14px;"><input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер"/> <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/> </div>';
         $(str).insertBefore($(this));
     });
@@ -141,7 +146,11 @@ use yii\widgets\MaskedInput;
         $("[data-show-only]").addClass('d-none');
         $("[data-show-only=" + type + "]").removeClass('d-none')
 
-        $("[data-show-only="  + TYPE_IP + "]").off().on('keyup', () => {
+        $("#fullname-input").prop('disabled', type != TYPE_LLC);
+        $("#fullname-input").prop('readonly', type != TYPE_LLC);
+
+
+        $("[data-show-only=" + TYPE_IP + "]").off().on('keyup', () => {
             updateFullName(type == TYPE_IP ? 'ИП ' : '')
         })
     }
@@ -152,17 +161,17 @@ use yii\widgets\MaskedInput;
         })
     })
 
-    function setPhonesJson(){
+    function setPhonesJson() {
         var result = {};
         var index = 0;
-        $('.update-client-phones .phone-item').each(function(){
+        $('.update-client-phones .phone-item').each(function () {
             var phone = $(this).find('input.curr-phonenumber').val();
             phone = phone.trim();
 
             var description = $(this).find('input.curr-phone-description').val();
             description = description.trim();
 
-            if(phone && phone != ''){
+            if (phone && phone != '') {
                 result[index] = {phone: phone, description: description};
                 index++;
             }
@@ -173,16 +182,16 @@ use yii\widgets\MaskedInput;
         $('#client-phones').val(result);
     }
 
-    $(document).ready(function(){
+    $(document).ready(function () {
         setPhonesJson();
         updateNameState();
     });
 
-    $(document).on('change', '.update-client-phones .phone-item input', function(){
-       setPhonesJson();
+    $(document).on('change', '.update-client-phones .phone-item input', function () {
+        setPhonesJson();
     });
 
-    $(document).on('click', '.update-client-phones .delete-phone-item', function(){
+    $(document).on('click', '.update-client-phones .delete-phone-item', function () {
         $(this).parents('.phone-item').remove();
         setPhonesJson();
     });

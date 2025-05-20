@@ -4,7 +4,9 @@ namespace backend\entities;
 
 use backend\entities\common\Address;
 use backend\entities\common\Bank;
+use backend\entities\common\ClientBank;
 use backend\entities\common\Contact;
+use backend\entities\common\Contract;
 use backend\entities\common\Currency;
 use backend\entities\common\LegalAddress;
 use backend\entities\common\Measure;
@@ -83,6 +85,10 @@ class OrderInfo
 
         $orderInfo->bank = new Bank();
         $orderInfo->bank->contract = $contract;
+        $orderInfo->bank->bik = Yii::$app->info->get('bic');
+        $orderInfo->bank->name = Yii::$app->info->get('bank_name');
+        $orderInfo->bank->rs = Yii::$app->info->get('payment_account');
+        $orderInfo->bank->ks = Yii::$app->info->get('сorrespondent_account');
 
         $orderInfo->price = new Price();
         $orderInfo->price->basePrice = $order->getTotalPriceWithoutTax();
@@ -91,12 +97,27 @@ class OrderInfo
         $orderInfo->price->totalPrice = $order->getTotalPrice();
 
         $orderInfo->buyer = new Person();
-        $orderInfo->buyer->name = $order->client->client;
+        $orderInfo->buyer->surname = $order->client->surname;
+        $orderInfo->buyer->name = $order->client->name;
+        $orderInfo->buyer->lastname = $order->client->lastname;
         $orderInfo->buyer->inn = $order->client->inn;
         $orderInfo->buyer->kpp = $order->client->kpp;
         $orderInfo->buyer->postcode = 0;
+        $orderInfo->buyer->okpo = $order->client->okpo;
+        $orderInfo->buyer->type = $order->client->client_type;
+
+        $orderInfo->buyer->bank = new ClientBank();
+        $orderInfo->buyer->bank->name = $order->client->name_bank;
+        $orderInfo->buyer->bank->bik = $order->client->bic;
+        $orderInfo->buyer->bank->kor = $order->client->сorrespondent_account;
+
+        $orderInfo->buyer->contract = new Contract();
+        $orderInfo->buyer->contract->number = $order->client->contract_number;
+        $orderInfo->buyer->contract->name = $order->client->contract_comment;
+        $orderInfo->buyer->contract->date = $order->client->contract_date;
 
         $orderInfo->buyer->address = new Address();
+
         $addressEntity = $order->client->addressEntity;
 
         if ($addressEntity) {
@@ -110,10 +131,15 @@ class OrderInfo
             $orderInfo->buyer->address->corpus = $addressEntity->corpus;
         }
 
+        $fioLegal = explode(' ', Yii::$app->info->get('head_name'));
+
         $orderInfo->seller = new LegalPerson();
-        $orderInfo->seller->name = \Yii::$app->info->get('name_organization');
+        $orderInfo->seller->organization = \Yii::$app->info->get('name_organization');
         $orderInfo->seller->inn = \Yii::$app->info->get('inn');
         $orderInfo->seller->kpp = \Yii::$app->info->get('kpp');
+        $orderInfo->seller->surname = $fioLegal[0];
+        $orderInfo->seller->lastname = $fioLegal[2];
+        $orderInfo->seller->name = $fioLegal[1];
 
         $orderInfo->seller->legalAddress = new LegalAddress();
         $orderInfo->seller->factAddress = new LegalAddress();

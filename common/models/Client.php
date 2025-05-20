@@ -25,6 +25,9 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
  * @property int $id
  * @property string $client
  * @property string|null $address
+ * @property string|null $name
+ * @property string|null $surname
+ * @property string|null $lastname
  * @property string|null $birthday
  * @property string|null $email
  * @property string|null $delivery_address
@@ -37,6 +40,7 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
  * @property string|null $kpp
  * @property string|null $okonth
  * @property string|null $inn
+ * @property string $organization_name
  * @property string|null $main_accountant
  * @property string|null $manager_fio_im
  * @property string|null $manager_position_im
@@ -232,6 +236,7 @@ class Client extends ActiveRecord
             'okpo' => 'ОКПО',
             'kpp' => 'КПП',
             'okonth' => 'ОКОНХ',
+            'organization_name' => 'Полное наименование организации',
             'inn' => 'ИНН',
             'main_accountant' => 'Главный Бухгалтер',
             'manager_fio_im' => 'ФИО руководителя в Им. падеже',

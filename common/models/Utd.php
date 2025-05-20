@@ -4,6 +4,7 @@ namespace common\models;
 
 use backend\entities\common\Address;
 use backend\entities\common\Bank;
+use backend\entities\common\ClientBank;
 use backend\entities\common\Currency;
 use backend\entities\common\LegalAddress;
 use backend\entities\common\LegalPerson;
@@ -99,7 +100,9 @@ class Utd extends \yii\db\ActiveRecord
             Address::class,
             Bank::class,
             LegalAddress::class,
-            LegalPerson::class
+            LegalPerson::class,
+            ClientBank::class,
+            \backend\entities\common\Contract::class
         ]]);
     }
 

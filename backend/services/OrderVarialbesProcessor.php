@@ -45,12 +45,12 @@ class OrderVarialbesProcessor
     {
         $variables = [
             'НОМЕР_ЗАКАЗА' => $this->orderInfo->number,
-            'НАИМЕНОВАНИЕ_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->name,
+            'НАИМЕНОВАНИЕ_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->organization,
             'АДРЕС_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->factAddress->getReaddableAddress(),
             'ЮРИДИЧЕСКИЙ_АДРЕС_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->legalAddress->getReaddableAddress(),
+            'ГРУЗООТПРАВИТЕЛЬ' =>  $this->orderInfo->seller->factAddress->getReaddableAddress(),
             'ИНН_ПРОДАВЦА' => $this->orderInfo->seller->inn,
             'КПП_ПРОДАВЦА' => $this->orderInfo->seller->kpp,
-            'ГРУЗООТПРАВИТЕЛЬ' => $this->orderInfo->seller->factAddress->getReaddableAddress(),
             'ГРУЗОПОЛУЧАТЕЛЬ' => $this->orderInfo->buyer->address->getFullAddress(),
             'ДОКУМЕНТ_ОТГРУЗКИ' => 'doc',
             'ДАТА_ОТГРУЗКИ' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
@@ -58,6 +58,7 @@ class OrderVarialbesProcessor
             'АДРЕС_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->address->getFullAddress(),
             'ИНН_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->inn,
             'КПП_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->kpp,
+            'ИНН_КПП_ПОКУПАТЕЛЯ' => $this->getInnKppBuyer(),
             'НАЗВАНИЕ_ВАЛЮТЫ' => $this->orderInfo->currency->name,
             'КОД_ВАЛЮТЫ' => $this->orderInfo->currency->code,
             'МАССА_И_ПЛОЩАДЬ' => $this->getMassAndSquareText(),
@@ -187,5 +188,14 @@ class OrderVarialbesProcessor
     private function getDocument()
     {
 
+    }
+
+    private function getInnKppBuyer()
+    {
+        if ($this->orderInfo->isLegalBuyer) {
+            return $this->orderInfo->buyer->inn . '/' . $this->orderInfo->buyer->kpp;
+        }
+
+        return $this->orderInfo->buyer->inn;
     }
 }
