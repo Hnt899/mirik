@@ -32,9 +32,6 @@ class UpdateClient
         if (!$isHasAddress) {
             $this->client->link('addressEntity', $address);
         }
-
-        $this->client->address = "$address->postcode, г. $address->city, ул. $address->street, д. $address->housing_number, к. $address->apartment_number";
-
         return $this->client->save();
     }
 }

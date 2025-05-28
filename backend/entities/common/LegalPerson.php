@@ -12,4 +12,19 @@ class LegalPerson
     public string $organization;
     public LegalAddress $legalAddress;
     public LegalAddress $factAddress;
+
+    public function getInnKpp()
+    {
+        $data = [];
+
+        if ($this->inn) {
+            $data[] = $this->inn;
+        }
+
+        if ($this->kpp) {
+            $data[] = $this->kpp;
+        }
+
+        return implode('/', $data);
+    }
 }

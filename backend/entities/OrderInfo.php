@@ -100,6 +100,7 @@ class OrderInfo
         $orderInfo->buyer->surname = $order->client->surname;
         $orderInfo->buyer->name = $order->client->name;
         $orderInfo->buyer->lastname = $order->client->lastname;
+        $orderInfo->buyer->client = $order->client->client;
         $orderInfo->buyer->inn = $order->client->inn;
         $orderInfo->buyer->kpp = $order->client->kpp;
         $orderInfo->buyer->postcode = 0;
@@ -176,6 +177,7 @@ class OrderInfo
             $orderProduct->name = $product->product->title;
 
             $orderProduct->status = $order->status;
+            $orderProduct->isPieceByPiece = $product->square < 0.2;
 
             $orderProduct->price = new ProductPrice();
             $orderProduct->price->basePrice = $product->getTotalPriceWithoutTax();
@@ -184,16 +186,24 @@ class OrderInfo
             $orderProduct->price->totalPrice = $product->getTotalPrice();
 
             $orderProduct->measure = new Measure();
-            $orderProduct->measure->name = $product->square < 0.2 ? 'шт' : 'м²';
-            $orderProduct->measure->code = $product->square < 0.2 ? '796' : '055';
+            $orderProduct->measure->name = $orderProduct->isPieceByPiece ? 'шт' : 'м²';
+            $orderProduct->measure->code = $orderProduct->isPieceByPiece ? '796' : '055';
             $orderProduct->measure->value = $product->square;
 
+            $orderProduct->width = new Measure();
+            $orderProduct->width->name = "Ширина";
+            $orderProduct->width->value = $product->width;
+
+            $orderProduct->height = new Measure();
+            $orderProduct->height->name = "Высота";
+            $orderProduct->height->value = $product->heigth;
+
             // РАСЧЁТ ПОШТУЧНО
-            if ($product->square < 0.2) {
-                $orderProduct->quantity = $product->count;
-                $orderProduct->price->unitPrice = $product->getUnitPrice();
+            if ($orderProduct->isPieceByPiece) {
+                $orderProduct->quantity = round($product->count, 2);
+                $orderProduct->price->unitPrice = round($product->getUnitPrice(), 2);
             } else { // РАСЧЁТ ПО ПЛОЩАДИ
-                $orderProduct->quantity = $product->square;
+                $orderProduct->quantity = round($product->square, 2);
                 $orderProduct->price->unitPrice = round($orderProduct->price->basePrice / $product->square, 2);
             }
 
@@ -208,11 +218,18 @@ class OrderInfo
             $orderInfo->transferBasis = $order->client->contract_number . ', ' . $order->client->contract_date;
         }
 
-        $payments = Yii::$app->db->createCommand('SELECT * FROM payment_to_order WHERE order_id = :id', ['id' => $order->id])->queryAll();
+        $payments = Yii::$app->db->createCommand('SELECT 
+            payment_to_order.*, 
+            payments.comment_order AS comment_order 
+            FROM payment_to_order
+            LEFT JOIN payments ON payment_to_order.payment_id = payments.id
+            WHERE order_id = :id', ['id' => $order->id])
+            ->queryAll();
 
         foreach ($payments as $payment) {
             $p = new Payment();
             $p->id = $payment['payment_id'];
+            $p->documentNumber = $payment['comment_order'];
             $p->cost = $payment['cost'];
             $p->date = \common\models\Payment::find()->where(['id' => $payment['payment_id']])->one()->date;
 

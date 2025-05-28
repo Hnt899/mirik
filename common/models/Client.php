@@ -188,6 +188,17 @@ class Client extends ActiveRecord
         ];
     }
 
+    public static function uniqueFieldsInClientType()
+    {
+        return [
+            'name' => [self::TYPE_IP, self::TYPE_physical],
+            'surname' => [self::TYPE_IP, self::TYPE_physical],
+            'lastname' => [self::TYPE_IP, self::TYPE_physical],
+            'okpo' => [self::TYPE_IP, self::TYPE_LLC],
+            'organization_name' => [self::TYPE_LLC],
+        ];
+    }
+
     public function afterFind()
     {
         $this->birthday = date('d.m.Y', strtotime($this->birthday));
@@ -202,6 +213,16 @@ class Client extends ActiveRecord
         $this->birthday = date('Y-m-d', strtotime($this->birthday));
         $this->date_attorney = date('Y-m-d', strtotime($this->date_attorney));
         $this->contract_date = date('Y-m-d', strtotime($this->contract_date));
+
+        switch ($this->client_type) {
+            case Client::TYPE_IP:
+                $this->client = "ИП $this->lastname $this->name $this->surname";
+                break;
+            case Client::TYPE_physical:
+                $this->client = "$this->lastname $this->name $this->surname";
+                break;
+        }
+
         return parent::beforeSave($insert);
     }
 

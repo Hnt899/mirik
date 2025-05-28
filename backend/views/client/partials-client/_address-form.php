@@ -11,7 +11,6 @@ $address = $model->addressEntity ?? new \common\models\Address();
 
 <div class="row mt-3" id="address-tab">
     <div class="col-md-12">
-        <?= $form->field($model, 'address')->textInput(['readonly' => true]) ?>
         <?= $form->field($address, 'id')->hiddenInput(['id' => 'address-input'])->label(false) ?>
         <?= $form->field($address, 'postcode') ?>
         <?= $form->field($address, 'region_code') ?>

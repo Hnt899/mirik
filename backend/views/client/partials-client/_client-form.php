@@ -23,11 +23,11 @@ use yii\widgets\MaskedInput;
             ]); ?>
             <?= $form->field($model, 'client')->textInput(['id' => 'fullname-input'])->label('Клиент') ?>
 
-            <?= $form->field($model, 'surname', ['options' => ['data-show-only' => Client::TYPE_IP, 'data-type' => 'fio']])->label('Фамилия') ?>
-            <?= $form->field($model, 'name', ['options' => ['data-show-only' => Client::TYPE_IP, 'data-type' => 'fio']])->label('Имя') ?>
-            <?= $form->field($model, 'lastname', ['options' => ['data-show-only' => Client::TYPE_IP, 'data-type' => 'fio']])->label('Отчество') ?>
-            <?= $form->field($model, 'okpo', ['options' => ['data-show-only' => Client::TYPE_LLC]]) ?>
-            <?= $form->field($model, 'organization_name', ['options' => ['data-show-only' => Client::TYPE_LLC]]) ?>
+            <?= $form->field($model, 'surname', ['options' => ['data-show-only' => Client::uniqueFieldsInClientType()['surname'], 'data-type' => 'fio']])->label('Фамилия') ?>
+            <?= $form->field($model, 'name', ['options' => ['data-show-only' => Client::uniqueFieldsInClientType()['name'], 'data-type' => 'fio']])->label('Имя') ?>
+            <?= $form->field($model, 'lastname', ['options' => ['data-show-only' => Client::uniqueFieldsInClientType()['lastname'], 'data-type' => 'fio']])->label('Отчество') ?>
+            <?= $form->field($model, 'okpo', ['options' => ['data-show-only' => Client::uniqueFieldsInClientType()['okpo']]]) ?>
+            <?= $form->field($model, 'organization_name', ['options' => ['data-show-only' => Client::uniqueFieldsInClientType()['organization_name']]]) ?>
 
             <?= $form->field($model, 'delivery_address')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'name_mark')->textInput(['maxlength' => true]) ?>
@@ -64,39 +64,10 @@ use yii\widgets\MaskedInput;
                 <?php
                 endif;
                 ?>
-                <!--
-                <div class="phone-item" style="margin-top:14px;">
-                    <input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер"/>
-                    <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/>
-                </div>
-                <div class="phone-item" style="margin-top:14px;">
-                    <input type="text" class="form-control placeholder-style curr-phonenumber" placeholder="Телефонный номер"/>
-                    <input type="text" class="form-control placeholder-style curr-phone-description" placeholder="Описание номера"/>
-                </div>
-                -->
                 <button type="button" class="btn btn-success add-phone" style="margin-top: 14px;">Добавить ещё
                     телефоны
                 </button>
-
-                <!--                --><?php //= $form->field($model, 'phones')->textInput(['type' => 'hidden', 'maxlength' => 10000])->label('');?>
-
             </div>
-
-
-            <!--
-            <?php /*= $form->field($model, 'phonenumber')->widget(MaskedInput::class, [
-                'mask' => '+7 (999) 999-99-99',
-                'options' => [
-                    'class' => 'form-control placeholder-style',
-                    'id' => 'phonenumber',
-                    'placeholder' => ('Телефон')
-                ],
-                'clientOptions' => [
-                    'greedy' => false,
-                    'clearIncomplete' => true
-                ]
-            ]) */ ?>
-            -->
         </div>
     </div>
 
@@ -143,23 +114,15 @@ use yii\widgets\MaskedInput;
     function updateNameState() {
         const type = $("#client-client_type").val();
 
-        $("[data-show-only]").addClass('d-none');
-        $("[data-show-only=" + type + "]").removeClass('d-none')
-
         $("#fullname-input").prop('disabled', type != TYPE_LLC);
         $("#fullname-input").prop('readonly', type != TYPE_LLC);
 
-
-        $("[data-show-only=" + TYPE_IP + "]").off().on('keyup', () => {
+        $("[data-type=fio]").off().on('input', function (e) {
             updateFullName(type == TYPE_IP ? 'ИП ' : '')
         })
-    }
 
-    $(document).ready(() => {
-        $('#client-client_type').on('change', function () {
-            updateNameState();
-        })
-    })
+        updateFullName(type == TYPE_IP ? 'ИП ' : '')
+    }
 
     function setPhonesJson() {
         var result = {};
@@ -182,9 +145,26 @@ use yii\widgets\MaskedInput;
         $('#client-phones').val(result);
     }
 
+    const initDynamicFields = () => {
+        const updateActiveFields = (type) => {
+            $("[data-show-only]").each((i, e) => {
+                const currentValues = JSON.parse($(e).attr('data-show-only'));
+                $(e).toggle(currentValues.includes(+type));
+            })
+        }
+
+        $('#client-client_type').on('change', function (e) {
+            updateActiveFields($(e.currentTarget).val());
+            updateNameState();
+        });
+
+        updateActiveFields($("#client-client_type").val());
+        updateNameState();
+    }
+
     $(document).ready(function () {
         setPhonesJson();
-        updateNameState();
+        initDynamicFields();
     });
 
     $(document).on('change', '.update-client-phones .phone-item input', function () {

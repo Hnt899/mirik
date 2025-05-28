@@ -15,6 +15,32 @@ class Address
 
     public function getFullAddress()
     {
-        return "г. $this->city, ул. $this->street, дом $this->house, кв. $this->apartmentNumber, корпус $this->corpus";
+        $parts = [];
+
+        if (!empty($this->city)) {
+            $parts[] = $this->postcode . " г. {$this->city}";
+        }
+
+        if (!empty($this->street)) {
+            $parts[] = "ул. {$this->street}";
+        }
+
+        if (!empty($this->house)) {
+            $parts[] = "дом {$this->house}";
+        }
+
+        if (!empty($this->corpus)) {
+            $parts[] = "корпус {$this->corpus}";
+        }
+
+        if (!empty($this->apartmentNumber)) {
+            $parts[] = "кв. {$this->apartmentNumber}";
+        }
+
+        if (!$parts) {
+            return '-';
+        }
+
+        return implode(', ', $parts);
     }
 }

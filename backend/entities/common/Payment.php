@@ -7,4 +7,5 @@ class Payment
     public int $id;
     public float $cost;
     public string $date;
+    public int $documentNumber;
 }

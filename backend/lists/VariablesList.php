@@ -22,9 +22,7 @@ class VariablesList implements Variables
     public function applyToString($string)
     {
         foreach ($this->variables as $name => $value) {
-            if ($value != null) {
-                $string = str_replace($name, $value, $string);
-            }
+            $string = str_replace($name, $value ?? '-', $string);
         }
 
         return $string;

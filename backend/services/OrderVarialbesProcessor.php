@@ -6,6 +6,7 @@ use backend\entities\common\OrderProduct;
 use backend\entities\OrderInfo;
 use backend\lists\VariablesList;
 use Yii;
+use function sprintf;
 
 class OrderVarialbesProcessor
 {
@@ -51,14 +52,15 @@ class OrderVarialbesProcessor
             'ГРУЗООТПРАВИТЕЛЬ' =>  $this->orderInfo->seller->factAddress->getReaddableAddress(),
             'ИНН_ПРОДАВЦА' => $this->orderInfo->seller->inn,
             'КПП_ПРОДАВЦА' => $this->orderInfo->seller->kpp,
+            'ИНН_КПП_ПРОДАВЦА' => $this->orderInfo->seller->getInnKpp(),
             'ГРУЗОПОЛУЧАТЕЛЬ' => $this->orderInfo->buyer->address->getFullAddress(),
             'ДОКУМЕНТ_ОТГРУЗКИ' => 'doc',
             'ДАТА_ОТГРУЗКИ' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
-            'ПОКУПАТЕЛЬ' => $this->orderInfo->buyer->name,
+            'ПОКУПАТЕЛЬ' => $this->orderInfo->buyer->client,
             'АДРЕС_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->address->getFullAddress(),
             'ИНН_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->inn,
             'КПП_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->kpp,
-            'ИНН_КПП_ПОКУПАТЕЛЯ' => $this->getInnKppBuyer(),
+            'ИНН_КПП_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->getInnKpp(),
             'НАЗВАНИЕ_ВАЛЮТЫ' => $this->orderInfo->currency->name,
             'КОД_ВАЛЮТЫ' => $this->orderInfo->currency->code,
             'МАССА_И_ПЛОЩАДЬ' => $this->getMassAndSquareText(),
@@ -69,8 +71,8 @@ class OrderVarialbesProcessor
             'СТАТУС' => $this->getUtdStatus(),
             'ТЕКУЩИЙ_ДЕНЬ' => date('d'),
             'ТЕКУЩИЙ_МЕСЯЦ' => date('m'),
-            'ТЕКУЩИЙ_МЕСЯЦ_НАЗВАНИЕ' => self::$months[+date('m')],
             'ТЕКУЩИЙ_ГОД' => date('Y'),
+            'ТЕКУЩИЙ_МЕСЯЦ_НАЗВАНИЕ' => self::$months[+date('m')],
             'КОЛИЧЕСТВО_ТОВАРОВ' => $this->getCountProducts(),
             'НОМЕРА_ОПЛАТ' => $this->getPaymentIds(),
             'ДАТЫ_ОПЛАТ' => $this->getPaymentDates()
@@ -86,18 +88,21 @@ class OrderVarialbesProcessor
         $totalPriceWithNds = 0;
         $totalPriceWithoutNds = 0;
         $totalTax = 0;
+        $numProducts = 0;
 
         /** @var OrderProduct $orderProduct */
         foreach ($this->orderInfo->orderProducts->getAll() as $i => $orderProduct) {
             $productVariable = new VariablesList();
 
+            $numProducts++;
+
             $pVariables = [
-                'ПОЗИЦИЯ_ТОВАРА' => $i + 1,
+                'ПОЗИЦИЯ_ТОВАРА' => $numProducts,
                 'КОД_ТОВАРА' => $orderProduct->number,
                 'ЕДИНИЦА_ИЗМЕРЕНИЯ' => $orderProduct->measure->name,
                 'КОД_ЕДИНИЦЫ_ИЗМЕРЕНИЯ' => $orderProduct->measure->code,
                 'КОЛИЧЕСТВО' => $orderProduct->quantity,
-                'ФОРМУЛА' => $orderProduct->name,
+                'НАЗВАНИЕ_ТОВАРА' => $this->getProductName($orderProduct),
                 'ЦЕНА_ЗА_ЕД_ИЗМ' => $orderProduct->price->unitPrice,
                 'СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО' => $orderProduct->price->basePrice,
                 'НАЛОГОВАЯ_СТАВКА' => $orderProduct->price->tax . '%',
@@ -165,6 +170,10 @@ class OrderVarialbesProcessor
 
     private function getPaymentIds()
     {
+        if (!$this->orderInfo->payments) {
+            return '-';
+        }
+
         $ids = [];
 
         foreach ($this->orderInfo->payments as $payment) {
@@ -176,6 +185,10 @@ class OrderVarialbesProcessor
 
     private function getPaymentDates()
     {
+        if (!$this->orderInfo->payments) {
+            return '-';
+        }
+
         $dates = [];
 
         foreach ($this->orderInfo->payments as $payment) {
@@ -185,17 +198,13 @@ class OrderVarialbesProcessor
         return implode(', ', $dates);
     }
 
-    private function getDocument()
+    private function getProductName(OrderProduct $orderProduct)
     {
-
-    }
-
-    private function getInnKppBuyer()
-    {
-        if ($this->orderInfo->isLegalBuyer) {
-            return $this->orderInfo->buyer->inn . '/' . $this->orderInfo->buyer->kpp;
-        }
-
-        return $this->orderInfo->buyer->inn;
+        return sprintf("Стеклопакет %s %sx%s %s",
+            $orderProduct->name,
+            $orderProduct->width->value,
+            $orderProduct->height->value,
+            $orderProduct->quantity
+        );
     }
 }

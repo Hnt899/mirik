@@ -194,7 +194,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         $price = $totalPrice / $this->count;
 
         if ($this->order->status == Order::STATUS_NULL && $isNds) {
-            $price /= 1.2;
+            $price *= 1.2;
         }
 
         if ($this->square < 0.2) {
