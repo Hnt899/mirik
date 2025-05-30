@@ -216,10 +216,10 @@ class Client extends ActiveRecord
 
         switch ($this->client_type) {
             case Client::TYPE_IP:
-                $this->client = "ИП $this->lastname $this->name $this->surname";
+                $this->client = "ИП $this->surname $this->name $this->lastname";
                 break;
             case Client::TYPE_physical:
-                $this->client = "$this->lastname $this->name $this->surname";
+                $this->client = "$this->surname $this->name $this->lastname";
                 break;
         }
 

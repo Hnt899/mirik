@@ -7,6 +7,7 @@ class OrderProduct
     public int $number;
     public string $name;
     public float $quantity;
+    public float $realQuantity;
     public Measure $measure;
     public Measure $width;
     public Measure $height;
@@ -19,6 +20,6 @@ class OrderProduct
 
     public function getExtendedName()
     {
-        return \sprintf("Ст/пак %s, %sx%s, %s шт. 105", $this->name, $this->width->value, $this->height->value, $this->quantity);
+        return \sprintf("Ст/пак %s, %sx%s, %s шт. 105", $this->name, $this->width->value, $this->height->value, $this->realQuantity);
     }
 }

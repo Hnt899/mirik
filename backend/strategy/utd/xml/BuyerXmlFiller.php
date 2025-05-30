@@ -2,16 +2,13 @@
 
 namespace backend\strategy\utd\xml;
 
-use backend\entities\OrderInfo;
-use common\models\Client;
-
 class BuyerXmlFiller extends XmlFiller
 {
     public function fill(): void
     {
         $this->orderInfo->isLegalBuyer ? $this->fillLegalFields() : $this->fillIndividualFields();
 
-        $this->xml->Документ->СвСчФакт->СвПокуп['СокрНаим'] = Client::getTypeList()[$this->orderInfo->buyer->type];
+        $this->xml->Документ->СвСчФакт->СвПокуп['СокрНаим'] = $this->orderInfo->buyer->client;
 
         $this->setExistingFields(
             $this->xml->Документ->СвСчФакт->СвПокуп->Адрес->АдрРФ,
@@ -34,9 +31,6 @@ class BuyerXmlFiller extends XmlFiller
         $this->xml->Документ->СвСчФакт->СвПокуп->БанкРекв->СвБанк['НаимБанк'] = $this->orderInfo->buyer->bank->name;
         $this->xml->Документ->СвСчФакт->СвПокуп->БанкРекв->СвБанк['БИК'] = $this->orderInfo->buyer->bank->bik;
         $this->xml->Документ->СвСчФакт->СвПокуп->БанкРекв->СвБанк['КорСчет'] = $this->orderInfo->buyer->bank->kor;
-
-        $this->xml->Документ->СвСчФакт->СвПокуп->ДенИзм['КодОКВ'] = 643;
-        $this->xml->Документ->СвСчФакт->СвПокуп->ДенИзм['НаимОКВ'] = 'Российский рубль';
     }
 
     /**

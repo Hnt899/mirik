@@ -177,7 +177,7 @@ class OrderVarialbesProcessor
         $ids = [];
 
         foreach ($this->orderInfo->payments as $payment) {
-            $ids[] = $payment->id;
+            $ids[] = $payment->documentNumber;
         }
 
         return implode(', ', $ids);
@@ -200,11 +200,11 @@ class OrderVarialbesProcessor
 
     private function getProductName(OrderProduct $orderProduct)
     {
-        return sprintf("Стеклопакет %s %sx%s %s",
+        return sprintf("Ст/пак %s %sx%s %s шт.",
             $orderProduct->name,
             $orderProduct->width->value,
             $orderProduct->height->value,
-            $orderProduct->quantity
+            $orderProduct->realQuantity
         );
     }
 }

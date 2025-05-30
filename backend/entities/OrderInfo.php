@@ -112,10 +112,12 @@ class OrderInfo
         $orderInfo->buyer->bank->bik = $order->client->bic;
         $orderInfo->buyer->bank->kor = $order->client->сorrespondent_account;
 
+        /** @var \common\models\Contract $contract */
+        $contract = $order->contract;
         $orderInfo->buyer->contract = new Contract();
-        $orderInfo->buyer->contract->number = $order->client->contract_number;
-        $orderInfo->buyer->contract->name = $order->client->contract_comment;
-        $orderInfo->buyer->contract->date = $order->client->contract_date;
+        $orderInfo->buyer->contract->number = $contract->id;
+        $orderInfo->buyer->contract->name = $contract->name;
+        $orderInfo->buyer->contract->date = date('d.m.Y', strtotime($contract->date_start));
 
         $orderInfo->buyer->address = new Address();
 
@@ -198,6 +200,8 @@ class OrderInfo
             $orderProduct->height->name = "Высота";
             $orderProduct->height->value = $product->heigth;
 
+            $orderProduct->realQuantity = $product->count;
+
             // РАСЧЁТ ПОШТУЧНО
             if ($orderProduct->isPieceByPiece) {
                 $orderProduct->quantity = round($product->count, 2);
@@ -212,10 +216,10 @@ class OrderInfo
             $orderInfo->orderProducts->add($orderProduct);
         }
 
-        $orderInfo->transferBasis = $order->client->kpp;
-
-        if ($order->client->contract_number) {
-            $orderInfo->transferBasis = $order->client->contract_number . ', ' . $order->client->contract_date;
+        if ($order->client->number_attorney && $order->client->date_attorney) {
+            $orderInfo->transferBasis = '№'. $order->client->number_attorney . ' ' . $order->client->date_attorney;
+        } else {
+            $orderInfo->transferBasis = '№' . $order->client->contract_number . ' ' . $order->client->contract_date;
         }
 
         $payments = Yii::$app->db->createCommand('SELECT 
