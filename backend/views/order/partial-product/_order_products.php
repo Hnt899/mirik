@@ -130,7 +130,7 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                 [
                     'label' => 'Цена за единицу измерения',
                     'value' => function (\common\models\ProductInOrder $model) {
-                        return $model->getUnitPrice();
+                        return $model->square < 0.2 ? round($model->getUnitPrice() , 2) : round($model->getTotalPriceWithoutTax() / $model->square , 2);
                     }
                 ],
                 [

@@ -121,8 +121,8 @@ class OrderVarialbesProcessor
             $this->productVariables[] = $productVariable;
 
             $this->orderVariables->add("%ОБЩАЯ_СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО%", $totalPriceWithoutNds);
-            $this->orderVariables->add("%ОБЩАЯ_СУММА_НАЛОГА%", $totalPriceWithNds);
-            $this->orderVariables->add("%СУММАРНАЯ_СТОИМОСТЬ%", $totalTax);
+            $this->orderVariables->add("%ОБЩАЯ_СУММА_НАЛОГА%", $totalTax);
+            $this->orderVariables->add("%СУММАРНАЯ_СТОИМОСТЬ%", $totalPriceWithNds);
         }
     }
 
