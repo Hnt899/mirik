@@ -81,18 +81,6 @@ use backend\widgets\orderwidget\OrderWidget;
 </div>
 
 <script>
-    setInterval(
-        function(){
-            $.ajax({
-                url: 'set-last-edit-time?id=<?=$model->id;?>',
-                success: function (response) {
-                }
-            })
-        },
-
-        500
-    );
-
     $(document).on('click', 'button.to-import-xls', function(event){
         event.preventDefault();
         var formData = new FormData();

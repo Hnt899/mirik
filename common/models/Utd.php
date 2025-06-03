@@ -16,11 +16,8 @@ use backend\entities\common\ProductPrice;
 use backend\entities\OrderInfo;
 use backend\lists\OrderProductList;
 use DateTimeImmutable;
-use Yii;
 use yii\behaviors\TimestampBehavior;
 use yii\db\Expression;
-use yii\helpers\FileHelper;
-use const backend\entities\common\Person;
 
 /**
  * This is the model class for table "utds".
@@ -30,6 +27,7 @@ use const backend\entities\common\Person;
  * @property string $data
  * @property int $created_at
  * @property int $updated_at
+ * @property int $actual_at
  *
  * @property UtdAttachment[] $utdAttachments
  * @property Order $order
@@ -65,7 +63,7 @@ class Utd extends \yii\db\ActiveRecord
         return [
             [['order_id'], 'required'],
             [['order_id'], 'integer'],
-            ['data', 'safe']
+            [['data', 'actual_at'], 'safe']
         ];
     }
 
@@ -79,6 +77,7 @@ class Utd extends \yii\db\ActiveRecord
             'order_id' => 'Заказ',
             'created_at' => 'Создано в',
             'updated_at' => 'Изменено в',
+            'actual_at' => 'Актуально для',
         ];
     }
 

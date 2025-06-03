@@ -707,19 +707,6 @@ class OrderController extends Controller
         ]);
     }
 
-    public function actionSetLastEditTime($id){
-        if(($model = Order::findOne(['id' => $id])) !== null) {
-            $model->last_edit_time = time();
-            if($model->save(false)){
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            return false;
-        }
-    }
-
     public function numberToWords($number) {
         $words = [
             0 => 'ноль',

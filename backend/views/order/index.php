@@ -618,7 +618,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     $utd = $model->utd;
 
                     if ($utd) {
-                        $result = $utd->updated_at > $model->updated_at ? $utd->id : 'Требуется переоформление';
+                        $result = $utd->actual_at >= $model->updated_at ? $utd->id : 'Требуется переоформление';
                     } else {
                         $result = 'Отсутствует';
                     }
