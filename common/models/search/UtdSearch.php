@@ -11,13 +11,15 @@ use common\models\Utd;
  */
 class UtdSearch extends Utd
 {
+    public $client_id;
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id', 'order_id', 'created_at', 'updated_at'], 'integer'],
+            [['id', 'order_id', 'created_at', 'updated_at', 'client_id'], 'integer'],
         ];
     }
 
@@ -49,10 +51,16 @@ class UtdSearch extends Utd
 
         $this->load($params);
 
+
         if (!$this->validate()) {
             // uncomment the following line if you do not want to return any records when validation fails
             // $query->where('0=1');
             return $dataProvider;
+        }
+
+        if ($this->client_id) {
+            $query->leftJoin('orders', 'orders.id = utds.order_id')
+                ->andWhere(['orders.client_id' => $this->client_id]);
         }
 
         // grid filtering conditions

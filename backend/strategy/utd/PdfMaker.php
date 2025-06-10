@@ -6,6 +6,7 @@ use backend\entities\system\FileInfo;
 use backend\lists\VariablesList;
 use backend\services\OrderVarialbesProcessor;
 use common\writers\Dompdf;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Worksheet\Row;
 use Yii;
@@ -22,7 +23,6 @@ class PdfMaker extends MakerStrategy
     private function processOrderVariables(Row $row)
     {
         $currentRowIndex = $row->getRowIndex();
-        $countProducts = count($this->productVariables);
         $worksheet = $row->getWorksheet();
 
         // Обрабатываем строки с товарами
@@ -47,21 +47,19 @@ class PdfMaker extends MakerStrategy
             }
         }
 
-        // Удаляем последующие строки с %ПЕРЕЧЕНЬ_ТОВАРОВ%
         $highestRow = $worksheet->getHighestRow();
         for ($i = $currentRowIndex + 1; $i <= $highestRow; $i++) {
             $rowToCheck = $worksheet->getRowIterator()->seek($i)->current();
             foreach ($rowToCheck->getCellIterator() as $cell) {
                 if ($cell->getValue() == '%ПЕРЕЧЕНЬ_ТОВАРОВ%') {
                     $worksheet->removeRow($i);
-                    $highestRow--; // Уменьшаем количество строк, так как одну удалили
-                    $i--; // Возвращаемся на шаг назад, чтобы не пропустить следующую строку
+                    $highestRow--;
+                    $i--;
                     break;
                 }
             }
         }
 
-        // Заполняем оставшиеся поля после товаров
         $remainingRows = $worksheet->getRowIterator($currentRowIndex + 1);
         foreach ($remainingRows as $remainingRow) {
             foreach ($remainingRow->getCellIterator() as $cell) {
@@ -115,7 +113,7 @@ class PdfMaker extends MakerStrategy
         }
     }
 
-    private function processCell(?\PhpOffice\PhpSpreadsheet\Cell\Cell $cell, Row $row)
+    private function processCell(?Cell $cell, Row $row)
     {
         if ($cell === null) {
             return;

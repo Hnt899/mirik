@@ -179,7 +179,8 @@ class Client extends ActiveRecord
                     'contract_coefficeient',
                     'contract_comment',
                     'remains_type_one',
-                    'remains_type_two'
+                    'remains_type_two',
+                    'organization_name'
                 ], 'string', 'max' => 255
             ],
             [['territorial_group_id'], 'integer'],

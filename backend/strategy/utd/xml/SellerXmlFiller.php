@@ -37,12 +37,6 @@ class SellerXmlFiller extends XmlFiller
         foreach (explode(';', Yii::$app->info->get('phones')) as $i => $phone) {
             $this->xml->Документ->СвСчФакт->СвПрод->Контакт->Тлф[$i] = $phone;
         }
-
-        foreach ($this->orderInfo->payments as $i => $payment) {
-            $this->xml->Документ->СвСчФакт->СвПРД[$i]['НомерПРД'] = $payment->documentNumber;
-            $this->xml->Документ->СвСчФакт->СвПРД[$i]['ДатаПРД'] = $payment->date;
-            $this->xml->Документ->СвСчФакт->СвПРД[$i]['СуммаПРД'] = $payment->cost;
-        }
     }
 
     /**

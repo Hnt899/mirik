@@ -121,7 +121,9 @@ use yii\widgets\MaskedInput;
             updateFullName(type == TYPE_IP ? 'ИП ' : '')
         })
 
-        updateFullName(type == TYPE_IP ? 'ИП ' : '')
+        if (type == TYPE_IP) {
+            updateFullName('ИП ')
+        }
     }
 
     function setPhonesJson() {

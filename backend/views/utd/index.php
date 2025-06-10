@@ -1,6 +1,7 @@
 <?php
 
 use common\models\Utd;
+use kartik\select2\Select2;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use kartik\grid\GridView;
@@ -35,8 +36,6 @@ JS);
         <a href="<?= Url::to(['utd/settings']) ?>" class="btn btn-primary">Изменить шаблоны</a>
     </p>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -60,8 +59,17 @@ JS);
                 'label' => 'Клиент',
                 'format' => 'raw',
                 'value' => function (Utd $model) {
-                    return $model->orderInfo->buyer->name;
-                }
+                    return $model->order->client->client;
+                },
+                'filter' => Select2::widget([
+                        'model' => $searchModel,
+                        'attribute' => 'client_id',
+                        'data' => \common\models\Client::getClientsList(),
+                        'pluginOptions' => [
+                        'allowClear' => true,
+                        'allowEmpty' => true
+                    ],
+                ])
             ],
             [
                 'attribute' => 'Стоимость без налога-всего',

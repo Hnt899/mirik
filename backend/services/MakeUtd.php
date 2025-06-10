@@ -9,7 +9,6 @@ use backend\strategy\utd\XmlMaker;
 use common\models\Order;
 use common\models\Utd;
 use common\models\UtdAttachment;
-use Psy\Readline\Hoa\Exception;
 use yii\web\HttpException;
 
 class MakeUtd
@@ -47,6 +46,7 @@ class MakeUtd
             }
 
             $model->data = serialize($orderInfo);
+            $model->actual_at = $this->order->updated_at;
             $model->save();
 
             $trashAttachmnets = UtdAttachment::findAll(['utd_id' => $model->id]);

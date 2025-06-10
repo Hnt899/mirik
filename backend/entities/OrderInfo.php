@@ -16,6 +16,7 @@ use backend\entities\common\OrderProduct;
 use backend\entities\common\Person;
 use backend\entities\common\ProductPrice;
 use backend\entities\common\LegalPerson;
+use backend\entities\common\TechInfo;
 use backend\lists\OrderProductList;
 use backend\services\ConvertCurrency;
 use common\models\Client;
@@ -37,6 +38,8 @@ class OrderInfo
 
     public Measure $square;
     public Measure $weight;
+
+    public TechInfo $techInfo;
 
     public Bank $bank;
 
@@ -73,7 +76,7 @@ class OrderInfo
 
         $contract = $order->client->number_attorney;
 
-        $orderInfo->isLegalBuyer = $order->client->client_type == Client::TYPE_LLC;
+        $orderInfo->isLegalBuyer = in_array($order->client->client_type, [Client::TYPE_LLC, Client::TYPE_IP]);
 
         if (!$contract && $order->contract) {
             $contract = $order->contract->name;
@@ -218,8 +221,10 @@ class OrderInfo
 
         if ($order->client->number_attorney && $order->client->date_attorney) {
             $orderInfo->transferBasis = '№'. $order->client->number_attorney . ' ' . $order->client->date_attorney;
-        } else {
+        } elseif ($order->client->contract_number && $order->client->contract_date) {
             $orderInfo->transferBasis = '№' . $order->client->contract_number . ' ' . $order->client->contract_date;
+        } else {
+            $orderInfo->transferBasis = '-';
         }
 
         $payments = Yii::$app->db->createCommand('SELECT 
@@ -240,6 +245,36 @@ class OrderInfo
             $orderInfo->payments[] = $p;
         }
 
+        $orderInfo->techInfo = new TechInfo();
+
+        $orderInfo->techInfo->buyerTransferId = $order->client->edo_operator_code;
+        $orderInfo->techInfo->buyerYioedo = $order->client->edo_id;
+
+        $orderInfo->techInfo->sellerTransferId = Yii::$app->info->get('edo_operator_code');
+        $orderInfo->techInfo->sellerYioedo = Yii::$app->info->get('edo_id');
+
+        $orderInfo->techInfo->date = date('Ymd');
+
+        $orderInfo->techInfo->n1 = static::createGuid();
+
         return $orderInfo;
+    }
+
+    private static function createGuid() {
+        $guid = '';
+        $namespace = rand(11111, 99999);
+        $uid = uniqid('', true);
+        $data = $namespace;
+        $data .= $_SERVER['REQUEST_TIME'];
+        $data .= $_SERVER['HTTP_USER_AGENT'];
+        $data .= $_SERVER['REMOTE_ADDR'];
+        $data .= $_SERVER['REMOTE_PORT'];
+        $hash = strtoupper(hash('ripemd128', $uid . $guid . md5($data)));
+        $guid = substr($hash,  0,  8) . '-' .
+            substr($hash,  8,  4) . '-' .
+            substr($hash, 12,  4) . '-' .
+            substr($hash, 16,  4) . '-' .
+            substr($hash, 20, 12);
+        return $guid;
     }
 }

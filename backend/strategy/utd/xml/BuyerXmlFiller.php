@@ -8,6 +8,12 @@ class BuyerXmlFiller extends XmlFiller
     {
         $this->orderInfo->isLegalBuyer ? $this->fillLegalFields() : $this->fillIndividualFields();
 
+        foreach ($this->orderInfo->payments as $i => $payment) {
+            $this->xml->Документ->СвСчФакт->СвПРД[$i]['НомерПРД'] = $payment->documentNumber;
+            $this->xml->Документ->СвСчФакт->СвПРД[$i]['ДатаПРД'] = $payment->date;
+            $this->xml->Документ->СвСчФакт->СвПРД[$i]['СуммаПРД'] = $payment->cost;
+        }
+
         $this->xml->Документ->СвСчФакт->СвПокуп['СокрНаим'] = $this->orderInfo->buyer->client;
 
         $this->setExistingFields(
