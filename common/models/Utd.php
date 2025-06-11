@@ -13,6 +13,7 @@ use backend\entities\common\OrderProduct;
 use backend\entities\common\Price;
 use backend\entities\common\Person;
 use backend\entities\common\ProductPrice;
+use backend\entities\common\TechInfo;
 use backend\entities\OrderInfo;
 use backend\lists\OrderProductList;
 use DateTimeImmutable;
@@ -101,7 +102,8 @@ class Utd extends \yii\db\ActiveRecord
             LegalAddress::class,
             LegalPerson::class,
             ClientBank::class,
-            \backend\entities\common\Contract::class
+            \backend\entities\common\Contract::class,
+            TechInfo::class
         ]]);
     }
 

@@ -69,6 +69,9 @@ JS);
                         'allowClear' => true,
                         'allowEmpty' => true
                     ],
+                    'options' => [
+                        'placeholder' => 'Выберите клиента...',
+                    ]
                 ])
             ],
             [
