@@ -51,6 +51,7 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};;
  *
  * @property Client $client
  * @property UTD $UTD
+ * @property Contract $contract
  * @property ProductInOrder $productInOrder
  */
 class Order extends \yii\db\ActiveRecord

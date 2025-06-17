@@ -137,6 +137,7 @@ class OrderInfo
             $orderInfo->buyer->address->corpus = $addressEntity->corpus;
         }
 
+        /** @var array $fioLegal */
         $fioLegal = explode(' ', Yii::$app->info->get('head_name'));
 
         $orderInfo->seller = new LegalPerson();
@@ -221,8 +222,8 @@ class OrderInfo
 
         if ($order->client->number_attorney && $order->client->date_attorney) {
             $orderInfo->transferBasis = '№'. $order->client->number_attorney . ' ' . $order->client->date_attorney;
-        } elseif ($order->client->contract_number && $order->client->contract_date) {
-            $orderInfo->transferBasis = '№' . $order->client->contract_number . ' ' . $order->client->contract_date;
+        } elseif ($order->contract) {
+            $orderInfo->transferBasis = '№' . $order->contract->id . ' ' . $order->contract->date_start;
         } else {
             $orderInfo->transferBasis = '-';
         }

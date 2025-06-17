@@ -40,7 +40,7 @@ class XmlMaker extends MakerStrategy
         $fileInfo = new FileInfo();
 
         $fileInfo->path = Yii::getAlias("@backend/web/storage/$filename.xml");
-        $fileInfo->name = $filename;
+        $fileInfo->name = $filename . '.xml';
 
         return $fileInfo;
     }

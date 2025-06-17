@@ -52,9 +52,9 @@ class PropsOrganization extends \yii\db\ActiveRecord
     {
         return [
             [['name_organization'], 'required'],
-            [['edo_id', 'is_nds', 'fact_address_id', 'legal_address_id'], 'integer'],
+            [['is_nds', 'fact_address_id', 'legal_address_id'], 'integer'],
             [['inn', 'kpp', 'okpo', 'serial_number', 'bic', 'сorrespondent_account', 'payment_account'], 'string'],
-            [['edo_id'], 'string', 'length' => 11],
+            [['edo_id'], 'string'],
             [['inn'], 'string', 'length' => 12],
             [['inn'], 'match', 'pattern' => '/^[0-9]{12}$/'],
             [
