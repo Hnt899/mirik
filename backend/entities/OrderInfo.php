@@ -221,9 +221,9 @@ class OrderInfo
         }
 
         if ($order->client->number_attorney && $order->client->date_attorney) {
-            $orderInfo->transferBasis = '№'. $order->client->number_attorney . ' ' . $order->client->date_attorney;
+            $orderInfo->transferBasis = '№'. $order->client->number_attorney . ' ' . date('d.m.Y', strtotime($order->client->date_attorney));
         } elseif ($order->contract) {
-            $orderInfo->transferBasis = '№' . $order->contract->id . ' ' . $order->contract->date_start;
+            $orderInfo->transferBasis = '№' . $order->contract->id . ' ' . date('d.m.Y', strtotime($order->contract->date_start));
         } else {
             $orderInfo->transferBasis = '-';
         }
