@@ -4,6 +4,7 @@ namespace backend\strategy\utd\xml;
 
 use backend\entities\OrderInfo;
 
+/** @deprecated Используется класс HtmlToXmlMaker */
 abstract class XmlFiller
 {
     protected OrderInfo $orderInfo;

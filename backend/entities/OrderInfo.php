@@ -76,7 +76,7 @@ class OrderInfo
 
         $contract = $order->client->number_attorney;
 
-        $orderInfo->isLegalBuyer = in_array($order->client->client_type, [Client::TYPE_LLC, Client::TYPE_IP]);
+        $orderInfo->isLegalBuyer = in_array($order->client->client_type, [Client::TYPE_LLC]);
 
         if (!$contract && $order->contract) {
             $contract = $order->contract->name;
@@ -101,7 +101,7 @@ class OrderInfo
 
         $orderInfo->buyer = new Person();
         $orderInfo->buyer->surname = $order->client->surname;
-        $orderInfo->buyer->name = $order->client->name;
+        $orderInfo->buyer->name = $orderInfo->isLegalBuyer ? $order->client->client : $order->client->name;
         $orderInfo->buyer->lastname = $order->client->lastname;
         $orderInfo->buyer->client = $order->client->client;
         $orderInfo->buyer->inn = $order->client->inn;
