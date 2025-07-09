@@ -9,6 +9,10 @@ use Yii;
 
 class HtmlToXmlMaker extends MakerStrategy
 {
+    private string $filename;
+
+    public static $type = 'xml';
+
     public function run(): FileInfo
     {
         $xml = $this->generateXml();
@@ -342,25 +346,29 @@ class HtmlToXmlMaker extends MakerStrategy
 
     private function getFilename(): string
     {
-        $example = 'PREFIX_A_О_GGGGMMDD_N1_N2_N3_N4_N5_N6_N7';
+        if (!$this->filename) {
+            $example = 'PREFIX_A_О_GGGGMMDD_N1_N2_N3_N4_N5_N6_N7';
 
-        return str_replace(
-            ['A', 'O', 'GGGGMMDD', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'PREFIX'],
-            [
-                $this->orderInfo->techInfo->buyerTransferId . $this->orderInfo->techInfo->buyerYioedo,
-                $this->orderInfo->techInfo->sellerTransferId . $this->orderInfo->techInfo->sellerYioedo,
-                $this->orderInfo->techInfo->date,
-                $this->orderInfo->techInfo->n1,
-                $this->orderInfo->techInfo->n2,
-                $this->orderInfo->techInfo->n3,
-                $this->orderInfo->techInfo->n4,
-                $this->orderInfo->techInfo->n5,
-                $this->orderInfo->techInfo->n6,
-                $this->orderInfo->techInfo->n7,
-                'ON_NSCHFDOPPR',
-            ],
-            $example
-        );
+            $this->filename = str_replace(
+                ['A', 'O', 'GGGGMMDD', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'PREFIX'],
+                [
+                    $this->orderInfo->techInfo->buyerTransferId . $this->orderInfo->techInfo->buyerYioedo,
+                    $this->orderInfo->techInfo->sellerTransferId . $this->orderInfo->techInfo->sellerYioedo,
+                    $this->orderInfo->techInfo->date,
+                    $this->orderInfo->techInfo->n1,
+                    $this->orderInfo->techInfo->n2,
+                    $this->orderInfo->techInfo->n3,
+                    $this->orderInfo->techInfo->n4,
+                    $this->orderInfo->techInfo->n5,
+                    $this->orderInfo->techInfo->n6,
+                    $this->orderInfo->techInfo->n7,
+                    'ON_NSCHFDOPPR',
+                ],
+                $example
+            );
+        }
+
+        return $this->filename;
     }
 
     private function setExistingFields(\DOMElement $element, array $attributes): void
