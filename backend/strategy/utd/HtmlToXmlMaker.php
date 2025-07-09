@@ -9,7 +9,7 @@ use Yii;
 
 class HtmlToXmlMaker extends MakerStrategy
 {
-    private string $filename;
+    private ?string $filename = null;
 
     public static $type = 'xml';
 
