@@ -45,6 +45,14 @@ class HtmlToXmlMaker extends MakerStrategy
         $shipperElement->appendChild($dom->createElement('ОнЖе', 'он же'));
         $invoiceElement->appendChild($shipperElement);
 
+        foreach ($this->orderInfo->payments as $i => $payment) {
+            $paymentElement = $dom->createElement('СвПРД');
+            $paymentElement->setAttribute('НомерПРД', $payment->documentNumber);
+            $paymentElement->setAttribute('ДатаПРД', $payment->date);
+            $paymentElement->setAttribute('СуммаПРД', $payment->cost);
+            $invoiceElement->appendChild($paymentElement);
+        }
+
         $docAcceptSendNum = $dom->createElement('ДокПодтвОтгрНом');
         $docAcceptSendNum->setAttribute('РеквНаимДок', 'УПД');
         $docAcceptSendNum->setAttribute('РеквНомерДок', $this->orderInfo->number);
@@ -96,17 +104,12 @@ class HtmlToXmlMaker extends MakerStrategy
         $document->setAttribute('ВремИнфПр', date('H.i.s'));
         $document->setAttribute('НаимЭконСубСост', $this->orderInfo->seller->organization);
 
-        $podpisant = $dom->createElement('Подписант');
-        $podpisant->setAttribute('Должн', 'ИП');
-        $podpisant->setAttribute('СпосПодтПолном', 1);
-
         $fio = $dom->createElement('ФИО');
         $fio->setAttribute('Фамилия', 'Спешилова');
         $fio->setAttribute('Имя', 'Т.');
         $fio->setAttribute('Отчество', 'Н.');
 
         $podpisant->appendChild($fio);
-        $document->appendChild($podpisant);
 
         return $document;
     }
@@ -116,15 +119,6 @@ class HtmlToXmlMaker extends MakerStrategy
         $invoice = $dom->createElement('СвСчФакт');
         $invoice->setAttribute('НомерДок', $this->orderInfo->number);
         $invoice->setAttribute('ДатаДок', $this->orderInfo->dateOfShipment->format('d.m.Y'));
-
-        // Добавляем платежи
-        foreach ($this->orderInfo->payments as $i => $payment) {
-            $paymentElement = $dom->createElement('СвПРД');
-            $paymentElement->setAttribute('НомерПРД', $payment->documentNumber);
-            $paymentElement->setAttribute('ДатаПРД', $payment->date);
-            $paymentElement->setAttribute('СуммаПРД', $payment->cost);
-            $invoice->appendChild($paymentElement);
-        }
 
         return $invoice;
     }
