@@ -104,13 +104,6 @@ class HtmlToXmlMaker extends MakerStrategy
         $document->setAttribute('ВремИнфПр', date('H.i.s'));
         $document->setAttribute('НаимЭконСубСост', $this->orderInfo->seller->organization);
 
-        $fio = $dom->createElement('ФИО');
-        $fio->setAttribute('Фамилия', 'Спешилова');
-        $fio->setAttribute('Имя', 'Т.');
-        $fio->setAttribute('Отчество', 'Н.');
-
-        $podpisant->appendChild($fio);
-
         return $document;
     }
 
