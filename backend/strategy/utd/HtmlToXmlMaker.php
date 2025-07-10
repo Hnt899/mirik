@@ -347,12 +347,16 @@ class HtmlToXmlMaker extends MakerStrategy
     private function getFilename(): string
     {
         if (!$this->filename) {
-            $example = 'PREFIX_A_О_GGGGMMDD_N1_N2_N3_N4_N5_N6_N7';
+            $example = 'PREFIX_BUYER_SELLER_GGGGMMDD_N1_N2_N3_N4_N5_N6_N7';
+
+            $buyer = $this->orderInfo->techInfo->buyerTransferId . $this->orderInfo->techInfo->buyerYioedo;
+
+            $buyer = $buyer == '' ? '0' : $buyer;
 
             $this->filename = str_replace(
-                ['A', 'O', 'GGGGMMDD', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'PREFIX'],
+                ['BUYER', 'SELLER', 'GGGGMMDD', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'PREFIX'],
                 [
-                    $this->orderInfo->techInfo->buyerTransferId . $this->orderInfo->techInfo->buyerYioedo,
+                    $buyer,
                     $this->orderInfo->techInfo->sellerTransferId . $this->orderInfo->techInfo->sellerYioedo,
                     $this->orderInfo->techInfo->date,
                     $this->orderInfo->techInfo->n1,
