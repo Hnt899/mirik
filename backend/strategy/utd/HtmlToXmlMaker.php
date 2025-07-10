@@ -206,12 +206,12 @@ class HtmlToXmlMaker extends MakerStrategy
 
         $address->appendChild($addressRf);
 
-        $buyer->setAttribute('ОКПО', $this->orderInfo->buyer->okpo);
+        if ($this->orderInfo->buyer->okpo) {
+            $buyer->setAttribute('ОКПО', $this->orderInfo->buyer->okpo);
+        }
         $buyer->setAttribute('СокрНаим', $this->orderInfo->buyer->client);
 
         if ($this->orderInfo->isLegalBuyer) {
-
-
             $svUlYch = $dom->createElement('СвЮЛУч');
             $svUlYch->setAttribute('НаимОрг', $this->orderInfo->buyer->name);
             $svUlYch->setAttribute('ИННЮЛ', $this->orderInfo->buyer->inn);
@@ -222,9 +222,9 @@ class HtmlToXmlMaker extends MakerStrategy
             $fio = $dom->createElement('ФИО');
             $svIP->setAttribute('ИННФЛ', $this->orderInfo->buyer->inn);
 
-            $fio->setAttribute('Фамилия', $this->orderInfo->buyer->surname);
-            $fio->setAttribute('Имя', $this->orderInfo->buyer->name);
-            $fio->setAttribute('Отчество', $this->orderInfo->buyer->lastname);
+            $this->orderInfo->buyer->surname && $fio->setAttribute('Фамилия', $this->orderInfo->buyer->surname);
+            $this->orderInfo->buyer->name && $fio->setAttribute('Имя', $this->orderInfo->buyer->name);
+            $this->orderInfo->buyer->lastname && $fio->setAttribute('Отчество', $this->orderInfo->buyer->lastname);
 
             $svIP->appendChild($fio);
             $idSv->appendChild($svIP);

@@ -1013,31 +1013,48 @@ $(document).on('click', '#utd', function(){
     
     alert("Начато формирование УПД, пожалуйста не закрывайте страницу до завершения. После завершения вы получите уведомление.");
     
-   values.map( (order_id) => {
-       var url = '/admin/order/utd?id=' + order_id;
-       setUtdContent(order_id, 'Формируется...')
-       $.ajax({
-           url: url,
-           success: function (data) {
-               currentStep++;
-               
-               setUtdContent(order_id, order_id);
-               
-               if (currentStep == beginToEnd) {
-                   alert("УПД сформировано.")
-               }
-           },
-           error: function (data) {
-               setUtdContent(order_id, 'Ошибка');
-               
-               if (data.responseText) {
-                   alert(data.responseText);
-               } else {
-                   alert("При создании УПД возникли проблемы.")
-               }
-           }
-       })
-   })
-})
+    // Устанавливаем всем элементам статус "В очереди" перед началом обработки
+    values.forEach(order_id => {
+        setUtdContent(order_id, 'В очереди');
+    });
+    
+    function processNext(index) {
+        if (index >= values.length) {
+            alert("УПД сформировано.");
+            return;
+        }
+        
+        let order_id = values[index];
+        var url = '/admin/order/utd?id=' + order_id;
+        
+        setUtdContent(order_id, 'Формируется...');
+        
+        $.ajax({
+            url: url,
+            success: function (data) {
+                currentStep++;
+                setUtdContent(order_id, order_id); // или можно 'Готово' вместо order_id
+                
+                // Обрабатываем следующий элемент
+                processNext(index + 1);
+            },
+            error: function (data) {
+                setUtdContent(order_id, 'Ошибка');
+                
+                if (data.responseText) {
+                    alert(data.responseText);
+                } else {
+                    alert("При создании УПД возникли проблемы.");
+                }
+                
+                // Продолжаем обработку несмотря на ошибку
+                processNext(index + 1);
+            }
+        });
+    }
+    
+    // Начинаем обработку с первого элемента
+    processNext(0);
+});
 JS;
 $this->registerJs($js);
