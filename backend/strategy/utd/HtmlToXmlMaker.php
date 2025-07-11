@@ -249,7 +249,7 @@ class HtmlToXmlMaker extends MakerStrategy
             $productElement->setAttribute('КолТов', $orderProduct->quantity);
             $productElement->setAttribute('ЦенаТов', $orderProduct->price->unitPrice);
             $productElement->setAttribute('СтТовБезНДС', $orderProduct->price->basePrice);
-            $productElement->setAttribute('НалСт', $orderProduct->price->tax);
+            $productElement->setAttribute('НалСт', $orderProduct->price->tax . '%');
             $productElement->setAttribute('СтТовУчНал', $orderProduct->price->totalPrice);
 
             // Информация об акцизе
