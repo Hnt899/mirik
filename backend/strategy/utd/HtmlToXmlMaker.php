@@ -96,7 +96,7 @@ class HtmlToXmlMaker extends MakerStrategy
     private function createDocumentElement(DOMDocument $dom): \DOMElement
     {
         $document = $dom->createElement('Документ');
-        $document->setAttribute('КНД', $this->orderInfo->seller->inn);
+        $document->setAttribute('КНД', 1115131);
         $document->setAttribute('Функция', 'СЧФДОП');
         $document->setAttribute('ПоФактХЖ', 'Документ об отгрузке товаров (выполнении работ), передаче имущественных прав (документ об оказании услуг)');
         $document->setAttribute('НаимДокОпр', 'УПД');
