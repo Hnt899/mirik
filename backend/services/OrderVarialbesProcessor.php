@@ -50,14 +50,14 @@ class OrderVarialbesProcessor
             'АДРЕС_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->factAddress->getReaddableAddress(),
             'ЮРИДИЧЕСКИЙ_АДРЕС_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->legalAddress->getReaddableAddress(),
             'ГРУЗООТПРАВИТЕЛЬ' =>  $this->orderInfo->seller->factAddress->getReaddableAddress(),
+            'ГРУЗОПОЛУЧАТЕЛЬ' => $this->getDeliveryAccepter(),
             'ИНН_ПРОДАВЦА' => $this->orderInfo->seller->inn,
             'КПП_ПРОДАВЦА' => $this->orderInfo->seller->kpp,
             'ИНН_КПП_ПРОДАВЦА' => $this->orderInfo->seller->getInnKpp(),
-            'ГРУЗОПОЛУЧАТЕЛЬ' => $this->orderInfo->buyer->address->getFullAddress(),
             'ДОКУМЕНТ_ОТГРУЗКИ' => 'doc',
             'ДАТА_ОТГРУЗКИ' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
             'ПОКУПАТЕЛЬ' => $this->orderInfo->buyer->client,
-            'АДРЕС_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->address->getFullAddress(),
+            'АДРЕС_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->legalAddress->getFullAddress(),
             'ИНН_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->inn,
             'КПП_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->kpp,
             'ИНН_КПП_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->getInnKpp(),
@@ -209,5 +209,16 @@ class OrderVarialbesProcessor
             $orderProduct->height->value,
             $orderProduct->realQuantity
         );
+    }
+
+    private function getDeliveryAccepter()
+    {
+        $address = $this->orderInfo->buyer->deliveryAddress->getFullAddress();
+
+        if (trim($address) == '') {
+            return 'он же';
+        }
+
+        return $this->orderInfo->buyer->name . ', ' . $address;
     }
 }

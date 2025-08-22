@@ -6,10 +6,10 @@ use kartik\date\DatePicker;
 /** @var common\models\Client $model */
 /** @var yii\widgets\ActiveForm $form */
 
-$address = $model->addressEntity ?? new \common\models\Address();
+$address = $model->deliveryAddressEntity ?? new \common\models\DeliveryAddress();
 ?>
 
-<div class="row mt-3" id="address-tab">
+<div class="row mt-3" id="delivery-address-tab">
     <div class="col-md-12">
         <?= $form->field($address, 'id')->hiddenInput(['id' => 'address-input'])->label(false) ?>
         <?= $form->field($address, 'postcode') ?>

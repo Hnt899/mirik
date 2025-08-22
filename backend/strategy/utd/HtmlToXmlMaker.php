@@ -45,6 +45,53 @@ class HtmlToXmlMaker extends MakerStrategy
         $shipperElement->appendChild($dom->createElement('ОнЖе', 'он же'));
         $invoiceElement->appendChild($shipperElement);
 
+        $shipperAccepter = $dom->createElement('ГрузПолуч');
+
+        if ($this->orderInfo->buyer->legalAddress->getFullAddress() != $this->orderInfo->buyer->deliveryAddress->getFullAddress() || trim($this->orderInfo->buyer->deliveryAddress->getFullAddress()) != '') {
+            $shipperAccepter->setAttribute('ОКПО', $this->orderInfo->buyer->okpo);
+            $shipperAccepter->setAttribute('СокрНаим', $this->orderInfo->buyer->name);
+
+            $shipperAccepterIdsv = $dom->createElement('ИдСв');
+            $shipperAccepterIdsvSvULYch = $dom->createElement('СвЮЛУч');
+            $shipperAccepterIdsvSvULYch->setAttribute('НаимОрг', $this->orderInfo->buyer->name);
+            $shipperAccepterIdsvSvULYch->setAttribute('ИННЮЛ', $this->orderInfo->buyer->inn);
+            $shipperAccepterIdsvSvULYch->setAttribute('КПП', $this->orderInfo->buyer->kpp);
+
+            $shipperAccepterIdsv->appendChild($shipperAccepterIdsvSvULYch);
+            $shipperAccepter->appendChild($shipperAccepterIdsv);
+
+            $shipperAccepterAddress = $dom->createElement('Адрес');
+            $shipperAccepterAddressRF = $dom->createElement('АдресРФ');
+
+            $shipperAccepterAddress->appendChild($shipperAccepterAddressRF);
+
+            $this->setExistingFields($shipperAccepterAddressRF, [
+                'Индекс' => $this->orderInfo->buyer->legalAddress->postcode,
+                'КодРегион' => $this->orderInfo->buyer->legalAddress->code,
+                'НаимРегион' => $this->orderInfo->buyer->legalAddress->region,
+                'Город' => $this->orderInfo->buyer->legalAddress->city,
+                'Улица' => $this->orderInfo->buyer->legalAddress->street,
+                'Дом' => $this->orderInfo->buyer->legalAddress->apartmentNumber
+            ]);
+
+            $shipperAccepter->appendChild($shipperAccepterAddress);
+
+            $shipperAccepterBankReq = $dom->createElement('БанкРекв');
+            $shipperAccepterBankReqSvBank = $dom->createElement('СвБанк');
+
+            $shipperAccepterBankReqSvBank->setAttribute('НаимБанк', $this->orderInfo->bank->name);
+            $shipperAccepterBankReqSvBank->setAttribute('БИК', $this->orderInfo->bank->bik);
+            $shipperAccepterBankReqSvBank->setAttribute('КорСчет', $this->orderInfo->bank->ks);
+
+            $shipperAccepterBankReq->appendChild($shipperAccepterBankReqSvBank);
+            $shipperAccepter->appendChild($shipperAccepterBankReq);
+        } else {
+            $shipperAccepterHere = $dom->createElement('ОнЖе', 'он же');
+            $shipperAccepter->appendChild($shipperAccepterHere);
+        }
+
+        $invoiceElement->appendChild($shipperAccepter);
+
         foreach ($this->orderInfo->payments as $i => $payment) {
             $paymentElement = $dom->createElement('СвПРД');
             $paymentElement->setAttribute('НомерПРД', $payment->documentNumber);
@@ -181,14 +228,14 @@ class HtmlToXmlMaker extends MakerStrategy
         $addressRf = $dom->createElement('АдрРФ');
 
         $this->setExistingFields($addressRf, [
-            'Индекс' => $this->orderInfo->buyer->address->postcode,
-            'КодРегион' => $this->orderInfo->buyer->address->code,
-            'НаимРегион' => $this->orderInfo->buyer->address->region,
-            'Город' => $this->orderInfo->buyer->address->city,
-            'Улица' => $this->orderInfo->buyer->address->street,
-            'Дом' => $this->orderInfo->buyer->address->house,
-            'Корпус' => $this->orderInfo->buyer->address->corpus,
-            'Кварт' => $this->orderInfo->buyer->address->apartmentNumber
+            'Индекс' => $this->orderInfo->buyer->legalAddress->postcode,
+            'КодРегион' => $this->orderInfo->buyer->legalAddress->code,
+            'НаимРегион' => $this->orderInfo->buyer->legalAddress->region,
+            'Город' => $this->orderInfo->buyer->legalAddress->city,
+            'Улица' => $this->orderInfo->buyer->legalAddress->street,
+            'Дом' => $this->orderInfo->buyer->legalAddress->house,
+            'Корпус' => $this->orderInfo->buyer->legalAddress->corpus,
+            'Кварт' => $this->orderInfo->buyer->legalAddress->apartmentNumber
         ]);
 
         $address->appendChild($addressRf);
@@ -298,6 +345,7 @@ class HtmlToXmlMaker extends MakerStrategy
 
         // Информация о лице, передающем товар
         $person = $dom->createElement('СвЛицПер');
+        $transportirovka = $dom->createElement('Тран');
         $sellerPerson = $dom->createElement('РабОргПрод');
         $sellerPerson->setAttribute('Должность', 'ИП');
 
@@ -306,9 +354,14 @@ class HtmlToXmlMaker extends MakerStrategy
         $sellerFio->setAttribute('Имя', 'Т.');
         $sellerFio->setAttribute('Отчество', 'Н.');
 
+        $transportirovka->setAttribute('СвТран', "Площадь: " . $this->orderInfo->square->value . ' ' .
+            $this->orderInfo->square->name . '; масса: ' .
+            $this->orderInfo->weight->value . ' ' . $this->orderInfo->weight->name);
+
         $sellerPerson->appendChild($sellerFio);
         $person->appendChild($sellerPerson);
         $transferInfo->appendChild($person);
+        $transferInfo->appendChild($transportirovka);
 
         $transfer->appendChild($transferInfo);
 

@@ -71,8 +71,9 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
  * @property int $territorial_group_id
  * @property int $address_id
  *
- * @property Address $addressEntity
- * 
+ * @property Address $legalAddressEntity
+ * @property Address $deliveryAddressEntity
+ *
  */
 class Client extends ActiveRecord
 {
@@ -185,7 +186,8 @@ class Client extends ActiveRecord
             ],
             [['territorial_group_id'], 'integer'],
             [['territorial_group_id'], 'exist', 'skipOnError' => true, 'targetClass' => TerritorialGroups::class, 'targetAttribute' => ['territorial_group_id' => 'id']],
-            [['address_id'], 'exist', 'skipOnError' => true, 'targetClass' => Address::class, 'targetAttribute' => ['address_id' => 'id']],
+            [['legal_address_id'], 'exist', 'skipOnError' => true, 'targetClass' => Address::class, 'targetAttribute' => ['legal_address_id' => 'id']],
+            [['delivery_address_id'], 'exist', 'skipOnError' => true, 'targetClass' => Address::class, 'targetAttribute' => ['delivery_address_id' => 'id']],
         ];
     }
 
@@ -230,9 +232,14 @@ class Client extends ActiveRecord
     /**
      * @return \yii\db\ActiveQuery
      */
-    public function getAddressEntity()
+    public function getLegalAddressEntity()
     {
-        return $this->hasOne(Address::class, ['id' => 'address_id']);
+        return $this->hasOne(LegalAddress::class, ['id' => 'legal_address_id']);
+    }
+
+    public function getDeliveryAddressEntity()
+    {
+        return $this->hasOne(DeliveryAddress::class, ['id' => 'delivery_address_id']);
     }
 
     /**

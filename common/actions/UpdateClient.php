@@ -8,30 +8,48 @@ use common\models\Client;
 class UpdateClient
 {
     private Client $client;
-    private array $address;
+    private array $legalAddress;
+    private array $deliveryAddress;
 
-    public function __construct(Client $model, array $address)
+    public function __construct(Client $model, array $legalAddress, array $deliveryAddress)
     {
         $this->client = $model;
-        $this->address = $address;
+        $this->legalAddress = $legalAddress;
+        $this->deliveryAddress = $deliveryAddress;
     }
 
     public function run()
     {
-        $isHasAddress = true;
-        $address = $this->client->addressEntity;
+        $isHasLegalAddress = true;
+        $address = $this->client->legalAddressEntity;
 
         if (!$address) {
-            $isHasAddress = false;
+            $isHasLegalAddress = false;
             $address = new Address();
         }
 
-        $address->load($this->address, '');
+        $address->load($this->legalAddress, '');
         $address->save();
 
-        if (!$isHasAddress) {
-            $this->client->link('addressEntity', $address);
+        if (!$isHasLegalAddress) {
+            $this->client->link('legalAddressEntity', $address);
         }
+
+        $isHasDeliveryAddress = true;
+        $address = $this->client->deliveryAddressEntity;
+
+        if (!$address) {
+            $isHasDeliveryAddress = false;
+            $address = new Address();
+        }
+
+        $address->load($this->deliveryAddress, '');
+        $address->save();
+
+        if (!$isHasDeliveryAddress) {
+            $this->client->link('deliveryAddressEntity', $address);
+        }
+
         return $this->client->save();
     }
 }

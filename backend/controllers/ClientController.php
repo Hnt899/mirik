@@ -116,7 +116,7 @@ class ClientController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post())) {
-            $action = new UpdateClient($model, $this->request->post('Address'));
+            $action = new UpdateClient($model, $this->request->post('LegalAddress'), $this->request->post('DeliveryAddress'));
             if ($action->run()) {
                 return $this->redirect(['index']);
             }

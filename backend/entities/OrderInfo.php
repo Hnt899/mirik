@@ -122,20 +122,35 @@ class OrderInfo
         $orderInfo->buyer->contract->name = $contract->name;
         $orderInfo->buyer->contract->date = date('d.m.Y', strtotime($contract->date_start));
 
-        $orderInfo->buyer->address = new Address();
+        $orderInfo->buyer->legalAddress = new Address();
+        $orderInfo->buyer->deliveryAddress = new Address();
 
-        $addressEntity = $order->client->addressEntity;
+        $addressEntity = $order->client->legalAddressEntity;
 
         if ($addressEntity) {
-            $orderInfo->buyer->address->postcode = $addressEntity->postcode;
-            $orderInfo->buyer->address->code = $addressEntity->region_code;
-            $orderInfo->buyer->address->region = $addressEntity->region;
-            $orderInfo->buyer->address->city = $addressEntity->city;
-            $orderInfo->buyer->address->street = $addressEntity->street;
-            $orderInfo->buyer->address->house = $addressEntity->housing_number;
-            $orderInfo->buyer->address->apartmentNumber = $addressEntity->apartment_number;
-            $orderInfo->buyer->address->corpus = $addressEntity->corpus;
+            $orderInfo->buyer->legalAddress->postcode = $addressEntity->postcode;
+            $orderInfo->buyer->legalAddress->code = $addressEntity->region_code;
+            $orderInfo->buyer->legalAddress->region = $addressEntity->region;
+            $orderInfo->buyer->legalAddress->city = $addressEntity->city;
+            $orderInfo->buyer->legalAddress->street = $addressEntity->street;
+            $orderInfo->buyer->legalAddress->house = $addressEntity->housing_number;
+            $orderInfo->buyer->legalAddress->apartmentNumber = $addressEntity->apartment_number;
+            $orderInfo->buyer->legalAddress->corpus = $addressEntity->corpus;
         }
+
+        $deliveryAddressEntity = $order->client->deliveryAddressEntity;
+
+        if ($addressEntity) {
+            $orderInfo->buyer->deliveryAddress->postcode = $deliveryAddressEntity->postcode;
+            $orderInfo->buyer->deliveryAddress->code = $deliveryAddressEntity->region_code;
+            $orderInfo->buyer->deliveryAddress->region = $deliveryAddressEntity->region;
+            $orderInfo->buyer->deliveryAddress->city = $deliveryAddressEntity->city;
+            $orderInfo->buyer->deliveryAddress->street = $deliveryAddressEntity->street;
+            $orderInfo->buyer->deliveryAddress->house = $deliveryAddressEntity->housing_number;
+            $orderInfo->buyer->deliveryAddress->apartmentNumber = $deliveryAddressEntity->apartment_number;
+            $orderInfo->buyer->deliveryAddress->corpus = $deliveryAddressEntity->corpus;
+        }
+
 
         /** @var array $fioLegal */
         $fioLegal = explode(' ', Yii::$app->info->get('head_name'));
@@ -204,26 +219,28 @@ class OrderInfo
             $orderProduct->height->name = "Высота";
             $orderProduct->height->value = $product->heigth;
 
-            $orderProduct->realQuantity = $product->count;
+            $count = $product->count ?? 0;
+
+            $orderProduct->realQuantity = $count;
 
             // РАСЧЁТ ПОШТУЧНО
             if ($orderProduct->isPieceByPiece) {
-                $orderProduct->quantity = round($product->count, 2);
+                $orderProduct->quantity = round($count, 2);
                 $orderProduct->price->unitPrice = round($product->getUnitPrice(), 2);
             } else { // РАСЧЁТ ПО ПЛОЩАДИ
                 $orderProduct->quantity = round($product->square, 2);
                 $orderProduct->price->unitPrice = round($orderProduct->price->basePrice / $product->square, 2);
             }
 
-            $orderProduct->weight = round($product->getOneWeight() * $product->count, 2);
+            $orderProduct->weight = round($product->getOneWeight() * $count, 2);
 
             $orderInfo->orderProducts->add($orderProduct);
         }
 
         if ($order->client->number_attorney && $order->client->date_attorney) {
-            $orderInfo->transferBasis = '№'. $order->client->number_attorney . ' ' . date('d.m.Y', strtotime($order->client->date_attorney));
+            $orderInfo->transferBasis = 'Договор №'. $order->client->number_attorney . ' от ' . date('d.m.Y', strtotime($order->client->date_attorney));
         } elseif ($order->contract) {
-            $orderInfo->transferBasis = '№' . $order->contract->id . ' ' . date('d.m.Y', strtotime($order->contract->date_start));
+            $orderInfo->transferBasis = 'Доверенность №' . $order->contract->id . ' от ' . date('d.m.Y', strtotime($order->contract->date_start));
         } else {
             $orderInfo->transferBasis = '-';
         }
