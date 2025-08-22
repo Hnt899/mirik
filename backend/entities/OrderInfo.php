@@ -20,6 +20,7 @@ use backend\entities\common\TechInfo;
 use backend\lists\OrderProductList;
 use backend\services\ConvertCurrency;
 use common\models\Client;
+use common\models\DeliveryAddress;
 use common\models\Order;
 use common\models\OrderProductsApportions;
 use common\models\ProductInOrder;
@@ -125,7 +126,7 @@ class OrderInfo
         $orderInfo->buyer->legalAddress = new Address();
         $orderInfo->buyer->deliveryAddress = new Address();
 
-        $addressEntity = $order->client->legalAddressEntity;
+        $addressEntity = $order->client->legalAddressEntity ?? new LegalAddress();
 
         if ($addressEntity) {
             $orderInfo->buyer->legalAddress->postcode = $addressEntity->postcode;
@@ -138,7 +139,7 @@ class OrderInfo
             $orderInfo->buyer->legalAddress->corpus = $addressEntity->corpus;
         }
 
-        $deliveryAddressEntity = $order->client->deliveryAddressEntity;
+        $deliveryAddressEntity = $order->client->deliveryAddressEntity ?? new DeliveryAddress();
 
         if ($addressEntity) {
             $orderInfo->buyer->deliveryAddress->postcode = $deliveryAddressEntity->postcode;
