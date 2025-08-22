@@ -126,7 +126,7 @@ class OrderInfo
         $orderInfo->buyer->legalAddress = new Address();
         $orderInfo->buyer->deliveryAddress = new Address();
 
-        $addressEntity = $order->client->legalAddressEntity ?? new LegalAddress();
+        $addressEntity = $order->client->legalAddressEntity ?? new \common\models\LegalAddress();
 
         if ($addressEntity) {
             $orderInfo->buyer->legalAddress->postcode = $addressEntity->postcode;
