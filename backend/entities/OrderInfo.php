@@ -128,7 +128,7 @@ class OrderInfo
 
         $addressEntity = $order->client->legalAddressEntity ?? new \common\models\LegalAddress();
 
-        if ($addressEntity) {
+        if ($addressEntity && strlen($addressEntity->region) > 0) {
             $orderInfo->buyer->legalAddress->postcode = $addressEntity->postcode;
             $orderInfo->buyer->legalAddress->code = $addressEntity->region_code;
             $orderInfo->buyer->legalAddress->region = $addressEntity->region;
@@ -141,7 +141,7 @@ class OrderInfo
 
         $deliveryAddressEntity = $order->client->deliveryAddressEntity ?? new DeliveryAddress();
 
-        if ($addressEntity) {
+        if ($addressEntity && strlen($addressEntity->region) > 0) {
             $orderInfo->buyer->deliveryAddress->postcode = $deliveryAddressEntity->postcode;
             $orderInfo->buyer->deliveryAddress->code = $deliveryAddressEntity->region_code;
             $orderInfo->buyer->deliveryAddress->region = $deliveryAddressEntity->region;
