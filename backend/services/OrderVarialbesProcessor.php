@@ -213,7 +213,7 @@ class OrderVarialbesProcessor
 
     private function getDeliveryAccepter()
     {
-        if ($this->orderInfo->buyer->deliveryAddress->isHasAddress()) {
+        if (!$this->orderInfo->buyer->deliveryAddress->isHasAddress()) {
             return 'он же';
         }
 
