@@ -13,6 +13,11 @@ class Address
     public $apartmentNumber; // Номер квартиры
     public $corpus; // Корпус
 
+    public function isHasAddress()
+    {
+        return strlen(trim($this->street)) > 0;
+    }
+
     public function getFullAddress()
     {
         $parts = [];

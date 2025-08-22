@@ -213,12 +213,10 @@ class OrderVarialbesProcessor
 
     private function getDeliveryAccepter()
     {
-        $address = $this->orderInfo->buyer->deliveryAddress->getFullAddress();
-
-        if (trim($address) == '') {
+        if ($this->orderInfo->buyer->deliveryAddress->isHasAddress()) {
             return 'он же';
         }
 
-        return $this->orderInfo->buyer->name . ', ' . $address;
+        return $this->orderInfo->buyer->name . ', ' . $this->orderInfo->buyer->deliveryAddress->getFullAddress();
     }
 }
