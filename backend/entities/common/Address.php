@@ -43,7 +43,7 @@ class Address
         }
 
         if (!$parts) {
-            return '-';
+            return '';
         }
 
         return implode(', ', $parts);
