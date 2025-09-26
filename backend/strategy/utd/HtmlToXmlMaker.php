@@ -49,7 +49,7 @@ class HtmlToXmlMaker extends MakerStrategy
 
         if ($this->orderInfo->buyer->legalAddress->getFullAddress() != $this->orderInfo->buyer->deliveryAddress->getFullAddress() && trim($this->orderInfo->buyer->deliveryAddress->getFullAddress()) != '') {
             $shipperAccepter->setAttribute('ОКПО', $this->orderInfo->buyer->okpo);
-            $shipperAccepter->setAttribute('СокрНаим', $this->orderInfo->buyer->name);
+            $shipperAccepter->setAttribute('СокрНаим', $this->orderInfo->buyer->client);
 
             $shipperAccepterIdsv = $dom->createElement('ИдСв');
             $shipperAccepterIdsvSvULYch = $dom->createElement('СвЮЛУч');
@@ -71,7 +71,8 @@ class HtmlToXmlMaker extends MakerStrategy
                 'НаимРегион' => $this->orderInfo->buyer->legalAddress->region,
                 'Город' => $this->orderInfo->buyer->legalAddress->city,
                 'Улица' => $this->orderInfo->buyer->legalAddress->street,
-                'Дом' => $this->orderInfo->buyer->legalAddress->apartmentNumber
+                'Дом' => $this->orderInfo->buyer->legalAddress->house,
+                'Кварт' => $this->orderInfo->buyer->legalAddress->apartmentNumber
             ]);
 
             $shipperAccepter->appendChild($shipperAccepterAddress);
