@@ -47,7 +47,7 @@ class HtmlToXmlMaker extends MakerStrategy
 
         $shipperAccepter = $dom->createElement('ГрузПолуч');
 
-        if ($this->orderInfo->buyer->legalAddress->getFullAddress() != $this->orderInfo->buyer->deliveryAddress->getFullAddress() || trim($this->orderInfo->buyer->deliveryAddress->getFullAddress()) != '') {
+        if ($this->orderInfo->buyer->legalAddress->getFullAddress() != $this->orderInfo->buyer->deliveryAddress->getFullAddress() && trim($this->orderInfo->buyer->deliveryAddress->getFullAddress()) != '') {
             $shipperAccepter->setAttribute('ОКПО', $this->orderInfo->buyer->okpo);
             $shipperAccepter->setAttribute('СокрНаим', $this->orderInfo->buyer->name);
 
