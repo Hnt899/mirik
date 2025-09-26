@@ -217,6 +217,6 @@ class OrderVarialbesProcessor
             return 'он же';
         }
 
-        return $this->orderInfo->buyer->name . ', ' . $this->orderInfo->buyer->deliveryAddress->getFullAddress();
+        return $this->orderInfo->buyer->client . ', ' . $this->orderInfo->buyer->deliveryAddress->getFullAddress();
     }
 }
