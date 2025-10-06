@@ -216,15 +216,7 @@ class Client extends ActiveRecord
         $this->birthday = date('Y-m-d', strtotime($this->birthday));
         $this->date_attorney = date('Y-m-d', strtotime($this->date_attorney));
         $this->contract_date = date('Y-m-d', strtotime($this->contract_date));
-
-        switch ($this->client_type) {
-            case Client::TYPE_IP:
-                $this->client = "ИП $this->surname $this->name $this->lastname";
-                break;
-            case Client::TYPE_physical:
-                $this->client = "$this->surname $this->name $this->lastname";
-                break;
-        }
+        $this->fillClient();
 
         return parent::beforeSave($insert);
     }
@@ -5049,6 +5041,18 @@ class Client extends ActiveRecord
 
         } catch (PhpOffice\PhpSpreadsheet\Writer\Exception $e) {
             echo $e->getMessage();
+        }
+    }
+
+    public function fillClient()
+    {
+        switch ($this->client_type) {
+            case Client::TYPE_IP:
+                $this->client = "ИП $this->surname $this->name $this->lastname";
+                break;
+            case Client::TYPE_physical:
+                $this->client = "$this->surname $this->name $this->lastname";
+                break;
         }
     }
 

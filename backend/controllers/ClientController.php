@@ -80,7 +80,7 @@ class ClientController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post())) {
-                $action = new CreateClient($model, $this->request->post('Address'));
+                $action = new CreateClient($model, $this->request->post('LegalAddress') ?? [], $this->request->post('DeliveryAddress') ?? []);
 
                 if ($action->run()) {
                     return $this->redirect(['index']);

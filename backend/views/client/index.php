@@ -231,7 +231,7 @@ Modal::end();
             'client',
             //'phonenumber',
             //'phones',
-            [
+            /*[
                 'attribute' => 'phones',
                 'format' => 'html',
                 'value' => function($data) {
@@ -248,7 +248,7 @@ Modal::end();
                     }
                     return '<img src="/uploads/'.$data->imageFile.'" width="200" alt="" />';
                 }
-            ],
+            ],*/
             'address',
             'remains_type_one',
             'remains_type_two',

@@ -8,23 +8,53 @@ use common\models\Client;
 class CreateClient
 {
     private Client $client;
-    private array $address;
+    private array $deliveryAddress;
+    private array $legalAddress;
 
-    public function __construct(Client $model, array $address)
+    public function __construct(Client $model, array $legalAddress, array $deliveryAddress)
     {
         $this->client = $model;
-        $this->address = $address;
+        $this->deliveryAddress = $deliveryAddress;
+        $this->legalAddress = $legalAddress;
     }
 
     public function run()
     {
-        $address = new Address();
-        $address->load($this->address, '');
-        $address->save();
+        $isHasLegalAddress = true;
+        $legalAddress = $this->client->legalAddressEntity;
 
-        $this->client->link('addressEntity', $address);
-        $this->client->address = "$address->postcode, г. $address->city, ул. $address->street, д. $address->housing_number, к. $address->apartment_number";
+        if (!$legalAddress) {
+            $isHasLegalAddress = false;
+            $legalAddress = new Address();
+        }
 
-        return $this->client->save();
+        $legalAddress->load($this->legalAddress, '');
+        $legalAddress->save();
+
+        $isHasDeliveryAddress = true;
+        $deliveryAddress = $this->client->deliveryAddressEntity;
+
+        if (!$deliveryAddress) {
+            $isHasDeliveryAddress = false;
+            $deliveryAddress = new Address();
+        }
+
+        $deliveryAddress->load($this->deliveryAddress, '');
+        $deliveryAddress->save();
+
+        $this->client->phones = '{}';
+        $this->client->fillClient();
+
+        $isSuccess = $this->client->save();
+
+        if (!$isHasDeliveryAddress) {
+            $this->client->link('deliveryAddressEntity', $deliveryAddress);
+        }
+
+        if (!$isHasLegalAddress) {
+            $this->client->link('legalAddressEntity', $legalAddress);
+        }
+
+        return $isSuccess;
     }
 }

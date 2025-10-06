@@ -50,6 +50,7 @@ class UpdateClient
             $this->client->link('deliveryAddressEntity', $address);
         }
 
+        $this->client->fillClient();
         return $this->client->save();
     }
 }

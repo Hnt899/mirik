@@ -39,35 +39,33 @@ use yii\widgets\MaskedInput;
             <?= $form->field($model, 'kpp')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'inn')->textInput(['maxlength' => true]) ?>
 
-            <div class="update-client-phones">
-                <!--form-control placeholder-style-->
+         <!--   <div class="update-client-phones">
                 <label class="control-label">Телефоны</label>
                 <?php
-                $phoneListJson = $model->phones;
+/*                $phoneListJson = $model->phones;
                 if (!empty($phoneListJson)):
-                    ?>
-                    <?php
-                    $phoneList = is_array($phoneListJson) ? $phoneListJson : json_decode($phoneListJson, true);
+                    */?>
+                    <?php /*$phoneList = is_array($phoneListJson) ? $phoneListJson : json_decode($phoneListJson, true);
 
                     foreach ($phoneList as $phoneItem):
-                        ?>
+                        */?>
 
                         <div class="phone-item" style="margin-top:14px;">
                             <input type="text" class="form-control placeholder-style curr-phonenumber"
-                                   placeholder="Телефонный номер" value="<?= $phoneItem['phone']; ?>"/>
+                                   placeholder="Телефонный номер" value="<?php /*= $phoneItem['phone']; */?>"/>
                             <input type="text" class="form-control placeholder-style curr-phone-description"
-                                   placeholder="Описание номера" value="<?= $phoneItem['description']; ?>"/>
+                                   placeholder="Описание номера" value="<?php /*= $phoneItem['description']; */?>"/>
                             <button type="button" class="delete-phone-item">Удалить номер</button>
                         </div>
 
-                    <?php endforeach; ?>
+                    <?php /*endforeach; */?>
                 <?php
-                endif;
-                ?>
+/*                endif;
+                */?>
                 <button type="button" class="btn btn-success add-phone" style="margin-top: 14px;">Добавить ещё
                     телефоны
                 </button>
-            </div>
+            </div>-->
         </div>
     </div>
 
