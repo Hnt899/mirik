@@ -2,6 +2,7 @@
 
 namespace common\actions;
 
+use backend\helpers\AddressBuilder;
 use common\models\Address;
 use common\models\Client;
 
@@ -54,6 +55,16 @@ class CreateClient
         if (!$isHasLegalAddress) {
             $this->client->link('legalAddressEntity', $legalAddress);
         }
+
+        $addressBuilder = new AddressBuilder();
+
+        $addressBuilder->pushAttribute('', $legalAddress->postcode);
+        $addressBuilder->pushAttribute('г.', $legalAddress->city);
+        $addressBuilder->pushAttribute('ул.', $legalAddress->street);
+        $addressBuilder->pushAttribute('д.', $legalAddress->housing_number);
+        $addressBuilder->pushAttribute('к.', $legalAddress->apartment_number);
+
+        $this->client->address = $addressBuilder->build();
 
         return $isSuccess;
     }

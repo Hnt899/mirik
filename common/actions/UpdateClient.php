@@ -2,6 +2,7 @@
 
 namespace common\actions;
 
+use backend\helpers\AddressBuilder;
 use common\models\Address;
 use common\models\Client;
 
@@ -21,18 +22,18 @@ class UpdateClient
     public function run()
     {
         $isHasLegalAddress = true;
-        $address = $this->client->legalAddressEntity;
+        $legalAddress = $this->client->legalAddressEntity;
 
-        if (!$address) {
+        if (!$legalAddress) {
             $isHasLegalAddress = false;
-            $address = new Address();
+            $legalAddress = new Address();
         }
 
-        $address->load($this->legalAddress, '');
-        $address->save();
+        $legalAddress->load($this->legalAddress, '');
+        $legalAddress->save();
 
         if (!$isHasLegalAddress) {
-            $this->client->link('legalAddressEntity', $address);
+            $this->client->link('legalAddressEntity', $legalAddress);
         }
 
         $isHasDeliveryAddress = true;
@@ -50,6 +51,15 @@ class UpdateClient
             $this->client->link('deliveryAddressEntity', $address);
         }
 
+        $addressBuilder = new AddressBuilder();
+
+        $addressBuilder->pushAttribute('', $legalAddress->postcode);
+        $addressBuilder->pushAttribute('г.', $legalAddress->city);
+        $addressBuilder->pushAttribute('ул.', $legalAddress->street);
+        $addressBuilder->pushAttribute('д.', $legalAddress->housing_number);
+        $addressBuilder->pushAttribute('к.', $legalAddress->apartment_number);
+
+        $this->client->address = $addressBuilder->build();
         $this->client->fillClient();
         return $this->client->save();
     }
