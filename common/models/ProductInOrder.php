@@ -82,7 +82,12 @@ class ProductInOrder extends \yii\db\ActiveRecord
         if (parent::beforeSave($insert)) {
             $square = $this->getSquare();
             $this->square = $square;
-            $this->price_per_unit = $this->getUnitPrice();
+
+            try {
+                $this->price_per_unit = $this->getUnitPrice();
+            } catch (\DivisionByZeroError $e) {
+                $this->price_per_unit = -1;
+            }
 
             if($insert) {
                 $this->price = $this->getRightPrice();
