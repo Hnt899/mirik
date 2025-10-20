@@ -16,6 +16,7 @@ use common\models\CuttingProductsInOrder;
  * @property int $product_id
  * @property float $price_per_unit
  * @property float|null $price
+ * @property float $total_price_without_tax
  * @property int|null $count
  * @property int|null $width
  * @property int|null $heigth
@@ -45,7 +46,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             [['order_id', 'product_id'], 'required'],
             [['order_id', 'product_id', 'count', 'width', 'heigth', 'no_guarantee', 'not_cutted_count'], 'integer'],
             [['no_guarantee'], 'default', 'value' => 0],
-            [['price', 'square', 'sum'], 'number'],
+            [['price', 'square', 'sum', 'price_per_unit', 'total_price_without_tax'], 'number'],
             [['comment'], 'string', 'max' => 255],
             [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => Order::class, 'targetAttribute' => ['order_id' => 'id']],
             [['product_id'], 'exist', 'skipOnError' => true, 'targetClass' => PriceList::class, 'targetAttribute' => ['product_id' => 'id']],
@@ -63,6 +64,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'product_id' => 'Формула',
             'price' => 'Цена, ₽',
             'price_per_unit' => 'Цена за единицу, ₽',
+            'total_price_without_tax' => 'Стоимость товаров без налога-всего, ₽',
             'count' => 'Кол-во',
             'width' => 'Ширина, ММ',
             'heigth' => 'Высота, ММ',
@@ -87,6 +89,12 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 $this->price_per_unit = $this->getUnitPrice();
             } catch (\DivisionByZeroError $e) {
                 $this->price_per_unit = -1;
+            }
+
+            try {
+                $this->total_price_without_tax = $this->getTotalPriceWithoutTax();
+            } catch (\DivisionByZeroError $e) {
+                $this->total_price_without_tax = -1;
             }
 
             if($insert) {
