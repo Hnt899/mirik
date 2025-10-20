@@ -14,6 +14,7 @@ use common\models\CuttingProductsInOrder;
  * @property int $id
  * @property int $order_id
  * @property int $product_id
+ * @property float $price_per_unit
  * @property float|null $price
  * @property int|null $count
  * @property int|null $width
@@ -61,6 +62,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             'order_id' => 'Заказ',
             'product_id' => 'Формула',
             'price' => 'Цена, ₽',
+            'price_per_unit' => 'Цена за единицу, ₽',
             'count' => 'Кол-во',
             'width' => 'Ширина, ММ',
             'heigth' => 'Высота, ММ',
@@ -80,6 +82,8 @@ class ProductInOrder extends \yii\db\ActiveRecord
         if (parent::beforeSave($insert)) {
             $square = $this->getSquare();
             $this->square = $square;
+            $this->price_per_unit = $this->getUnitPrice();
+
             if($insert) {
                 $this->price = $this->getRightPrice();
                 $this->not_cutted_count = $this->count;
