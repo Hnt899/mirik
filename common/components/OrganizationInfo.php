@@ -23,7 +23,7 @@ use yii\helpers\ArrayHelper;
  * @property string|null $bank_name
  * @property string|null $bank_city
  * @property int|null $bic
- * @property int|null $сorrespondent_account
+ * @property int|null $correspondent_account
  * @property int|null $payment_account
  * @property string|null $edo_operator_code
  * @property int|null $edo_id

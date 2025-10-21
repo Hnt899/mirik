@@ -17,7 +17,7 @@ class PropsOrganizationSearch extends PropsOrganization
     public function rules()
     {
         return [
-            [['id', 'inn', 'kpp', 'okpo', 'serial_number', 'bic', 'сorrespondent_account', 'payment_account', 'edo_id'], 'integer'],
+            [['id', 'inn', 'kpp', 'okpo', 'serial_number', 'bic', 'correspondent_account', 'payment_account', 'edo_id'], 'integer'],
             [['short_name_organization', 'name_organization', 'address_organization', 'head_name', 'chief_accountant_name', 'authorized_person_name', 'date_signing', 'bank_name', 'bank_city', 'edo_operator_code'], 'safe'],
         ];
     }
@@ -70,7 +70,7 @@ class PropsOrganizationSearch extends PropsOrganization
             'serial_number' => $this->serial_number,
             'date_signing' => $this->date_signing,
             'bic' => $this->bic,
-            'сorrespondent_account' => $this->сorrespondent_account,
+            'correspondent_account' => $this->correspondent_account,
             'payment_account' => $this->payment_account,
             'edo_id' => $this->edo_id,
         ]);

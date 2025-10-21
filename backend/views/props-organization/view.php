@@ -44,7 +44,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'bank_name',
             'bank_city',
             'bic',
-            'сorrespondent_account',
+            'correspondent_account',
             'payment_account',
             'edo_operator_code',
             'edo_id',

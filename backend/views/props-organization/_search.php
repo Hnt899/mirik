@@ -45,7 +45,7 @@ use yii\widgets\ActiveForm;
 
     <?php // echo $form->field($model, 'bic') ?>
 
-    <?php // echo $form->field($model, 'сorrespondent_account') ?>
+    <?php // echo $form->field($model, 'correspondent_account') ?>
 
     <?php // echo $form->field($model, 'payment_account') ?>
 

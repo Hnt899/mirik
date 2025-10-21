@@ -119,7 +119,7 @@ class Contract extends \yii\db\ActiveRecord
         $templateProcessor->setValue('rs', $contract->client->payment_account);
         $templateProcessor->setValue('bank', $contract->client->name_bank);
         $templateProcessor->setValue('bik', $contract->client->bic);
-        $templateProcessor->setValue('ks', $contract->client->сorrespondent_account);
+        $templateProcessor->setValue('ks', $contract->client->correspondent_account);
         $templateProcessor->setValue('phone', $contract->client->phonenumber);
         $templateProcessor->saveAs($filePath);
         $file['filePath'] = $filePath;

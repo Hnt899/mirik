@@ -908,7 +908,7 @@ class OrderController extends Controller
                 $templateProcessor->setValue('inn', $prop->inn);
                 $templateProcessor->setValue('bank_name', $prop->bank_name);
                 $templateProcessor->setValue('payment_account', $prop->payment_account);
-                $templateProcessor->setValue('сorrespondent_account', $prop->сorrespondent_account);
+                $templateProcessor->setValue('correspondent_account', $prop->correspondent_account);
                 $templateProcessor->setValue('bic', $prop->bic);
                 $templateProcessor->setValue('head_name', $prop->head_name);
 
@@ -954,7 +954,7 @@ class OrderController extends Controller
                     '|PersonalAcc=' . $prop->payment_account .
                     '|BankName='. $prop->bank_name .
                     '|BIC=' . $prop->bic .
-                    '|CorrespAcc=' . $prop->сorrespondent_account .
+                    '|CorrespAcc=' . $prop->correspondent_account .
                     '|Sum='. number_format($itogo_summ, 2, '.', '') .
                     '|Purpose=Оплата по счету № ' . $model->id . ' от ' . date('d.m.Y') . ($prop->is_nds ? ', НДС 20%' : '') .
                     '|PayeeINN='. $prop->inn .

@@ -50,7 +50,7 @@ use PhpOffice\PhpSpreadsheet\Style\{Font, Border, Alignment};
  * @property string|null $name_bank
  * @property string|null $payment_account
  * @property float|null $coefficient
- * @property string|null $сorrespondent_account
+ * @property string|null $correspondent_account
  * @property string|null $bic
  * @property string|null $city_bank
  * @property string|null $edo_operator_code
@@ -169,7 +169,7 @@ class Client extends ActiveRecord
                     'manager_document',
                     'name_bank',
                     'payment_account',
-                    'сorrespondent_account',
+                    'correspondent_account',
                     'bic',
                     'city_bank',
                     'edo_operator_code',
@@ -267,7 +267,7 @@ class Client extends ActiveRecord
             'manager_document' => 'Руководитель действует на основании',
             'name_bank' => 'Наименование банка',
             'payment_account' => 'Рассчетный счет',
-            'сorrespondent_account' => 'Корреспондентский счет',
+            'correspondent_account' => 'Корреспондентский счет',
             'bic' => 'БИК',
             'city_bank' => 'Город банка',
             'edo_operator_code' => 'Код оператора ЭДО',

@@ -92,7 +92,7 @@ class OrderInfo
         $orderInfo->bank->bik = Yii::$app->info->get('bic');
         $orderInfo->bank->name = Yii::$app->info->get('bank_name');
         $orderInfo->bank->rs = Yii::$app->info->get('payment_account');
-        $orderInfo->bank->ks = Yii::$app->info->get('сorrespondent_account');
+        $orderInfo->bank->ks = Yii::$app->info->get('correspondent_account');
 
         $orderInfo->price = new Price();
         $orderInfo->price->basePrice = $order->getTotalPriceWithoutTax();
@@ -114,7 +114,7 @@ class OrderInfo
         $orderInfo->buyer->bank = new ClientBank();
         $orderInfo->buyer->bank->name = $order->client->name_bank;
         $orderInfo->buyer->bank->bik = $order->client->bic;
-        $orderInfo->buyer->bank->kor = $order->client->сorrespondent_account;
+        $orderInfo->buyer->bank->kor = $order->client->correspondent_account;
 
         /** @var \common\models\Contract $contract */
         $contract = $order->contract;

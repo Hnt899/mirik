@@ -26,7 +26,7 @@ use kartik\date\DatePicker;
                     <?= $form->field($model, 'payment_account')->textInput(['maxlength' => true]) ?>
                 </div>
                 <div class="col-md-4">
-                    <?= $form->field($model, 'сorrespondent_account')->textInput(['maxlength' => true]) ?>
+                    <?= $form->field($model, 'correspondent_account')->textInput(['maxlength' => true]) ?>
                 </div>
                 <div class="col-md-4">
                     <?= $form->field($model, 'bic')->textInput(['maxlength' => true]) ?>

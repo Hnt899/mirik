@@ -13,7 +13,7 @@
 
     <div class="col-md-4">
 
-        <?= $form->field($model, 'сorrespondent_account')->textInput() ?>
+        <?= $form->field($model, 'correspondent_account')->textInput() ?>
 
         <?= $form->field($model, 'payment_account')->textInput() ?>
     </div>

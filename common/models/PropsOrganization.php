@@ -22,7 +22,7 @@ use Yii;
  * @property string|null $bank_name
  * @property string|null $bank_city
  * @property int|null $bic
- * @property int|null $сorrespondent_account
+ * @property int|null $correspondent_account
  * @property int|null $payment_account
  * @property string|null $edo_operator_code
  * @property int|null $edo_id
@@ -53,7 +53,7 @@ class PropsOrganization extends \yii\db\ActiveRecord
         return [
             [['name_organization'], 'required'],
             [['is_nds', 'fact_address_id', 'legal_address_id'], 'integer'],
-            [['inn', 'kpp', 'okpo', 'serial_number', 'bic', 'сorrespondent_account', 'payment_account'], 'string'],
+            [['inn', 'kpp', 'okpo', 'serial_number', 'bic', 'correspondent_account', 'payment_account'], 'string'],
             [['edo_id'], 'string'],
             [['inn'], 'string', 'length' => 12],
             [['inn'], 'match', 'pattern' => '/^[0-9]{12}$/'],
@@ -108,7 +108,7 @@ class PropsOrganization extends \yii\db\ActiveRecord
             'bank_name' => 'Название банка',
             'bank_city' => 'Город банка',
             'bic' => 'БИК',
-            'сorrespondent_account' => 'к/с',
+            'correspondent_account' => 'к/с',
             'payment_account' => 'р/с',
             'edo_operator_code' => 'Код оператора ЭДО организации',
             'edo_id' => 'Идентификатор участника ЭДО',

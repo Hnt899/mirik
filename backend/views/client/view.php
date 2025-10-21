@@ -52,7 +52,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'manager_document',
             'name_bank',
             'payment_account',
-            'сorrespondent_account',
+            'correspondent_account',
             'bic',
             'city_bank',
             'edo_operator_code',
