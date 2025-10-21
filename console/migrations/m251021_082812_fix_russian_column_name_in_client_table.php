@@ -9,11 +9,7 @@ class m251021_082812_fix_russian_column_name_in_client_table extends Migration
      */
     public function safeUp()
     {
-        $this->renameColumn(
-            'clients',
-            'сorrespondent_account',  // первая с - русская
-            'correspondent_account'
-        );
+        $this->execute("ALTER TABLE `clients` CHANGE `сorrespondent_account` `correspondent_account` VARCHAR(255)");
     }
 
     /**
@@ -21,10 +17,6 @@ class m251021_082812_fix_russian_column_name_in_client_table extends Migration
      */
     public function safeDown()
     {
-        $this->renameColumn(
-            'clients',
-            'correspondent_account',
-            'сorrespondent_account'  // первая с - русская
-        );
+
     }
 }
