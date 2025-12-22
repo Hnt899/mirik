@@ -963,14 +963,14 @@ class OrderController extends Controller
                     '|PayerAddress='. $prop->address_organization . '|';
 
                 $qrCode = (new QrCode($url_qrcode))
-                    ->setSize(100)
+                    ->setSize(180)
                     ->setMargin(0)
                     ->setBackgroundColor(255, 255, 255);
 
                 $qrFile = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/code' . $model->id . '.png'));
                 $qrCode->writeFile($qrFile); // writer defaults to PNG when none is specified
 
-                $templateProcessor->setImageValue('qrcode', array('path' => $qrFile, 'width' => 100, 'height' => 100, 'ratio' => true));
+                $templateProcessor->setImageValue('qrcode', array('path' => $qrFile, 'width' => 180, 'height' => 180, 'ratio' => true));
 
                 //$templateProcessor->cloneBlock('block_name', count($orders), true, true);
 
