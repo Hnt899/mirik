@@ -893,7 +893,10 @@ class OrderController extends Controller
                 $table->addCell()->addText('X', ['size' => 9], ['align' => 'center']);
 
                 $templateProcessor = new TemplateProcessor($filePathTemplate);
-                $templateProcessor->setValue('num', $model->id);
+                $templateProcessor->setValue('num', $model->contract->id);
+
+                $date = date('d ' . $mounts[date('m') - 1] .  ' Y', strtotime($model->contract->date_start));
+
                 $templateProcessor->setValue('date', $date);
 
                 $phones = explode(';', $prop->phones);
