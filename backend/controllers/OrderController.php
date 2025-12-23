@@ -818,6 +818,7 @@ class OrderController extends Controller
                 $table->addCell(200)->addText("H,мм", ['bold' => true, 'size' => 9], ['align' => 'center']);
                 $table->addCell(200)->addText("B,мм", ['bold' => true, 'size' => 9], ['align' => 'center']);
                 $table->addCell(200)->addText("S,м2", ['bold' => true, 'size' => 9], ['align' => 'center']);
+                $table->addCell(200)->addText("С гарантией?", ['bold' => true, 'size' => 9], ['align' => 'center']);
                 $table->addCell(100)->addText("Кол-во,шт", ['bold' => true, 'size' => 9], ['align' => 'center']);
                 $table->addCell()->addText("Цена за м2,руб.", ['bold' => true, 'size' => 9], ['align' => 'center']);
                 $table->addCell()->addText("Цена за ед.,руб.", ['bold' => true, 'size' => 9], ['align' => 'center']);
@@ -860,7 +861,10 @@ class OrderController extends Controller
                         'summ' => $productInOrder->getProductSum() + $info['total_sum'], //@$productInOrder['price'] * @$productInOrder['square'],
                         'square' => @$productInOrder['square'],
                         'comment' => @$productInOrder['comment'] ?? '-',
+                        'no_guarantee' => $productInOrder['no_guarantee'] ?? 0
                     ];
+
+                    $withGuarantee = $product['no_guarantee'] == 1 ? "Нет" : "Да";
 
                     $table->addRow();
                     $table->addCell()->addText(++$index, ['size' => 9], ['align' => 'center']);
@@ -868,6 +872,7 @@ class OrderController extends Controller
                     $table->addCell()->addText($product['width'], ['size' => 9], ['align' => 'center']);
                     $table->addCell()->addText($product['height'], ['size' => 9], ['align' => 'center']);
                     $table->addCell()->addText(number_format($product['square'], 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
+                    $table->addCell()->addText($withGuarantee, ['size' => 9], ['align' => 'center']);
                     $table->addCell()->addText($product['count'], ['size' => 9], ['align' => 'center']);
                     $table->addCell()->addText(number_format($product['price'], 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
                     $table->addCell()->addText(number_format($product['product_price'], 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
@@ -886,6 +891,7 @@ class OrderController extends Controller
                 $cell = $cell->addText('ИТОГО', [], ['align' => 'right']);
 
                 $table->addCell()->addText(number_format($itogo_square, 2, '.' , ' '), ['size' => 9], ['align' => 'center']);
+                $table->addCell()->addText('X', ['size' => 9], ['align' => 'center']);
                 $table->addCell()->addText(number_format($itogo_count, 0, '.' , ' ' ), ['size' => 9], ['align' => 'center']);
                 $table->addCell()->addText('X', ['size' => 9], ['align' => 'center']);
                 $table->addCell()->addText('X', ['size' => 9], ['align' => 'center']);
@@ -944,7 +950,7 @@ class OrderController extends Controller
                 $nds = null;
 
                 if ($prop->is_nds) {
-                    $nds = $itogo_summ / 1.2 * 0.2;
+                    $nds = $itogo_summ / 1.22 * 0.22;
                     $summa .= '<w:br/>В том числе НДС 20% ' . number_format(floor($nds), 0, '.', ' '). ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ' ') . ' коп.<w:br/>' ;
                     $nds = number_format(floor($nds), 0, '.', ' '). ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ',') . ' коп.';
                 }

@@ -211,7 +211,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         $price = $totalPrice / $this->count;
 
         if ($this->order->status == Order::STATUS_NULL && $isNds) {
-            $price *= 1.2;
+            $price *= 1.22;
         }
 
         if ($this->square < 0.2) {
@@ -229,7 +229,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
         /** @var \common\models\ProductInOrder $model */
         if ($this->order->status == Order::STATUS_NULL && $isNds) {
-            $totalPrice /= 1.2;
+            $totalPrice /= 1.22;
         }
 
         return round($totalPrice, 2);
@@ -250,7 +250,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
         $totalPrice = $info['total_sum'] + $this->getProductSum();
 
-        return round($totalPrice / 1.2 * 0.2, 2);
+        return round($totalPrice / 1.22 * 0.22, 2);
     }
 
     public function getAllocationSummary()
