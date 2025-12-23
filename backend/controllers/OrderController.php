@@ -951,7 +951,7 @@ class OrderController extends Controller
 
                 if ($prop->is_nds) {
                     $nds = $itogo_summ / 1.22 * 0.22;
-                    $summa .= '<w:br/>В том числе НДС 20% ' . number_format(floor($nds), 0, '.', ' '). ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ' ') . ' коп.<w:br/>' ;
+                    $summa .= '<w:br/>В том числе НДС 22% ' . number_format(floor($nds), 0, '.', ' '). ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ' ') . ' коп.<w:br/>' ;
                     $nds = number_format(floor($nds), 0, '.', ' '). ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ',') . ' коп.';
                 }
 
