@@ -203,7 +203,7 @@ class OrderInfo
 
             $orderProduct->price = new ProductPrice();
             $orderProduct->price->basePrice = $product->getTotalPriceWithoutTax();
-            $orderProduct->price->tax = $order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds') ? "0" : "20";
+            $orderProduct->price->tax = $order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds') ? "0" : "22";
             $orderProduct->price->taxCost = $product->getTaxCost();
             $orderProduct->price->totalPrice = $product->getTotalPrice();
 
