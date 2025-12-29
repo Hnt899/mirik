@@ -43,7 +43,9 @@ $config = [
         ],
     ],
     'components' => [
-
+        'tax' => [
+            'class' => 'backend\services\TaxService',
+        ],
         'view' => [
             'theme' => [
                 'pathMap' => [

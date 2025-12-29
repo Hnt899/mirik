@@ -60,7 +60,8 @@ class MakeSchet
         $this->full_summ = number_format(floor($this->total_summ), 0, '', ' ') . ' руб. ' . number_format(fmod($this->total_summ, 1) * 100, 0, '.', ' ') . ' коп.';
 
         if (Yii::$app->info->get('is_nds')) {
-            $nds = $this->total_summ / 1.22 * 0.22;
+            $nds = Yii::$app->tax->getPriceWithApplyingTax($this->total_summ)->getTaxCost();
+
             $this->nds = number_format(floor($nds), 0, '.', ' ') . ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ',') . ' коп.';
         }
     }
@@ -84,17 +85,15 @@ class MakeSchet
         $nds = null;
 
         if (Yii::$app->info->get('is_nds')) {
-            $nds = $this->total_summ / 1.22 * 0.22;
-            $summa .= '<w:br/>В том числе НДС 22% ' . number_format(floor($nds), 0, '.', ' ') . ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ' ') . ' коп.<w:br/>';
-         }
+            $nds = Yii::$app->tax->getPriceWithApplyingTax($this->total_summ)->getTaxCost();
+            $summa .= '<w:br/>В том числе НДС ' . Yii::$app->tax->getCurrentTax() . '% ' . number_format(floor($nds), 0, '.', ' ') . ' руб. ' . number_format(fmod($nds, 1) * 100, 0, '.', ' ') . ' коп.<w:br/>';
+        }
 
         return $summa;
     }
 
     private function buildTable()
     {
-        $phpWord->addSection();
-
         $table = new Table([
             'borderSize' => 1,
             'borderColor' => 'black',
@@ -323,7 +322,9 @@ class MakeSchet
                      'nds' => $this->nds,
                      'total_count' => $this->total_count,
                      'total_summ' => $this->getWordSum(),
-                    'full_summ' => $this->full_summ
+                     'full_summ' => $this->full_summ,
+
+                     'tax' => Yii::$app->tax->getCurrentTax()
                  ] as $variable => $value) {
             $this->templateProcessor->setValue($variable, $value);
         }
@@ -356,7 +357,8 @@ class MakeSchet
         $this->templateProcessor->setImageValue('qrcode', ['path' => $qrFilePath, 'width' => 180, 'height' => 180, 'ratio' => true]);
     }
 
-    public function numberToWords($number) {
+    public function numberToWords($number)
+    {
         $words = [
             0 => 'ноль',
             1 => 'один',

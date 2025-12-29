@@ -211,7 +211,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         $price = $totalPrice / $this->count;
 
         if ($this->order->status == Order::STATUS_NULL && $isNds) {
-            $price *= 1.22;
+            $price = Yii::$app->tax->getTaxPrice($price)->getPrice();
         }
 
         if ($this->square < 0.2) {
@@ -229,7 +229,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
         /** @var \common\models\ProductInOrder $model */
         if ($this->order->status == Order::STATUS_NULL && $isNds) {
-            $totalPrice /= 1.22;
+            $totalPrice = Yii::$app->tax->getPriceWithApplyingTax($totalPrice)->getBasePrice();
         }
 
         return round($totalPrice, 2);
@@ -250,7 +250,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
         $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
         $totalPrice = $info['total_sum'] + $this->getProductSum();
 
-        return round($totalPrice / 1.22 * 0.22, 2);
+        return Yii::$app->tax->getPriceWithApplyingTax($totalPrice)->getTaxCost();
     }
 
     public function getAllocationSummary()

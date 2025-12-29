@@ -22,6 +22,7 @@ class Yii {
  * @property yii\rbac\DbManager $authManager 
  * @property \yii\web\User|__WebUser $user
  * @property \common\components\OrganizationInfo $info
+ * @property \backend\services\TaxService $tax
  * 
  */
 class __Application {
