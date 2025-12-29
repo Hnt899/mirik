@@ -1,6 +1,7 @@
 <?php
 
 use common\models\Order;
+use common\models\ProductInOrder;
 use yii\widgets\Pjax;
 use yii\grid\GridView;
 use yii\bootstrap4\Html;
@@ -85,8 +86,8 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
 
                         [
                                 'attribute' => 'product_id',
-                                'content' => function ($model) {
-                                    return $model->product->title;
+                                'content' => function (ProductInOrder $model) {
+                                    return $model->getExtendedName();
                                 }
                         ],
                         [
@@ -136,7 +137,7 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                         [
                                 'label' => 'Налоговая ставка',
                                 'value' => function ($model) use ($order) {
-                                    /** @var \common\models\ProductInOrder $model */
+                                    /** @var ProductInOrder $model */
                                     if ($order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds')) {
                                         return "Без НДС";
                                     }
@@ -146,14 +147,14 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                         ],
                         [
                                 'label' => 'Сумма налога',
-                                'value' => function (\common\models\ProductInOrder $model) use ($order) {
+                                'value' => function (ProductInOrder $model) use ($order) {
                                     $cost = $model->getTaxCost();
                                     return $cost == 0 ? 'Без НДС' : $cost;
                                 }
                         ],
                         [
                                 'attribute' => 'total',
-                                'content' => function (\common\models\ProductInOrder $model) {
+                                'content' => function (ProductInOrder $model) {
                                     return $model->getTotalPrice();
                                 }
                         ],

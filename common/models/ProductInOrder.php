@@ -53,6 +53,12 @@ class ProductInOrder extends \yii\db\ActiveRecord
         ];
     }
 
+    public function getExtendedName()
+    {
+        $productName = $this->product->title;
+        return $productName . ' ' . ($this->count >= 2 ? 'СТЕКЛОПАКЕТ' : 'СТЕКЛО');
+    }
+
     /**
      * {@inheritdoc}
      */

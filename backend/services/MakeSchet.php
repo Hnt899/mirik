@@ -111,7 +111,7 @@ class MakeSchet
         $this->registerColumn(
             'Наименование товара',
             function (ProductInOrder $productInOrder, int $index) {
-                return $productInOrder->product->title;
+                return $productInOrder->getExtendedName();
             },
             3
         );
