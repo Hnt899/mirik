@@ -12,7 +12,11 @@ class TaxService extends Component
 
     public function init()
     {
-        $this->tax = 22.0;
+        $taxValue = \Yii::$app->settings->get('tax_value');
+
+        if (is_numeric($taxValue)) {
+            $this->tax = $taxValue;
+        }
 
         parent::init();
     }

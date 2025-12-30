@@ -23,7 +23,8 @@ class Yii {
  * @property \yii\web\User|__WebUser $user
  * @property \common\components\OrganizationInfo $info
  * @property \backend\services\TaxService $tax
- * 
+ * @property \common\components\SettingComponent $settings
+ *
  */
 class __Application {
 }

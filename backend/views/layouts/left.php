@@ -50,7 +50,8 @@
                         ],
                         ['label' => 'Отчеты', 'url' => ['/report'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
                         ['label' => 'Сервис', 'url' => ['/service'], 'icon' => 'folder', 'visible' => !Yii::$app->user->isGuest],
-                        ['label' => 'Настройки', 'url' => ['/user/admin/index'], 'icon' => 'cogs', 'visible' => !Yii::$app->user->isGuest],
+                        ['label' => 'Настройки', 'url' => ['/settings'], 'icon' => 'cogs', 'visible' => !Yii::$app->user->isGuest],
+                        ['label' => 'Пользователи', 'url' => ['/user/admin/index'], 'icon' => 'user', 'visible' => !Yii::$app->user->isGuest],
 
                     ],
                 ]

@@ -12,5 +12,8 @@ return [
         'info' => [
             'class' => \common\components\OrganizationInfo::class
         ],
+        'settings' => [
+            'class' => \common\components\SettingComponent::class
+        ],
     ],
 ];
