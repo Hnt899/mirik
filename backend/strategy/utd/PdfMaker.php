@@ -9,6 +9,7 @@ use common\writers\Dompdf;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Worksheet\Row;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Yii;
 
 class PdfMaker extends MakerStrategy
@@ -73,7 +74,7 @@ class PdfMaker extends MakerStrategy
 
     public function run(): FileInfo
     {
-        $filename = md5(md5(rand() . rand() . time() . $this->orderInfo->number)) . '.pdf';
+        $filename = md5(md5(rand() . rand() . time() . $this->orderInfo->number)) . '.xlsx  ';
         $variables = new OrderVarialbesProcessor($this->orderInfo);
 
         $this->orderVariables = $variables->getOrderVariables();
@@ -81,8 +82,7 @@ class PdfMaker extends MakerStrategy
 
         $spreadsheet = $this->formingSpreadsheet();
 
-        $writer = new Dompdf($spreadsheet);
-        $writer->setSheetIndex(0);
+        $writer = new Xlsx($spreadsheet);
         $writer->save(Yii::getAlias("@backend/web/storage/$filename"));
 
         $fileInfo = new FileInfo();
