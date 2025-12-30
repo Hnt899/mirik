@@ -196,7 +196,7 @@ class OrderInfo
         foreach ($order->getProductInOrder()->all() as $product) {
             $orderProduct = new OrderProduct();
             $orderProduct->number = $product->product_id;
-            $orderProduct->name = $product->product->title;
+            $orderProduct->name = $product->getExtendedName();
 
             $orderProduct->status = $order->status;
             $orderProduct->isPieceByPiece = $product->square < 0.2;
