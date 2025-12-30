@@ -25,7 +25,7 @@ use common\models\CuttingProductsInOrder;
  *
  * @property Order $order
  * @property PriceList $product
- * @property Glass $glass
+ * @property Glass[] $glass
  */
 class ProductInOrder extends \yii\db\ActiveRecord
 {
@@ -57,7 +57,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
     public function getExtendedName()
     {
         $productName = $this->product->title;
-        $isComposedGlass = count(explode("-", $this->glass->name)) >= 2;
+        $isComposedGlass = count($this->glass) >= 2;
 
         return ($isComposedGlass ? 'Стеклопакет' : 'Стекло') . ' ' . $productName;
     }
