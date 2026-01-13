@@ -10,6 +10,10 @@ use backend\strategy\utd\xml\SellerXmlFiller;
 use backend\strategy\utd\xml\XmlFiller;
 use Yii;
 
+/**
+ * @see HtmlToXmlMaker
+ * @deprecated Сложно изменить порядок тегов, смотрите @see
+ */
 class XmlMaker extends MakerStrategy
 {
     public static $type = 'xml';

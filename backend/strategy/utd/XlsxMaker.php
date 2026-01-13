@@ -12,9 +12,9 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Row;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Yii;
 
-class PdfMaker extends MakerStrategy
+class XlsxMaker extends MakerStrategy
 {
-    public static $type = 'pdf';
+    public static $type = 'xlsx';
 
     private VariablesList $orderVariables;
 
@@ -74,7 +74,7 @@ class PdfMaker extends MakerStrategy
 
     public function run(): FileInfo
     {
-        $filename = md5(md5(rand() . rand() . time() . $this->orderInfo->number)) . '.xlsx  ';
+        $filename = md5(md5(rand() . rand() . time() . $this->orderInfo->number)) . '.xlsx';
         $variables = new OrderVarialbesProcessor($this->orderInfo);
 
         $this->orderVariables = $variables->getOrderVariables();
@@ -122,7 +122,10 @@ class PdfMaker extends MakerStrategy
         $value = $cell->getValue();
 
         if ($value) {
-            $cell->setValue($this->orderVariables->applyToString($value));
+            $applyingValue = $this->orderVariables->applyToString($value);
+
+            in_array($value, ['%ИНН_ПРОДАВЦА%', '%ИНН_ПОКУПАТЕЛЯ%']) ?
+                $cell->setValueExplicit($applyingValue) : $cell->setValue($applyingValue);
         }
 
         if ($value == '%ПЕРЕЧЕНЬ_ТОВАРОВ%') {

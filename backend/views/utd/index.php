@@ -31,7 +31,7 @@ JS);
 <div class="utd-index">
 
     <p>
-        <button data-action="download-utd" data-type="pdf" data-url="<?= Url::to(['utd/download']) ?>" class="btn btn-success">PDF</button>
+        <button data-action="download-utd" data-type="xlsx" data-url="<?= Url::to(['utd/download']) ?>" class="btn btn-success">XLSX</button>
         <button data-action="download-utd" data-type="xml" data-url="<?= Url::to(['utd/download']) ?>" class="btn btn-success">XML</button>
         <a href="<?= Url::to(['utd/settings']) ?>" class="btn btn-primary">Изменить шаблоны</a>
     </p>

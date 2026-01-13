@@ -5,8 +5,7 @@ namespace backend\services;
 use backend\entities\OrderInfo;
 use backend\strategy\utd\ArrayToXmlMaker;
 use backend\strategy\utd\MakerStrategy;
-use backend\strategy\utd\PdfMaker;
-use backend\strategy\utd\XmlMaker;
+use backend\strategy\utd\XlsxMaker;
 use backend\strategy\utd\HtmlToXmlMaker;
 use common\models\Order;
 use common\models\Utd;
@@ -16,8 +15,7 @@ use yii\web\HttpException;
 class MakeUtd
 {
     private static $utdMakers = [
-        PdfMaker::class,
-//        XmlMaker::class,
+        XlsxMaker::class,
         HtmlToXmlMaker::class
     ];
 

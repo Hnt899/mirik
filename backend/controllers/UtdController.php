@@ -3,20 +3,13 @@
 namespace backend\controllers;
 
 use backend\models\UtdTemplate;
-use backend\strategy\utd\PdfMaker;
-use common\models\Order;
 use common\models\Utd;
 use common\models\search\UtdSearch;
 use common\models\UtdAttachment;
-use common\writers\Dompdf;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use Yii;
-use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\web\UploadedFile;
-use function Symfony\Component\String\s;
 
 /**
  * UtdController implements the CRUD actions for Utd model.
@@ -175,9 +168,4 @@ class UtdController extends Controller
 
         throw new NotFoundHttpException('The requested page does not exist.');
     }
-
-    /*public function actionTest()
-    {
-        (new PdfMaker(Order::findOne(161)))->run();
-    }*/
 }
