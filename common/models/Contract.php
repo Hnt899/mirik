@@ -17,6 +17,8 @@ use PhpOffice\PhpWord\TemplateProcessor;
  * @property int|null $cash
  * @property int|null $summary_cash
  * @property int|null $client_id
+ * @property int|null $number
+ * @property string $name
  *
  * @property Client $client
  * @property Payment[] $payments
@@ -42,6 +44,7 @@ class Contract extends \yii\db\ActiveRecord
         return [
             [['date_start', 'date_end'], 'safe'],
             [['cash', 'summary_cash', 'client_id'], 'integer'],
+            [['number'], 'number'],
             [['name'], 'string'],
             [['client_id'], 'exist', 'skipOnError' => true, 'targetClass' => Client::class, 'targetAttribute' => ['client_id' => 'id']],
         ];
@@ -59,8 +62,8 @@ class Contract extends \yii\db\ActiveRecord
             'cash' => 'Нал/безнал',
             'summary_cash' => 'Сумма',
             'client_id' => 'Договор',
-            'name' => 'Название договора'
-
+            'name' => 'Название договора',
+            'number' => 'Номер договора'
         ];
     }
     public static function getCashList()

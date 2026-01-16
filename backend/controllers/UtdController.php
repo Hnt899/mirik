@@ -153,6 +153,13 @@ class UtdController extends Controller
         return $this->render('settings');
     }
 
+    public function actionDelete($id)
+    {
+        $this->findModel($id)->delete();
+
+        return $this->redirect(['index']);
+    }
+
     /**
      * Finds the Utd model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.

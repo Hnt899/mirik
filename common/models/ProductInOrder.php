@@ -284,7 +284,7 @@ class ProductInOrder extends \yii\db\ActiveRecord
             if($oneSquare <= 0.2){
                 return $this->price * $coeff * $this->count;
             } else {
-                return round($oneSquare * $this->count, 2) * $this->price * $coeff;
+                return round($oneSquare * $this->count * $this->price * $coeff, 2);
             }
         } else {
             return 0;

@@ -4,6 +4,10 @@ use yii\bootstrap4\Html;
 use kartik\date\DatePicker;
 use kartik\select2\Select2;
 use yii\bootstrap4\ActiveForm;
+
+/**
+ * @var \common\models\Contract $contractModel
+ */
 ?>
 
 <?php
@@ -39,6 +43,8 @@ $this->registerJs(
 
 
 <?= $contractForm->field($contractModel, 'name')->textInput() ?>
+
+<?= $contractForm->field($contractModel, 'number')->input('number') ?>
 
 <?= $contractForm->field($contractModel, 'date_start')->widget(DatePicker::class, [
     'options' => [

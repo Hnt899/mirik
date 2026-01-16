@@ -97,7 +97,7 @@ JS);
             ],
             [
                 'class' => 'yii\grid\ActionColumn',
-                'template' => '{view}',
+                'template' => '{view} {delete}',
                 'buttonOptions' => ['class' => 'btn btn-outline-primary']
             ],
         ],
