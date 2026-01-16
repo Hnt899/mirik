@@ -2522,7 +2522,7 @@ class Order extends \yii\db\ActiveRecord
         $total_products_sum = 0;
         foreach($products as $product){
             /** @var $product ProductInOrder */
-            $total_products_sum += $product->getProductSum();
+            $total_products_sum += $product->getTotalPrice();
         }
 
         return $total_products_sum;
