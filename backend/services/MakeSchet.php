@@ -54,7 +54,7 @@ class MakeSchet
 
             $this->total_count += $productInOrder->count;
             $this->total_square += $productInOrder->square;
-            $this->total_summ += $productInOrder->getProductSum() + $info['total_sum'];
+            $this->total_summ += ($productInOrder->getProductSum() + $info['total_sum']) * $this->order->coefficient;
         }
 
         $this->full_summ = number_format(floor($this->total_summ), 0, '', ' ') . ' руб. ' . number_format(fmod($this->total_summ, 1) * 100, 0, '.', ' ') . ' коп.';
@@ -151,7 +151,9 @@ class MakeSchet
         $this->registerColumn(
             'Цена за м2,руб.',
             function (ProductInOrder $productInOrder, int $index) {
-                return number_format($productInOrder->price, 2, '.', ' ');
+                $num = $productInOrder->price * $this->order->coefficient;
+
+                return $this->getFormattedFloat($num);
             },
             2
         );
@@ -161,7 +163,9 @@ class MakeSchet
             function (ProductInOrder $productInOrder, int $index) {
                 $info = OrderProductsApportions::getOrderProductTotalInfo($productInOrder->id);
 
-                return ($productInOrder->getProductSum() + $info['total_sum']) / $productInOrder['count'];
+                $num = ($productInOrder->getProductSum() + $info['total_sum']) * $this->order->coefficient / $productInOrder['count'];
+
+                return $this->getFormattedFloat($num);
             },
             2
         );
@@ -171,7 +175,9 @@ class MakeSchet
             function (ProductInOrder $productInOrder, int $index) {
                 $info = OrderProductsApportions::getOrderProductTotalInfo($productInOrder->id);
 
-                return $productInOrder->getProductSum() + $info['total_sum'];
+                $num = ($productInOrder->getProductSum() + $info['total_sum']) * $this->order->coefficient;
+
+                return $this->getFormattedFloat($num);
             },
             2
         );
@@ -315,7 +321,7 @@ class MakeSchet
                      'client_inn' => $this->order->client->inn,
                      'client_address' => $this->order->client->address,
                      'client_data' => $this->getCurrentDate(strtotime($this->order->date_shipment)),
-                     'client_data_zakaza' => $this->getCurrentDate(strtotime($this->order->date_admission)),
+                     'client_data_zakaza' => $this->getCurrentDate(strtotime($this->order->contract->date_start)),
 
                      'delivery_num' => $this->order->contract_id,
 
@@ -446,5 +452,10 @@ class MakeSchet
         }
 
         return $number; // Возвращаем число, если оно слишком велико
+    }
+
+    private function getFormattedFloat(float $number)
+    {
+        return number_format($number, 2, '.', ' ');
     }
 }
