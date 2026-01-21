@@ -54,7 +54,7 @@ class MakeSchet
 
             $this->total_count += $productInOrder->count;
             $this->total_square += $productInOrder->square;
-            $this->total_summ += ($productInOrder->getProductSum() + $info['total_sum']) * $this->order->coefficient;
+            $this->total_summ += ($productInOrder->price * $this->order->coefficient) * $productInOrder->square;
         }
 
         $this->full_summ = number_format(floor($this->total_summ), 0, '', ' ') . ' руб. ' . number_format(fmod($this->total_summ, 1) * 100, 0, '.', ' ') . ' коп.';
@@ -159,11 +159,9 @@ class MakeSchet
         );
 
         $this->registerColumn(
-            'Цена за ед.,руб.',
+            'Цена за ед., руб.',
             function (ProductInOrder $productInOrder, int $index) {
-                $info = OrderProductsApportions::getOrderProductTotalInfo($productInOrder->id);
-
-                $num = ($productInOrder->getProductSum() + $info['total_sum']) * $this->order->coefficient / $productInOrder['count'];
+                $num = ($productInOrder->price * $this->order->coefficient) * $productInOrder->square / $productInOrder->count;
 
                 return $this->getFormattedFloat($num);
             },
@@ -173,11 +171,11 @@ class MakeSchet
         $this->registerColumn(
             'Стоимость, руб.',
             function (ProductInOrder $productInOrder, int $index) {
-                $info = OrderProductsApportions::getOrderProductTotalInfo($productInOrder->id);
+                $num = ($productInOrder->price * $this->order->coefficient) * $productInOrder->square;
 
-                $num = ($productInOrder->getProductSum() + $info['total_sum']) * $this->order->coefficient;
+                $price = Yii::$app->tax->getTaxPrice($num);
 
-                return $this->getFormattedFloat($num);
+                return $this->getFormattedFloat($price->getBasePrice());
             },
             2
         );
