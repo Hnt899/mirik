@@ -1,0 +1,20 @@
+.payments-tab {
+  padding: 20px;
+}
+
+.payments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.payments-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.payments-table-wrapper {
+  margin-bottom: 20px;
+}

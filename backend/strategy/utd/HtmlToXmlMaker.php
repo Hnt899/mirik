@@ -52,13 +52,24 @@ class HtmlToXmlMaker extends MakerStrategy
             $shipperAccepter->setAttribute('СокрНаим', $this->orderInfo->buyer->client);
 
             $shipperAccepterIdsv = $dom->createElement('ИдСв');
-            $shipperAccepterIdsvSvULYch = $dom->createElement('СвЮЛУч');
-            $shipperAccepterIdsvSvULYch->setAttribute('НаимОрг', $this->orderInfo->buyer->name);
-            $shipperAccepterIdsvSvULYch->setAttribute('ИННЮЛ', $this->orderInfo->buyer->inn);
-            $shipperAccepterIdsvSvULYch->setAttribute('КПП', $this->orderInfo->buyer->kpp);
 
-            $shipperAccepterIdsv->appendChild($shipperAccepterIdsvSvULYch);
-            $shipperAccepter->appendChild($shipperAccepterIdsv);
+            if ($this->orderInfo->isLegalBuyer) {
+                $shipperAccepterIdsvSvULYch = $dom->createElement('СвЮЛУч');
+                $shipperAccepterIdsvSvULYch->setAttribute('НаимОрг', $this->orderInfo->buyer->name);
+                $shipperAccepterIdsvSvULYch->setAttribute('ИННЮЛ', $this->orderInfo->buyer->inn);
+                $shipperAccepterIdsvSvULYch->setAttribute('КПП', $this->orderInfo->buyer->kpp);
+
+                $shipperAccepterIdsv->appendChild($shipperAccepterIdsvSvULYch);
+                $shipperAccepter->appendChild($shipperAccepterIdsv);
+            } else {
+                $shipperAccepterIdsvSvFZYch = $dom->createElement('СвЮЛУч');
+                $shipperAccepterIdsvSvFZYch->setAttribute('НаимОрг', $this->orderInfo->buyer->name);
+                $shipperAccepterIdsvSvFZYch->setAttribute('ИННФЛ', $this->orderInfo->buyer->inn);
+                $shipperAccepterIdsvSvFZYch->setAttribute('КПП', $this->orderInfo->buyer->kpp);
+
+                $shipperAccepterIdsv->appendChild($shipperAccepterIdsvSvFZYch);
+                $shipperAccepter->appendChild($shipperAccepterIdsv);
+            }
 
             $shipperAccepterAddress = $dom->createElement('Адрес');
             $shipperAccepterAddressRF = $dom->createElement('АдресРФ');

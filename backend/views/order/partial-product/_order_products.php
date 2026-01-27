@@ -142,7 +142,7 @@ $GLOBALS['GLOBAL_GET_PARAMS_PART'] = $GET_PARAMS_PART;
                                         return "Без НДС";
                                     }
 
-                                    return "20%";
+                                    return  Yii::$app->tax->getCurrentTax() . "%";
                                 }
                         ],
                         [

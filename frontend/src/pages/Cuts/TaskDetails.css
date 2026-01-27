@@ -1,0 +1,157 @@
+.task-details {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.task-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e0e0e0;
+  background: white;
+}
+
+.task-details-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: #333;
+  margin: 0;
+}
+
+.task-details-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: #4a90e2;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.task-details-close:hover {
+  background-color: #f5f5f5;
+}
+
+.task-details-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.task-details-section {
+  min-height: 0;
+}
+
+.task-details-orders {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
+.task-details-products {
+  flex: 1 1 auto;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.task-details-products .table-wrapper {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  background: white;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+}
+
+.task-details-products .table th,
+.task-details-products .table td {
+  padding: 8px 12px;
+  font-size: 14px;
+  text-align: left !important;
+}
+
+.task-details-products .table th:last-child,
+.task-details-products .table td:last-child {
+  text-align: right !important;
+}
+
+.task-details-orders .table th,
+.task-details-orders .table td {
+  padding: 12px 16px !important;
+  font-size: 14px;
+  text-align: left !important;
+  vertical-align: top;
+}
+
+.task-details-orders .table th {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+
+.task-details-orders .table td {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  text-align: left !important;
+}
+
+.task-details-orders .table td.table-nowrap-cell {
+  text-align: left !important;
+  padding-left: 6px !important;
+  white-space: nowrap;
+}
+
+.task-details-orders .table tbody td {
+  text-align: left !important;
+  padding-left: 16px !important;
+}
+
+/* Выравниваем название компании в колонке "Клиент" по левому краю */
+.task-details-orders .table tbody td.table-nowrap-cell {
+  padding-left: 0 !important;
+  padding-right: 16px !important;
+  text-align: left !important;
+}
+
+.task-details-orders .table th .table-header-content {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100%;
+  justify-content: flex-start !important;
+}
+
+.task-details-orders .table th .table-header-content > span:first-child {
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block;
+  width: auto;
+  text-align: left !important;
+}
+
+.task-details-orders .table th:last-child,
+.task-details-orders .table td:last-child {
+  text-align: left !important;
+}
+
+/* Выравниваем заголовок "Клиент" по левому краю с нулевым padding слева */
+.task-details-orders .table th:last-child {
+  padding-left: 0 !important;
+  text-align: left !important;
+}
+

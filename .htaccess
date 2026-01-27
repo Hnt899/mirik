@@ -1,3 +1,5 @@
+
+
 <IfModule mod_rewrite.c>
     Options +FollowSymlinks
     RewriteEngine On
@@ -8,25 +10,42 @@ RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
 <IfModule mod_rewrite.c>
-    # API запросы → backend
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+    RewriteBase /
+    RedirectMatch 404 /\.git
+    DirectoryIndex /frontend/dist/index.html
+
+# API запросы → backend
     RewriteCond %{REQUEST_URI} ^/api/v1/
     RewriteRule ^api/v1/(.*)$ backend/web/index.php [L]
-    
+
     # Старый админ-интерфейс (если нужен)
-    RewriteCond %{REQUEST_URI} ^/admin
+    RewriteCond %{REQUEST_URI} ^/admin/assets/
     RewriteRule ^admin/assets/(.*)$ backend/web/assets/$1 [L]
+    RewriteCond %{REQUEST_URI} ^/admin/css/
     RewriteRule ^admin/css/(.*)$ backend/web/css/$1 [L]
+    RewriteCond %{REQUEST_URI} ^/admin/js/
     RewriteRule ^admin/js/(.*)$ backend/web/js/$1 [L]
     RewriteCond %{REQUEST_URI} !^/backend/web/(assets|js|css)/
     RewriteCond %{REQUEST_URI} ^/admin
     RewriteRule ^.*$ backend/web/index.php [L]
-    
-    # Статические файлы из dist (assets, иконки и т.д.)
-    RewriteCond %{REQUEST_FILENAME} -f
-    RewriteRule ^ - [L]
-    
-    # Все остальные запросы → index.html (для React SPA)
+
+
+    RewriteCond %{REQUEST_URI} ^/assets
+    RewriteRule ^assets/(.*)$ /frontend/dist/assets/$1 [L]
+
+    # Обслуживать .svg файлы из frontend/dist/, если они запрошены из корня
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(.+\.(svg|png))$ frontend/dist/$1 [L]
+
+    RewriteCond %{REQUEST_URI} ^/favicon\.ico$
+    RewriteRule ^favicon\.ico$ /frontend/assets/favicon.ico [L]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^ index.html [L]
+    RewriteRule ^(.*)$ /frontend/dist/index.html [L]
 </IfModule>

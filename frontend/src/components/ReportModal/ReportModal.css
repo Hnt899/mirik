@@ -1,0 +1,60 @@
+.report-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.report-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-modal-subtitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 8px 0;
+}
+
+.report-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.report-modal-actions .form-button {
+  flex: 1;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.report-modal-actions .form-button.primary {
+  background-color: #4a90e2;
+  color: white;
+}
+
+.report-modal-actions .form-button.primary:hover:not(:disabled) {
+  background-color: #357abd;
+}
+
+.report-modal-actions .form-button.primary:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.report-modal-actions .form-button.secondary {
+  background-color: #dc3545;
+  color: white;
+}
+
+.report-modal-actions .form-button.secondary:hover {
+  background-color: #c82333;
+}

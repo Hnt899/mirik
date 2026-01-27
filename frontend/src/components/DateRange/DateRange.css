@@ -1,0 +1,60 @@
+.date-range {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-range-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.date-range-inputs {
+  display: flex;
+  gap: 12px;
+}
+
+.date-input-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.date-input {
+  width: 100%;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #333;
+  background-color: #f5f5f5;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: #4a90e2;
+  background-color: white;
+}
+
+/* Скрываем стандартную иконку календаря, но оставляем её кликабельной */
+.date-input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  cursor: pointer;
+  position: absolute;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+}
+
+.date-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 19px;
+  height: 19px;
+  pointer-events: none;
+  object-fit: contain;
+  z-index: 0;
+}

@@ -1,0 +1,79 @@
+.formula-select {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.formula-select-button {
+  background-color: white;
+  color: #333;
+  padding: 12px 16px;
+  font-size: 14px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  border-radius: 4px;
+  transition: border-color 0.2s;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.formula-select-button:hover,
+.formula-select-button:focus {
+  border-color: #999;
+  outline: none;
+}
+
+.formula-select-dropdown {
+  display: block;
+  position: fixed;
+  background-color: #f6f6f6;
+  min-width: 300px;
+  border: 1px solid #ddd;
+  z-index: 10001;
+  max-height: 400px;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.formula-select-search {
+  box-sizing: border-box;
+  font-size: 16px;
+  padding: 14px 20px 12px 20px;
+  border: none;
+  border-bottom: 1px solid #ddd;
+  width: 100%;
+  background-color: white;
+}
+
+.formula-select-search:focus {
+  outline: 3px solid #ddd;
+  outline-offset: -1px;
+}
+
+.formula-select-list {
+  max-height: calc(75vh - 60px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.formula-select-item {
+  color: black;
+  padding: 12px 16px;
+  text-decoration: none;
+  display: block;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-size: 14px;
+}
+
+.formula-select-item:hover {
+  background-color: #f1f1f1;
+}
+
+.formula-select-item:active {
+  background-color: #e0e0e0;
+}

@@ -5,6 +5,7 @@ namespace backend\controllers;
 use common\actions\UpdateClient;
 use common\actions\CreateClient;
 use Yii;
+use yii\base\InvalidArgumentException;
 use yii\web\Controller;
 use common\models\Client;
 use common\models\Payment;
@@ -285,31 +286,48 @@ class ClientController extends Controller
 
     public function actionClientCard(){
         $postData = $_POST;
-        if(isset($postData['client_id'])){
-            $client = Client::findOne($postData['client_id']);
-            if($client){
-                if($postData['date_type'] == 'date_admission'){
-                    if(isset($postData['contract_id']) && !empty($postData['contract_id'])) {
-                        $data = $client->getClientCardExcelFile($postData['from_date_client_card'], $postData['to_date_client_card'] , null, $postData['contract_id']);
-                    } else {
-                        $data = $client->getClientCardExcelFile($postData['from_date_client_card'], $postData['to_date_client_card'] , null, null);
-                    }
-                } elseif($postData['date_type'] == 'date_shipment'){
-                    if(isset($postData['contract_id']) && !empty($postData['contract_id'])) {
-                        $data = $client->getClientCardByDateShipmentExcelFile($postData['from_date_client_card'], $postData['to_date_client_card'] , null, $postData['contract_id']);
-                    } else {
-                        $data = $client->getClientCardByDateShipmentExcelFile($postData['from_date_client_card'], $postData['to_date_client_card'] , null, null);
-                    }
-                }
 
-                return $this->response
-                    ->sendFile($data['filePath'])
-                    ->on(Response::EVENT_AFTER_SEND, function ($event) {
-                        unlink($event->data);
-                    }, $data['filePath']);
-
-            }
+        if(!isset($postData['client_id'])){
+            throw new InvalidArgumentException("Не был принят ID клиента");
         }
+
+        $client = Client::findOne($postData['client_id']);
+
+        if (!$client) {
+            throw new NotFoundHttpException("Клиент не был найден");
+        }
+
+        $contractId = isset($postData['contract_id']) && !empty($postData['contract_id'])
+            ? $postData['contract_id'] : null;
+
+        switch ($postData['date_type']) {
+            case "date_admission":
+                $data = $client->getClientCardExcelFile(
+                    $postData['from_date_client_card'],
+                    $postData['to_date_client_card'] ,
+                    null,
+                    $contractId
+                );
+               break;
+
+            case "date_shipment":
+                $data = $client->getClientCardByDateShipmentExcelFile(
+                    $postData['from_date_client_card'],
+                    $postData['to_date_client_card'] ,
+                    null,
+                    $contractId
+                );
+                break;
+
+            default:
+                throw new InvalidArgumentException("Не был найден тип, в котором необходимо выгрузить данные.");
+        }
+
+        return $this->response
+            ->sendFile($data['filePath'])
+            ->on(Response::EVENT_AFTER_SEND, function ($event) {
+                unlink($event->data);
+            }, $data['filePath']);
     }
 
 
