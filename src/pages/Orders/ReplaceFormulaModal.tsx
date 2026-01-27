@@ -1,58 +1,48 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Modal from '../../components/Modal/Modal'
+import FormulaSelect from '../../components/FormulaSelect/FormulaSelect'
 import '../../components/Form/Form.css'
 import './ReplaceFormulaModal.css'
 
 interface ReplaceFormulaModalProps {
   isOpen: boolean
   onClose: () => void
+  onReplace: (priceListId: number) => void
 }
 
-export default function ReplaceFormulaModal({ isOpen, onClose }: ReplaceFormulaModalProps) {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+export default function ReplaceFormulaModal({ isOpen, onClose, onReplace }: ReplaceFormulaModalProps) {
+  const [selectedFormulaId, setSelectedFormulaId] = useState('')
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSelectedFormulaId('')
+    }
+  }, [isOpen])
+
+  const handleReplace = () => {
+    if (!selectedFormulaId) {
+      alert('Выберите формулу')
+      return
+    }
+    onReplace(parseInt(selectedFormulaId))
+  }
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Заменить формулу">
       <div className="replace-formula-form">
         <div className="form-group">
           <label className="form-label">Выберите формулу</label>
-          <div className="select-wrapper">
-            <select
-              className="form-input"
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              onBlur={() => setIsDropdownOpen(false)}
-            >
-              <option value="">Выбрать</option>
-            </select>
-            {isDropdownOpen && (
-              <div className="dropdown-content">
-                <div className="search-box">
-                  <span className="search-icon">🔍</span>
-                  <input
-                    type="text"
-                    className="search-input"
-                    placeholder="Поиск..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
-                <div className="dropdown-list">
-                  {Array.from({ length: 10 }, (_, i) => (
-                    <div key={i} className="dropdown-item">
-                      Формула
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <FormulaSelect
+            value={selectedFormulaId}
+            onChange={setSelectedFormulaId}
+            placeholder="Выбрать"
+            className="form-input"
+          />
         </div>
-        <button className="form-button replace-button" onClick={onClose}>
+        <button className="form-button replace-button" onClick={handleReplace}>
           Заменить
         </button>
       </div>
     </Modal>
   )
 }
-

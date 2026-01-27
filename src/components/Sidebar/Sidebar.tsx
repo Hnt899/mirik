@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
 import {
   HomeIcon,
   FunctionsIcon,
@@ -20,6 +21,8 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const location = useLocation()
+  const navigate = useNavigate()
+  const { logout } = useAuth()
   const [otherExpanded, setOtherExpanded] = useState(
     location.pathname.startsWith('/other') || location.pathname.startsWith('/documents')
   )
@@ -28,6 +31,17 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
     location.pathname.startsWith('/upd') || location.pathname.startsWith('/price') ||
     location.pathname.startsWith('/clients')
   )
+  
+  const handleLogout = async () => {
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (error) {
+      console.error('Ошибка выхода:', error)
+      // Даже если ошибка, перенаправляем на страницу входа
+      navigate('/login', { replace: true })
+    }
+  }
 
   const isOtherActive = location.pathname.startsWith('/other') || 
                        location.pathname.startsWith('/documents') ||
@@ -191,10 +205,14 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
         </NavLink>
       </nav>
       <div className="sidebar-footer">
-        <NavLink to="/logout" className="sidebar-exit">
+        <button 
+          className="sidebar-exit" 
+          onClick={handleLogout}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', width: '100%', textAlign: 'left', padding: 0 }}
+        >
           <span className="icon"><ExitIcon /></span>
           {isOpen && <span>Выход</span>}
-        </NavLink>
+        </button>
       </div>
     </aside>
   )

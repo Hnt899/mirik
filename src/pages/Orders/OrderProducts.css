@@ -104,3 +104,120 @@
   height: 16px;
 }
 
+/* Стили для отображения товаров по одному */
+.products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.product-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  background: white;
+  transition: box-shadow 0.2s;
+}
+
+.product-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.product-item-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.product-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #4a90e2;
+}
+
+.product-item.selected {
+  border-color: #4a90e2;
+  background-color: #f0f7ff;
+}.product-item.selected .product-item-header {
+  border-bottom-color: #4a90e2;
+}.product-number {
+  font-weight: 600;
+  color: #666;
+  min-width: 30px;
+}
+
+.product-formula {
+  flex: 1;
+  font-weight: 500;
+  color: #333;
+  font-size: 16px;
+}
+
+.product-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-button {
+  width: auto;
+  height: auto;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+  padding: 0;
+  background: transparent;
+}
+
+.action-button:hover {
+  opacity: 0.8;
+}
+
+.action-button img {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.action-button.edit {
+  background-color: transparent;
+}
+
+.action-button.edit:hover {
+  opacity: 0.8;
+}
+
+.action-button.delete {
+  background-color: transparent;
+}
+
+.action-button.delete:hover {
+  opacity: 0.8;
+}
+
+.product-item-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}.product-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-label {
+  font-size: 12px;
+  color: #999;
+  font-weight: 500;
+}.field-value {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}

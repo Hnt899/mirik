@@ -1,15 +1,22 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout/Layout'
+import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
+import Login from './pages/Login/Login'
 import Home from './pages/Home/Home'
 import Functions from './pages/Functions/Functions'
 import Requisites from './pages/Requisites/Requisites'
 import Service from './pages/Service/Service'
 import CreateService from './pages/Service/CreateService'
+import EditService from './pages/Service/EditService'
 import Settings from './pages/Settings/Settings'
 import CreateAccount from './pages/Settings/CreateAccount'
 import CreateRole from './pages/Settings/CreateRole'
 import CreatePermission from './pages/Settings/CreatePermission'
 import CreateRule from './pages/Settings/CreateRule'
+import EditUser from './pages/Settings/EditUser'
+import EditRole from './pages/Settings/EditRole'
+import EditPermission from './pages/Settings/EditPermission'
+import EditRule from './pages/Settings/EditRule'
 import Documents from './pages/Documents/Documents'
 import Materials from './pages/Materials/Materials'
 import CreateMaterial from './pages/Materials/CreateMaterial'
@@ -34,12 +41,11 @@ import LayoutSelect from './pages/LayoutSelect/LayoutSelect'
 import GlassCalculation from './pages/GlassCalculation/GlassCalculation'
 import UPD from './pages/UPD/UPD'
 import ViewUPD from './pages/UPD/ViewUPD'
-import Templates from './pages/UPD/Templates'
+import UPDTemplates from './pages/UPD/UPDTemplates'
 import Cuts from './pages/Cuts/Cuts'
 import EditCut from './pages/Cuts/EditCut'
 import Clients from './pages/Clients/Clients'
 import CreateClient from './pages/Clients/CreateClient'
-import EditClient from './pages/Clients/EditClient'
 import PriceList from './pages/PriceList/PriceList'
 import CreatePriceList from './pages/PriceList/CreatePriceList'
 
@@ -47,20 +53,25 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<Login />} />
         <Route
           path="/"
           element={
-            <Layout breadcrumbs={['Главная']}>
-              <Home />
-            </Layout>
+            <ProtectedRoute>
+              <Layout breadcrumbs={['Главная']}>
+                <Home />
+              </Layout>
+            </ProtectedRoute>
           }
         />
         <Route
           path="/functions"
           element={
-            <Layout breadcrumbs={['Главная', 'Функции']}>
-              <Functions />
-            </Layout>
+            <ProtectedRoute>
+              <Layout breadcrumbs={['Главная', 'Функции']}>
+                <Functions />
+              </Layout>
+            </ProtectedRoute>
           }
         />
         <Route
@@ -84,6 +95,14 @@ function App() {
           element={
             <Layout breadcrumbs={['Главная', 'Сервис', 'Добавить сервис']} title="Добавить сервис">
               <CreateService />
+            </Layout>
+          }
+        />
+        <Route
+          path="/service/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Сервис', 'Редактировать сервис']} title="Редактировать сервис">
+              <EditService />
             </Layout>
           }
         />
@@ -128,6 +147,38 @@ function App() {
           }
         />
         <Route
+          path="/settings/users/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Настройки', 'Редактировать пользователя']}>
+              <EditUser />
+            </Layout>
+          }
+        />
+        <Route
+          path="/settings/roles/edit/:name"
+          element={
+            <Layout breadcrumbs={['Главная', 'Настройки', 'Редактировать роль']}>
+              <EditRole />
+            </Layout>
+          }
+        />
+        <Route
+          path="/settings/permissions/edit/:name"
+          element={
+            <Layout breadcrumbs={['Главная', 'Настройки', 'Редактировать разрешение']}>
+              <EditPermission />
+            </Layout>
+          }
+        />
+        <Route
+          path="/settings/rules/edit/:name"
+          element={
+            <Layout breadcrumbs={['Главная', 'Настройки', 'Информация о правиле']}>
+              <EditRule />
+            </Layout>
+          }
+        />
+        <Route
           path="/documents"
           element={
             <Layout breadcrumbs={['Главная', 'Прочее', 'Документы']}>
@@ -152,6 +203,14 @@ function App() {
           }
         />
         <Route
+          path="/materials/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Прочие материалы', 'Редактировать прочий материал']}>
+              <CreateMaterial />
+            </Layout>
+          }
+        />
+        <Route
           path="/frames"
           element={
             <Layout breadcrumbs={['Главная', 'Прочее', 'Рамки']}>
@@ -163,6 +222,14 @@ function App() {
           path="/frames/create"
           element={
             <Layout breadcrumbs={['Главная', 'Прочее', 'Рамки', 'Добавить рамку']}>
+              <CreateFrame />
+            </Layout>
+          }
+        />
+        <Route
+          path="/frames/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Рамки', 'Редактировать рамку']}>
               <CreateFrame />
             </Layout>
           }
@@ -184,6 +251,14 @@ function App() {
           }
         />
         <Route
+          path="/glass/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Стекла', 'Редактировать стекло']}>
+              <CreateGlass />
+            </Layout>
+          }
+        />
+        <Route
           path="/layout"
           element={
             <Layout breadcrumbs={['Главная', 'Прочее', 'Расклад']}>
@@ -194,7 +269,15 @@ function App() {
         <Route
           path="/layout/create"
           element={
-            <Layout breadcrumbs={['Главная', 'Справочники', 'Расклад', 'Добавить запись']}>
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Расклад', 'Добавить запись']}>
+              <CreateLayout />
+            </Layout>
+          }
+        />
+        <Route
+          path="/layout/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Расклад', 'Редактировать расклад']}>
               <CreateLayout />
             </Layout>
           }
@@ -216,6 +299,14 @@ function App() {
           }
         />
         <Route
+          path="/pyramids/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Пирамиды', 'Редактировать пирамиду']}>
+              <CreatePyramid />
+            </Layout>
+          }
+        />
+        <Route
           path="/certificates"
           element={
             <Layout breadcrumbs={['Главная', 'Прочее', 'Сертификаты']}>
@@ -227,6 +318,14 @@ function App() {
           path="/certificates/create"
           element={
             <Layout breadcrumbs={['Главная', 'Прочее', 'Сертификаты', 'Добавить сертификат']}>
+              <CreateCertificate />
+            </Layout>
+          }
+        />
+        <Route
+          path="/certificates/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Сертификаты', 'Редактировать сертификат']}>
               <CreateCertificate />
             </Layout>
           }
@@ -248,6 +347,14 @@ function App() {
           }
         />
         <Route
+          path="/groups/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Территориальные группы', 'Редактировать группу']}>
+              <CreateGroup />
+            </Layout>
+          }
+        />
+        <Route
           path="/services"
           element={
             <Layout breadcrumbs={['Главная', 'Прочее', 'Услуги']}>
@@ -259,6 +366,14 @@ function App() {
           path="/services/create"
           element={
             <Layout breadcrumbs={['Главная', 'Прочее', 'Услуги', 'Добавить услугу']}>
+              <CreateServiceOther />
+            </Layout>
+          }
+        />
+        <Route
+          path="/services/edit/:id"
+          element={
+            <Layout breadcrumbs={['Главная', 'Прочее', 'Услуги', 'Редактировать услугу']}>
               <CreateServiceOther />
             </Layout>
           }
@@ -322,16 +437,16 @@ function App() {
         <Route
           path="/upd/:id"
           element={
-            <Layout breadcrumbs={['Главная', 'Справочники', 'УПД', '153']}>
+            <ProtectedRoute>
               <ViewUPD />
-            </Layout>
+            </ProtectedRoute>
           }
         />
         <Route
           path="/upd/templates"
           element={
             <Layout breadcrumbs={['Главная', 'Справочники', 'УПД', 'Настройка шаблонов УПД']} title="Настройка шаблонов УПД">
-              <Templates />
+              <UPDTemplates />
             </Layout>
           }
         />
@@ -379,7 +494,7 @@ function App() {
           path="/clients/edit/:id"
           element={
             <Layout breadcrumbs={['Главная', 'Справочники', 'Клиенты', 'Редактирование']}>
-              <EditClient />
+              <CreateClient />
             </Layout>
           }
         />

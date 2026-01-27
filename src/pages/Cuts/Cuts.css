@@ -58,15 +58,22 @@
 }
 
 .cuts-workspace.split-view .cuts-table-container {
-  width: 50%;
+  width: 35%;
   border-right: 1px solid #e0e0e0;
 }
 
 .cuts-table-wrapper {
   padding: 24px 24px 0 24px;
   overflow-x: auto;
+  overflow-y: visible;
   flex: 1;
   min-height: 0;
+  width: 100%;
+}
+
+.cuts-table-wrapper .table-wrapper {
+  min-width: 100%;
+  width: max-content;
 }
 
 .cuts-table-container .pagination {
@@ -77,10 +84,12 @@
 }
 
 .cuts-details-container {
-  width: 50%;
+  width: 65%;
   display: flex;
   flex-direction: column;
   animation: slideIn 0.3s ease;
+  min-width: 0;
+  overflow: hidden;
 }
 
 @keyframes slideIn {
@@ -163,3 +172,45 @@
   display: block;
 }
 
+/* Dropdown меню */
+.cuts-dropdown-menu {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 8px 0;
+  min-width: 180px;
+  border: 1px solid #e0e0e0;
+}
+
+.cuts-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  text-align: left;
+  transition: background-color 0.2s;
+}
+
+.cuts-dropdown-item:hover {
+  background-color: #f5f5f5;
+}.cuts-dropdown-item-danger {
+  color: #dc3545;
+}
+
+.cuts-dropdown-item-danger:hover {
+  background-color: #fee;
+}
+
+.cuts-dropdown-item img {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}.cuts-dropdown-item span {
+  flex: 1;
+}

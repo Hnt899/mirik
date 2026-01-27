@@ -2,6 +2,57 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  position: relative;
+}
+
+/* Контекстное меню */
+.orders-context-menu {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  padding: 4px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.orders-context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  text-align: left;
+  width: 100%;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.orders-context-menu-item:hover {
+  background-color: #f5f5f5;
+}
+
+.orders-context-menu-item-danger {
+  color: #dc3545;
+}
+
+.orders-context-menu-item-danger:hover {
+  background-color: #fee;
+}
+
+.orders-context-menu-item img {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.orders-context-menu-item span {
+  flex: 1;
 }
 
 .orders-header {

@@ -84,6 +84,30 @@
   display: block;
 }
 
+.delete-button {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+  padding: 0;
+}
+
+.delete-button:hover {
+  opacity: 0.8;
+}
+
+.delete-button img {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
 .upd-total {
   padding: 12px 0;
   font-size: 14px;
@@ -92,3 +116,32 @@
   text-align: left;
 }
 
+.upd-warning-badge {
+  display: inline-block;
+  margin-left: 8px;
+  color: #ff9800;
+  font-size: 16px;
+  cursor: help;
+  vertical-align: middle;
+}
+
+.upd-warning-banner {
+  background-color: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}.upd-warning-banner-icon {
+  font-size: 20px;
+  color: #ff9800;
+  flex-shrink: 0;
+}
+
+.upd-warning-banner-text {
+  font-size: 14px;
+  color: #856404;
+  flex: 1;
+}

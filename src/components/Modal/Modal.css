@@ -17,8 +17,9 @@
   width: 90%;
   max-width: 600px;
   max-height: 90vh;
-  overflow-y: auto;
+  overflow: visible;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  position: relative;
 }
 
 .modal-header {
@@ -57,5 +58,9 @@
 
 .modal-body {
   padding: 24px;
+  overflow: visible;
+  position: relative;
+  max-height: calc(90vh - 100px);
+  overflow-y: auto;
 }
 

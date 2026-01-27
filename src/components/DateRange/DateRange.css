@@ -36,6 +36,17 @@
   background-color: white;
 }
 
+/* Скрываем стандартную иконку календаря, но оставляем её кликабельной */
+.date-input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  cursor: pointer;
+  position: absolute;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+}
+
 .date-icon {
   position: absolute;
   right: 12px;
@@ -45,5 +56,5 @@
   height: 19px;
   pointer-events: none;
   object-fit: contain;
+  z-index: 0;
 }
-

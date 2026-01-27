@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { rolesApi } from '../../api/roles'
+import { ApiError } from '../../api/client'
 import '../../components/Form/Form.css'
 import './CreateForms.css'
 import './Settings.css'
@@ -8,6 +10,12 @@ export default function CreateRole() {
   const navigate = useNavigate()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const createAreaRef = useRef<HTMLDivElement | null>(null)
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [ruleName, setRuleName] = useState<string>('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
 
   const createMenuItems = [
     { label: 'создать аккаунт', path: '/settings/create-account' },
@@ -27,6 +35,42 @@ export default function CreateRole() {
     document.addEventListener('mousedown', onMouseDown)
     return () => document.removeEventListener('mousedown', onMouseDown)
   }, [isCreateOpen])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!name.trim()) {
+      setError('Имя роли обязательно')
+      return
+    }
+
+    try {
+      setLoading(true)
+      setError(null)
+      setSuccess(false)
+
+      const result = await rolesApi.create({
+        name: name.trim(),
+        description: description.trim() || undefined,
+        ruleName: ruleName || null,
+      })
+
+      setSuccess(true)
+      setTimeout(() => {
+        navigate('/settings')
+      }, 1000)
+    } catch (err: any) {
+      console.error('Ошибка создания роли:', err)
+      const apiError = err as ApiError
+      let errorMessage = apiError.message || 'Не удалось создать роль'
+      if (apiError.errors) {
+        errorMessage += ': ' + Object.values(apiError.errors).flat().join(', ')
+      }
+      setError(errorMessage)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="settings-page">
@@ -76,13 +120,31 @@ export default function CreateRole() {
       <div className="settings-content-wrapper">
         <div className="create-form-page">
           <h2 className="create-form-title">Создать роль</h2>
-          <div className="form">
+          <form className="form" onSubmit={handleSubmit}>
+            {error && (
+              <div style={{ padding: '12px', marginBottom: '16px', backgroundColor: '#fee', color: '#c00', borderRadius: '4px' }}>
+                {error}
+              </div>
+            )}
+            {success && (
+              <div style={{ padding: '12px', marginBottom: '16px', backgroundColor: '#efe', color: '#0a0', borderRadius: '4px' }}>
+                Роль успешно создана! Перенаправление...
+              </div>
+            )}
             <div className="form-group">
               <label className="form-label">Имя</label>
               <input
                 type="text"
                 className="form-input"
                 placeholder="Введите имя"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  setError(null)
+                  setSuccess(false)
+                }}
+                disabled={loading}
+                required
               />
             </div>
             <div className="form-group">
@@ -91,24 +153,47 @@ export default function CreateRole() {
                 type="text"
                 className="form-input"
                 placeholder="Введите описание"
+                value={description}
+                onChange={(e) => {
+                  setDescription(e.target.value)
+                  setError(null)
+                }}
+                disabled={loading}
               />
             </div>
             <div className="form-group">
               <label className="form-label">Правило</label>
-              <select className="form-input">
-                <option value="">Выберите правило</option>
-              </select>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Введите название правила (необязательно)"
+                value={ruleName}
+                onChange={(e) => {
+                  setRuleName(e.target.value)
+                  setError(null)
+                }}
+                disabled={loading}
+              />
             </div>
-            <div className="form-group">
-              <label className="form-label">Дочерние элементы</label>
-              <select className="form-input">
-                <option value="">Выберите дочерние элементы</option>
-              </select>
+            <div className="form-actions">
+              <button 
+                type="submit" 
+                className="form-button" 
+                disabled={loading || !name.trim()}
+              >
+                {loading ? 'Сохранение...' : 'Сохранить'}
+              </button>
+              <button 
+                type="button" 
+                className="form-button" 
+                onClick={() => navigate('/settings')}
+                disabled={loading}
+                style={{ marginLeft: '10px', backgroundColor: '#6c757d' }}
+              >
+                Отмена
+              </button>
             </div>
-            <button className="form-button" onClick={() => navigate('/settings')}>
-              Сохранить
-            </button>
-          </div>
+          </form>
         </div>
       </div>
     </div>

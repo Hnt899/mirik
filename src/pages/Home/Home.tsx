@@ -1,10 +1,35 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Table from '../../components/Table/Table'
 import Pagination from '../../components/Pagination/Pagination'
+import ReportModal from '../../components/ReportModal/ReportModal'
+import { ordersApi, LatestOrder } from '../../api/orders'
+import { reportsConfig, ReportConfig } from './reportsConfig'
 import './Home.css'
 
 export default function Home() {
   const navigate = useNavigate()
+  const [orders, setOrders] = useState<LatestOrder[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  
+  useEffect(() => {
+    async function loadLatestOrders() {
+      try {
+        setLoading(true)
+        setError(null)
+        const data = await ordersApi.getLatest(12)
+        setOrders(data)
+      } catch (err) {
+        setError('Не удалось загрузить последние заказы')
+        console.error('Ошибка загрузки заказов:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    
+    loadLatestOrders()
+  }, [])
   
   const columns = [
     { key: 'number', label: '№', sortable: true },
@@ -16,32 +41,18 @@ export default function Home() {
     { key: 'date', label: 'Дата приёма', searchable: true },
   ]
 
-  const data = Array.from({ length: 16 }, (_, i) => ({
-    number: i + 1,
-    upd: 'Отсутствует',
-    payment: i === 1 ? 'Нет' : 'Да',
-    paymentStatus: i === 1 ? 'no' : 'yes',
-    client: 'ИП Попова Е. А.',
-    comment: 'Нужно расчитать стоимость и перезвонить клиенту',
-    delivery: 'В цех',
-    date: '12.12.2025',
+  const data = orders.map((order) => ({
+    number: order.Number,
+    upd: order.HasUpd ? order.Upd || '' : 'Отсутствует',
+    payment: order.Payment ? 'Да' : 'Нет',
+    paymentStatus: order.Payment ? 'yes' : 'no',
+    client: order.ClientName || '',
+    comment: order.Comment || '',
+    delivery: order.Delivery || '',
+    date: order.DateAdmission || '',
   }))
 
-  const reports = [
-    'Доставка',
-    'Реестр договоров',
-    'Стёкла',
-    'Задание в цех',
-    'Услуги',
-    'Акт сверки заказов типо 0',
-    'Акт сверки заказов типа 1',
-    'Материалы заказов типа 0',
-    'Материалы заказов типа 1',
-    'Объем производства вар -1',
-    'Объем производства вар -2',
-    'Реестр счетов-фактур',
-    'Списание материалов',
-  ]
+  const [selectedReport, setSelectedReport] = useState<ReportConfig | null>(null)
 
   return (
     <div className="home-page">
@@ -76,29 +87,48 @@ export default function Home() {
           <div className="home-section-header">
             <h2 className="home-section-title">Последние заказы</h2>
             <div className="home-section-actions">
-              <a href="#" className="home-link">Смотреть все</a>
-              <a href="#" className="home-link">Добавить заказ +</a>
+              <a href="#" className="home-link" onClick={(e) => { e.preventDefault(); navigate('/orders') }}>Смотреть все</a>
+              <a href="#" className="home-link" onClick={(e) => { e.preventDefault(); navigate('/orders/create') }}>Добавить заказ +</a>
             </div>
           </div>
-          <Table columns={columns} data={data} selectable />
-          <div className="home-pagination">
-            <Pagination currentPage={1} totalPages={1} onPageChange={() => {}} />
-          </div>
+          {loading && <div style={{ padding: '20px', textAlign: 'center' }}>Загрузка...</div>}
+          {error && <div style={{ padding: '20px', textAlign: 'center', color: 'red' }}>{error}</div>}
+          {!loading && !error && <Table columns={columns} data={data} selectable />}
+          {!loading && !error && orders.length > 0 && (
+            <div className="home-pagination">
+              <Pagination currentPage={1} totalPages={1} onPageChange={() => {}} />
+            </div>
+          )}
         </div>
 
         <div className="home-reports-wrapper">
           <div className="home-reports">
             <h2 className="home-section-title">Отчеты</h2>
             <div className="reports-list">
-              {reports.map((report, index) => (
-                <div key={index} className="report-item">
-                  <span>{report}</span>
+              {reportsConfig.map((report) => (
+                <div
+                  key={report.id}
+                  className="report-item"
+                  onClick={() => setSelectedReport(report)}
+                >
+                  <span>{report.name}</span>
                   <span className="report-icon">+</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
+
+        {selectedReport && (
+          <ReportModal
+            isOpen={!!selectedReport}
+            onClose={() => setSelectedReport(null)}
+            title="Параметры отчета"
+            reportName={selectedReport.name}
+            actionUrl={selectedReport.actionUrl}
+            fields={selectedReport.fields}
+          />
+        )}
       </div>
     </div>
   )

@@ -9,9 +9,11 @@ interface FileUploadProps {
     size: string
     progress?: number
   }
+  accept?: string
+  formatsText?: string
 }
 
-export default function FileUpload({ onFileSelect, onFileRemove, uploadedFile }: FileUploadProps) {
+export default function FileUpload({ onFileSelect, onFileRemove, uploadedFile, accept, formatsText }: FileUploadProps) {
   const [isDragging, setIsDragging] = useState(false)
 
   const handleDrop = (e: React.DragEvent) => {
@@ -70,7 +72,7 @@ export default function FileUpload({ onFileSelect, onFileRemove, uploadedFile }:
       <input
         id="file-input"
         type="file"
-        accept=".xlsx"
+        accept={accept}
         onChange={handleFileInput}
         style={{ display: 'none' }}
       />
@@ -79,7 +81,7 @@ export default function FileUpload({ onFileSelect, onFileRemove, uploadedFile }:
         Нажмите сюда для загрузки ваших файлов или перетащите их
       </div>
       <div className="upload-formats">
-        Поддерживаемые форматы: xlsx (вес до ... мб)
+        {formatsText || `Поддерживаемые форматы: ${accept}`}
       </div>
     </div>
   )

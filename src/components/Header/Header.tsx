@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
 import './Header.css'
 
 interface HeaderProps {
@@ -33,6 +34,18 @@ const breadcrumbPaths: Record<string, string> = {
 
 export default function Header({ breadcrumbs, title }: HeaderProps) {
   const navigate = useNavigate()
+  const { user, logout } = useAuth()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (error) {
+      console.error('Ошибка выхода:', error)
+      // Даже если ошибка, перенаправляем на страницу входа
+      navigate('/login', { replace: true })
+    }
+  }
 
   const getBreadcrumbPath = (crumb: string, index: number, allCrumbs: string[]): string | null => {
     if (index === allCrumbs.length - 1) return null // Последний элемент не кликабелен
@@ -58,37 +71,47 @@ export default function Header({ breadcrumbs, title }: HeaderProps) {
   return (
     <header className="header">
       <div className="header-top">
-        {isHomePage ? (
-          <h1 className="header-welcome">Добро пожаловать, Admin!</h1>
-        ) : breadcrumbs && (
-          <nav className="breadcrumbs">
-            {breadcrumbs.map((crumb, index) => {
-              const path = getBreadcrumbPath(crumb, index, breadcrumbs)
-              const isLast = index === breadcrumbs.length - 1
-              
-              return (
-                <span key={index}>
-                  {index > 0 && <span className="breadcrumb-separator"> / </span>}
-                  {path && !isLast ? (
-                    <a
-                      href={path}
-                      className="breadcrumb-link"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        navigate(path)
-                      }}
-                    >
-                      {crumb}
-                    </a>
-                  ) : (
-                    <span className={isLast ? 'breadcrumb-active' : ''}>
-                      {crumb}
-                    </span>
-                  )}
-                </span>
-              )
-            })}
-          </nav>
+        <div className="header-left">
+          {isHomePage ? (
+            <h1 className="header-welcome">Добро пожаловать, Admin!</h1>
+          ) : breadcrumbs && (
+            <nav className="breadcrumbs">
+              {breadcrumbs.map((crumb, index) => {
+                const path = getBreadcrumbPath(crumb, index, breadcrumbs)
+                const isLast = index === breadcrumbs.length - 1
+                
+                return (
+                  <span key={index}>
+                    {index > 0 && <span className="breadcrumb-separator"> / </span>}
+                    {path && !isLast ? (
+                      <a
+                        href={path}
+                        className="breadcrumb-link"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          navigate(path)
+                        }}
+                      >
+                        {crumb}
+                      </a>
+                    ) : (
+                      <span className={isLast ? 'breadcrumb-active' : ''}>
+                        {crumb}
+                      </span>
+                    )}
+                  </span>
+                )
+              })}
+            </nav>
+          )}
+        </div>
+        {user && (
+          <div className="header-user">
+            <span className="user-name">{user.username}</span>
+            <button className="logout-button" onClick={handleLogout}>
+              Выйти
+            </button>
+          </div>
         )}
       </div>
       {title && !isHomePage && <h1 className="header-title">{title}</h1>}

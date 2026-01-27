@@ -1,13 +1,52 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Table from '../../components/Table/Table'
 import Pagination from '../../components/Pagination/Pagination'
+import { framesApi, Frame as FrameItem } from '../../api'
 import './Frames.css'
 
 export default function Frames() {
   const navigate = useNavigate()
   const [currentPage, setCurrentPage] = useState(1)
-  const totalPages = 10
+  const [frames, setFrames] = useState<FrameItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [totalPages, setTotalPages] = useState(1)
+  const [search, setSearch] = useState('')
+  const pageSize = 16
+
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const response = await framesApi.getList(currentPage, pageSize, search)
+      setFrames(response.data)
+      setTotalPages(response.pagination.totalPages)
+    } catch (err) {
+      console.error('Ошибка загрузки рамок:', err)
+      setError('Не удалось загрузить список рамок')
+    } finally {
+      setLoading(false)
+    }
+  }, [currentPage, search])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  const handleDelete = async (id: number) => {
+    if (!window.confirm('Вы уверены, что хотите удалить эту рамку?')) {
+      return
+    }
+
+    try {
+      await framesApi.delete(id)
+      await loadData() // Перезагружаем список
+    } catch (err) {
+      console.error('Ошибка удаления рамки:', err)
+      alert('Не удалось удалить рамку')
+    }
+  }
 
   const columns = [
     { key: 'number', label: '№' },
@@ -20,25 +59,49 @@ export default function Frames() {
     { key: 'actions', label: '' },
   ]
 
-  const data = Array.from({ length: 16 }, (_, i) => ({
-    number: (currentPage - 1) * 16 + i + 1,
-    name: '4M1-16-4M1',
-    thickness: '2',
-    weight: '0',
-    sieve: '1',
-    thiokol: '1',
-    butyl: '1',
+  const data = frames.map((frame, index) => ({
+    number: (currentPage - 1) * pageSize + index + 1,
+    name: frame.name || '',
+    thickness: frame.thickness !== null && frame.thickness !== undefined ? frame.thickness.toString() : '-',
+    weight: frame.weight !== null && frame.weight !== undefined ? frame.weight.toString() : '-',
+    sieve: frame.sieve !== null && frame.sieve !== undefined ? frame.sieve.toString() : '-',
+    thiokol: frame.theokol !== null && frame.theokol !== undefined ? frame.theokol.toString() : '-',
+    butyl: frame.butyl !== null && frame.butyl !== undefined ? frame.butyl.toString() : '-',
     actions: (
       <div className="table-actions">
-        <button className="action-button edit" title="Редактировать">
+        <button
+          className="action-button edit"
+          onClick={() => navigate(`/frames/edit/${frame.id}`)}
+          title="Редактировать"
+        >
           <img src="/edit.svg" alt="Редактировать" />
         </button>
-        <button className="action-button delete" title="Удалить">
+        <button
+          className="action-button delete"
+          onClick={() => handleDelete(frame.id)}
+          title="Удалить"
+        >
           <img src="/delete.svg" alt="Удалить" />
         </button>
       </div>
     ),
   }))
+
+  if (loading) {
+    return (
+      <div className="frames-page">
+        <div style={{ padding: '20px', textAlign: 'center' }}>Загрузка...</div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="frames-page">
+        <div style={{ padding: '20px', textAlign: 'center', color: 'red' }}>{error}</div>
+      </div>
+    )
+  }
 
   return (
     <div className="frames-page">
@@ -49,7 +112,9 @@ export default function Frames() {
         </button>
       </div>
       <Table columns={columns} data={data} />
-      <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+      {totalPages > 1 && (
+        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+      )}
     </div>
   )
 }

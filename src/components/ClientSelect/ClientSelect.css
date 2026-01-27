@@ -1,0 +1,132 @@
+.client-select {
+  position: relative;
+  width: 100%;
+}
+
+.client-select-button {
+  width: 100%;
+  padding: 8px 36px 8px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  color: #101828;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: border-color 0.2s;
+  text-align: left;
+  min-height: 36px;
+}
+
+.client-select-button:hover {
+  border-color: #98a2b3;
+}
+
+.client-select-button:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.client-select-placeholder {
+  color: #98a2b3;
+}
+
+.client-select-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: transform 0.2s;
+  color: #667085;
+  pointer-events: none;
+}
+
+.client-select-arrow.open {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.client-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  z-index: 1000;
+  max-height: 300px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.client-select-search {
+  position: relative;
+  padding: 8px;
+  border-bottom: 1px solid #e4e7ec;
+}
+
+.client-select-search-input {
+  width: 100%;
+  padding: 8px 32px 8px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #101828;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.client-select-search-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.client-select-search-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #98a2b3;
+  pointer-events: none;
+}
+
+.client-select-list {
+  overflow-y: auto;
+  max-height: 240px;
+}
+
+.client-select-option {
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #101828;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.client-select-option:hover {
+  background-color: #f2f4f7;
+}
+
+.client-select-option.selected {
+  background-color: #3b82f6;
+  color: #fff;
+}
+
+.client-select-option.selected:hover {
+  background-color: #2563eb;
+}
+
+.client-select-no-results {
+  padding: 12px;
+  text-align: center;
+  color: #98a2b3;
+  font-size: 14px;
+}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { rulesApi } from '../../api/rules'
+import { ApiError } from '../../api/client'
 import '../../components/Form/Form.css'
 import './CreateForms.css'
 import './Settings.css'
@@ -8,6 +10,11 @@ export default function CreateRule() {
   const navigate = useNavigate()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const createAreaRef = useRef<HTMLDivElement | null>(null)
+  const [name, setName] = useState('')
+  const [className, setClassName] = useState('common\\rbac\\SimpleRule')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
 
   const createMenuItems = [
     { label: 'создать аккаунт', path: '/settings/create-account' },
@@ -27,6 +34,41 @@ export default function CreateRule() {
     document.addEventListener('mousedown', onMouseDown)
     return () => document.removeEventListener('mousedown', onMouseDown)
   }, [isCreateOpen])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!name.trim() || !className.trim()) {
+      setError('Имя и класс правила обязательны')
+      return
+    }
+
+    try {
+      setLoading(true)
+      setError(null)
+      setSuccess(false)
+
+      const result = await rulesApi.create({
+        name: name.trim(),
+        className: className.trim(),
+      })
+
+      setSuccess(true)
+      setTimeout(() => {
+        navigate('/settings')
+      }, 1000)
+    } catch (err: any) {
+      console.error('Ошибка создания правила:', err)
+      const apiError = err as ApiError
+      let errorMessage = apiError.message || 'Не удалось создать правило'
+      if (apiError.errors) {
+        errorMessage += ': ' + Object.values(apiError.errors).flat().join(', ')
+      }
+      setError(errorMessage)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="settings-page">
@@ -76,13 +118,31 @@ export default function CreateRule() {
       <div className="settings-content-wrapper">
         <div className="create-form-page">
           <h2 className="create-form-title">Создать правило</h2>
-          <div className="form">
+          <form className="form" onSubmit={handleSubmit}>
+            {error && (
+              <div style={{ padding: '12px', marginBottom: '16px', backgroundColor: '#fee', color: '#c00', borderRadius: '4px' }}>
+                {error}
+              </div>
+            )}
+            {success && (
+              <div style={{ padding: '12px', marginBottom: '16px', backgroundColor: '#efe', color: '#0a0', borderRadius: '4px' }}>
+                Правило успешно создано! Перенаправление...
+              </div>
+            )}
             <div className="form-group">
               <label className="form-label">Имя</label>
               <input
                 type="text"
                 className="form-input"
                 placeholder="Введите имя"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  setError(null)
+                  setSuccess(false)
+                }}
+                disabled={loading}
+                required
               />
             </div>
             <div className="form-group">
@@ -90,13 +150,34 @@ export default function CreateRule() {
               <input
                 type="text"
                 className="form-input"
-                defaultValue="yii\\rbac\\Rule"
+                value={className}
+                onChange={(e) => {
+                  setClassName(e.target.value)
+                  setError(null)
+                }}
+                disabled={loading}
+                required
               />
             </div>
-            <button className="form-button" onClick={() => navigate('/settings')}>
-              Сохранить
-            </button>
-          </div>
+            <div className="form-actions">
+              <button 
+                type="submit" 
+                className="form-button" 
+                disabled={loading || !name.trim() || !className.trim()}
+              >
+                {loading ? 'Сохранение...' : 'Сохранить'}
+              </button>
+              <button 
+                type="button" 
+                className="form-button" 
+                onClick={() => navigate('/settings')}
+                disabled={loading}
+                style={{ marginLeft: '10px', backgroundColor: '#6c757d' }}
+              >
+                Отмена
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
