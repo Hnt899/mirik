@@ -1,0 +1,17 @@
+<?php
+
+return [
+    'components' => [
+        'db' => [
+            'class' => \yii\db\Connection::class,
+            'dsn' => 'mysql:host=127.0.0.1;dbname=glass_dvizh_db',
+            'username' => 'glass_dvizh_db_user',
+            'password' => 'mm)^3}yC@;!0AdIe',
+            'charset' => 'utf8',
+        ],
+        'mailer' => [
+            'class' => \yii\symfonymailer\Mailer::class,
+            'viewPath' => '@common/mail',
+        ],
+    ],
+];

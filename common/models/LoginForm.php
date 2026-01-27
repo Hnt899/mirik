@@ -4,6 +4,7 @@ namespace common\models;
 
 use Yii;
 use yii\base\Model;
+use common\models\User;
 
 /**
  * Login form
@@ -45,8 +46,31 @@ class LoginForm extends Model
             $user = $this->getUser();
             if (!$user || !$user->validatePassword($this->password)) {
                 $this->addError($attribute, 'Incorrect username or password.');
+            } elseif ($user && $this->isUserBlocked($user)) {
+                // Проверяем блокировку пользователя
+                $this->addError($attribute, 'Ваш аккаунт заблокирован. Обратитесь к администратору.');
             }
         }
+    }
+    
+    /**
+     * Проверяет, заблокирован ли пользователь
+     * @param User|Da\User\Model\User $user
+     * @return bool
+     */
+    protected function isUserBlocked($user)
+    {
+        // Проверяем, использует ли модель Da\User
+        if (property_exists($user, 'isBlocked')) {
+            return (bool)$user->isBlocked;
+        }
+        
+        // Если используется обычная модель User, проверяем статус
+        if (property_exists($user, 'status')) {
+            return ($user->status === 0); // STATUS_DELETED = 0
+        }
+        
+        return false;
     }
 
     /**
@@ -68,7 +92,7 @@ class LoginForm extends Model
      *
      * @return User|null
      */
-    protected function getUser()
+    public function getUser()
     {
         if ($this->_user === null) {
             $this->_user = User::findByUsername($this->username);

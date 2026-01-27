@@ -3,27 +3,30 @@
     RewriteEngine On
 </IfModule>
 
+# Редирект с www на без www
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
 <IfModule mod_rewrite.c>
-    # если /admin, то в backend
-    RewriteCond %{REQUEST_URI} ^/(admin)
+    # API запросы → backend
+    RewriteCond %{REQUEST_URI} ^/api/v1/
+    RewriteRule ^api/v1/(.*)$ backend/web/index.php [L]
+    
+    # Старый админ-интерфейс (если нужен)
+    RewriteCond %{REQUEST_URI} ^/admin
     RewriteRule ^admin/assets/(.*)$ backend/web/assets/$1 [L]
     RewriteRule ^admin/css/(.*)$ backend/web/css/$1 [L]
     RewriteRule ^admin/js/(.*)$ backend/web/js/$1 [L]
-    RewriteCond %{REQUEST_URI} !^/backend/web/(assets|js|css|js)/
-    RewriteCond %{REQUEST_URI} ^/(admin)
+    RewriteCond %{REQUEST_URI} !^/backend/web/(assets|js|css)/
+    RewriteCond %{REQUEST_URI} ^/admin
     RewriteRule ^.*$ backend/web/index.php [L]
-    RewriteCond %{REQUEST_URI} ^/(assets|css|js|images)
-    RewriteRule ^assets/(.*)$ frontend/web/assets/$1 [L]
-    RewriteRule ^css/(.*)$ frontend/web/css/$1 [L]
-    RewriteRule ^js/(.*)$ frontend/web/js/$1 [L]
-    RewriteRule ^images/(.*)$ frontend/web/images/$1 [L]
-    RewriteRule ^(.*)$ frontend/web/$1 [L]
-    RewriteCond %{REQUEST_URI} !^/(frontend|backend)/web/(assets|css|js)/
-    RewriteCond %{REQUEST_URI} !index.php
-    RewriteCond %{REQUEST_FILENAME} !-f [OR]
+    
+    # Статические файлы из dist (assets, иконки и т.д.)
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+    
+    # Все остальные запросы → index.html (для React SPA)
+    RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^.*$ frontend/web/index.html
+    RewriteRule ^ index.html [L]
 </IfModule>
