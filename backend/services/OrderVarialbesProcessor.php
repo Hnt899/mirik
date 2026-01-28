@@ -45,43 +45,64 @@ class OrderVarialbesProcessor
 
     private function setOrderVariables()
     {
-        $variables = [
-            'НОМЕР_ЗАКАЗА' => $this->orderInfo->number,
-            'НАИМЕНОВАНИЕ_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->organization,
-            'АДРЕС_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->factAddress->getReaddableAddress(),
-            'ЮРИДИЧЕСКИЙ_АДРЕС_ОРГАНИЗАЦИИ' => $this->orderInfo->seller->legalAddress->getReaddableAddress(),
-            'ГРУЗООТПРАВИТЕЛЬ' =>  $this->orderInfo->seller->factAddress->getReaddableAddress(),
-            'ГРУЗОПОЛУЧАТЕЛЬ' => $this->getDeliveryAccepter(),
-            'ИНН_ПРОДАВЦА' => $this->orderInfo->seller->inn,
-            'КПП_ПРОДАВЦА' => $this->orderInfo->seller->kpp,
-            'ИНН_КПП_ПРОДАВЦА' => $this->orderInfo->seller->getInnKpp(),
-            'ДОКУМЕНТ_ОТГРУЗКИ' => 'doc',
-            'ДАТА_ОТГРУЗКИ' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
-            'ПОКУПАТЕЛЬ' => $this->orderInfo->buyer->client,
-            'АДРЕС_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->legalAddress->getFullAddress(),
-            'ИНН_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->inn,
-            'КПП_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->kpp,
-            'ИНН_КПП_ПОКУПАТЕЛЯ' => $this->orderInfo->buyer->getInnKpp(),
-            'НАЗВАНИЕ_ВАЛЮТЫ' => $this->orderInfo->currency->name,
-            'КОД_ВАЛЮТЫ' => $this->orderInfo->currency->code,
-            'МАССА_И_ПЛОЩАДЬ' => $this->getMassAndSquareText(),
-            'ОТВЕТСТВЕННЫЙ' => $this->getResponsibleUser(),
-            'РУКОВОДИТЕЛЬ' => $this->getCeoName(),
-            'ДАТА_УПД' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
-            'ОСНОВАНИЕ_ПЕРЕДАЧИ' => $this->orderInfo->transferBasis,
-            'ИНН_РЕКВИЗИТ' => Yii::$app->info->get('inn'),
-            'СТАТУС' => $this->getUtdStatus(),
-            'ТЕКУЩИЙ_ДЕНЬ' => date('d'),
-            'ТЕКУЩИЙ_МЕСЯЦ' => date('m'),
-            'ТЕКУЩИЙ_ГОД' => date('Y'),
-            'ДЕНЬ_ОТГРУЗКИ' => $this->orderInfo->dateOfShipment->format('d'),
-            'МЕСЯЦ_ОТГРУЗКИ_НАЗВАНИЕ' => self::$months[+$this->orderInfo->dateOfShipment->format('m')],
-            'ГОД_ОТГРУЗКИ' => $this->orderInfo->dateOfShipment->format('Y'),
-            'ТЕКУЩИЙ_МЕСЯЦ_НАЗВАНИЕ' => self::$months[+date('m')],
-            'КОЛИЧЕСТВО_ТОВАРОВ' => $this->getCountProducts(),
-            'НОМЕРА_ОПЛАТ' => $this->getPaymentIds(),
-            'ДАТЫ_ОПЛАТ' => $this->getPaymentDates()
+        $errors = [];
+        $variables = [];
+
+        // Определяем переменные с их значениями через замыкания
+        $variableDefinitions = [
+            'НОМЕР_ЗАКАЗА' => fn() => $this->orderInfo->number,
+            'НАИМЕНОВАНИЕ_ОРГАНИЗАЦИИ' => fn() => $this->orderInfo->seller->organization,
+            'АДРЕС_ОРГАНИЗАЦИИ' => fn() => $this->orderInfo->seller->factAddress->getReaddableAddress(),
+            'ЮРИДИЧЕСКИЙ_АДРЕС_ОРГАНИЗАЦИИ' => fn() => $this->orderInfo->seller->legalAddress->getReaddableAddress(),
+            'ГРУЗООТПРАВИТЕЛЬ' => fn() => $this->orderInfo->seller->factAddress->getReaddableAddress(),
+            'ГРУЗОПОЛУЧАТЕЛЬ' => fn() => $this->getDeliveryAccepter(),
+            'ИНН_ПРОДАВЦА' => fn() => $this->orderInfo->seller->inn,
+            'КПП_ПРОДАВЦА' => fn() => $this->orderInfo->seller->kpp,
+            'ИНН_КПП_ПРОДАВЦА' => fn() => $this->orderInfo->seller->getInnKpp(),
+            'ДОКУМЕНТ_ОТГРУЗКИ' => fn() => 'doc',
+            'ДАТА_ОТГРУЗКИ' => fn() => $this->orderInfo->dateOfShipment->format('d.m.Y'),
+            'ПОКУПАТЕЛЬ' => fn() => $this->orderInfo->buyer->client,
+            'АДРЕС_ПОКУПАТЕЛЯ' => fn() => $this->orderInfo->buyer->legalAddress->getFullAddress(),
+            'ИНН_ПОКУПАТЕЛЯ' => fn() => $this->orderInfo->buyer->inn,
+            'КПП_ПОКУПАТЕЛЯ' => fn() => $this->orderInfo->buyer->kpp,
+            'ИНН_КПП_ПОКУПАТЕЛЯ' => fn() => $this->orderInfo->buyer->getInnKpp(),
+            'НАЗВАНИЕ_ВАЛЮТЫ' => fn() => $this->orderInfo->currency->name,
+            'КОД_ВАЛЮТЫ' => fn() => $this->orderInfo->currency->code,
+            'МАССА_И_ПЛОЩАДЬ' => fn() => $this->getMassAndSquareText(),
+            'ОТВЕТСТВЕННЫЙ' => fn() => $this->getResponsibleUser(),
+            'РУКОВОДИТЕЛЬ' => fn() => $this->getCeoName(),
+            'ДАТА_УПД' => fn() => $this->orderInfo->dateOfShipment->format('d.m.Y'),
+            'ОСНОВАНИЕ_ПЕРЕДАЧИ' => fn() => $this->orderInfo->transferBasis,
+            'ИНН_РЕКВИЗИТ' => fn() => Yii::$app->info->get('inn'),
+            'СТАТУС' => fn() => $this->getUtdStatus(),
+            'ТЕКУЩИЙ_ДЕНЬ' => fn() => date('d'),
+            'ТЕКУЩИЙ_МЕСЯЦ' => fn() => date('m'),
+            'ТЕКУЩИЙ_ГОД' => fn() => date('Y'),
+            'ДЕНЬ_ОТГРУЗКИ' => fn() => $this->orderInfo->dateOfShipment->format('d'),
+            'МЕСЯЦ_ОТГРУЗКИ_НАЗВАНИЕ' => fn() => self::$months[+$this->orderInfo->dateOfShipment->format('m')],
+            'ГОД_ОТГРУЗКИ' => fn() => $this->orderInfo->dateOfShipment->format('Y'),
+            'ТЕКУЩИЙ_МЕСЯЦ_НАЗВАНИЕ' => fn() => self::$months[+date('m')],
+            'КОЛИЧЕСТВО_ТОВАРОВ' => fn() => $this->getCountProducts(),
+            'НОМЕРА_ОПЛАТ' => fn() => $this->getPaymentIds(),
+            'ДАТЫ_ОПЛАТ' => fn() => $this->getPaymentDates()
         ];
+
+        foreach ($variableDefinitions as $key => $getter) {
+            try {
+                $variables[$key] = $getter();
+            } catch (\Exception $e) {
+                $errors[$key] = $e->getMessage();
+            }
+        }
+
+        if (!empty($errors)) {
+            $errorMessage = "\nОшибки при установке переменных заказа:\n";
+            foreach ($errors as $key => $message) {
+                $errorMessage .= "- {$key}: {$message}\n";
+            }
+            $errorMessage .= "Пожалуйста проверьте корректность заполненных данных.\n";
+            throw new \Exception($errorMessage);
+        }
 
         foreach ($variables as $key => $value) {
             $this->orderVariables->add("%" . $key . "%", $value);
