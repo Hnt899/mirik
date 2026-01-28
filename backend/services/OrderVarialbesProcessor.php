@@ -4,6 +4,7 @@ namespace backend\services;
 
 use backend\entities\common\OrderProduct;
 use backend\entities\OrderInfo;
+use backend\helpers\PersonHelper;
 use backend\lists\VariablesList;
 use Yii;
 use function sprintf;
@@ -65,6 +66,7 @@ class OrderVarialbesProcessor
             'КОД_ВАЛЮТЫ' => $this->orderInfo->currency->code,
             'МАССА_И_ПЛОЩАДЬ' => $this->getMassAndSquareText(),
             'ОТВЕТСТВЕННЫЙ' => $this->getResponsibleUser(),
+            'РУКОВОДИТЕЛЬ' => $this->getCeoName(),
             'ДАТА_УПД' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
             'ОСНОВАНИЕ_ПЕРЕДАЧИ' => $this->orderInfo->transferBasis,
             'ИНН_РЕКВИЗИТ' => Yii::$app->info->get('inn'),
@@ -138,7 +140,7 @@ class OrderVarialbesProcessor
 
     private function getResponsibleUser(): string
     {
-        return Yii::$app->user->identity->username;
+        return PersonHelper::getCompressedName(Yii::$app->user->identity->profile->name);
     }
 
     public function getOrderVariables(): VariablesList
@@ -218,5 +220,12 @@ class OrderVarialbesProcessor
         }
 
         return $this->orderInfo->buyer->client . ', ' . $this->orderInfo->buyer->deliveryAddress->getFullAddress();
+    }
+
+    private function getCeoName()
+    {
+        $name = Yii::$app->info->get('head_name');
+
+        return PersonHelper::getCompressedName($name);
     }
 }

@@ -228,10 +228,10 @@ export default function UPD() {
           </button>
           <button 
             className="header-button secondary"
-            onClick={() => handleDownload('pdf')}
+            onClick={() => handleDownload('xml')}
             disabled={selectedIds.size === 0}
           >
-            PDF
+            XML
           </button>
           <button 
             className="header-button secondary"
