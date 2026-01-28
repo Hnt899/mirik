@@ -2,6 +2,7 @@
 
 namespace backend\controllers\api;
 
+use backend\exceptions\InvalidValueOnVariableCallback;
 use Yii;
 use common\models\Order;
 use common\models\ProductInOrder;
@@ -902,6 +903,8 @@ class ApiOrderController extends BaseApiController
                 'files' => $files,
                 'needsActualization' => $needsActualization,
             ];
+        } catch (InvalidValueOnVariableCallback $e) {
+            throw new BadRequestHttpException("Ошибка при создании УПД: " . $e->getMessage());
         } catch (\TypeError $e) {
             // Ловим TypeError, который может возникнуть при array_key_exists с null
             $errorDetails = [

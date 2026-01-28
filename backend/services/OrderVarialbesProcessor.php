@@ -11,8 +11,12 @@ use function sprintf;
 
 class OrderVarialbesProcessor
 {
-    private $orderVariables;
-    private $productVariables = [];
+    private VariablesList $orderVariables;
+
+    /**
+     * @var array<VariablesList>
+     */
+    private array $productVariables = [];
     private OrderInfo $orderInfo;
 
     private static $months = [
@@ -30,86 +34,56 @@ class OrderVarialbesProcessor
         12 => 'декабря',
     ];
 
+
     public function __construct($orderInfo)
     {
-        $this->orderInfo = $orderInfo;
         $this->orderVariables = new VariablesList();
-        $this->initVariables();
+        $this->orderInfo = $orderInfo;
+
+        $this->initOrderVariables();
+        $this->initProductVatiables();
     }
 
-    private function initVariables()
+    private function initOrderVariables()
     {
-        $this->setOrderVariables();
-        $this->setProductVariables();
+        $this->orderVariables->addCallback('НОМЕР_ЗАКАЗА', fn() => $this->orderInfo->number, "Не удалось определить номер заказа");
+        $this->orderVariables->addCallback('НАИМЕНОВАНИЕ_ОРГАНИЗАЦИИ', fn() => $this->orderInfo->seller->organization, "Не удалось определить наименование организации");
+        $this->orderVariables->addCallback('АДРЕС_ОРГАНИЗАЦИИ', fn() => $this->orderInfo->seller->factAddress->getReaddableAddress(), "Не удалось определить адрес организации");
+        $this->orderVariables->addCallback('ЮРИДИЧЕСКИЙ_АДРЕС_ОРГАНИЗАЦИИ', fn() => $this->orderInfo->seller->legalAddress->getReaddableAddress(), "Не удалось определить юридический адрес организации");
+        $this->orderVariables->addCallback('ГРУЗООТПРАВИТЕЛЬ', fn() => $this->orderInfo->seller->factAddress->getReaddableAddress(), "Не удалось определить грузоотправителя");
+        $this->orderVariables->addCallback('ГРУЗОПОЛУЧАТЕЛЬ', fn() => $this->getDeliveryAccepter(), "Не удалось определить грузополучателя");
+        $this->orderVariables->addCallback('ИНН_ПРОДАВЦА', fn() => $this->orderInfo->seller->inn, "Не удалось определить ИНН продавца");
+        $this->orderVariables->addCallback('КПП_ПРОДАВЦА', fn() => $this->orderInfo->seller->kpp, "Не удалось определить КПП продавца");
+        $this->orderVariables->addCallback('ИНН_КПП_ПРОДАВЦА', fn() => $this->orderInfo->seller->getInnKpp(), "Не удалось определить ИНН/КПП продавца");
+        $this->orderVariables->addCallback('ДОКУМЕНТ_ОТГРУЗКИ', fn() => 'doc', "Не удалось определить документ отгрузки");
+        $this->orderVariables->addCallback('ДАТА_ОТГРУЗКИ', fn() => $this->orderInfo->dateOfShipment->format('d.m.Y'), "Не удалось определить дату отгрузки");
+        $this->orderVariables->addCallback('ПОКУПАТЕЛЬ', fn() => $this->orderInfo->buyer->client, "Не удалось определить покупателя");
+        $this->orderVariables->addCallback('АДРЕС_ПОКУПАТЕЛЯ', fn() => $this->orderInfo->buyer->legalAddress->getFullAddress(), "Не удалось определить адрес покупателя");
+        $this->orderVariables->addCallback('ИНН_ПОКУПАТЕЛЯ', fn() => $this->orderInfo->buyer->inn, "Не удалось определить ИНН покупателя");
+        $this->orderVariables->addCallback('КПП_ПОКУПАТЕЛЯ', fn() => $this->orderInfo->buyer->kpp, "Не удалось определить КПП покупателя");
+        $this->orderVariables->addCallback('ИНН_КПП_ПОКУПАТЕЛЯ', fn() => $this->orderInfo->buyer->getInnKpp(), "Не удалось определить ИНН/КПП покупателя");
+        $this->orderVariables->addCallback('НАЗВАНИЕ_ВАЛЮТЫ', fn() => $this->orderInfo->currency->name, "Не удалось определить название валюты");
+        $this->orderVariables->addCallback('КОД_ВАЛЮТЫ', fn() => $this->orderInfo->currency->code, "Не удалось определить код валюты");
+        $this->orderVariables->addCallback('МАССА_И_ПЛОЩАДЬ', fn() => $this->getMassAndSquareText(), "Не удалось определить массу и площадь");
+        $this->orderVariables->addCallback('ОТВЕТСТВЕННЫЙ', fn() => PersonHelper::getCompressedName(Yii::$app->user->identity->profile->name), "Не удалось определить ответственного");
+        $this->orderVariables->addCallback('РУКОВОДИТЕЛЬ', fn() => PersonHelper::getCompressedName(Yii::$app->info->get('head_name')), "Не удалось определить руководителя");
+        $this->orderVariables->addCallback('ДАТА_УПД', fn() => $this->orderInfo->dateOfShipment->format('d.m.Y'), "Не удалось определить дату УПД");
+        $this->orderVariables->addCallback('ОСНОВАНИЕ_ПЕРЕДАЧИ', fn() => $this->orderInfo->transferBasis, "Не удалось определить основание передачи");
+        $this->orderVariables->addCallback('ИНН_РЕКВИЗИТ', fn() => Yii::$app->info->get('inn'), "Не удалось определить ИНН из реквизитов");
+        $this->orderVariables->addCallback('СТАТУС', fn() => $this->getUtdStatus(), "Не удалось определить статус УПД");
+        $this->orderVariables->addCallback('ТЕКУЩИЙ_ДЕНЬ', fn() => date('d'), "Не удалось определить текущий день");
+        $this->orderVariables->addCallback('ТЕКУЩИЙ_МЕСЯЦ', fn() => date('m'), "Не удалось определить текущий месяц");
+        $this->orderVariables->addCallback('ТЕКУЩИЙ_ГОД', fn() => date('Y'), "Не удалось определить текущий год");
+        $this->orderVariables->addCallback('ДЕНЬ_ОТГРУЗКИ', fn() => $this->orderInfo->dateOfShipment->format('d'), "Не удалось определить день отгрузки");
+        $this->orderVariables->addCallback('МЕСЯЦ_ОТГРУЗКИ_НАЗВАНИЕ', fn() => self::$months[+$this->orderInfo->dateOfShipment->format('m')], "Не удалось определить название месяца отгрузки");
+        $this->orderVariables->addCallback('ГОД_ОТГРУЗКИ', fn() => $this->orderInfo->dateOfShipment->format('Y'), "Не удалось определить год отгрузки");
+        $this->orderVariables->addCallback('ТЕКУЩИЙ_МЕСЯЦ_НАЗВАНИЕ', fn() => self::$months[+date('m')], "Не удалось определить название текущего месяца");
+        $this->orderVariables->addCallback('КОЛИЧЕСТВО_ТОВАРОВ', fn() => $this->getCountProducts(), "Не удалось определить количество товаров");
+        $this->orderVariables->addCallback('НОМЕРА_ОПЛАТ', fn() => $this->getPaymentIds(), "Не удалось определить номера оплат");
+        $this->orderVariables->addCallback('ДАТЫ_ОПЛАТ', fn() => $this->getPaymentDates(), "Не удалось определить даты оплат");
     }
 
-    private function setOrderVariables()
-    {
-        $errors = [];
-        $variables = [];
-
-        // Определяем переменные с их значениями через замыкания
-        $variableDefinitions = [
-            'НОМЕР_ЗАКАЗА' => fn() => $this->orderInfo->number,
-            'НАИМЕНОВАНИЕ_ОРГАНИЗАЦИИ' => fn() => $this->orderInfo->seller->organization,
-            'АДРЕС_ОРГАНИЗАЦИИ' => fn() => $this->orderInfo->seller->factAddress->getReaddableAddress(),
-            'ЮРИДИЧЕСКИЙ_АДРЕС_ОРГАНИЗАЦИИ' => fn() => $this->orderInfo->seller->legalAddress->getReaddableAddress(),
-            'ГРУЗООТПРАВИТЕЛЬ' => fn() => $this->orderInfo->seller->factAddress->getReaddableAddress(),
-            'ГРУЗОПОЛУЧАТЕЛЬ' => fn() => $this->getDeliveryAccepter(),
-            'ИНН_ПРОДАВЦА' => fn() => $this->orderInfo->seller->inn,
-            'КПП_ПРОДАВЦА' => fn() => $this->orderInfo->seller->kpp,
-            'ИНН_КПП_ПРОДАВЦА' => fn() => $this->orderInfo->seller->getInnKpp(),
-            'ДОКУМЕНТ_ОТГРУЗКИ' => fn() => 'doc',
-            'ДАТА_ОТГРУЗКИ' => fn() => $this->orderInfo->dateOfShipment->format('d.m.Y'),
-            'ПОКУПАТЕЛЬ' => fn() => $this->orderInfo->buyer->client,
-            'АДРЕС_ПОКУПАТЕЛЯ' => fn() => $this->orderInfo->buyer->legalAddress->getFullAddress(),
-            'ИНН_ПОКУПАТЕЛЯ' => fn() => $this->orderInfo->buyer->inn,
-            'КПП_ПОКУПАТЕЛЯ' => fn() => $this->orderInfo->buyer->kpp,
-            'ИНН_КПП_ПОКУПАТЕЛЯ' => fn() => $this->orderInfo->buyer->getInnKpp(),
-            'НАЗВАНИЕ_ВАЛЮТЫ' => fn() => $this->orderInfo->currency->name,
-            'КОД_ВАЛЮТЫ' => fn() => $this->orderInfo->currency->code,
-            'МАССА_И_ПЛОЩАДЬ' => fn() => $this->getMassAndSquareText(),
-            'ОТВЕТСТВЕННЫЙ' => fn() => $this->getResponsibleUser(),
-            'РУКОВОДИТЕЛЬ' => fn() => $this->getCeoName(),
-            'ДАТА_УПД' => fn() => $this->orderInfo->dateOfShipment->format('d.m.Y'),
-            'ОСНОВАНИЕ_ПЕРЕДАЧИ' => fn() => $this->orderInfo->transferBasis,
-            'ИНН_РЕКВИЗИТ' => fn() => Yii::$app->info->get('inn'),
-            'СТАТУС' => fn() => $this->getUtdStatus(),
-            'ТЕКУЩИЙ_ДЕНЬ' => fn() => date('d'),
-            'ТЕКУЩИЙ_МЕСЯЦ' => fn() => date('m'),
-            'ТЕКУЩИЙ_ГОД' => fn() => date('Y'),
-            'ДЕНЬ_ОТГРУЗКИ' => fn() => $this->orderInfo->dateOfShipment->format('d'),
-            'МЕСЯЦ_ОТГРУЗКИ_НАЗВАНИЕ' => fn() => self::$months[+$this->orderInfo->dateOfShipment->format('m')],
-            'ГОД_ОТГРУЗКИ' => fn() => $this->orderInfo->dateOfShipment->format('Y'),
-            'ТЕКУЩИЙ_МЕСЯЦ_НАЗВАНИЕ' => fn() => self::$months[+date('m')],
-            'КОЛИЧЕСТВО_ТОВАРОВ' => fn() => $this->getCountProducts(),
-            'НОМЕРА_ОПЛАТ' => fn() => $this->getPaymentIds(),
-            'ДАТЫ_ОПЛАТ' => fn() => $this->getPaymentDates()
-        ];
-
-        foreach ($variableDefinitions as $key => $getter) {
-            try {
-                $variables[$key] = $getter();
-            } catch (\Exception|\TypeError $e) {
-                $errors[$key] = $e->getMessage();
-            }
-        }
-
-        if (!empty($errors)) {
-            $errorMessage = "\nОшибки при установке переменных заказа:\n";
-            foreach ($errors as $key => $message) {
-                $errorMessage .= "- {$key}: {$message}\n";
-            }
-            $errorMessage .= "Пожалуйста проверьте корректность заполненных данных.\n";
-            throw new \Exception($errorMessage);
-        }
-
-        foreach ($variables as $key => $value) {
-            $this->orderVariables->add("%" . $key . "%", $value);
-        }
-    }
-
-    private function setProductVariables()
+    private function initProductVatiables()
     {
         $totalPriceWithNds = 0;
         $totalPriceWithoutNds = 0;
@@ -122,46 +96,28 @@ class OrderVarialbesProcessor
 
             $numProducts++;
 
-            $pVariables = [
-                'ПОЗИЦИЯ_ТОВАРА' => $numProducts,
-                'КОД_ТОВАРА' => $orderProduct->number,
-                'ЕДИНИЦА_ИЗМЕРЕНИЯ' => $orderProduct->measure->name,
-                'КОД_ЕДИНИЦЫ_ИЗМЕРЕНИЯ' => $orderProduct->measure->code,
-                'КОЛИЧЕСТВО' => $orderProduct->quantity,
-                'НАЗВАНИЕ_ТОВАРА' => $this->getProductName($orderProduct),
-                'ЦЕНА_ЗА_ЕД_ИЗМ' => $orderProduct->price->unitPrice,
-                'СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО' => $orderProduct->price->basePrice,
-                'НАЛОГОВАЯ_СТАВКА' => $orderProduct->price->tax . '%',
-                'СУММА_НАЛОГА' => $orderProduct->price->taxCost,
-                'ОБЩАЯ_СТОИМОСТЬ' => $orderProduct->price->totalPrice
-            ];
+            $productVariable->addCallback('ПОЗИЦИЯ_ТОВАРА', fn() => $numProducts, "Не удалось определить позицию товара");
+            $productVariable->addCallback('КОД_ТОВАРА', fn() => $orderProduct->number, "Не удалось определить код товара");
+            $productVariable->addCallback('ЕДИНИЦА_ИЗМЕРЕНИЯ', fn() => $orderProduct->measure->name, "Не удалось определить единицу измерения");
+            $productVariable->addCallback('КОД_ЕДИНИЦЫ_ИЗМЕРЕНИЯ', fn() => $orderProduct->measure->code, "Не удалось определить код единицы измерения");
+            $productVariable->addCallback('КОЛИЧЕСТВО', fn() => $orderProduct->quantity, "Не удалось определить количество товара");
+            $productVariable->addCallback('НАЗВАНИЕ_ТОВАРА', fn() => $this->getProductName($orderProduct), "Не удалось определить название товара");
+            $productVariable->addCallback('ЦЕНА_ЗА_ЕД_ИЗМ', fn() => $orderProduct->price->unitPrice, "Не удалось определить цену за единицу измерения");
+            $productVariable->addCallback('СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО', fn() => $orderProduct->price->basePrice, "Не удалось определить стоимость товаров без НДС");
+            $productVariable->addCallback('НАЛОГОВАЯ_СТАВКА', fn() => $orderProduct->price->tax . '%', "Не удалось определить налоговую ставку");
+            $productVariable->addCallback('СУММА_НАЛОГА', fn() => $orderProduct->price->taxCost, "Не удалось определить сумму налога");
+            $productVariable->addCallback('ОБЩАЯ_СТОИМОСТЬ', fn() => $orderProduct->price->totalPrice, "Не удалось определить общую стоимость товара");
 
             $totalPriceWithoutNds += $orderProduct->price->basePrice;
             $totalPriceWithNds += $orderProduct->price->totalPrice;
             $totalTax += $orderProduct->price->taxCost;
 
-            foreach ($pVariables as $key => $value) {
-                $productVariable->add("%" . $key . "%", $value);
-            }
-
             $this->productVariables[] = $productVariable;
 
-            $this->orderVariables->add("%ОБЩАЯ_СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО%", $totalPriceWithoutNds);
-            $this->orderVariables->add("%ОБЩАЯ_СУММА_НАЛОГА%", $totalTax);
-            $this->orderVariables->add("%СУММАРНАЯ_СТОИМОСТЬ%", $totalPriceWithNds);
+            $this->orderVariables->addCallback("%ОБЩАЯ_СТОИМОСТЬ_ТОВАРОВ_БЕЗ_НДС_ВСЕГО%", fn () => $totalPriceWithoutNds, "Не удалось подсчитать общую стоимость без НДС");
+            $this->orderVariables->addCallback("%ОБЩАЯ_СУММА_НАЛОГА%", fn () => $totalTax, "Не удалось подсчитать общую сумму налога");
+            $this->orderVariables->addCallback("%СУММАРНАЯ_СТОИМОСТЬ%", fn () => $totalPriceWithNds, "Не удалось подсчитать суммарную стоимость");
         }
-    }
-
-    private function getMassAndSquareText(): string
-    {
-        return "Площадь: " . $this->orderInfo->square->value . ' ' .
-            $this->orderInfo->square->name . '; Масса: ' .
-            $this->orderInfo->weight->value . ' ' . $this->orderInfo->weight->name;
-    }
-
-    private function getResponsibleUser(): string
-    {
-        return PersonHelper::getCompressedName(Yii::$app->user->identity->profile->name);
     }
 
     public function getOrderVariables(): VariablesList
@@ -172,26 +128,6 @@ class OrderVarialbesProcessor
     public function getProductVariables(): array
     {
         return $this->productVariables;
-    }
-
-    private function getUtdStatus()
-    {
-        if ($this->orderInfo->status == 1 || Yii::$app->info->get('is_nds') == 0) {
-            return 2;
-        }
-
-        return 1;
-    }
-
-    private function getCountProducts()
-    {
-        $count = 0;
-
-        foreach ($this->orderInfo->orderProducts->getAll() as $orderProduct) {
-            $count += $orderProduct->quantity;
-        }
-
-        return $count;
     }
 
     private function getPaymentIds()
@@ -224,6 +160,15 @@ class OrderVarialbesProcessor
         return implode(', ', $dates);
     }
 
+    private function getDeliveryAccepter()
+    {
+        if (!$this->orderInfo->buyer->deliveryAddress->isHasAddress()) {
+            return 'он же';
+        }
+
+        return $this->orderInfo->buyer->client . ', ' . $this->orderInfo->buyer->deliveryAddress->getFullAddress();
+    }
+
     private function getProductName(OrderProduct $orderProduct)
     {
         return sprintf("Ст/пак %s %sx%s %s шт.",
@@ -234,19 +179,30 @@ class OrderVarialbesProcessor
         );
     }
 
-    private function getDeliveryAccepter()
+    private function getMassAndSquareText(): string
     {
-        if (!$this->orderInfo->buyer->deliveryAddress->isHasAddress()) {
-            return 'он же';
-        }
-
-        return $this->orderInfo->buyer->client . ', ' . $this->orderInfo->buyer->deliveryAddress->getFullAddress();
+        return "Площадь: " . $this->orderInfo->square->value . ' ' .
+            $this->orderInfo->square->name . '; Масса: ' .
+            $this->orderInfo->weight->value . ' ' . $this->orderInfo->weight->name;
     }
 
-    private function getCeoName()
+    private function getUtdStatus()
     {
-        $name = Yii::$app->info->get('head_name');
+        if ($this->orderInfo->status == 1 || Yii::$app->info->get('is_nds') == 0) {
+            return 2;
+        }
 
-        return PersonHelper::getCompressedName($name);
+        return 1;
+    }
+
+    private function getCountProducts()
+    {
+        $count = 0;
+
+        foreach ($this->orderInfo->orderProducts->getAll() as $orderProduct) {
+            $count += $orderProduct->quantity;
+        }
+
+        return $count;
     }
 }
