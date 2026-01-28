@@ -90,7 +90,7 @@ class OrderVarialbesProcessor
         foreach ($variableDefinitions as $key => $getter) {
             try {
                 $variables[$key] = $getter();
-            } catch (\Exception $e) {
+            } catch (\Exception|\TypeError $e) {
                 $errors[$key] = $e->getMessage();
             }
         }
