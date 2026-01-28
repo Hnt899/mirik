@@ -2,6 +2,7 @@
 
 namespace backend\services;
 
+use backend\helpers\RussianDeclensionHelper;
 use common\models\Order;
 use common\models\OrderProductsApportions;
 use common\models\ProductInOrder;
@@ -80,7 +81,8 @@ class MakeSchet
         else if ($num == 4) $str .= 'я';
         else $str .= 'ей';
 
-        $summa = $this->full_summ . '<w:br/>' . ($wordNumber) . ' ' . $str . ' ' . $this->numberToWords((int)(fmod($this->total_summ, 1) * 100), 2, '.', ',') . ' копеек';
+        $summa =
+            $this->full_summ . '<w:br/>' . ($wordNumber) . ' ' . $str . ' ' . $this->numberToWords((int)(fmod($this->total_summ, 1) * 100), 2, '.', ',') . ' ' . RussianDeclensionHelper::penny((int)(fmod($this->total_summ, 1) * 100));
 
         $nds = null;
 
@@ -327,6 +329,8 @@ class MakeSchet
                      'total_count' => $this->total_count,
                      'total_summ' => $this->getWordSum(),
                      'full_summ' => $this->full_summ,
+
+                     'penny_declension' => RussianDeclensionHelper::penny($this->full_summ),
 
                      'tax' => Yii::$app->tax->getCurrentTax()
                  ] as $variable => $value) {
