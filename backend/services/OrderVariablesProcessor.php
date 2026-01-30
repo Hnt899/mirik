@@ -9,7 +9,7 @@ use backend\lists\VariablesList;
 use Yii;
 use function sprintf;
 
-class OrderVarialbesProcessor
+class OrderVariablesProcessor
 {
     private VariablesList $orderVariables;
 

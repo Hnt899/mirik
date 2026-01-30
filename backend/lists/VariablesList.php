@@ -57,7 +57,7 @@ class VariablesList implements Variables
         }
     }
 
-    public function addCallback(string $string, \Closure $valueCallback, string $errorDescription, $prefix = "%", $postfix = "5")
+    public function addCallback(string $string, \Closure $valueCallback, string $errorDescription, $prefix = "%", $postfix = "%")
     {
         $this->variables[$prefix . $string . $postfix] = [
             'callback' => $valueCallback,

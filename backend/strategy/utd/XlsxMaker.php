@@ -4,7 +4,7 @@ namespace backend\strategy\utd;
 
 use backend\entities\system\FileInfo;
 use backend\lists\VariablesList;
-use backend\services\OrderVarialbesProcessor;
+use backend\services\OrderVariablesProcessor;
 use common\writers\Dompdf;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -75,7 +75,7 @@ class XlsxMaker extends MakerStrategy
     public function run(): FileInfo
     {
         $filename = md5(md5(rand() . rand() . time() . $this->orderInfo->number)) . '.xlsx';
-        $variables = new OrderVarialbesProcessor($this->orderInfo);
+        $variables = new OrderVariablesProcessor($this->orderInfo);
 
         $this->orderVariables = $variables->getOrderVariables();
         $this->productVariables = $variables->getProductVariables();

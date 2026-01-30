@@ -96,7 +96,7 @@ class OrderInfo
 
         $orderInfo->price = new Price();
         $orderInfo->price->basePrice = $order->getTotalPriceWithoutTax();
-        $orderInfo->price->tax = $order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds') ? 0 : 20;
+        $orderInfo->price->tax = $order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds') ? 0 : Yii::$app->tax->getCurrentTax();
         $orderInfo->price->taxCost = $order->getTaxCost();
         $orderInfo->price->totalPrice = $order->getTotalPrice();
 
