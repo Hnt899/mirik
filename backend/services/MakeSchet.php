@@ -348,7 +348,7 @@ class MakeSchet
             '|BIC=' . $prop->get('bic') .
             '|CorrespAcc=' . $prop->get('correspondent_account') .
             '|Sum=' . number_format($this->total_summ, 2, '', '') .
-            '|Purpose=Оплата по счету № ' . $this->order->id . ' от ' . date('d.m.Y') . ($prop->get('is_nds') ? ', НДС 22%' : '') .
+            '|Purpose=Оплата по счету № ' . $this->order->id . ' от ' . date('d.m.Y') . ($prop->get('is_nds') ? ', НДС 22% ' . $this->nds : '') .
             '|PayeeINN=' . $prop->get('inn') .
             '|PayerINN=' . $this->order->client->inn .
             '|KPP=' . ($prop->get('kpp') ?? '0') .
