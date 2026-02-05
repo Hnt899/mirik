@@ -6,6 +6,7 @@ interface Column {
   label: string
   sortable?: boolean
   searchable?: boolean
+  className?: string
 }
 
 interface TableProps {
@@ -92,8 +93,8 @@ export default function Table({
               </th>
             )}
             {columns.map((column) => (
-              <th key={column.key} className={column.key === 'payment' ? 'payment-header' : ''}>
-                <div className="table-header-content">
+              <th key={column.key} className={column.key === 'payment' ? 'payment-header' : column.className || ''}>
+                <div className="table-header-content" style={column.className === 'nowrap-header' ? { whiteSpace: 'nowrap' } : undefined}>
                   <span>{column.label}</span>
                   {column.sortable && <span className="table-sort-icon">↕</span>}
                   {column.searchable && (

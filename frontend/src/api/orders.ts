@@ -410,7 +410,9 @@ export interface LatestOrder {
   Payment: boolean
   ClientID: number
   ClientName: string
-  Comment: string | null
-  Delivery: string | null
   DateAdmission: string | null
+  DateShipment: string | null
+  Quantity: number
+  Square: number
+  Total: number
 }

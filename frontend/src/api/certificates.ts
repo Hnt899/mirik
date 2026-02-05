@@ -98,4 +98,30 @@ export const certificatesApi = {
   delete: async (id: number): Promise<{ success: boolean; message?: string }> => {
     return apiClient.delete(`/certificates/${id}/delete`)
   },
+
+  /**
+   * Загрузить файл сертификата
+   */
+  uploadFile: async (file: File): Promise<{ success: boolean; fileName: string; originalName: string; message?: string }> => {
+    return apiClient.uploadFile<{ success: boolean; fileName: string; originalName: string; message?: string }>('/certificates/upload-file', file)
+  },
+
+  /**
+   * Скачать файл сертификата
+   */
+  downloadFile: async (fileName: string): Promise<Blob> => {
+    const { API_CONFIG } = await import('./config')
+    const response = await fetch(`${API_CONFIG.baseURL}/certificates/download-file/${encodeURIComponent(fileName)}`, {
+      method: 'GET',
+      headers: {
+        'X-API-Key': API_CONFIG.apiKey,
+      },
+    })
+
+    if (!response.ok) {
+      throw new Error('Ошибка скачивания файла')
+    }
+
+    return response.blob()
+  },
 }

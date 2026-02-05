@@ -190,4 +190,83 @@ class Payment extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Order::class, ['id' => 'order_id'])->viaTable('payment_to_order', ['payment_id' => 'id']);
     }
+
+    /**
+     * Получить номер счета
+     * Использует comment_order если есть, иначе формирует из ID
+     * @return string
+     */
+    public function getNumber()
+    {
+        if (!empty($this->comment_order)) {
+            return $this->comment_order;
+        }
+        // Формируем номер из ID если comment_order пустой
+        return 'СЧ-' . str_pad($this->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Получить первый связанный OrderID
+     * @return int|null
+     */
+    public function getFirstOrderId()
+    {
+        $orders = $this->getOrders()->limit(1)->one();
+        return $orders ? $orders->id : null;
+    }
+
+    /**
+     * Экспорт счетов в JSON
+     * @return array ['filePath' => string, 'fileName' => string]
+     */
+    public static function exportToJson()
+    {
+        // Получаем все платежи через прямой SQL запрос, чтобы получить дату в формате Y-m-d
+        $payments = Yii::$app->db->createCommand('
+            SELECT id, client_id, contract_id, summary, status, comment_order, 
+                   DATE_FORMAT(date, "%Y-%m-%d") as date_formatted
+            FROM payments
+        ')->queryAll();
+        
+        $data = [];
+        
+        foreach ($payments as $paymentRow) {
+            $paymentId = (int)$paymentRow['id'];
+            $payment = self::findOne($paymentId);
+            
+            if (!$payment) {
+                continue;
+            }
+            
+            // Получаем первый OrderID через связь
+            $firstOrderId = $payment->getFirstOrderId();
+            
+            $data[] = [
+                'ID' => $paymentId,
+                'ClientID' => $paymentRow['client_id'] ? (int)$paymentRow['client_id'] : null,
+                'OrderID' => $firstOrderId,
+                'ContractID' => $paymentRow['contract_id'] ? (int)$paymentRow['contract_id'] : null,
+                'Number' => $payment->getNumber(),
+                'Date' => $paymentRow['date_formatted'] ?: null,
+                'Sum' => $paymentRow['summary'] ? (float)$paymentRow['summary'] : 0.0,
+                'Status' => $paymentRow['status'] !== null ? (int)$paymentRow['status'] : 0,
+            ];
+        }
+        
+        $fileName = 'Export-payments-' . date('Y-m-d-H-i-s') . '.json';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        
+        // Создаем директорию если не существует
+        $dir = dirname($filePath);
+        if (!is_dir($dir)) {
+            \yii\helpers\FileHelper::createDirectory($dir);
+        }
+        
+        file_put_contents($filePath, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        
+        return [
+            'filePath' => $filePath,
+            'fileName' => $fileName,
+        ];
+    }
 }

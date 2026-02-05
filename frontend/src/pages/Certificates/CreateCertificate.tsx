@@ -123,6 +123,96 @@ export default function CreateCertificate() {
     setter((prev) => (prev.length > 1 ? prev.filter((r) => r.id !== id) : prev))
   }
 
+  // Обработчик загрузки файла для строк сертификатов производителей
+  const handleFileUpload = async (
+    setter: React.Dispatch<React.SetStateAction<CertificateRow[]>>,
+    rowId: number
+  ) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0]
+      if (!file) return
+
+      try {
+        // Загружаем файл на сервер
+        const response = await certificatesApi.uploadFile(file)
+        
+        if (response.success) {
+          // Сохраняем имя файла с сервера
+          const fileName = response.fileName
+          
+          // Обновляем имя файла в строке
+          setter((prev) =>
+            prev.map((r) => (r.id === rowId ? { ...r, fileName } : r))
+          )
+        } else {
+          throw new Error('Ошибка загрузки файла')
+        }
+      } catch (err: any) {
+        console.error('Ошибка загрузки файла:', err)
+        alert('Не удалось загрузить файл: ' + (err.message || 'Неизвестная ошибка'))
+      }
+    }
+    input.click()
+  }
+
+  // Обработчик загрузки файла для основных полей
+  const handleMainFileUpload = async (
+    fieldName: keyof typeof formData
+  ) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0]
+      if (!file) return
+
+      try {
+        // Загружаем файл на сервер
+        const response = await certificatesApi.uploadFile(file)
+        
+        if (response.success) {
+          // Сохраняем имя файла с сервера
+          const fileName = response.fileName
+
+          // Обновляем имя файла в форме
+          setFormData((prev) => ({ ...prev, [fieldName]: fileName }))
+        } else {
+          throw new Error('Ошибка загрузки файла')
+        }
+      } catch (err: any) {
+        console.error('Ошибка загрузки файла:', err)
+        alert('Не удалось загрузить файл: ' + (err.message || 'Неизвестная ошибка'))
+      }
+    }
+    input.click()
+  }
+
+  // Обработчик скачивания файла
+  const handleDownloadFile = async (fileName: string) => {
+    if (!fileName || !fileName.trim()) {
+      alert('Имя файла не указано')
+      return
+    }
+
+    try {
+      const blob = await certificatesApi.downloadFile(fileName)
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = fileName
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      window.URL.revokeObjectURL(url)
+    } catch (err: any) {
+      console.error('Ошибка скачивания файла:', err)
+      alert('Не удалось скачать файл: ' + (err.message || 'Неизвестная ошибка'))
+    }
+  }
+
   const handleSave = async () => {
     if (!formData.name.trim()) {
       alert('Введите наименование сертификата')
@@ -222,18 +312,45 @@ export default function CreateCertificate() {
               )
             }}
           />
-          <input
-            type="text"
-            className="form-input"
-            placeholder="Наименование файла"
-            value={row.fileName}
-            onChange={(e) => {
-              setRows((prev) =>
-                prev.map((r) => (r.id === row.id ? { ...r, fileName: e.target.value } : r))
-              )
-            }}
-          />
-          <button className="upload-button">Загрузить файл</button>
+          {row.fileName ? (
+            <span
+              className="form-input"
+              style={{ 
+                cursor: 'pointer', 
+                color: '#4a90e2', 
+                textDecoration: 'underline',
+                display: 'flex',
+                alignItems: 'center',
+                padding: '10px 12px',
+                border: '1px solid #d0d0d0',
+                borderRadius: '4px',
+                backgroundColor: '#f5f5f5'
+              }}
+              onClick={() => handleDownloadFile(row.fileName)}
+              title="Нажмите для скачивания файла"
+            >
+              {row.fileName}
+            </span>
+          ) : (
+            <input
+              type="text"
+              className="form-input"
+              placeholder="Наименование файла"
+              value={row.fileName}
+              onChange={(e) => {
+                setRows((prev) =>
+                  prev.map((r) => (r.id === row.id ? { ...r, fileName: e.target.value } : r))
+                )
+              }}
+            />
+          )}
+          <button 
+            className="upload-button" 
+            type="button"
+            onClick={() => handleFileUpload(setRows, row.id)}
+          >
+            Загрузить файл
+          </button>
           <button
             className="remove-button"
             onClick={() => removeRow(setRows, row.id)}
@@ -292,14 +409,42 @@ export default function CreateCertificate() {
         <div className="certificate-section">
           <h3 className="section-title">Общий сертификат на стеклопакеты</h3>
           <div className="file-upload-row">
-            <input
-              type="text"
-              className="form-input"
-              placeholder="Наименование файла"
-              value={formData.total_glass_certificate}
-              onChange={(e) => setFormData({ ...formData, total_glass_certificate: e.target.value })}
-            />
-            <button className="upload-button">Загрузить файл</button>
+            {formData.total_glass_certificate ? (
+              <span
+                className="form-input"
+                style={{ 
+                  cursor: 'pointer', 
+                  color: '#4a90e2', 
+                  textDecoration: 'underline',
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '10px 12px',
+                  border: '1px solid #d0d0d0',
+                  borderRadius: '4px',
+                  backgroundColor: '#f5f5f5',
+                  flex: 1
+                }}
+                onClick={() => handleDownloadFile(formData.total_glass_certificate!)}
+                title="Нажмите для скачивания файла"
+              >
+                {formData.total_glass_certificate}
+              </span>
+            ) : (
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Наименование файла"
+                value={formData.total_glass_certificate}
+                onChange={(e) => setFormData({ ...formData, total_glass_certificate: e.target.value })}
+              />
+            )}
+            <button 
+              className="upload-button" 
+              type="button"
+              onClick={() => handleMainFileUpload('total_glass_certificate')}
+            >
+              Загрузить файл
+            </button>
           </div>
         </div>
 
@@ -307,53 +452,165 @@ export default function CreateCertificate() {
           <div className="file-upload-item">
             <label className="form-label">Теокол</label>
             <div className="file-upload-row">
-              <input
-                type="text"
-                className="form-input"
-                placeholder="Наименование файла"
-                value={formData.other_materials_teakol_id}
-                onChange={(e) => setFormData({ ...formData, other_materials_teakol_id: e.target.value })}
-              />
-              <button className="upload-button">Загрузить файл</button>
+              {formData.other_materials_teakol_id ? (
+                <span
+                  className="form-input"
+                  style={{ 
+                    cursor: 'pointer', 
+                    color: '#4a90e2', 
+                    textDecoration: 'underline',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    border: '1px solid #d0d0d0',
+                    borderRadius: '4px',
+                    backgroundColor: '#f5f5f5',
+                    flex: 1
+                  }}
+                  onClick={() => handleDownloadFile(formData.other_materials_teakol_id!)}
+                  title="Нажмите для скачивания файла"
+                >
+                  {formData.other_materials_teakol_id}
+                </span>
+              ) : (
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Наименование файла"
+                  value={formData.other_materials_teakol_id}
+                  onChange={(e) => setFormData({ ...formData, other_materials_teakol_id: e.target.value })}
+                />
+              )}
+              <button 
+                className="upload-button" 
+                type="button"
+                onClick={() => handleMainFileUpload('other_materials_teakol_id')}
+              >
+                Загрузить файл
+              </button>
             </div>
           </div>
           <div className="file-upload-item">
             <label className="form-label">Бутил</label>
             <div className="file-upload-row">
-              <input
-                type="text"
-                className="form-input"
-                placeholder="Наименование файла"
-                value={formData.other_materials_butyl_id}
-                onChange={(e) => setFormData({ ...formData, other_materials_butyl_id: e.target.value })}
-              />
-              <button className="upload-button">Загрузить файл</button>
+              {formData.other_materials_butyl_id ? (
+                <span
+                  className="form-input"
+                  style={{ 
+                    cursor: 'pointer', 
+                    color: '#4a90e2', 
+                    textDecoration: 'underline',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    border: '1px solid #d0d0d0',
+                    borderRadius: '4px',
+                    backgroundColor: '#f5f5f5',
+                    flex: 1
+                  }}
+                  onClick={() => handleDownloadFile(formData.other_materials_butyl_id!)}
+                  title="Нажмите для скачивания файла"
+                >
+                  {formData.other_materials_butyl_id}
+                </span>
+              ) : (
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Наименование файла"
+                  value={formData.other_materials_butyl_id}
+                  onChange={(e) => setFormData({ ...formData, other_materials_butyl_id: e.target.value })}
+                />
+              )}
+              <button 
+                className="upload-button" 
+                type="button"
+                onClick={() => handleMainFileUpload('other_materials_butyl_id')}
+              >
+                Загрузить файл
+              </button>
             </div>
           </div>
           <div className="file-upload-item">
             <label className="form-label">Сито</label>
             <div className="file-upload-row">
-              <input
-                type="text"
-                className="form-input"
-                placeholder="Наименование файла"
-                value={formData.other_materials_sito_id}
-                onChange={(e) => setFormData({ ...formData, other_materials_sito_id: e.target.value })}
-              />
-              <button className="upload-button">Загрузить файл</button>
+              {formData.other_materials_sito_id ? (
+                <span
+                  className="form-input"
+                  style={{ 
+                    cursor: 'pointer', 
+                    color: '#4a90e2', 
+                    textDecoration: 'underline',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    border: '1px solid #d0d0d0',
+                    borderRadius: '4px',
+                    backgroundColor: '#f5f5f5',
+                    flex: 1
+                  }}
+                  onClick={() => handleDownloadFile(formData.other_materials_sito_id!)}
+                  title="Нажмите для скачивания файла"
+                >
+                  {formData.other_materials_sito_id}
+                </span>
+              ) : (
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Наименование файла"
+                  value={formData.other_materials_sito_id}
+                  onChange={(e) => setFormData({ ...formData, other_materials_sito_id: e.target.value })}
+                />
+              )}
+              <button 
+                className="upload-button" 
+                type="button"
+                onClick={() => handleMainFileUpload('other_materials_sito_id')}
+              >
+                Загрузить файл
+              </button>
             </div>
           </div>
           <div className="file-upload-item">
             <label className="form-label">Рамка</label>
             <div className="file-upload-row">
-              <input
-                type="text"
-                className="form-input"
-                placeholder="Наименование файла"
-                value={formData.other_materials_frame_id}
-                onChange={(e) => setFormData({ ...formData, other_materials_frame_id: e.target.value })}
-              />
-              <button className="upload-button">Загрузить файл</button>
+              {formData.other_materials_frame_id ? (
+                <span
+                  className="form-input"
+                  style={{ 
+                    cursor: 'pointer', 
+                    color: '#4a90e2', 
+                    textDecoration: 'underline',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    border: '1px solid #d0d0d0',
+                    borderRadius: '4px',
+                    backgroundColor: '#f5f5f5',
+                    flex: 1
+                  }}
+                  onClick={() => handleDownloadFile(formData.other_materials_frame_id!)}
+                  title="Нажмите для скачивания файла"
+                >
+                  {formData.other_materials_frame_id}
+                </span>
+              ) : (
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Наименование файла"
+                  value={formData.other_materials_frame_id}
+                  onChange={(e) => setFormData({ ...formData, other_materials_frame_id: e.target.value })}
+                />
+              )}
+              <button 
+                className="upload-button" 
+                type="button"
+                onClick={() => handleMainFileUpload('other_materials_frame_id')}
+              >
+                Загрузить файл
+              </button>
             </div>
           </div>
         </div>

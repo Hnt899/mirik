@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import Modal from '../Modal/Modal'
 import DateRange from '../DateRange/DateRange'
 import { clientsApi } from '../../api/clients'
@@ -30,7 +30,7 @@ export default function ReportModal({
   actionUrl,
   fields,
 }: ReportModalProps) {
-  const [formData, setFormData] = useState<Record<string, string>>({})
+  const [formData, setFormData] = useState<Record<string, string | string[]>>({})
   const [clients, setClients] = useState<Array<{ id: number; name: string }>>([])
   const [loadingClients, setLoadingClients] = useState(false)
 
@@ -107,8 +107,11 @@ export default function ReportModal({
         // Для отчёта "Доставка" загружаем клиентов только если есть даты
         const fromDate = formData['delivery_from_date']
         const toDate = formData['delivery_to_date']
-        if (fromDate && toDate) {
-          loadClientsByDeliveryDates(fromDate, toDate)
+        // Для дат всегда должен быть string, не массив
+        const fromDateStr = Array.isArray(fromDate) ? fromDate[0] : fromDate
+        const toDateStr = Array.isArray(toDate) ? toDate[0] : toDate
+        if (fromDateStr && toDateStr) {
+          loadClientsByDeliveryDates(fromDateStr, toDateStr)
         } else {
           setClients([])
         }
@@ -125,8 +128,11 @@ export default function ReportModal({
     if (isDeliveryReport && isOpen) {
       const fromDate = formData['delivery_from_date']
       const toDate = formData['delivery_to_date']
-      if (fromDate && toDate) {
-        loadClientsByDeliveryDates(fromDate, toDate)
+      // Для дат всегда должен быть string, не массив
+      const fromDateStr = Array.isArray(fromDate) ? fromDate[0] : fromDate
+      const toDateStr = Array.isArray(toDate) ? toDate[0] : toDate
+      if (fromDateStr && toDateStr) {
+        loadClientsByDeliveryDates(fromDateStr, toDateStr)
       } else {
         setClients([])
       }
@@ -186,6 +192,38 @@ export default function ReportModal({
       return
     }
     
+    // Для отчета "Доставка" делаем редирект на веб-страницу отчета
+    if (isDeliveryReport) {
+      // Формируем URL с параметрами
+      const params = new URLSearchParams()
+      const fromDate = formData['delivery_from_date']
+      const toDate = formData['delivery_to_date']
+      const clientIds = formData['client_id_delivery']
+      
+      if (fromDate) {
+        const fromDateStr = Array.isArray(fromDate) ? fromDate[0] : fromDate
+        params.append('from_date', fromDateStr)
+      }
+      if (toDate) {
+        const toDateStr = Array.isArray(toDate) ? toDate[0] : toDate
+        params.append('to_date', toDateStr)
+      }
+      if (clientIds) {
+        const clientIdsArray = Array.isArray(clientIds) ? clientIds : [clientIds]
+        clientIdsArray.forEach((id: string) => {
+          if (id) params.append('client_ids[]', id)
+        })
+      }
+      
+      // Закрываем модалку
+      onClose()
+      
+      // Редиректим на страницу отчета
+      window.location.href = `/reports/delivery?${params.toString()}`
+      return
+    }
+    
+    // Для остальных отчетов - старая логика (отправка формы)
     // Создаем форму и отправляем POST запрос
     const form = document.createElement('form')
     form.method = 'POST'
@@ -196,11 +234,24 @@ export default function ReportModal({
     // Добавляем поля формы
     Object.entries(formData).forEach(([key, value]) => {
       if (value) {
-        const input = document.createElement('input')
-        input.type = 'hidden'
-        input.name = key
-        input.value = value
-        form.appendChild(input)
+        if (Array.isArray(value)) {
+          // Если значение - массив (множественный выбор клиентов), добавляем каждое значение
+          value.forEach((val) => {
+            if (val) {
+              const input = document.createElement('input')
+              input.type = 'hidden'
+              input.name = `${key}[]` // Имя с [] для массива
+              input.value = val
+              form.appendChild(input)
+            }
+          })
+        } else {
+          const input = document.createElement('input')
+          input.type = 'hidden'
+          input.name = key
+          input.value = value
+          form.appendChild(input)
+        }
       }
     })
 
@@ -229,6 +280,13 @@ export default function ReportModal({
 
   const handleChange = (name: string, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleMultiSelectChange = (name: string, selectedOptions: HTMLCollectionOf<HTMLOptionElement>) => {
+    const values = Array.from(selectedOptions)
+      .filter(option => option.selected)
+      .map(option => option.value)
+    setFormData((prev) => ({ ...prev, [name]: values }))
   }
 
   const handleDateChange = (name: string, fromDate: string, toDate: string) => {
@@ -325,8 +383,11 @@ export default function ReportModal({
                 toFieldName = 'delivery_to_date'
               }
               
-              const fromDate = formData[fromFieldName] || ''
-              const toDate = formData[toFieldName] || ''
+              const fromDateValue = formData[fromFieldName]
+              const toDateValue = formData[toFieldName]
+              // Для дат всегда должен быть string, не массив
+              const fromDate = Array.isArray(fromDateValue) ? fromDateValue[0] : (fromDateValue || undefined)
+              const toDate = Array.isArray(toDateValue) ? toDateValue[0] : (toDateValue || undefined)
 
               return (
                 <div key={field.name} className="form-group">
@@ -344,6 +405,128 @@ export default function ReportModal({
             if (field.type === 'client') {
               const hasClientField = fields.some((f) => f.type === 'client')
               const isDeliveryClientField = isDeliveryReport && field.name === 'client_id_delivery'
+              const isMultiple = isDeliveryClientField // Для отчета "Доставка" множественный выбор
+              const currentValue = formData[field.name]
+              const selectedValues = Array.isArray(currentValue) ? currentValue : (currentValue ? [currentValue] : [])
+              const [isClientDropdownOpen, setIsClientDropdownOpen] = React.useState(false)
+              const clientDropdownRef = React.useRef<HTMLDivElement>(null)
+              
+              // Закрытие dropdown при клике вне его
+              React.useEffect(() => {
+                const handleClickOutside = (event: MouseEvent) => {
+                  if (clientDropdownRef.current && !clientDropdownRef.current.contains(event.target as Node)) {
+                    setIsClientDropdownOpen(false)
+                  }
+                }
+                if (isClientDropdownOpen) {
+                  document.addEventListener('mousedown', handleClickOutside)
+                }
+                return () => {
+                  document.removeEventListener('mousedown', handleClickOutside)
+                }
+              }, [isClientDropdownOpen])
+              
+              const handleClientToggle = (clientId: string) => {
+                const id = String(clientId)
+                if (isMultiple) {
+                  const current = Array.isArray(currentValue) ? currentValue : (currentValue ? [String(currentValue)] : [])
+                  if (current.includes(id)) {
+                    const newValues = current.filter(v => v !== id)
+                    setFormData((prev) => ({ ...prev, [field.name]: newValues.length > 0 ? newValues : [] }))
+                  } else {
+                    setFormData((prev) => ({ ...prev, [field.name]: [...current, id] }))
+                  }
+                } else {
+                  handleChange(field.name, id)
+                  setIsClientDropdownOpen(false)
+                }
+              }
+              
+              if (isMultiple) {
+                return (
+                  <div key={field.name} className="form-group">
+                    <label className="form-label">
+                      {field.label}
+                      {isDeliveryClientField && (
+                        <span style={{ fontSize: '0.85em', color: '#666', marginLeft: '8px' }}>
+                          {loadingClients ? '(загрузка...)' : clients.length > 0 ? `(${clients.length} найдено)` : '(выберите период)'}
+                          {selectedValues.length > 0 && ` (выбрано: ${selectedValues.length})`}
+                        </span>
+                      )}
+                    </label>
+                    <div ref={clientDropdownRef} style={{ position: 'relative' }}>
+                      <div
+                        className="form-input"
+                        onClick={() => !loadingClients && clients.length > 0 && setIsClientDropdownOpen(!isClientDropdownOpen)}
+                        style={{
+                          cursor: loadingClients || clients.length === 0 ? 'not-allowed' : 'pointer',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          backgroundColor: loadingClients || clients.length === 0 ? '#f5f5f5' : 'white'
+                        }}
+                      >
+                        <span style={{ color: selectedValues.length > 0 ? '#333' : '#999' }}>
+                          {selectedValues.length > 0 ? `Выбрано: ${selectedValues.length}` : 'Выберите клиентов'}
+                        </span>
+                        <span style={{ color: '#666' }}>▼</span>
+                      </div>
+                      {isClientDropdownOpen && clients.length > 0 && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: '100%',
+                            left: 0,
+                            right: 0,
+                            backgroundColor: 'white',
+                            border: '1px solid #ddd',
+                            borderRadius: '4px',
+                            maxHeight: '300px',
+                            overflowY: 'auto',
+                            zIndex: 1000,
+                            marginTop: '4px',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                          }}
+                        >
+                          {clients.map((client) => {
+                            const isSelected = selectedValues.includes(String(client.id))
+                            return (
+                              <label
+                                key={client.id}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  padding: '8px 12px',
+                                  cursor: 'pointer',
+                                  backgroundColor: isSelected ? '#e3f2fd' : 'transparent'
+                                }}
+                                onMouseEnter={(e) => {
+                                  if (!isSelected) {
+                                    e.currentTarget.style.backgroundColor = '#f5f5f5'
+                                  }
+                                }}
+                                onMouseLeave={(e) => {
+                                  if (!isSelected) {
+                                    e.currentTarget.style.backgroundColor = 'transparent'
+                                  }
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  onChange={() => handleClientToggle(String(client.id))}
+                                  style={{ marginRight: '8px' }}
+                                />
+                                <span>{client.name}</span>
+                              </label>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              }
               
               return (
                 <div key={field.name} className="form-group">

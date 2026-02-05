@@ -33,12 +33,21 @@ class Mpdf extends \PhpOffice\PhpSpreadsheet\Writer\Pdf\Mpdf
         $ortmp = $orientation;
         $pdf->_setPageSize($paperSize, $ortmp);
         $pdf->DefOrientation = $orientation;
+        
+        // Конвертируем дюймы в миллиметры (1 дюйм = 25.4 мм)
+        $margins = $this->spreadsheet->getActiveSheet()->getPageMargins();
+        // Используем прямое вычисление вместо вызова приватного метода inchesToMm()
+        $marginLeft = $margins->getLeft() * 25.4;
+        $marginRight = $margins->getRight() * 25.4;
+        $marginTop = $margins->getTop() * 25.4;
+        $marginBottom = $margins->getBottom() * 25.4;
+        
         $pdf->AddPageByArray([
             'orientation' => $orientation,
-            'margin-left' => $this->inchesToMm($this->spreadsheet->getActiveSheet()->getPageMargins()->getLeft()),
-            'margin-right' => $this->inchesToMm($this->spreadsheet->getActiveSheet()->getPageMargins()->getRight()),
-            'margin-top' => $this->inchesToMm($this->spreadsheet->getActiveSheet()->getPageMargins()->getTop()),
-            'margin-bottom' => $this->inchesToMm($this->spreadsheet->getActiveSheet()->getPageMargins()->getBottom()),
+            'margin-left' => $marginLeft,
+            'margin-right' => $marginRight,
+            'margin-top' => $marginTop,
+            'margin-bottom' => $marginBottom,
         ]);
 
         //  Document info
@@ -49,13 +58,21 @@ class Mpdf extends \PhpOffice\PhpSpreadsheet\Writer\Pdf\Mpdf
         $pdf->SetCreator($this->spreadsheet->getProperties()->getCreator());
 
         $html = $this->generateHTMLAll();
-        $bodyLocation = strpos($html, self::SIMULATED_BODY_START);
+        
+        // Ищем начало body тега
+        $bodyLocation = strpos($html, '<body');
         if ($bodyLocation === false) {
-            $bodyLocation = strpos($html, self::BODY_TAG);
-            if ($bodyLocation !== false) {
-                $bodyLocation += strlen(self::BODY_TAG);
+            $bodyLocation = strpos($html, '<BODY');
+        }
+        
+        // Если нашли body тег, ищем его закрытие
+        if ($bodyLocation !== false) {
+            $bodyEndTag = strpos($html, '>', $bodyLocation);
+            if ($bodyEndTag !== false) {
+                $bodyLocation = $bodyEndTag + 1;
             }
         }
+        
         // Make sure first data presented to Mpdf includes body tag
         //   (and any htmlpageheader/htmlpagefooter tags)
         //   so that Mpdf doesn't parse it as content. Issue 2432.
@@ -63,6 +80,7 @@ class Mpdf extends \PhpOffice\PhpSpreadsheet\Writer\Pdf\Mpdf
             $pdf->WriteHTML(substr($html, 0, $bodyLocation));
             $html = substr($html, $bodyLocation);
         }
+        
         foreach (explode("\n", $html) as $line) {
             $pdf->WriteHTML("$line\n");
         }

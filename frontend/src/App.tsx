@@ -35,6 +35,7 @@ import CreateGroup from './pages/Groups/CreateGroup'
 import Services from './pages/Services/Services'
 import CreateServiceOther from './pages/Services/CreateService'
 import Reports from './pages/Reports/Reports'
+import DeliveryReport from './pages/Reports/DeliveryReport'
 import Orders from './pages/Orders/Orders'
 import EditOrder from './pages/Orders/EditOrder'
 import LayoutSelect from './pages/LayoutSelect/LayoutSelect'
@@ -383,6 +384,14 @@ function App() {
           element={
             <Layout breadcrumbs={['Главная', 'Отчёты']} title="Отчёты">
               <Reports />
+            </Layout>
+          }
+        />
+        <Route
+          path="/reports/delivery"
+          element={
+            <Layout breadcrumbs={['Главная', 'Отчёты', 'Доставка']} title="Отчет по доставке">
+              <DeliveryReport />
             </Layout>
           }
         />

@@ -128,7 +128,10 @@ class Order extends \yii\db\ActiveRecord
         if(!$insert){
             $order_info = CuttingProductsInOrder::getOrderInfo($this->id);
             $total_product_count = $this->getCountProductsInOrder();
-            $not_cutted_product_count = $order_info['not_cutted_count'];
+            // Проверяем, что $order_info не null и является массивом перед обращением к ключу
+            $not_cutted_product_count = (is_array($order_info) && isset($order_info['not_cutted_count'])) 
+                ? $order_info['not_cutted_count'] 
+                : 0;
 
             $this->total_product_count = $total_product_count;
             $this->not_cutted_product_count = $not_cutted_product_count;
@@ -1050,17 +1053,38 @@ class Order extends \yii\db\ActiveRecord
     }
 
 
-    public static function exportWord($client_id, $date_admission, $date_shipment)
+    public static function exportWord($client_id = null, $date_admission, $date_shipment)
     {
-        $countOrder = self::find()->where(['client_id' => $client_id])
-            ->andWhere(['between', 'date_admission', $date_admission, $date_shipment])->count();
+        // Убеждаемся, что папка runtime существует
+        $runtimePath = Yii::getAlias('@backend/runtime');
+        if (!is_dir($runtimePath)) {
+            FileHelper::createDirectory($runtimePath, 0775, true);
+        }
+        if (!is_writable($runtimePath)) {
+            @chmod($runtimePath, 0775);
+        }
+        
+        $query = self::find()->where(['between', 'date_admission', $date_admission, $date_shipment]);
+        
+        if ($client_id !== null) {
+            $query->andWhere(['client_id' => $client_id]);
+        }
+        
+        $countOrder = $query->count();
+        
+        if ($countOrder == 0) {
+            throw new \Exception('Заказы не найдены для указанных дат' . ($client_id ? ' и клиента' : ''));
+        }
+        
         $fileName = 'Export-order-' . date('Y-m-d-H-i') . '.docx';
         $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
 
         if ($countOrder > 1 && !empty($countOrder)) {
-
-            $orders = self::find()->where(['client_id' => $client_id])
-                ->andWhere(['between', 'date_admission', $date_admission, $date_shipment])->all();
+            $ordersQuery = self::find()->where(['between', 'date_admission', $date_admission, $date_shipment]);
+            if ($client_id !== null) {
+                $ordersQuery->andWhere(['client_id' => $client_id]);
+            }
+            $orders = $ordersQuery->all();
 
             $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/orders_in_work_multipy.docx'));
 
@@ -1069,10 +1093,16 @@ class Order extends \yii\db\ActiveRecord
             $i = 1;
 
             foreach ($orders as $key => $order) {
+                if (!$order) {
+                    continue; // Пропускаем невалидные заказы
+                }
+                
+                $clientName = ($order->client && $order->client->client) ? $order->client->client : 'Не указан';
+                
                 $templateProcessor->setValue('d_order#' . $i, $order->id); //номер договора
                 $templateProcessor->setValue('d_order_title#' . $i, $order->id); //номер договора
-                $templateProcessor->setValue('d_client_name#' . $i, $order->client->client); //дата договора
-                $templateProcessor->setValue('d_client_name_title#' . $i, $order->client->client); //дата договора
+                $templateProcessor->setValue('d_client_name#' . $i, $clientName); //имя клиента
+                $templateProcessor->setValue('d_client_name_title#' . $i, $clientName); //имя клиента
                 $templateProcessor->setValue('d_date#' . $i, date('d.m.Y', strtotime($order->date_admission)));
                 $templateProcessor->setValue('all_count#' . $i, $order->countProductsInOrder);
                 $templateProcessor->setValue('all_square_per_one#' . $i, $order->squareProductsInOrder);
@@ -1116,14 +1146,28 @@ class Order extends \yii\db\ActiveRecord
             header("Content-Disposition: attachment; filename='.$fileName.'");
 
             $templateProcessor->saveAs($filePath);
+            
+            if (!file_exists($filePath)) {
+                throw new \Exception('Не удалось сохранить файл: ' . $filePath);
+            }
         } else if (!empty($countOrder) && $countOrder == 1) {
-
-            $order = self::find()->where(['client_id' => $client_id])
-                ->andWhere(['between', 'date_admission', $date_admission, $date_shipment])->one();
+            $orderQuery = self::find()->where(['between', 'date_admission', $date_admission, $date_shipment]);
+            if ($client_id !== null) {
+                $orderQuery->andWhere(['client_id' => $client_id]);
+            }
+            $order = $orderQuery->one();
+            
+            if (!$order) {
+                throw new \Exception('Заказ не найден');
+            }
+            
             $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/orders_in_work.docx'));
             $templateProcessor = new TemplateProcessor($filePathTemplate);
+            
+            $clientName = ($order->client && $order->client->client) ? $order->client->client : 'Не указан';
+            
             $templateProcessor->setValue('d_order', $order->id); //номер договора
-            $templateProcessor->setValue('d_client_name', $order->client->client); //дата договора
+            $templateProcessor->setValue('d_client_name', $clientName); //имя клиента
             $templateProcessor->setValue('d_date', date('d.m.Y', strtotime($order->date_admission)));
             $values = [];
 
@@ -1162,6 +1206,14 @@ class Order extends \yii\db\ActiveRecord
             header("Content-Disposition: attachment; filename='.$fileName.'");
 
             $templateProcessor->saveAs($filePath);
+            
+            if (!file_exists($filePath)) {
+                throw new \Exception('Не удалось сохранить файл: ' . $filePath);
+            }
+        }
+
+        if (!file_exists($filePath)) {
+            throw new \Exception('Файл не был создан: ' . $filePath);
         }
 
         $file['filePath'] = $filePath;
@@ -1866,6 +1918,123 @@ class Order extends \yii\db\ActiveRecord
         return $file;
     }
 
+    /**
+     * Экспорт отчета по стеклам
+     */
+    public static function exportWordGlass($from_date, $to_date, $client_id = null)
+    {
+        if (!$client_id) {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date]);
+        } else {
+            $orders = self::find()->where(['between', 'date_shipment', $from_date, $to_date])->andWhere(['client_id' => $client_id]);
+        }
+
+        $orders = $orders->orderBy(['id' => SORT_ASC])->all();
+
+        $fileName = 'Export-glass-' . date('Y-m-d-H-i') . '.docx';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/materials.docx'));
+        $templateProcessor = new TemplateProcessor($filePathTemplate);
+        $i = 1;
+
+        $templateProcessor->setValue('date_from', date('d.m.Y', strtotime($from_date)));
+        $templateProcessor->setValue('date_to', date('d.m.Y', strtotime($to_date)));
+
+        $glasses = [];
+
+        foreach($orders as $order){
+            $products = $order->productInOrder;
+            foreach($products as $product){
+                // Получаем стекла из продукта
+                $productGlasses = $product->glass;
+                foreach($productGlasses as $glass){
+                    if($glass && $glass->name){
+                        $glassKey = $glass->name;
+                        if(!isset($glasses[$glassKey])){
+                            $glasses[$glassKey] = [
+                                'name' => $glass->name,
+                                'count' => 0,
+                            ];
+                        }
+                        $glasses[$glassKey]['count'] += $product->count;
+                    }
+                }
+            }
+        }
+
+        $valuesProducts = [];
+        $index = 1;
+        foreach ($glasses as $glass) {
+            $rowMaterial = [
+                'number' => $index,
+                'name_product' => $glass['name'],
+                'count' => round($glass['count'], 2) . ' шт',
+            ];
+            $valuesProducts[] = $rowMaterial;
+            $index++;
+        }
+        
+        if(empty($valuesProducts)){
+            $valuesProducts[] = [
+                'number' => 1,
+                'name_product' => 'Стекла не найдены',
+                'count' => '0 шт',
+            ];
+        }
+
+        $templateProcessor->cloneRowAndSetValues('number', $valuesProducts);
+
+        $values = [];
+        foreach ($orders as $order) {
+            $row = [
+                'order_id' => $order->id,
+                'client' => $order->client ? $order->client->client : '(НЕТ)',
+                'date_order' => (!empty($order->date_shipment)) ? date('d.m.Y', strtotime($order->date_shipment)) : '(Нет даты отгрузки)',
+                'count_order' => $order->countProductsInOrder,
+                'square_order' => round($order->getTotalSquare(), 2),
+            ];
+            $values[] = $row;
+        }
+
+        $templateProcessor->cloneRowAndSetValues('order_id', $values);
+        $templateProcessor->saveAs($filePath);
+
+        $file['filePath'] = $filePath;
+        $file['fileName'] = $fileName;
+        return $file;
+    }
+
+    /**
+     * Экспорт отчета по услугам
+     * Пока используем ту же логику, что и для материалов, но с другим названием файла
+     */
+    public static function exportWordServices($from_date, $to_date, $client_id = null)
+    {
+        // Используем ту же логику, что и для материалов
+        $result = self::exportWordMaterialNew($from_date, $to_date, $client_id, null, null);
+        // Меняем название файла
+        $result['fileName'] = 'Export-services-' . date('Y-m-d-H-i') . '.docx';
+        $newFilePath = Yii::getAlias('@backend/runtime/' . $result['fileName']);
+        rename($result['filePath'], $newFilePath);
+        $result['filePath'] = $newFilePath;
+        return $result;
+    }
+
+    /**
+     * Экспорт отчета по списанию материалов
+     */
+    public static function exportWordMaterialsCancelling($from_date, $to_date, $client_id = null)
+    {
+        // Используем ту же логику, что и для материалов, но с другим названием файла
+        $result = self::exportWordMaterialNew($from_date, $to_date, $client_id, null, null);
+        // Меняем название файла
+        $result['fileName'] = 'Export-materials-cancelling-' . date('Y-m-d-H-i') . '.docx';
+        $newFilePath = Yii::getAlias('@backend/runtime/' . $result['fileName']);
+        rename($result['filePath'], $newFilePath);
+        $result['filePath'] = $newFilePath;
+        return $result;
+    }
+
 
     public static function exportWordMaterialReconciliationReport($from_date, $to_date, $client_id = null, $all_client_reconciliation_report = null)
     {
@@ -1977,8 +2146,9 @@ class Order extends \yii\db\ActiveRecord
                         $templateProcessor->setValue('shipment_date#' . $k, $info_value['date_shipment']);
                         $templateProcessor->setValue('account_number#' . $k, $info_value['order_id']);
                         $templateProcessor->setValue('comment#' . $k, $info_value['comment']);
-                        $templateProcessor->setImageValue('bk1#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
-                        $templateProcessor->setImageValue('bk2#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
+                        // Увеличиваем width (толщину) штрих-кода для лучшей читаемости
+                        $templateProcessor->setImageValue('bk1#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 30, 'height' => 260, 'ratio' => false));
+                        $templateProcessor->setImageValue('bk2#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 30, 'height' => 260, 'ratio' => false));
                         $k++;
                         $stop = false;
                     }
@@ -2013,11 +2183,30 @@ class Order extends \yii\db\ActiveRecord
 
 
     public static function stickerTestNew($cutting_id){
-
+        Yii::info("=== НАЧАЛО stickerTestNew для cutting_id: {$cutting_id} ===", 'api');
+        Yii::info("=== НАЧАЛО stickerTestNew для cutting_id: {$cutting_id} ===", 'sticker');
 
         $cutting_model = Cutting::findOne($cutting_id);
+        
+        if (!$cutting_model) {
+            Yii::error("Cutting с ID {$cutting_id} не найден", 'api');
+            Yii::error("Cutting с ID {$cutting_id} не найден", 'sticker');
+            throw new \Exception("Cutting с ID {$cutting_id} не найден");
+        }
 
         $productsInfo = $cutting_model->getCuttingProductsStickerInfo();
+        Yii::info("Получено продуктов для стикера: " . count($productsInfo), 'api');
+        Yii::info("Получено продуктов для стикера: " . count($productsInfo), 'sticker');
+        Yii::info("Структура productsInfo: " . json_encode(array_keys($productsInfo)), 'api');
+        Yii::info("Структура productsInfo: " . json_encode(array_keys($productsInfo)), 'sticker');
+        
+        if (empty($productsInfo)) {
+            Yii::error("productsInfo пустой для cutting_id: {$cutting_id}", 'api');
+            Yii::error("productsInfo пустой для cutting_id: {$cutting_id}", 'sticker');
+            // Если нет продуктов, все равно создаем файл с пустыми данными
+        } else {
+            Yii::info("Детали productsInfo: " . json_encode($productsInfo, JSON_UNESCAPED_UNICODE), 'api');
+        }
 
         $replacements = array(
             array('barcode_img' => ''),
@@ -2030,12 +2219,69 @@ class Order extends \yii\db\ActiveRecord
             $count += $info_value['cutted_count'];
         }
 
+        // Если количество равно 0, используем минимальный шаблон (1)
+        if ($count == 0) {
+            $count = 1;
+        }
 
-        $filePathTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/Different_sticker_count/stickers_test_new_template_' . $count . '.docx'));
+        // Определяем путь к шаблону в зависимости от количества
+        $templateDir = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/Different_sticker_count'));
+        $filePathTemplate = FileHelper::normalizePath($templateDir . '/stickers_test_new_template_' . $count . '.docx');
+        
+        // Если файл шаблона не существует, пробуем найти ближайший доступный шаблон
+        if (!file_exists($filePathTemplate)) {
+            // Сначала пробуем найти шаблон с ближайшим меньшим количеством (от count до 1)
+            $foundTemplate = null;
+            for ($i = $count; $i >= 1; $i--) {
+                $testPath = FileHelper::normalizePath($templateDir . '/stickers_test_new_template_' . $i . '.docx');
+                if (file_exists($testPath)) {
+                    $filePathTemplate = $testPath;
+                    $foundTemplate = $testPath;
+                    Yii::info("Используется шаблон для количества {$i} вместо {$count}", 'api');
+                    break;
+                }
+            }
+            
+            // Если не нашли подходящий шаблон, пробуем найти любой доступный шаблон (от 1 до 70)
+            if (!file_exists($filePathTemplate)) {
+                for ($i = 1; $i <= 70; $i++) {
+                    $testPath = FileHelper::normalizePath($templateDir . '/stickers_test_new_template_' . $i . '.docx');
+                    if (file_exists($testPath)) {
+                        $filePathTemplate = $testPath;
+                        Yii::info("Используется альтернативный шаблон для количества {$i} вместо {$count}", 'api');
+                        break;
+                    }
+                }
+            }
+            
+            // Если все еще не нашли шаблон, используем базовый шаблон
+            if (!file_exists($filePathTemplate)) {
+                $baseTemplate = FileHelper::normalizePath(Yii::getAlias('@backend/web/template_word/stickers_test_4_template.docx'));
+                if (file_exists($baseTemplate)) {
+                    $filePathTemplate = $baseTemplate;
+                    Yii::info("Используется базовый шаблон stickers_test_4_template.docx вместо шаблона для количества {$count}", 'api');
+                } else {
+                    $errorMsg = "Не найден шаблон для стикеров. Ожидался файл: " . $filePathTemplate . ". Количество товаров: {$count}";
+                    Yii::error($errorMsg, 'api');
+                    throw new \Exception($errorMsg);
+                }
+            }
+        }
 
         $fileName = 'Export-stickers_report_' . $cutting_id . '_' . date('Y-m-d-H-i') . '.docx';
         $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        Yii::info("Используется шаблон: {$filePathTemplate}", 'api');
+        Yii::info("Будет создан файл: {$filePath}", 'api');
         $templateProcessor = new TemplateProcessor($filePathTemplate);
+        
+        // Пробуем получить список всех переменных в шаблоне для отладки
+        try {
+            // PhpWord не предоставляет прямой метод для получения списка переменных,
+            // но мы можем попробовать установить тестовое значение и посмотреть, что произойдет
+            Yii::info("TemplateProcessor создан успешно", 'api');
+        } catch (\Exception $e) {
+            Yii::error("Ошибка создания TemplateProcessor: " . $e->getMessage(), 'api');
+        }
 
 
         //$templateProcessor->cloneBlock('orders', 6, true, true);
@@ -2044,83 +2290,388 @@ class Order extends \yii\db\ActiveRecord
         //$pred_k = 1;
         //$stop = true;
 
+        // Создаем одно пустое изображение для замены отсутствующих штрих-кодов
+        $emptyImagePath = null;
+        $hasGd = function_exists('imagecreate') && function_exists('imagejpeg');
+        if ($hasGd) {
+            $emptyImagePath = Yii::getAlias('@backend/runtime/empty_barcode_' . $cutting_id . '_' . time() . '.jpg');
+            $emptyImg = imagecreate(1, 1);
+            $white = imagecolorallocate($emptyImg, 255, 255, 255);
+            imagefill($emptyImg, 0, 0, $white);
+            imagejpeg($emptyImg, $emptyImagePath, 100);
+            imagedestroy($emptyImg);
+        }
+
+        if (empty($productsInfo)) {
+            Yii::warning("productsInfo пустой, пропускаем заполнение данных", 'api');
+            Yii::warning("productsInfo пустой, пропускаем заполнение данных", 'sticker');
+        } else {
+            Yii::info("Начало цикла заполнения данных для " . count($productsInfo) . " продуктов", 'api');
+            Yii::info("Начало цикла заполнения данных для " . count($productsInfo) . " продуктов", 'sticker');
+        }
+        
+        $totalProcessed = 0; // Счетчик обработанных стикеров
+        
         foreach($productsInfo as $product_id => $info_value){
-            //$templateProcessor->setImageValue('client_barcode#' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 20, 'height' => 300, 'ratio' => true));
-            if($info_value['client_barcode_file']) {
-                for ($count_index = 1; $count_index <= $info_value['cutted_count']; $count_index++) {
-                    //if($k <= 15) {
-                        if(mb_strlen($info_value['formule']) <= 26) {
-                            $templateProcessor->setValue('glass_formule__n_' . $k, $info_value['formule']);
-                        } else {
-                            $templateProcessor->setValue('glass_formule__n_' . $k, mb_substr($info_value['formule'], 0, 16));
-                        }
-                        $templateProcessor->setValue('e_c__n_' . $k, 'Класс');
-                        $templateProcessor->setValue('nio__n_' . $k, $info_value['numberInOrder']);
-                        //if($k <= 36) {
-                            $templateProcessor->setValue('e_c1__n_' . $k, 'энергоэффективности:');
-                            $templateProcessor->setValue('e_c2__n_' . $k, 'A++');
-                        //}
-                        //if(mb_strlen($info_value['client_name']) <= 14) {
-                        //    $templateProcessor->setValue('c_n__n_' . $k, $info_value['client_name']);
-                        //    $templateProcessor->setValue('c_ns__n_' . $k, '');
-                        //} else {
-                        //    $templateProcessor->setValue('c_n__n_' . $k, '');
-                        //    $templateProcessor->setValue('c_ns__n_' . $k, $info_value['client_name']);
-                        //}
-
-
-                        //$info_value['client_name'] = 'О-о-о-чень длинное название Клиента';
-                        //$info_value['comment'] = 'О-о-о-чень длинный текст Комментария';
-
-                        if(mb_strlen($info_value['client_name']) <= 25){
-                            $client_str_1 = $info_value['client_name'];
-                            $client_str_2 = '';
-                        } else {
-                            $client_str_1 = mb_substr($info_value['client_name'],0, 25);
-                            $client_str_2 = mb_substr($info_value['client_name'], 25);
-                            if(mb_strlen($client_str_2) > 25){
-                                $client_str_2 = mb_substr($client_str_2, 0, 25);
-                            }
-                        }
-
-                        if(mb_strlen($info_value['comment']) <= 25){
-                            $comment_str_1 = $info_value['comment'];
-                            $comment_str_2 = '';
-                        } else {
-                            $comment_str_1 = mb_substr($info_value['comment'],0, 25);
-                            $comment_str_2 = mb_substr($info_value['comment'], 25);
-                            if(mb_strlen($comment_str_2) > 25){
-                                $comment_str_2 = mb_substr($comment_str_2, 0, 25);
-                            }
-                        }
-
-                        $templateProcessor->setValue('c_ns__n_' . $k, $client_str_1);
-                        $templateProcessor->setValue('c_n__n_' . $k, $client_str_2);
-
-                        //$templateProcessor->setValue('c_ns__n_' . $k, 'Клиент');
-                        //$templateProcessor->setValue('c_n__n_' . $k, 'Клиент');
-
-                        $templateProcessor->setValue('glass_size__n_' . $k, $info_value['size']);
-                        $templateProcessor->setValue('gs__n_' . $k, $info_value['size']);
-                        $templateProcessor->setValue('g_w__n_' . $k, $info_value['weight']);
-                        $templateProcessor->setValue('ship_date__n_' . $k, $info_value['date_shipment']);
-                        $templateProcessor->setValue('a_n__n_' . $k, $info_value['order_id']);
-                        if(mb_strlen($info_value['comment']) <= 25) {
-                            $templateProcessor->setValue('comment__n_' . $k, $info_value['comment']);
-                        } else {
-                            $templateProcessor->setValue('comment__n_' . $k, mb_substr($info_value['comment'], 0, 25));
-                        }
-
-                        $templateProcessor->setValue('comment1__n_' . $k, $comment_str_2);
-
-                        $templateProcessor->setImageValue('bk1__n_' . $k, array('path' => $info_value['client_barcode_file'], 'width' => 10, 'height' => 260, 'ratio' => false));
-                        $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $info_value['client_barcode_file_1'], 'width' => 10, 'height' => 150, 'ratio' => false));
-                        $k++;
-                        //$stop = false;
-                    //}
-                    //$pred_k++;
-                }
+            // Логируем структуру данных для отладки
+            Yii::info("Данные продукта ID {$product_id}: " . json_encode(array_keys($info_value)), 'api');
+            Yii::info("Данные продукта ID {$product_id}: " . json_encode(array_keys($info_value)), 'sticker');
+            Yii::info("Значения продукта ID {$product_id}: formule=" . ($info_value['formule'] ?? 'NULL') . ", client_name=" . ($info_value['client_name'] ?? 'NULL') . ", size=" . ($info_value['size'] ?? 'NULL'), 'api');
+            Yii::info("Значения продукта ID {$product_id}: formule=" . ($info_value['formule'] ?? 'NULL') . ", client_name=" . ($info_value['client_name'] ?? 'NULL') . ", size=" . ($info_value['size'] ?? 'NULL'), 'sticker');
+            
+            // Заполняем данные независимо от наличия штрих-кода
+            $cuttedCount = $info_value['cutted_count'] ?? 0;
+            Yii::info("cutted_count для продукта ID {$product_id}: {$cuttedCount}", 'api');
+            Yii::info("cutted_count для продукта ID {$product_id}: {$cuttedCount}", 'sticker');
+            
+            if ($cuttedCount <= 0) {
+                Yii::warning("cutted_count = 0 для продукта ID {$product_id}, пропускаем", 'api');
+                Yii::warning("cutted_count = 0 для продукта ID {$product_id}, пропускаем", 'sticker');
+                continue; // Пропускаем продукты с нулевым количеством
             }
+            
+            for ($count_index = 1; $count_index <= $cuttedCount; $count_index++) {
+                // Логируем для отладки
+                Yii::info("Заполнение стикера #{$k}: product_id={$product_id}, formule=" . ($info_value['formule'] ?? 'NULL') . ", client_name=" . ($info_value['client_name'] ?? 'NULL') . ", size=" . ($info_value['size'] ?? 'NULL') . ", order_id=" . ($info_value['order_id'] ?? 'NULL'), 'api');
+                Yii::info("Заполнение стикера #{$k}: product_id={$product_id}, formule=" . ($info_value['formule'] ?? 'NULL') . ", client_name=" . ($info_value['client_name'] ?? 'NULL') . ", size=" . ($info_value['size'] ?? 'NULL') . ", order_id=" . ($info_value['order_id'] ?? 'NULL'), 'sticker');
+                
+                // Формула стекла
+                $formule = $info_value['formule'] ?? '';
+                $formuleValue = mb_strlen($formule) <= 26 ? $formule : mb_substr($formule, 0, 16);
+                
+                // Пробуем разные форматы плейсхолдеров (включая с пробелами, как в шаблоне)
+                // ВАЖНО: В шаблоне используется двойное подчеркивание (__n_1), а не одинарное (_n_1)
+                $formulePlaceholders = [
+                    'glass_formule__n_' . $k,          // С двойным подчеркиванием (как в шаблоне!)
+                    'glass_formule_n_' . $k,            // Стандартный формат (на случай, если шаблон исправят)
+                    'glass_formule n ' . $k,           // С пробелами (как в шаблоне)
+                    'glass_formule_n' . $k,             // Без подчеркивания перед номером
+                ];
+                
+                $set = false;
+                foreach ($formulePlaceholders as $placeholder) {
+                    try {
+                        $templateProcessor->setValue($placeholder, $formuleValue);
+                        Yii::info("✓ Установлено значение для '{$placeholder}': {$formuleValue}", 'api');
+                        $set = true;
+                        // Не прерываем цикл - пробуем все форматы, чтобы заменить все возможные варианты
+                    } catch (\Exception $e) {
+                        Yii::warning("✗ Ошибка установки '{$placeholder}': " . $e->getMessage(), 'api');
+                    }
+                }
+                
+                if (!$set) {
+                    Yii::warning("✗ Не удалось установить значение для glass_formule (пробовали форматы: " . implode(', ', $formulePlaceholders) . ")", 'api');
+                }
+                
+                // ВАЖНО: В шаблоне используется двойное подчеркивание (__n_1)
+                try {
+                    $templateProcessor->setValue('e_c__n_' . $k, 'Класс');
+                    Yii::info("✓ Установлено значение для e_c__n_{$k}: Класс", 'api');
+                } catch (\Exception $e) {
+                    // Пробуем одинарное подчеркивание на случай, если шаблон исправят
+                    try {
+                        $templateProcessor->setValue('e_c_n_' . $k, 'Класс');
+                        Yii::info("✓ Установлено значение для e_c_n_{$k}: Класс", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки e_c__n_{$k} и e_c_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+                
+                $nioValue = $info_value['numberInOrder'] ?? '';
+                try {
+                    $templateProcessor->setValue('nio__n_' . $k, $nioValue);
+                    Yii::info("✓ Установлено значение для nio__n_{$k}: {$nioValue}", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('nio_n_' . $k, $nioValue);
+                        Yii::info("✓ Установлено значение для nio_n_{$k}: {$nioValue}", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки nio__n_{$k} и nio_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+                
+                try {
+                    $templateProcessor->setValue('e_c1__n_' . $k, 'энергоэффективности:');
+                    Yii::info("✓ Установлено значение для e_c1__n_{$k}: энергоэффективности:", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('e_c1_n_' . $k, 'энергоэффективности:');
+                        Yii::info("✓ Установлено значение для e_c1_n_{$k}: энергоэффективности:", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки e_c1__n_{$k} и e_c1_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+                
+                try {
+                    $templateProcessor->setValue('e_c2__n_' . $k, 'A++');
+                    Yii::info("✓ Установлено значение для e_c2__n_{$k}: A++", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('e_c2_n_' . $k, 'A++');
+                        Yii::info("✓ Установлено значение для e_c2_n_{$k}: A++", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки e_c2__n_{$k} и e_c2_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+
+                // Имя клиента (разбиваем на две строки если длинное)
+                $clientName = $info_value['client_name'] ?? '';
+                if(mb_strlen($clientName) <= 25){
+                    $client_str_1 = $clientName;
+                    $client_str_2 = '';
+                } else {
+                    $client_str_1 = mb_substr($clientName, 0, 25);
+                    $client_str_2 = mb_substr($clientName, 25);
+                    if(mb_strlen($client_str_2) > 25){
+                        $client_str_2 = mb_substr($client_str_2, 0, 25);
+                    }
+                }
+
+                // Комментарий (разбиваем на две строки если длинный)
+                $comment = $info_value['comment'] ?? '';
+                if(mb_strlen($comment) <= 25){
+                    $comment_str_1 = $comment;
+                    $comment_str_2 = '';
+                } else {
+                    $comment_str_1 = mb_substr($comment, 0, 25);
+                    $comment_str_2 = mb_substr($comment, 25);
+                    if(mb_strlen($comment_str_2) > 25){
+                        $comment_str_2 = mb_substr($comment_str_2, 0, 25);
+                    }
+                }
+
+                // ВАЖНО: В шаблоне используется двойное подчеркивание (__n_1)
+                try {
+                    $templateProcessor->setValue('c_ns__n_' . $k, $client_str_1);
+                    Yii::info("✓ Установлено значение для c_ns__n_{$k}: {$client_str_1}", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('c_ns_n_' . $k, $client_str_1);
+                        Yii::info("✓ Установлено значение для c_ns_n_{$k}: {$client_str_1}", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки c_ns__n_{$k} и c_ns_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+                
+                try {
+                    $templateProcessor->setValue('c_n__n_' . $k, $client_str_2);
+                    Yii::info("✓ Установлено значение для c_n__n_{$k}: {$client_str_2}", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('c_n_n_' . $k, $client_str_2);
+                        Yii::info("✓ Установлено значение для c_n_n_{$k}: {$client_str_2}", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки c_n__n_{$k} и c_n_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+
+                // Размеры, вес, дата, номер заказа
+                // ВАЖНО: В шаблоне используется двойное подчеркивание (__n_1)
+                $sizeValue = $info_value['size'] ?? '';
+                $sizePlaceholders = [
+                    'glass_size__n_' . $k,  // С двойным подчеркиванием (как в шаблоне!)
+                    'glass_size_n_' . $k,   // Стандартный формат
+                    'glass size n ' . $k,   // С пробелами
+                    'gs__n_' . $k,          // С двойным подчеркиванием
+                    'gs_n_' . $k,           // Стандартный формат
+                ];
+                
+                foreach ($sizePlaceholders as $placeholder) {
+                    try {
+                        $templateProcessor->setValue($placeholder, $sizeValue);
+                        Yii::info("✓ Установлено значение для '{$placeholder}': {$sizeValue}", 'api');
+                    } catch (\Exception $e) {
+                        // Игнорируем ошибки, пробуем следующий формат
+                    }
+                }
+                
+                // ВАЖНО: В шаблоне используется двойное подчеркивание (__n_1)
+                $weightValue = $info_value['weight'] ?? '';
+                try {
+                    $templateProcessor->setValue('g_w__n_' . $k, $weightValue);
+                    Yii::info("✓ Установлено значение для g_w__n_{$k}: {$weightValue}", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('g_w_n_' . $k, $weightValue);
+                        Yii::info("✓ Установлено значение для g_w_n_{$k}: {$weightValue}", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки g_w__n_{$k} и g_w_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+                
+                $shipDateValue = $info_value['date_shipment'] ?? '';
+                try {
+                    $templateProcessor->setValue('ship_date__n_' . $k, $shipDateValue);
+                    Yii::info("✓ Установлено значение для ship_date__n_{$k}: {$shipDateValue}", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('ship_date_n_' . $k, $shipDateValue);
+                        Yii::info("✓ Установлено значение для ship_date_n_{$k}: {$shipDateValue}", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки ship_date__n_{$k} и ship_date_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+                
+                $orderIdValue = $info_value['order_id'] ?? '';
+                try {
+                    $templateProcessor->setValue('a_n__n_' . $k, $orderIdValue);
+                    Yii::info("✓ Установлено значение для a_n__n_{$k}: {$orderIdValue}", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('a_n_n_' . $k, $orderIdValue);
+                        Yii::info("✓ Установлено значение для a_n_n_{$k}: {$orderIdValue}", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки a_n__n_{$k} и a_n_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+                
+                // Комментарий
+                // ВАЖНО: В шаблоне используется двойное подчеркивание (__n_1)
+                try {
+                    $commentValue = mb_strlen($comment) <= 25 ? $comment : mb_substr($comment, 0, 25);
+                    $templateProcessor->setValue('comment__n_' . $k, $commentValue);
+                    Yii::info("✓ Установлено значение для comment__n_{$k}: {$comment}", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $commentValue = mb_strlen($comment) <= 25 ? $comment : mb_substr($comment, 0, 25);
+                        $templateProcessor->setValue('comment_n_' . $k, $commentValue);
+                        Yii::info("✓ Установлено значение для comment_n_{$k}: {$comment}", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки comment__n_{$k} и comment_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+                
+                try {
+                    $templateProcessor->setValue('comment1__n_' . $k, $comment_str_2);
+                    Yii::info("✓ Установлено значение для comment1__n_{$k}: {$comment_str_2}", 'api');
+                } catch (\Exception $e) {
+                    try {
+                        $templateProcessor->setValue('comment1_n_' . $k, $comment_str_2);
+                        Yii::info("✓ Установлено значение для comment1_n_{$k}: {$comment_str_2}", 'api');
+                    } catch (\Exception $e2) {
+                        Yii::error("✗ Ошибка установки comment1__n_{$k} и comment1_n_{$k}: " . $e2->getMessage(), 'api');
+                    }
+                }
+
+                // Штрих-коды добавляем только если они есть
+                // ВАЖНО: В шаблоне используется двойное подчеркивание (__n_1)
+                $barcodeFile1 = $info_value['client_barcode_file'] ?? null;
+                $barcodeFile2 = $info_value['client_barcode_file_1'] ?? null;
+                
+                if(!empty($barcodeFile1) && file_exists($barcodeFile1)) {
+                    try {
+                        // Увеличиваем width (толщину) штрих-кода для лучшей читаемости
+                        $templateProcessor->setImageValue('bk1__n_' . $k, array('path' => $barcodeFile1, 'width' => 30, 'height' => 260, 'ratio' => false));
+                        Yii::info("✓ Штрих-код bk1__n_{$k} установлен из файла: {$barcodeFile1}", 'api');
+                    } catch (\Exception $e) {
+                        // Пробуем одинарное подчеркивание на случай, если шаблон исправят
+                        try {
+                            $templateProcessor->setImageValue('bk1_n_' . $k, array('path' => $barcodeFile1, 'width' => 30, 'height' => 260, 'ratio' => false));
+                            Yii::info("✓ Штрих-код bk1_n_{$k} установлен из файла: {$barcodeFile1}", 'api');
+                        } catch (\Exception $e2) {
+                            Yii::warning('✗ Ошибка установки штрих-кода bk1__n_' . $k . ' и bk1_n_' . $k . ': ' . $e2->getMessage(), 'api');
+                            // Пытаемся установить пустое изображение
+                            if ($emptyImagePath && file_exists($emptyImagePath)) {
+                                try {
+                                    $templateProcessor->setImageValue('bk1__n_' . $k, array('path' => $emptyImagePath, 'width' => 30, 'height' => 260, 'ratio' => false));
+                                } catch (\Exception $e3) {
+                                    try {
+                                        $templateProcessor->setImageValue('bk1_n_' . $k, array('path' => $emptyImagePath, 'width' => 30, 'height' => 260, 'ratio' => false));
+                                    } catch (\Exception $e4) {
+                                        Yii::warning('Не удалось установить пустое изображение для bk1__n_' . $k . ' и bk1_n_' . $k, 'api');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Если штрих-кода нет, устанавливаем пустое изображение
+                    Yii::info("Штрих-код bk1__n_{$k} отсутствует, устанавливаем пустое изображение", 'api');
+                    if ($emptyImagePath && file_exists($emptyImagePath)) {
+                        try {
+                            $templateProcessor->setImageValue('bk1__n_' . $k, array('path' => $emptyImagePath, 'width' => 30, 'height' => 260, 'ratio' => false));
+                        } catch (\Exception $e) {
+                            try {
+                                $templateProcessor->setImageValue('bk1_n_' . $k, array('path' => $emptyImagePath, 'width' => 30, 'height' => 260, 'ratio' => false));
+                            } catch (\Exception $e2) {
+                                Yii::warning('Не удалось установить пустое изображение для bk1__n_' . $k . ' и bk1_n_' . $k, 'api');
+                            }
+                        }
+                    } else {
+                        // Пытаемся удалить плейсхолдер через setValue
+                        try {
+                            $templateProcessor->setValue('bk1__n_' . $k, '');
+                        } catch (\Exception $e) {
+                            try {
+                                $templateProcessor->setValue('bk1_n_' . $k, '');
+                            } catch (\Exception $e2) {
+                                Yii::warning('Не удалось удалить плейсхолдер bk1__n_' . $k . ' и bk1_n_' . $k, 'api');
+                            }
+                        }
+                    }
+                }
+                
+                if(!empty($barcodeFile2) && file_exists($barcodeFile2)) {
+                    try {
+                        // Увеличиваем width (толщину) штрих-кода для лучшей читаемости
+                        $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $barcodeFile2, 'width' => 30, 'height' => 150, 'ratio' => false));
+                        Yii::info("✓ Штрих-код bk2__n_{$k} установлен из файла: {$barcodeFile2}", 'api');
+                    } catch (\Exception $e) {
+                        // Пробуем одинарное подчеркивание на случай, если шаблон исправят
+                        try {
+                            $templateProcessor->setImageValue('bk2_n_' . $k, array('path' => $barcodeFile2, 'width' => 30, 'height' => 150, 'ratio' => false));
+                            Yii::info("✓ Штрих-код bk2_n_{$k} установлен из файла: {$barcodeFile2}", 'api');
+                        } catch (\Exception $e2) {
+                            Yii::warning('✗ Ошибка установки штрих-кода bk2__n_' . $k . ' и bk2_n_' . $k . ': ' . $e2->getMessage(), 'api');
+                            // Пытаемся установить пустое изображение
+                            if ($emptyImagePath && file_exists($emptyImagePath)) {
+                                try {
+                                    $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $emptyImagePath, 'width' => 30, 'height' => 150, 'ratio' => false));
+                                } catch (\Exception $e3) {
+                                    try {
+                                        $templateProcessor->setImageValue('bk2_n_' . $k, array('path' => $emptyImagePath, 'width' => 30, 'height' => 150, 'ratio' => false));
+                                    } catch (\Exception $e4) {
+                                        Yii::warning('Не удалось установить пустое изображение для bk2__n_' . $k . ' и bk2_n_' . $k, 'api');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Если штрих-кода нет, устанавливаем пустое изображение
+                    Yii::info("Штрих-код bk2__n_{$k} отсутствует, устанавливаем пустое изображение", 'api');
+                    if ($emptyImagePath && file_exists($emptyImagePath)) {
+                        try {
+                            $templateProcessor->setImageValue('bk2__n_' . $k, array('path' => $emptyImagePath, 'width' => 30, 'height' => 150, 'ratio' => false));
+                        } catch (\Exception $e) {
+                            try {
+                                $templateProcessor->setImageValue('bk2_n_' . $k, array('path' => $emptyImagePath, 'width' => 30, 'height' => 150, 'ratio' => false));
+                            } catch (\Exception $e2) {
+                                Yii::warning('Не удалось установить пустое изображение для bk2__n_' . $k . ' и bk2_n_' . $k, 'api');
+                            }
+                        }
+                    } else {
+                        // Пытаемся удалить плейсхолдер через setValue
+                        try {
+                            $templateProcessor->setValue('bk2__n_' . $k, '');
+                        } catch (\Exception $e) {
+                            try {
+                                $templateProcessor->setValue('bk2_n_' . $k, '');
+                            } catch (\Exception $e2) {
+                                Yii::warning('Не удалось удалить плейсхолдер bk2__n_' . $k . ' и bk2_n_' . $k, 'api');
+                            }
+                        }
+                    }
+                }
+                
+                $k++;
+            }
+        }
+
+        // Удаляем временное пустое изображение после использования
+        if ($emptyImagePath && file_exists($emptyImagePath)) {
+            @unlink($emptyImagePath);
         }
 
         $files_to_delete = [];
@@ -2146,7 +2697,16 @@ class Order extends \yii\db\ActiveRecord
 
         //$templateProcessor->cloneRowAndSetValues('num#' . $i, $orders);
 
+        Yii::info("Перед сохранением файла стикера. Всего заполнено стикеров: {$k}", 'api');
+        Yii::info("Перед сохранением файла стикера. Всего заполнено стикеров: {$k}", 'sticker');
         $templateProcessor->saveAs($filePath);
+        Yii::info("Файл стикера сохранен: {$filePath}, размер: " . (file_exists($filePath) ? filesize($filePath) : 0) . " байт", 'api');
+        Yii::info("Файл стикера сохранен: {$filePath}, размер: " . (file_exists($filePath) ? filesize($filePath) : 0) . " байт", 'sticker');
+        
+        if ($k == 0) {
+            Yii::warning("ВНИМАНИЕ: Файл стикера создан, но ни один стикер не был заполнен данными! cutting_id: {$cutting_id}", 'api');
+            Yii::warning("ВНИМАНИЕ: Файл стикера создан, но ни один стикер не был заполнен данными! cutting_id: {$cutting_id}", 'sticker');
+        }
 
         $file = [];
 
@@ -2389,6 +2949,138 @@ class Order extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Contract::class, ['id' => 'contract_id']);
     }
+
+    /**
+     * Экспорт заказа (реализации) в JSON с расширенной структурой
+     * @param int|null $order_id ID заказа, если null - экспортирует все заказы
+     * @return array ['filePath' => string, 'fileName' => string]
+     */
+    public static function exportToJson($order_id = null)
+    {
+        $query = self::find();
+        if ($order_id !== null) {
+            $query->where(['id' => $order_id]);
+        }
+        $orders = $query->all();
+        
+        $data = [];
+        
+        foreach ($orders as $order) {
+            $orderData = [
+                'ID' => (int)$order->id,
+                'Number' => $order->title ?: (string)$order->id,
+                'Date' => $order->date_admission ? date('Y-m-d', strtotime($order->date_admission)) : null,
+                'ClientID' => $order->client_id ? (int)$order->client_id : null,
+                'ContractID' => $order->contract_id ? (int)$order->contract_id : null,
+            ];
+            
+            // Таблица 2: Дополнительная таблица с содержанием проданной продукции
+            $additionalTable = [];
+            foreach ($order->productInOrder as $productInOrder) {
+                $formula = $productInOrder->product ? $productInOrder->product->title : '';
+                
+                $additionalTable[] = [
+                    'Formula' => $formula,
+                    'Width' => $productInOrder->width ? (int)$productInOrder->width : null,
+                    'Height' => $productInOrder->heigth ? (int)$productInOrder->heigth : null,
+                    'ID' => (int)$productInOrder->product_id,
+                    'Quantity' => $productInOrder->count ? (int)$productInOrder->count : 0,
+                    'QuantityProduct' => $productInOrder->count ? (int)$productInOrder->count : 0,
+                ];
+            }
+            $orderData['AdditionalTable'] = $additionalTable;
+            
+            // Таблица ингредиентов: материалы, затраченные на проданную продукцию
+            // Собираем все материалы из всех товаров заказа
+            $allMaterials = [];
+            foreach ($order->productInOrder as $productInOrder) {
+                $materials = $productInOrder->getMaterials();
+                
+                // Обрабатываем каждый тип материалов
+                // Стекло (glasses) - имеет ID из таблицы glass
+                if (isset($materials['glasses']) && is_array($materials['glasses'])) {
+                    foreach ($materials['glasses'] as $glass) {
+                        if (isset($glass['id']) && is_numeric($glass['id']) && isset($glass['value'])) {
+                            $allMaterials[] = [
+                                'IngredientID' => (int)$glass['id'],
+                                'Quantity' => round((float)$glass['value'], 2),
+                            ];
+                        }
+                    }
+                }
+                
+                // Рамки (frames) - имеет ID из таблицы frames
+                if (isset($materials['frames']) && is_array($materials['frames'])) {
+                    foreach ($materials['frames'] as $frame) {
+                        if (isset($frame['id']) && is_numeric($frame['id']) && isset($frame['value'])) {
+                            $allMaterials[] = [
+                                'IngredientID' => (int)$frame['id'],
+                                'Quantity' => round((float)$frame['value'], 2),
+                            ];
+                        }
+                    }
+                }
+                
+                // Расклады (apportions) - имеет ID из таблицы apportion
+                if (isset($materials['apportions']) && is_array($materials['apportions'])) {
+                    foreach ($materials['apportions'] as $apportion) {
+                        if (isset($apportion['id']) && is_numeric($apportion['id']) && isset($apportion['value'])) {
+                            $allMaterials[] = [
+                                'IngredientID' => (int)$apportion['id'],
+                                'Quantity' => round((float)$apportion['value'], 2),
+                            ];
+                        }
+                    }
+                }
+            }
+            
+            // Агрегируем ингредиенты по ID (суммируем количества одинаковых ингредиентов)
+            $aggregatedIngredients = [];
+            foreach ($allMaterials as $material) {
+                $ingredientId = $material['IngredientID'];
+                if (isset($aggregatedIngredients[$ingredientId])) {
+                    // Если ингредиент уже есть, суммируем количество
+                    $aggregatedIngredients[$ingredientId]['Quantity'] += $material['Quantity'];
+                } else {
+                    // Добавляем новый ингредиент
+                    $aggregatedIngredients[$ingredientId] = [
+                        'IngredientID' => $material['IngredientID'],
+                        'Quantity' => $material['Quantity'],
+                    ];
+                }
+            }
+            
+            // Преобразуем в массив для 1С (формат: IngredientID и Quantity)
+            $ingredients = [];
+            foreach ($aggregatedIngredients as $ingredient) {
+                $ingredients[] = [
+                    'IngredientID' => $ingredient['IngredientID'],
+                    'Quantity' => round($ingredient['Quantity'], 2),
+                ];
+            }
+            $orderData['Ingredients'] = $ingredients;
+            
+            $data[] = $orderData;
+        }
+        
+        $fileName = $order_id !== null 
+            ? 'Export-order-' . $order_id . '-' . date('Y-m-d-H-i-s') . '.json'
+            : 'Export-orders-' . date('Y-m-d-H-i-s') . '.json';
+        $filePath = Yii::getAlias('@backend/runtime/' . $fileName);
+        
+        // Создаем директорию если не существует
+        $dir = dirname($filePath);
+        if (!is_dir($dir)) {
+            \yii\helpers\FileHelper::createDirectory($dir);
+        }
+        
+        file_put_contents($filePath, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        
+        return [
+            'filePath' => $filePath,
+            'fileName' => $fileName,
+        ];
+    }
     /**
      * Gets query for [[ProductInOrder]].
      *
@@ -2522,7 +3214,7 @@ class Order extends \yii\db\ActiveRecord
         $total_products_sum = 0;
         foreach($products as $product){
             /** @var $product ProductInOrder */
-            $total_products_sum += $product->getTotalPrice();
+            $total_products_sum += $product->getProductSum();
         }
 
         return $total_products_sum;
@@ -3475,7 +4167,8 @@ class Order extends \yii\db\ActiveRecord
     {
         $totalCostPayed = Yii::$app->db->createCommand('SELECT SUM(cost) as price FROM payment_to_order WHERE order_id = :orderId', ['orderId' => $this->id])->queryOne();
 
-        if ((!$totalCostPayed && !array_key_exists('price', $totalCostPayed)) || $totalCostPayed['price'] == null) {
+        // Проверяем, что $totalCostPayed не null и является массивом перед использованием array_key_exists
+        if (!$totalCostPayed || !is_array($totalCostPayed) || !array_key_exists('price', $totalCostPayed) || $totalCostPayed['price'] == null) {
             return 0;
         }
 

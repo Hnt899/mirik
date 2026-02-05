@@ -410,7 +410,9 @@ class Cutting extends \yii\db\ActiveRecord
 
 
     public function getCuttingShiftTaskInfo(){
+        Yii::info("getCuttingShiftTaskInfo вызван для cutting_id: {$this->id}", 'api');
         $cutting_orders = CuttingOrders::find()->where(['cutting_id' => $this->id])->orderBy(['order_id' => SORT_ASC])->all();
+        Yii::info("Найдено cutting_orders: " . count($cutting_orders), 'api');
         $orders = [];
         foreach($cutting_orders as $cutting_order){
             $curr_order = $cutting_order->order;
@@ -418,9 +420,11 @@ class Cutting extends \yii\db\ActiveRecord
                 $orders[] = $curr_order;
             }
         }
+        Yii::info("Найдено orders: " . count($orders), 'api');
 
         $result = [];
         foreach($orders as $order){
+            Yii::info("Обработка order_id: {$order->id}", 'api');
             $curr_arr = [];
             $curr_products_arr = [];
             $curr_arr['order_id'] = $order->id;
@@ -441,13 +445,32 @@ class Cutting extends \yii\db\ActiveRecord
             $curr_arr['delivery_comment'] = $order->delivery;
 
             $curr_products = ProductInOrder::find()->where(['order_id' => $order->id])->orderBy(['id' => SORT_ASC])->all();
+            Yii::info("Найдено products для order_id {$order->id}: " . count($curr_products), 'api');
 
             $curr_product_list = [];
 
             foreach($curr_products as $k => $curr_product){
+                Yii::info("Обработка product_id: {$curr_product->id} для cutting_id: {$this->id}", 'api');
 
                 $curr_product_info = CuttingProductsInOrder::getCuttingProductInOrderInfo($curr_product->id, $this->id);
-                if($curr_product_info['cutted_total_count'] > 0) {
+                Yii::info("getCuttingProductInOrderInfo вернул для product_id {$curr_product->id}: " . json_encode($curr_product_info), 'api');
+                
+                // Используем cutted_total_count если товар раскроен, иначе используем общее количество товара
+                $product_count = 0;
+                if($curr_product_info && isset($curr_product_info['cutted_total_count']) && $curr_product_info['cutted_total_count'] > 0) {
+                    $product_count = $curr_product_info['cutted_total_count'];
+                    Yii::info("Продукт {$curr_product->id} использует cutted_total_count: {$product_count}", 'api');
+                } else {
+                    // Если товар не раскроен, используем общее количество товара в заказе
+                    // ВАЖНО: Даже если товар не раскроен, показываем его в СЗ с количеством из заказа
+                    $product_count = $curr_product->count ?? 0;
+                    Yii::info("Продукт {$curr_product->id} не раскроен, использует count: {$product_count}", 'api');
+                }
+                
+                // Добавляем продукт в список только если количество > 0
+                // ВАЖНО: Показываем товары даже если они не раскроены (count > 0)
+                if($product_count > 0) {
+                    Yii::info("Продукт {$curr_product->id} добавлен в список (count: {$product_count})", 'api');
                     $curr_price_list_product = $curr_product->product;
                     if ($curr_price_list_product) {
                         $curr_price_list_product_name = $curr_price_list_product->title;
@@ -460,11 +483,14 @@ class Cutting extends \yii\db\ActiveRecord
                         'glass_name' => $curr_price_list_product_name,
                         'width' => $curr_product->width,
                         'height' => $curr_product->heigth,
-                        'count' => $curr_product_info['cutted_total_count'],
+                        'count' => $product_count,
                     ];
+                } else {
+                    Yii::warning("Продукт {$curr_product->id} НЕ добавлен в список (count = 0)", 'api');
                 }
             }
 
+            Yii::info("Итого продуктов в списке для order_id {$order->id}: " . count($curr_product_list), 'api');
 
             $total_count = 0;
 
@@ -479,11 +505,15 @@ class Cutting extends \yii\db\ActiveRecord
 
             $curr_arr['products'] = $curr_products_arr;
 
+            // ВАЖНО: Добавляем заказ в результат даже если нет товаров (для отладки)
+            // Если товаров нет, файл будет с заголовками, но без данных
             $result[$order->id] = $curr_arr;
+            Yii::info("Заказ {$order->id} добавлен в результат СЗ (товаров: " . count($curr_product_list) . ", всего: {$total_count})", 'api');
 
 
         }
 
+        Yii::info("getCuttingShiftTaskInfo вернул " . count($result) . " заказов", 'api');
         //echo '<pre>' . print_r($result, true) . '</pre>';
 
 
@@ -493,7 +523,9 @@ class Cutting extends \yii\db\ActiveRecord
 
 
     public function taskToTheWorkshopInfo(){
+        Yii::info("taskToTheWorkshopInfo вызван для cutting_id: {$this->id}", 'api');
         $cutting_orders = $this->cuttingOrders;
+        Yii::info("Найдено cutting_orders: " . count($cutting_orders), 'api');
         $orders = [];
         foreach($cutting_orders as $cutting_order){
             $curr_order = $cutting_order->order;
@@ -501,6 +533,7 @@ class Cutting extends \yii\db\ActiveRecord
                 $orders[] = $curr_order;
             }
         }
+        Yii::info("Найдено orders: " . count($orders), 'api');
 
         $result = [
             'orders' => [],
@@ -533,8 +566,26 @@ class Cutting extends \yii\db\ActiveRecord
         $orderProductsOwnPositionMap = $this->getOrderProductsOwnPositionMap();
 
         foreach($orderProductsOwnPositionMap as $productInOrder_id => $pr_arr){
+            Yii::info("Обработка productInOrder_id: {$productInOrder_id} для cutting_id: {$this->id}", 'api');
             $curr_product_info = CuttingProductsInOrder::getCuttingProductInOrderInfo($productInOrder_id, $this->id);
-            if($curr_product_info['cutted_total_count'] > 0) {
+            Yii::info("getCuttingProductInOrderInfo вернул для productInOrder_id {$productInOrder_id}: " . json_encode($curr_product_info), 'api');
+            
+            // Используем cutted_total_count если товар раскроен, иначе используем общее количество товара
+            $product_count = 0;
+            if($curr_product_info && isset($curr_product_info['cutted_total_count']) && $curr_product_info['cutted_total_count'] > 0) {
+                $product_count = $curr_product_info['cutted_total_count'];
+                Yii::info("Продукт {$productInOrder_id} использует cutted_total_count: {$product_count}", 'api');
+            } else {
+                // Если товар не раскроен, используем общее количество товара в заказе
+                // ВАЖНО: Даже если товар не раскроен, показываем его в ЦЗ с количеством из заказа
+                $product_count = $pr_arr['product']->count ?? 0;
+                Yii::info("Продукт {$productInOrder_id} не раскроен, использует count: {$product_count}", 'api');
+            }
+            
+            // Добавляем продукт в список только если количество > 0
+            // ВАЖНО: Показываем товары даже если они не раскроены (count > 0)
+            if($product_count > 0) {
+                Yii::info("Продукт {$productInOrder_id} добавлен в список (count: {$product_count})", 'api');
                 $curr_arr = [];
                 $curr_arr['id'] = $productInOrder_id;
                 $curr_arr['order_id'] = $pr_arr['product']->order_id;
@@ -575,7 +626,7 @@ class Cutting extends \yii\db\ActiveRecord
 
                 $curr_arr['width'] = is_numeric($pr_arr['product']->width) ? $pr_arr['product']->width : 0;
                 $curr_arr['height'] = is_numeric($pr_arr['product']->heigth) ? $pr_arr['product']->heigth : 0;
-                $curr_arr['count'] = $curr_product_info['cutted_total_count'];//$pr_arr['product']->count;
+                $curr_arr['count'] = $product_count; // Используем product_count (cutted_total_count или count)
 
                 if (is_numeric($curr_arr['width']) && is_numeric($curr_arr['height'])) {
                     $curr_arr['square'] = round($curr_arr['width'] * $curr_arr['height'] / 1000000 * $curr_arr['count'], 2);
@@ -589,6 +640,8 @@ class Cutting extends \yii\db\ActiveRecord
 
         usort($result['products'], [Cutting::class, 'orderProductsWithCompare']);
 
+        Yii::info("taskToTheWorkshopInfo вернул " . count($result['orders']) . " заказов и " . count($result['products']) . " продуктов", 'api');
+        
         //$total_count = 0;
         //$total_square = 0;
         //foreach($orders as $order){
@@ -772,28 +825,75 @@ class Cutting extends \yii\db\ActiveRecord
 
 
     public function getCuttingProductsStickerInfo(){
+        Yii::info("=== getCuttingProductsStickerInfo вызван для cutting_id: {$this->id} ===", 'api');
+        Yii::info("=== getCuttingProductsStickerInfo вызван для cutting_id: {$this->id} ===", 'sticker');
+        
         $cutting_orders = CuttingOrders::find()->where(['cutting_id' => $this->id])->orderBy(['order_id' => SORT_ASC])->all();
+        Yii::info("Найдено cutting_orders: " . count($cutting_orders), 'api');
+        Yii::info("Найдено cutting_orders: " . count($cutting_orders), 'sticker');
+        
+        if (empty($cutting_orders)) {
+            Yii::error("НЕТ cutting_orders для cutting_id: {$this->id}!", 'api');
+            Yii::error("НЕТ cutting_orders для cutting_id: {$this->id}!", 'sticker');
+            return [];
+        }
+        
         $orders = [];
         foreach($cutting_orders as $cutting_order){
             $curr_order = $cutting_order->order;
             if($curr_order){
                 $orders[] = $curr_order;
+                Yii::info("Добавлен order_id: {$curr_order->id}", 'api');
+            } else {
+                Yii::warning("cutting_order->order = NULL для cutting_order_id: {$cutting_order->id}", 'api');
             }
+        }
+        Yii::info("Найдено orders: " . count($orders), 'api');
+        Yii::info("Найдено orders: " . count($orders), 'sticker');
+        
+        if (empty($orders)) {
+            Yii::error("НЕТ orders для cutting_id: {$this->id}!", 'api');
+            Yii::error("НЕТ orders для cutting_id: {$this->id}!", 'sticker');
+            return [];
         }
 
         $products = [];
         foreach($orders as $order){
             $curr_products = $order->productInOrder;
+            Yii::info("Заказ ID {$order->id} содержит " . count($curr_products) . " продуктов", 'api');
+            Yii::info("Заказ ID {$order->id} содержит " . count($curr_products) . " продуктов", 'sticker');
             $products = array_merge($products, $curr_products);
+        }
+        Yii::info("Всего продуктов собрано: " . count($products), 'api');
+        Yii::info("Всего продуктов собрано: " . count($products), 'sticker');
+        
+        if (empty($products)) {
+            Yii::error("НЕТ products для cutting_id: {$this->id}!", 'api');
+            Yii::error("НЕТ products для cutting_id: {$this->id}!", 'sticker');
+            return [];
         }
 
         $result = [];
 
         foreach($products as $product){
+            Yii::info("Обработка product_id: {$product->id} для cutting_id: {$this->id}", 'api');
             $curr_product_info = $product->getCuttingStickerInfo($this->id);
-            if($curr_product_info) {
+            Yii::info("getCuttingStickerInfo вернул для product_id {$product->id}: " . ($curr_product_info ? json_encode($curr_product_info) : 'NULL'), 'api');
+            // Возвращаем данные товара даже если он не раскроен (cutted_count может быть 0)
+            if($curr_product_info && !empty($curr_product_info)) {
                 $result[$product->id] = $curr_product_info;
+                Yii::info("Добавлен продукт ID {$product->id} в результат, cutted_count: " . ($curr_product_info['cutted_count'] ?? 'NULL'), 'api');
+            } else {
+                Yii::warning("Продукт ID {$product->id} не добавлен в результат (curr_product_info пустой или null)", 'api');
+                Yii::warning("Продукт ID {$product->id} не добавлен в результат (curr_product_info пустой или null)", 'sticker');
             }
+        }
+        
+        Yii::info("Итого продуктов в результате: " . count($result), 'api');
+        
+        // Логируем детали каждого продукта
+        foreach($result as $product_id => $product_data) {
+            Yii::info("Продукт ID {$product_id}: cutted_count=" . ($product_data['cutted_count'] ?? 'NULL') . ", formule=" . ($product_data['formule'] ?? 'NULL'), 'api');
         }
 
         usort($result, [Cutting::class, 'orderProductsWithCompare']);
@@ -806,6 +906,11 @@ class Cutting extends \yii\db\ActiveRecord
         $filePath = FileHelper::normalizePath(Yii::getAlias('@backend/runtime/' . $fileName));
 
         $taskToTheWorkshopInfo = $this->taskToTheWorkshopInfo();
+        Yii::info("getTaskToTheWorkshopExcelFile: получено " . count($taskToTheWorkshopInfo['orders']) . " заказов и " . count($taskToTheWorkshopInfo['products']) . " продуктов для cutting_id: {$this->id}", 'api');
+        
+        if (empty($taskToTheWorkshopInfo['orders']) && empty($taskToTheWorkshopInfo['products'])) {
+            Yii::error("getTaskToTheWorkshopExcelFile: taskToTheWorkshopInfo ПУСТОЙ для cutting_id: {$this->id}!", 'api');
+        }
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -1746,6 +1851,11 @@ class Cutting extends \yii\db\ActiveRecord
 
 
         $cuttingShiftTaskInfo = $this->getCuttingShiftTaskInfo();
+        Yii::info("getCuttingShiftTaskExcelFile: получено " . count($cuttingShiftTaskInfo) . " заказов для cutting_id: {$this->id}", 'api');
+        
+        if (empty($cuttingShiftTaskInfo)) {
+            Yii::error("getCuttingShiftTaskExcelFile: cuttingShiftTaskInfo ПУСТОЙ для cutting_id: {$this->id}!", 'api');
+        }
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();

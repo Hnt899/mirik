@@ -153,23 +153,85 @@ class ApiContractController extends BaseApiController
      */
     public function actionUpdate($id)
     {
+        Yii::info("=== Обновление договора ID: {$id} ===", 'api');
+        
         $contract = Contract::findOne($id);
         
         if (!$contract) {
+            Yii::error("Договор с ID {$id} не найден при обновлении", 'api');
             throw new NotFoundHttpException("Договор с ID {$id} не найден");
         }
         
-        $data = Yii::$app->request->getBodyParams();
+        // Получаем данные из разных источников
+        $rawBody = Yii::$app->request->getRawBody();
+        $bodyParams = Yii::$app->request->getBodyParams();
+        
+        Yii::info("Raw body: " . substr($rawBody, 0, 500), 'api');
+        Yii::info("Body params: " . json_encode($bodyParams, JSON_UNESCAPED_UNICODE), 'api');
+        
+        $data = [];
+        
+        // Сначала пробуем распарсить raw body (это правильный способ для JSON)
+        if (!empty($rawBody)) {
+            $decoded = json_decode($rawBody, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $data = $decoded;
+                Yii::info("Данные получены из raw body", 'api');
+            } else {
+                Yii::warning("Ошибка парсинга JSON из raw body: " . json_last_error_msg(), 'api');
+            }
+        }
+        
+        // Если raw body не сработал, пробуем body params
+        if (empty($data) && !empty($bodyParams)) {
+            // Если данные пришли как строка JSON внутри массива, распарсим её
+            if (count($bodyParams) == 1) {
+                $keys = array_keys($bodyParams);
+                $firstKey = !empty($keys) ? $keys[0] : null;
+                if ($firstKey && is_string($firstKey) && (strpos($firstKey, '{') === 0 || strpos($firstKey, '[') === 0)) {
+                    $decoded = json_decode($firstKey, true);
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                        $data = $decoded;
+                        Yii::info("Данные получены из body params (JSON строка)", 'api');
+                    }
+                }
+            }
+            
+            // Если это обычный массив, используем его
+            if (empty($data) && is_array($bodyParams)) {
+                $data = $bodyParams;
+                Yii::info("Данные получены из body params (массив)", 'api');
+            }
+        }
+        
+        if (empty($data)) {
+            Yii::error("Не удалось получить данные для обновления договора ID {$id}", 'api');
+            throw new BadRequestHttpException("Не получены данные для обновления договора");
+        }
+        
+        Yii::info("Финальные данные для обновления: " . json_encode($data, JSON_UNESCAPED_UNICODE), 'api');
+        Yii::info("Текущее значение name в БД: " . ($contract->name ?? 'NULL'), 'api');
+        
         $this->assignContractData($contract, $data);
         
+        Yii::info("Значение name после assignContractData: " . ($contract->name ?? 'NULL'), 'api');
+        Yii::info("Все атрибуты после assignContractData: " . json_encode($contract->attributes, JSON_UNESCAPED_UNICODE), 'api');
+        
         if ($contract->save(false)) {
+            // Проверяем, что действительно сохранилось
+            $savedContract = Contract::findOne($id);
+            Yii::info("Договор ID {$id} сохранен. name в БД после save: " . ($savedContract->name ?? 'NULL'), 'api');
+            
+            // Возвращаем обновленные данные из БД
             return [
                 'success' => true,
                 'message' => "Договор ID {$id} обновлен",
-                'data' => $this->formatContractData($contract)
+                'data' => $this->formatContractData($savedContract)
             ];
         } else {
-            throw new BadRequestHttpException("Ошибка при обновлении: " . implode(', ', $contract->getFirstErrors()));
+            $errors = $contract->getFirstErrors();
+            Yii::error("Ошибка при сохранении договора ID {$id}: " . json_encode($errors, JSON_UNESCAPED_UNICODE), 'api');
+            throw new BadRequestHttpException("Ошибка при обновлении: " . implode(', ', $errors));
         }
     }
 
@@ -203,7 +265,10 @@ class ApiContractController extends BaseApiController
             $contract->client_id = isset($data['ClientID']) ? (int)$data['ClientID'] : (int)$data['client_id'];
         }
         if (isset($data['Name']) || isset($data['name'])) {
-            $contract->name = $data['Name'] ?? $data['name'] ?? '';
+            $nameValue = $data['Name'] ?? $data['name'] ?? '';
+            Yii::info("assignContractData: Получено значение Name: '" . $nameValue . "' (длина: " . strlen($nameValue) . ")", 'api');
+            $contract->name = $nameValue;
+            Yii::info("assignContractData: Установлено в contract->name: '" . $contract->name . "'", 'api');
         }
         if (isset($data['DateStart']) || isset($data['date_start'])) {
             $dateStr = $data['DateStart'] ?? $data['date_start'] ?? '';
@@ -239,6 +304,62 @@ class ApiContractController extends BaseApiController
         if (isset($data['SummaryCash']) || isset($data['summary_cash'])) {
             $contract->summary_cash = isset($data['SummaryCash']) ? (int)$data['SummaryCash'] : (int)$data['summary_cash'];
         }
+    }
+
+    /**
+     * GET /api/v1/contracts/{id}/export-word - Экспорт договора в Word
+     */
+    public function actionExportWord($id)
+    {
+        Yii::info("=== Экспорт договора в Word: ID {$id} ===", 'api');
+        
+        $contract = Contract::findOne($id);
+        
+        if (!$contract) {
+            Yii::error("Договор с ID {$id} не найден при экспорте в Word", 'api');
+            throw new NotFoundHttpException("Договор с ID {$id} не найден");
+        }
+        
+        try {
+            Yii::info("Начало экспорта договора ID {$id} в Word", 'api');
+            $data = Contract::exportContract($id);
+            Yii::info("Экспорт договора ID {$id} завершен успешно. Файл: " . ($data['filePath'] ?? 'не указан'), 'api');
+        } catch (\Exception $e) {
+            Yii::error('Ошибка при экспорте договора ID ' . $id . ': ' . $e->getMessage(), 'api');
+            Yii::error('Stack trace: ' . $e->getTraceAsString(), 'api');
+            throw new BadRequestHttpException('Ошибка при создании файла договора: ' . $e->getMessage());
+        }
+        
+        if (!isset($data['filePath']) || !file_exists($data['filePath'])) {
+            Yii::error("Файл договора не найден после экспорта: " . ($data['filePath'] ?? 'путь не указан'), 'api');
+            throw new NotFoundHttpException('Файл договора не найден');
+        }
+        
+        $fileSize = filesize($data['filePath']);
+        if ($fileSize === 0) {
+            Yii::error("Файл договора пустой: {$data['filePath']}", 'api');
+            @unlink($data['filePath']);
+            throw new BadRequestHttpException('Созданный файл договора пустой');
+        }
+        
+        Yii::info("Отправка файла договора ID {$id}, размер: {$fileSize} байт", 'api');
+        
+        Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+        Yii::$app->response->headers->set('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        Yii::$app->response->headers->set('Content-Disposition', 'attachment; filename="' . ($data['fileName'] ?? 'contract_' . $id . '.docx') . '"');
+        
+        $content = file_get_contents($data['filePath']);
+        
+        if ($content === false) {
+            Yii::error("Не удалось прочитать файл договора: {$data['filePath']}", 'api');
+            @unlink($data['filePath']);
+            throw new BadRequestHttpException('Не удалось прочитать созданный файл договора');
+        }
+        
+        // Удаляем временный файл после отправки
+        @unlink($data['filePath']);
+        
+        return $content;
     }
 }
 

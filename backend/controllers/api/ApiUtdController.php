@@ -18,6 +18,44 @@ use yii\data\ActiveDataProvider;
 class ApiUtdController extends BaseApiController
 {
     /**
+     * Переопределяем behaviors для отключения contentNegotiator при скачивании файлов
+     */
+    public function behaviors()
+    {
+        $behaviors = parent::behaviors();
+        
+        // Для действий download и template-download отключаем contentNegotiator, чтобы не форматировать бинарный ответ
+        $action = Yii::$app->controller->action->id;
+        $route = Yii::$app->request->getPathInfo();
+        
+        if ($action === 'download' || 
+            $action === 'template-download' ||
+            strpos($route, 'utd/download') !== false || 
+            strpos($route, 'utd/template/download') !== false) {
+            Yii::info('Отключение contentNegotiator для ' . $action, 'api');
+            unset($behaviors['contentNegotiator']);
+        }
+        
+        return $behaviors;
+    }
+    
+    /**
+     * Переопределяем afterAction для предотвращения добавления данных после отправки файла
+     */
+    public function afterAction($action, $result)
+    {
+        // Для действий download и template-download не вызываем parent::afterAction, чтобы ничего не добавилось к бинарному ответу
+        if ($action->id === 'download' || $action->id === 'template-download') {
+            Yii::info('Пропуск parent::afterAction для ' . $action->id, 'api');
+            // Убеждаемся, что CORS заголовки установлены
+            $this->setCorsHeaders();
+            return $result;
+        }
+        
+        return parent::afterAction($action, $result);
+    }
+    
+    /**
      * GET /api/v1/utd - Получить список УПД с фильтрами и пагинацией
      */
     public function actionIndex()
@@ -373,14 +411,14 @@ class ApiUtdController extends BaseApiController
             // Определяем путь к шаблону для проверки времени модификации
             $templatePath = null;
             if ($requestedType === 'pdf') {
+                // Для PDF используем utd_example.xlsx
                 $templatePath = Yii::getAlias('@backend/web/templates/utd_example.xlsx');
-                // Если основного шаблона нет, проверяем fallback
                 if (!file_exists($templatePath)) {
                     $templatePath = Yii::getAlias('@backend/web/templates/utd_example_xlsx.xlsx');
                 }
             } else if ($requestedType === 'xlsx') {
+                // Для XLSX используем utd_example_xlsx.xlsx
                 $templatePath = Yii::getAlias('@backend/web/templates/utd_example_xlsx.xlsx');
-                // Если основного шаблона нет, проверяем fallback
                 if (!file_exists($templatePath)) {
                     $templatePath = Yii::getAlias('@backend/web/templates/utd_example.xlsx');
                 }
@@ -390,7 +428,9 @@ class ApiUtdController extends BaseApiController
             if ($templatePath && file_exists($templatePath)) {
                 clearstatcache(true, $templatePath);
                 $templateMTime = filemtime($templatePath);
-                Yii::info("Время модификации шаблона для типа '{$requestedType}': " . date('Y-m-d H:i:s', $templateMTime) . " ({$templatePath})", 'api');
+                Yii::info("Время модификации шаблона для типа '{$requestedType}': " . date('Y-m-d H:i:s', $templateMTime) . " ({$templatePath}), размер: " . filesize($templatePath) . " байт", 'api');
+            } else {
+                Yii::warning("Шаблон не найден для типа '{$requestedType}': " . ($templatePath ?: 'путь не определен'), 'api');
             }
             
             // Проверяем, есть ли уже запрошенный файл
@@ -406,24 +446,28 @@ class ApiUtdController extends BaseApiController
                         clearstatcache(true, $filePath);
                         $fileMTime = filemtime($filePath);
                         
-                        // Если шаблон новее файла УПД - нужно пересоздать
-                        if ($templateMTime > 0 && $templateMTime > $fileMTime) {
-                            Yii::info("Шаблон новее файла УПД. Шаблон: " . date('Y-m-d H:i:s', $templateMTime) . ", файл УПД: " . date('Y-m-d H:i:s', $fileMTime) . ". Пересоздаем файл.", 'api');
+                        // ВАЖНО: Если шаблон существует и новее файла УПД - нужно пересоздать
+                        if ($templateMTime > 0 && $fileMTime > 0 && $templateMTime > $fileMTime) {
+                            Yii::info("Шаблон новее файла УПД! Шаблон: " . date('Y-m-d H:i:s', $templateMTime) . " ({$templatePath}), файл УПД: " . date('Y-m-d H:i:s', $fileMTime) . " ({$filePath}). Пересоздаем файл.", 'api');
                             $needRecreate = true;
                             
                             // Удаляем старый файл
                             if (unlink($filePath)) {
                                 Yii::info("Старый файл УПД удален: {$filePath}", 'api');
                             } else {
-                                Yii::warning("Не удалось удалить старый файл УПД: {$filePath}", 'api');
+                                Yii::warning("Не удалось удалить старый файл УПД: {$filePath}, права: " . (file_exists($filePath) ? substr(sprintf('%o', fileperms($filePath)), -4) : 'файл не существует'), 'api');
                             }
                             
                             // Удаляем запись из БД
                             $attachment->delete();
                             Yii::info("Запись attachment удалена для пересоздания файла", 'api');
-                        } else {
-                            // Файл актуален
-                            Yii::info("Файл УПД типа '{$requestedType}' уже существует и актуален для заказа {$utdId}", 'api');
+                        } else if ($templateMTime > 0 && $fileMTime > 0) {
+                            // Файл актуален (шаблон не новее файла или равен)
+                            Yii::info("Файл УПД типа '{$requestedType}' уже существует и актуален для УПД {$utdId}. Шаблон: " . date('Y-m-d H:i:s', $templateMTime) . ", файл: " . date('Y-m-d H:i:s', $fileMTime), 'api');
+                            return true;
+                        } else if ($templateMTime == 0) {
+                            // Шаблон не найден, но файл есть - используем существующий
+                            Yii::info("Шаблон не найден для типа '{$requestedType}', но файл УПД существует. Используем существующий файл для УПД {$utdId}.", 'api');
                             return true;
                         }
                     } else {
@@ -443,37 +487,164 @@ class ApiUtdController extends BaseApiController
                 return true;
             }
             
-            // Получаем заказ
-            $order = Order::findOne($utdId);
+            // Получаем заказ по order_id из УПД
+            $orderId = $utd->order_id;
+            if (!$orderId) {
+                Yii::warning("У УПД {$utdId} не указан order_id. Нельзя создать файлы УПД.", 'api');
+                return false;
+            }
+            
+            $order = Order::findOne($orderId);
             if (!$order) {
-                Yii::warning("Заказ с ID {$utdId} не найден. Нельзя создать файлы УПД.", 'api');
+                Yii::warning("Заказ с ID {$orderId} (из УПД {$utdId}) не найден. Нельзя создать файлы УПД.", 'api');
                 return false;
             }
             
             // Проверяем, есть ли договор у заказа (обязательно для создания УПД)
             if (!$order->contract) {
-                Yii::warning("У заказа {$utdId} не указан договор. Нельзя создать файлы УПД.", 'api');
+                Yii::warning("У заказа {$orderId} не указан договор. Нельзя создать файлы УПД.", 'api');
                 return false;
             }
             
-            Yii::info("Создание недостающих файлов УПД для заказа {$utdId}, запрошен тип: {$requestedType}", 'api');
+            Yii::info("Создание недостающих файлов УПД для заказа {$orderId} (УПД {$utdId}), запрошен тип: {$requestedType}", 'api');
             if ($templateMTime > 0) {
                 Yii::info("Используется шаблон, измененный: " . date('Y-m-d H:i:s', $templateMTime), 'api');
             }
             
             // Создаем все файлы УПД через MakeUtd
             try {
-                $makeUtd = new \backend\services\MakeUtd($order);
+                Yii::info("Начало создания файлов УПД через MakeUtd для заказа {$orderId} (УПД {$utdId}), запрошен тип: {$requestedType}", 'api');
+                
+                // Проверяем шаблон перед созданием
+                $checkTemplatePath = null;
+                if ($requestedType === 'pdf') {
+                    $checkTemplatePath = Yii::getAlias('@backend/web/templates/utd_example.xlsx');
+                    if (!file_exists($checkTemplatePath)) {
+                        $checkTemplatePath = Yii::getAlias('@backend/web/templates/utd_example_xlsx.xlsx');
+                    }
+                } else if ($requestedType === 'xlsx') {
+                    $checkTemplatePath = Yii::getAlias('@backend/web/templates/utd_example_xlsx.xlsx');
+                    if (!file_exists($checkTemplatePath)) {
+                        $checkTemplatePath = Yii::getAlias('@backend/web/templates/utd_example.xlsx');
+                    }
+                }
+                
+                if ($checkTemplatePath && file_exists($checkTemplatePath)) {
+                    clearstatcache(true, $checkTemplatePath);
+                    $templateMTime = filemtime($checkTemplatePath);
+                    $templateSize = filesize($checkTemplatePath);
+                    Yii::info("Шаблон для типа '{$requestedType}' найден перед созданием: {$checkTemplatePath}, время: " . date('Y-m-d H:i:s', $templateMTime) . ", размер: {$templateSize} байт", 'api');
+                } else {
+                    Yii::warning("Шаблон для типа '{$requestedType}' НЕ НАЙДЕН перед созданием файла УПД {$utdId}!", 'api');
+                }
+                
+                // Передаем запрошенный тип, чтобы создавать только нужный файл
+                $makeUtd = new \backend\services\MakeUtd($order, $requestedType);
                 $makeUtd->run();
-                Yii::info("MakeUtd::run() выполнен успешно для заказа {$utdId}", 'api');
+                Yii::info("MakeUtd::run() выполнен успешно для заказа {$orderId} (УПД {$utdId})", 'api');
+                
+                // Проверяем, какие attachments были созданы
+                $allAttachmentsAfter = \common\models\UtdAttachment::findAll(['utd_id' => $utdId]);
+                $createdTypesAfter = [];
+                foreach ($allAttachmentsAfter as $att) {
+                    $createdTypesAfter[] = $att->type;
+                    $attFilePath = Yii::getAlias('@backend/web/storage/' . $att->path);
+                    Yii::info("Attachment после MakeUtd::run(): type={$att->type}, path={$att->path}, file_exists=" . (file_exists($attFilePath) ? 'да, размер=' . filesize($attFilePath) : 'нет'), 'api');
+                }
+                Yii::info("Все созданные типы файлов после MakeUtd::run() для УПД {$utdId}: " . implode(', ', $createdTypesAfter ?: ['нет']), 'api');
+                
+                // ВАЖНО: Проверяем, создан ли запрошенный тип
+                if (!in_array($requestedType, $createdTypesAfter)) {
+                    Yii::error("КРИТИЧНО: Запрошенный тип '{$requestedType}' НЕ создан после MakeUtd::run() для УПД {$utdId}! Созданные типы: " . implode(', ', $createdTypesAfter ?: ['нет']), 'api');
+                }
+                
+                // Проверяем, что файл был создан
+                $createdAttachment = \common\models\UtdAttachment::findOne(['utd_id' => $utdId, 'type' => $requestedType]);
+                if ($createdAttachment) {
+                    $createdFilePath = Yii::getAlias('@backend/web/storage/' . $createdAttachment->path);
+                    if (file_exists($createdFilePath) && filesize($createdFilePath) > 0) {
+                        Yii::info("Файл УПД успешно создан: {$createdFilePath}, размер: " . filesize($createdFilePath) . " байт", 'api');
+                        return true;
+                    } else {
+                        Yii::warning("Файл УПД создан, но не найден или пустой: {$createdFilePath}", 'api');
+                        // Пробуем создать еще раз
+                        try {
+                            $makeUtd->run();
+                            $createdAttachment = \common\models\UtdAttachment::findOne(['utd_id' => $utdId, 'type' => $requestedType]);
+                            if ($createdAttachment) {
+                                $createdFilePath = Yii::getAlias('@backend/web/storage/' . $createdAttachment->path);
+                                if (file_exists($createdFilePath) && filesize($createdFilePath) > 0) {
+                                    Yii::info("Файл УПД успешно создан при повторной попытке: {$createdFilePath}", 'api');
+                                    return true;
+                                }
+                            }
+                        } catch (\Exception $e2) {
+                            Yii::error("Ошибка при повторном создании файла УПД: " . $e2->getMessage(), 'api');
+                        }
+                        return false;
+                    }
+                } else {
+                    Yii::warning("MakeUtd::run() выполнен, но attachment для типа '{$requestedType}' не найден для УПД {$utdId}. Проверяем все созданные attachments.", 'api');
+                    
+                    // Проверяем, какие attachments были созданы
+                    $allAttachments = \common\models\UtdAttachment::findAll(['utd_id' => $utdId]);
+                    $createdTypes = [];
+                    foreach ($allAttachments as $att) {
+                        $createdTypes[] = $att->type;
+                        $attFilePath = Yii::getAlias('@backend/web/storage/' . $att->path);
+                        Yii::info("Найден attachment: type={$att->type}, path={$att->path}, file_exists=" . (file_exists($attFilePath) ? 'да' : 'нет'), 'api');
+                    }
+                    Yii::warning("Созданные типы файлов для УПД {$utdId}: " . implode(', ', $createdTypes ?: ['нет']), 'api');
+                    
+                    // Пробуем создать еще раз
+                    try {
+                        Yii::info("Повторная попытка создания файла УПД типа '{$requestedType}' для УПД {$utdId}", 'api');
+                        // При повторной попытке создаем все файлы (null = все типы)
+                        $makeUtd = new \backend\services\MakeUtd($order, null);
+                        $makeUtd->run();
+                        $createdAttachment = \common\models\UtdAttachment::findOne(['utd_id' => $utdId, 'type' => $requestedType]);
+                        if ($createdAttachment) {
+                            $createdFilePath = Yii::getAlias('@backend/web/storage/' . $createdAttachment->path);
+                            if (file_exists($createdFilePath) && filesize($createdFilePath) > 0) {
+                                Yii::info("Файл УПД успешно создан при повторной попытке: {$createdFilePath}", 'api');
+                                return true;
+                            } else {
+                                Yii::error("Attachment найден, но файл не существует или пустой: {$createdFilePath}", 'api');
+                            }
+                        } else {
+                            Yii::error("Attachment для типа '{$requestedType}' не найден даже после повторной попытки для УПД {$utdId}", 'api');
+                        }
+                    } catch (\Exception $e2) {
+                        Yii::error("Ошибка при повторном создании файла УПД: " . $e2->getMessage(), 'api');
+                        Yii::error("Stack trace: " . $e2->getTraceAsString(), 'api');
+                    }
+                    return false;
+                }
             } catch (\yii\web\BadRequestHttpException $e) {
                 // Это ожидаемая ошибка (например, нет договора) - не логируем как критическую
-                Yii::warning("Не удалось создать УПД для заказа {$utdId}: " . $e->getMessage(), 'api');
+                Yii::warning("Не удалось создать УПД для заказа {$orderId} (УПД {$utdId}): " . $e->getMessage(), 'api');
+                Yii::warning("Stack trace: " . $e->getTraceAsString(), 'api');
                 return false;
             } catch (\Exception $e) {
                 // Другие ошибки логируем как ошибки
-                Yii::error("Ошибка в MakeUtd::run() для заказа {$utdId}: " . $e->getMessage(), 'api');
+                Yii::error("КРИТИЧНО: Ошибка в MakeUtd::run() для заказа {$orderId} (УПД {$utdId}), запрошен тип: {$requestedType}. Ошибка: " . $e->getMessage(), 'api');
+                Yii::error('Файл ошибки: ' . $e->getFile() . ', строка: ' . $e->getLine(), 'api');
                 Yii::error('Stack trace: ' . $e->getTraceAsString(), 'api');
+                // Пробуем создать еще раз
+                try {
+                    $makeUtd = new \backend\services\MakeUtd($order);
+                    $makeUtd->run();
+                    $createdAttachment = \common\models\UtdAttachment::findOne(['utd_id' => $utdId, 'type' => $requestedType]);
+                    if ($createdAttachment) {
+                        $createdFilePath = Yii::getAlias('@backend/web/storage/' . $createdAttachment->path);
+                        if (file_exists($createdFilePath) && filesize($createdFilePath) > 0) {
+                            Yii::info("Файл УПД успешно создан при повторной попытке после ошибки: {$createdFilePath}", 'api');
+                            return true;
+                        }
+                    }
+                } catch (\Exception $e2) {
+                    Yii::error("Ошибка при повторном создании файла УПД после ошибки: " . $e2->getMessage(), 'api');
+                }
                 return false;
             }
             
@@ -493,10 +664,20 @@ class ApiUtdController extends BaseApiController
                     Yii::warning("Запись attachment создана, но файл не найден: {$filePath} для заказа {$utdId}", 'api');
                 }
             } else {
-                Yii::warning("Запись attachment для типа '{$requestedType}' не создана для заказа {$utdId}", 'api');
+                Yii::warning("Запись attachment для типа '{$requestedType}' не создана для УПД {$utdId}. Проверяем все attachments для этого УПД.", 'api');
+                
+                // Проверяем, какие attachments были созданы
+                $allAttachments = \common\models\UtdAttachment::findAll(['utd_id' => $utdId]);
+                $createdTypes = [];
+                foreach ($allAttachments as $att) {
+                    $createdTypes[] = $att->type;
+                    $attFilePath = Yii::getAlias('@backend/web/storage/' . $att->path);
+                    Yii::info("Найден attachment: type={$att->type}, path={$att->path}, file_exists=" . (file_exists($attFilePath) ? 'да, размер=' . filesize($attFilePath) : 'нет'), 'api');
+                }
+                Yii::warning("Созданные типы файлов для УПД {$utdId}: " . implode(', ', $createdTypes ?: ['нет']), 'api');
             }
             
-            Yii::warning("Файл УПД типа '{$requestedType}' не был создан для заказа {$utdId}", 'api');
+            Yii::error("Файл УПД типа '{$requestedType}' не был создан для УПД {$utdId}. ensureUtdFiles возвращает false.", 'api');
             return false;
             
         } catch (\Exception $e) {
@@ -513,31 +694,42 @@ class ApiUtdController extends BaseApiController
     }
 
     /**
-     * GET /api/v1/utd/download - Скачать файлы УПД (PDF, XLSX или XML)
-     * Параметры: id[] (массив ID) или id (один ID), type (pdf, xlsx или xml)
+     * GET /api/v1/utd/download - Скачать файлы УПД (PDF или XLSX)
+     * Параметры: id[] (массив ID) или id (один ID), type (pdf или xlsx)
      */
     public function actionDownload()
     {
+        // Устанавливаем формат RAW сразу, чтобы BaseApiController не форматировал ответ как JSON
+        Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+        
         Yii::info('=== НАЧАЛО actionDownload ===', 'api');
+        Yii::info('REQUEST_URI: ' . ($_SERVER['REQUEST_URI'] ?? 'не определен'), 'api');
+        Yii::info('QUERY_STRING: ' . ($_SERVER['QUERY_STRING'] ?? 'не определен'), 'api');
         
         $request = Yii::$app->request;
         $ids = $request->get('id');
         $type = $request->get('type');
         
         Yii::info('Скачивание УПД: ids=' . json_encode($ids) . ', type=' . $type, 'api');
+        Yii::info('Все GET параметры: ' . json_encode($request->get()), 'api');
         
         if (!$ids || !$type) {
+            Yii::error("Не указаны параметры: ids=" . json_encode($ids) . ", type=" . json_encode($type), 'api');
             throw new BadRequestHttpException("Не указаны параметры id и type");
         }
         
-        if (!in_array($type, ['pdf', 'xlsx', 'xml'])) {
-            throw new BadRequestHttpException("Недопустимый тип файла. Допустимые значения: pdf, xlsx, xml");
+        if (!in_array($type, ['pdf', 'xlsx'])) {
+            Yii::error("Недопустимый тип файла: {$type}", 'api');
+            throw new BadRequestHttpException("Недопустимый тип файла. Допустимые значения: pdf, xlsx");
         }
         
         // Нормализуем ID: если один элемент в массиве, извлекаем его
         if (is_array($ids) && count($ids) == 1) {
             $ids = $ids[0];
+            Yii::info("Нормализован массив ID: теперь ids={$ids}", 'api');
         }
+        
+        Yii::info("Обработка скачивания: ids=" . json_encode($ids) . " (тип: " . gettype($ids) . "), type={$type}", 'api');
         
         $files = [];
         
@@ -549,37 +741,64 @@ class ApiUtdController extends BaseApiController
                 
                 // ВСЕГДА проверяем актуальность файла (даже если он существует)
                 // Это гарантирует, что используется последний загруженный шаблон
-                Yii::info("Проверка актуальности файла УПД {$utdId} типа '{$type}'", 'api');
+                Yii::info("Проверка актуальности файла УПД {$utdId} типа '{$type}' перед скачиванием", 'api');
+                
+                // Проверяем шаблон
+                $templatePath = null;
+                if ($type === 'pdf') {
+                    $templatePath = Yii::getAlias('@backend/web/templates/utd_example.xlsx');
+                    if (!file_exists($templatePath)) {
+                        $templatePath = Yii::getAlias('@backend/web/templates/utd_example_xlsx.xlsx');
+                    }
+                } else if ($type === 'xlsx') {
+                    $templatePath = Yii::getAlias('@backend/web/templates/utd_example_xlsx.xlsx');
+                    if (!file_exists($templatePath)) {
+                        $templatePath = Yii::getAlias('@backend/web/templates/utd_example.xlsx');
+                    }
+                }
+                
+                if ($templatePath && file_exists($templatePath)) {
+                    clearstatcache(true, $templatePath);
+                    $templateMTime = filemtime($templatePath);
+                    Yii::info("Шаблон найден для типа '{$type}': {$templatePath}, время модификации: " . date('Y-m-d H:i:s', $templateMTime), 'api');
+                } else {
+                    Yii::warning("Шаблон не найден для типа '{$type}', будет использован существующий файл (если есть)", 'api');
+                }
+                
                 try {
-                    $needsRecreate = $this->ensureUtdFiles((int)$utdId, $type);
-                    if ($needsRecreate) {
-                        // Файл был пересоздан, получаем обновленный список
+                    $fileExists = $this->ensureUtdFiles((int)$utdId, $type);
+                    if ($fileExists) {
+                        // Файл существует или был создан, получаем обновленный список
                         $attachments = \common\models\UtdAttachment::findAll(['utd_id' => (int)$utdId, 'type' => $type]);
-                        Yii::info("Файл УПД {$utdId} типа '{$type}' был пересоздан из-за обновления шаблона", 'api');
+                        Yii::info("Файл УПД {$utdId} типа '{$type}' проверен/создан, найдено attachments: " . count($attachments), 'api');
                     } else {
-                        // Файл актуален, получаем существующий список
+                        // Файл не создался, получаем существующий список (если есть)
                         $attachments = \common\models\UtdAttachment::findAll(['utd_id' => (int)$utdId, 'type' => $type]);
+                        Yii::warning("ensureUtdFiles вернул false для УПД {$utdId} типа '{$type}', найдено существующих attachments: " . count($attachments), 'api');
                     }
                 } catch (\Exception $e) {
                     Yii::error("Исключение при проверке/создании файлов УПД для {$utdId}: " . $e->getMessage(), 'api');
+                    Yii::error("Stack trace: " . $e->getTraceAsString(), 'api');
                     // Продолжаем работу, попробуем найти существующий файл
                     $attachments = \common\models\UtdAttachment::findAll(['utd_id' => (int)$utdId, 'type' => $type]);
+                    Yii::info("После ошибки найдено существующих attachments: " . count($attachments), 'api');
                 }
                 
-                // Если все еще не найден, проверяем альтернативные форматы
+                // ВАЖНО: НЕ используем альтернативные форматы - если запрошен PDF, должен быть PDF
+                // Если файл не найден после ensureUtdFiles, пробуем создать еще раз
                 if (empty($attachments)) {
-                    $allAttachments = \common\models\UtdAttachment::findAll(['utd_id' => (int)$utdId]);
-                    $availableTypes = array_map(function($a) { return $a->type; }, $allAttachments);
-                    
-                    // Если запрошен PDF, но есть XLSX - используем XLSX
-                    if ($type === 'pdf' && in_array('xlsx', $availableTypes)) {
-                        $attachments = \common\models\UtdAttachment::findAll(['utd_id' => (int)$utdId, 'type' => 'xlsx']);
-                        Yii::info("Запрошен PDF для УПД {$utdId}, но найден только XLSX. Используем XLSX.", 'api');
-                    }
-                    // Если запрошен XLSX, но есть PDF - используем PDF
-                    elseif ($type === 'xlsx' && in_array('pdf', $availableTypes)) {
-                        $attachments = \common\models\UtdAttachment::findAll(['utd_id' => (int)$utdId, 'type' => 'pdf']);
-                        Yii::info("Запрошен XLSX для УПД {$utdId}, но найден только PDF. Используем PDF.", 'api');
+                    Yii::warning("Файл типа '{$type}' для УПД с ID {$utdId} не найден после ensureUtdFiles, пробуем создать еще раз", 'api');
+                    try {
+                        // Пробуем создать файл еще раз
+                        $created = $this->ensureUtdFiles((int)$utdId, $type);
+                        if ($created) {
+                            $attachments = \common\models\UtdAttachment::findAll(['utd_id' => (int)$utdId, 'type' => $type]);
+                            if (!empty($attachments)) {
+                                Yii::info("Файл типа '{$type}' для УПД с ID {$utdId} успешно создан при повторной попытке", 'api');
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        Yii::error("Ошибка при повторном создании файла для УПД {$utdId}: " . $e->getMessage(), 'api');
                     }
                 }
                 
@@ -605,6 +824,8 @@ class ApiUtdController extends BaseApiController
                             }
                         }
                         
+                        // ВАЖНО: ПРЯМАЯ ПРОВЕРКА времени модификации шаблона и файла УПД
+                        // Если шаблон новее файла УПД - пересоздаем файл
                         $needRecreate = false;
                         if ($templatePath && file_exists($templatePath)) {
                             clearstatcache(true, $templatePath);
@@ -612,30 +833,109 @@ class ApiUtdController extends BaseApiController
                             $templateMTime = filemtime($templatePath);
                             $fileMTime = filemtime($filePath);
                             
-                            if ($templateMTime > $fileMTime) {
+                            Yii::info("ПРОВЕРКА ВРЕМЕНИ: Шаблон изменен " . date('Y-m-d H:i:s', $templateMTime) . ", файл УПД изменен " . date('Y-m-d H:i:s', $fileMTime) . " для УПД {$utdId}", 'api');
+                            
+                            // ВАЖНО: Если шаблон новее файла УПД (templateMTime > fileMTime) - пересоздаем
+                            if ($templateMTime > 0 && $fileMTime > 0 && $templateMTime > $fileMTime) {
                                 Yii::info("Шаблон новее файла УПД {$utdId}! Пересоздаем. Шаблон: " . date('Y-m-d H:i:s', $templateMTime) . ", файл: " . date('Y-m-d H:i:s', $fileMTime), 'api');
                                 $needRecreate = true;
                                 
-                                // Удаляем старый файл
-                                unlink($filePath);
-                                $attachment->delete();
+                                // Сохраняем информацию о старом файле
+                                $oldFilePath = $filePath;
+                                $oldAttachment = $attachment;
                                 
-                                // Пересоздаем
-                                $this->ensureUtdFiles((int)$utdId, $type);
+                                // Удаляем attachment из БД, но НЕ удаляем файл пока
+                                $oldAttachment->delete();
+                                Yii::info("Старый attachment удален из БД для пересоздания файла", 'api');
                                 
-                                // Получаем новый attachment
-                                $newAttachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$utdId, 'type' => $type]);
-                                if ($newAttachment) {
-                                    $filePath = Yii::getAlias('@backend/web/storage/' . $newAttachment->path);
-                                    if (file_exists($filePath)) {
-                                        $files[] = $filePath;
-                                        Yii::info("Файл УПД {$utdId} пересоздан: {$filePath}", 'api');
+                                // Создаем новый файл
+                                try {
+                                    $created = $this->ensureUtdFiles((int)$utdId, $type);
+                                    if (!$created) {
+                                        Yii::warning("ensureUtdFiles вернул false при пересоздании файла для УПД {$utdId}, пробуем еще раз", 'api');
+                                        $created = $this->ensureUtdFiles((int)$utdId, $type);
+                                    }
+                                    
+                                    // Получаем новый attachment
+                                    $newAttachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$utdId, 'type' => $type]);
+                                    if ($newAttachment) {
+                                        $newFilePath = Yii::getAlias('@backend/web/storage/' . $newAttachment->path);
+                                        if (file_exists($newFilePath)) {
+                                            $fileSize = filesize($newFilePath);
+                                            if ($fileSize !== false && $fileSize > 0) {
+                                                // Теперь можно удалить старый файл
+                                                if (file_exists($oldFilePath) && $oldFilePath !== $newFilePath) {
+                                                    if (unlink($oldFilePath)) {
+                                                        Yii::info("Старый файл УПД удален: {$oldFilePath}", 'api');
+                                                    }
+                                                }
+                                                $filePath = $newFilePath;
+                                                $files[] = $filePath;
+                                                Yii::info("Файл УПД {$utdId} пересоздан с новым шаблоном: {$filePath}, размер: {$fileSize} байт", 'api');
+                                            } else {
+                                                // Новый файл пустой, используем старый
+                                                Yii::warning("Новый файл УПД пустой, используем старый: {$oldFilePath}", 'api');
+                                                if (file_exists($oldFilePath)) {
+                                                    // Восстанавливаем attachment
+                                                    $oldAttachment = new \common\models\UtdAttachment();
+                                                    $oldAttachment->utd_id = (int)$utdId;
+                                                    $oldAttachment->type = $type;
+                                                    $oldAttachment->path = basename($oldFilePath);
+                                                    if ($oldAttachment->save()) {
+                                                        $files[] = $oldFilePath;
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            // Новый файл не найден, используем старый
+                                            Yii::warning("Новый файл УПД не найден, используем старый: {$oldFilePath}", 'api');
+                                            if (file_exists($oldFilePath)) {
+                                                // Восстанавливаем attachment
+                                                $oldAttachment = new \common\models\UtdAttachment();
+                                                $oldAttachment->utd_id = (int)$utdId;
+                                                $oldAttachment->type = $type;
+                                                $oldAttachment->path = basename($oldFilePath);
+                                                if ($oldAttachment->save()) {
+                                                    $files[] = $oldFilePath;
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        // Attachment не создан, используем старый файл
+                                        Yii::warning("Новый attachment не создан, используем старый файл: {$oldFilePath}", 'api');
+                                        if (file_exists($oldFilePath)) {
+                                            // Восстанавливаем attachment
+                                            $oldAttachment = new \common\models\UtdAttachment();
+                                            $oldAttachment->utd_id = (int)$utdId;
+                                            $oldAttachment->type = $type;
+                                            $oldAttachment->path = basename($oldFilePath);
+                                            if ($oldAttachment->save()) {
+                                                $files[] = $oldFilePath;
+                                            }
+                                        }
+                                    }
+                                } catch (\Exception $e) {
+                                    Yii::error("Ошибка при пересоздании файла УПД {$utdId}: " . $e->getMessage(), 'api');
+                                    // Используем старый файл
+                                    if (file_exists($oldFilePath)) {
+                                        // Восстанавливаем attachment
+                                        $oldAttachment = new \common\models\UtdAttachment();
+                                        $oldAttachment->utd_id = (int)$utdId;
+                                        $oldAttachment->type = $type;
+                                        $oldAttachment->path = basename($oldFilePath);
+                                        if ($oldAttachment->save()) {
+                                            $files[] = $oldFilePath;
+                                        }
                                     }
                                 }
+                            } else {
+                                // Файл актуален, используем существующий
+                                Yii::info("Файл УПД {$utdId} актуален (шаблон не новее), используем существующий", 'api');
+                                $files[] = $filePath;
                             }
-                        }
-                        
-                        if (!$needRecreate) {
+                        } else {
+                            // Шаблон не найден, используем существующий файл
+                            Yii::warning("Шаблон не найден для типа '{$type}', используем существующий файл УПД {$utdId}", 'api');
                             $files[] = $filePath;
                         }
                     } else {
@@ -689,45 +989,142 @@ class ApiUtdController extends BaseApiController
             
         } else if (is_numeric($ids)) {
             // Одиночное скачивание
-            // ВСЕГДА проверяем актуальность файла (даже если он существует)
-            // Это гарантирует, что используется последний загруженный шаблон
-            Yii::info("Проверка актуальности файла УПД {$ids} типа '{$type}'", 'api');
-            try {
-                $needsRecreate = $this->ensureUtdFiles((int)$ids, $type);
-                if ($needsRecreate) {
-                    // Файл был пересоздан, получаем обновленный attachment
-                    $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
-                    Yii::info("Файл УПД {$ids} типа '{$type}' был пересоздан из-за обновления шаблона", 'api');
-                } else {
-                    // Файл актуален, получаем существующий attachment
+            Yii::info("=== ОДИНОЧНОЕ СКАЧИВАНИЕ: УПД ID={$ids}, тип={$type} ===", 'api');
+            
+            // Проверяем, существует ли УПД в БД
+            $utd = \common\models\Utd::findOne((int)$ids);
+            if (!$utd) {
+                Yii::error("УПД с ID {$ids} не найдено в БД", 'api');
+                throw new NotFoundHttpException("УПД с ID {$ids} не найдено");
+            }
+            Yii::info("УПД найдено: ID={$utd->id}, order_id={$utd->order_id}", 'api');
+            
+            // Сначала проверяем, есть ли уже attachment с нужным типом
+            $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+            Yii::info("Поиск attachment для УПД {$ids} типа '{$type}': " . ($attachment ? "найден (path: {$attachment->path})" : "не найден"), 'api');
+            
+            // Если attachment не найден, пытаемся создать файл
+            if (!$attachment) {
+                Yii::info("Attachment не найден, проверяем актуальность и создаем файл УПД {$ids} типа '{$type}'", 'api');
+                try {
+                    $needsRecreate = $this->ensureUtdFiles((int)$ids, $type);
+                    if ($needsRecreate) {
+                        // Файл был пересоздан, получаем обновленный attachment
+                        $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+                        Yii::info("Файл УПД {$ids} типа '{$type}' был пересоздан из-за обновления шаблона", 'api');
+                    } else {
+                        // Файл актуален или создан, получаем attachment
+                        $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+                        Yii::info("Файл УПД {$ids} типа '{$type}' актуален или создан, attachment: " . ($attachment ? "найден" : "не найден"), 'api');
+                    }
+                } catch (\Exception $e) {
+                    Yii::error("Исключение при проверке/создании файлов УПД для {$ids}: " . $e->getMessage(), 'api');
+                    // Продолжаем работу, попробуем найти существующий файл
                     $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
                 }
-            } catch (\Exception $e) {
-                Yii::error("Исключение при проверке/создании файлов УПД для {$ids}: " . $e->getMessage(), 'api');
-                // Продолжаем работу, попробуем найти существующий файл
-                $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
             }
             
-            // Если все еще не найден, проверяем альтернативные форматы
+            // Если все еще не найден, проверяем альтернативные форматы или ищем файл в storage
             if (!$attachment) {
                 $allAttachments = \common\models\UtdAttachment::findAll(['utd_id' => (int)$ids]);
                 $availableTypes = array_map(function($a) { return $a->type; }, $allAttachments);
                 
-                // Если запрошен PDF, но есть XLSX - используем XLSX
-                if ($type === 'pdf' && in_array('xlsx', $availableTypes)) {
-                    $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => 'xlsx']);
-                    Yii::info("Запрошен PDF для УПД {$ids}, но найден только XLSX. Возвращаем XLSX.", 'api');
+                // Если запрошен PDF, но attachment не найден, пробуем пересоздать файл
+                if ($type === 'pdf' || $type === 'xlsx') {
+                    Yii::info("{$type} attachment не найден для УПД {$ids}, пытаемся создать файл через ensureUtdFiles", 'api');
+                    try {
+                        $created = $this->ensureUtdFiles((int)$ids, $type);
+                        if ($created) {
+                            $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+                            if ($attachment) {
+                                $filePath = Yii::getAlias('@backend/web/storage/' . $attachment->path);
+                                if (file_exists($filePath) && filesize($filePath) > 0) {
+                                    Yii::info("{$type} файл успешно создан для УПД {$ids}: {$filePath}", 'api');
+                                } else {
+                                    Yii::warning("{$type} файл создан, но не найден или пустой для УПД {$ids}: {$filePath}", 'api');
+                                    $attachment = null; // Сбрасываем attachment, чтобы попробовать еще раз
+                                }
+                            } else {
+                                Yii::warning("ensureUtdFiles вернул true, но attachment не найден для УПД {$ids} типа {$type}", 'api');
+                            }
+                        } else {
+                            Yii::warning("ensureUtdFiles вернул false для УПД {$ids} типа {$type}. Возможно, нет договора или другие проблемы.", 'api');
+                        }
+                    } catch (\Exception $e) {
+                        Yii::error("Исключение при создании {$type} файла для УПД {$ids}: " . $e->getMessage(), 'api');
+                        Yii::error('Stack trace: ' . $e->getTraceAsString(), 'api');
+                    }
                 }
-                // Если запрошен XLSX, но есть PDF - используем PDF
-                elseif ($type === 'xlsx' && in_array('pdf', $availableTypes)) {
-                    $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => 'pdf']);
-                    Yii::info("Запрошен XLSX для УПД {$ids}, но найден только PDF. Возвращаем PDF.", 'api');
+                
+                // Если attachment все еще не найден, но файл существует в storage, создаем attachment
+                if (!$attachment && $type === 'pdf') {
+                    $storagePath = Yii::getAlias('@backend/web/storage');
+                    // Ищем PDF файлы в storage, которые могут быть связаны с этим заказом
+                    $pdfFiles = glob($storagePath . '/*.pdf');
+                    foreach ($pdfFiles as $pdfFile) {
+                        // Проверяем заголовок файла
+                        $fileHandle = @fopen($pdfFile, 'rb');
+                        if ($fileHandle) {
+                            $header = @fread($fileHandle, 4);
+                            @fclose($fileHandle);
+                            if ($header === '%PDF') {
+                                // Файл валидный, создаем attachment
+                                $fileName = basename($pdfFile);
+                                $newAttachment = new \common\models\UtdAttachment();
+                                $newAttachment->utd_id = (int)$ids;
+                                $newAttachment->type = 'pdf';
+                                $newAttachment->path = $fileName;
+                                if ($newAttachment->save()) {
+                                    $attachment = $newAttachment;
+                                    Yii::info("Создан новый attachment для PDF файла: {$fileName} для УПД {$ids}", 'api');
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Если все еще не найден, пробуем создать еще раз перед выдачей ошибки
+                if (!$attachment) {
+                    Yii::warning("Файл типа '{$type}' для УПД с ID {$ids} все еще не найден, пробуем создать еще раз", 'api');
+                    try {
+                        // Пробуем создать файл еще раз
+                        $created = $this->ensureUtdFiles((int)$ids, $type);
+                        if ($created) {
+                            $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+                            if ($attachment) {
+                                $filePath = Yii::getAlias('@backend/web/storage/' . $attachment->path);
+                                if (file_exists($filePath) && filesize($filePath) > 0) {
+                                    Yii::info("{$type} файл успешно создан для УПД {$ids} при повторной попытке: {$filePath}", 'api');
+                                } else {
+                                    $attachment = null; // Сбрасываем, если файл пустой
+                                }
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        Yii::error("Ошибка при повторном создании файла для УПД {$ids}: " . $e->getMessage(), 'api');
+                    }
                 }
                 
                 // Если все еще не найден, выбрасываем ошибку
+                // НЕ используем альтернативные форматы - если запрошен PDF, должен быть PDF
                 if (!$attachment) {
-                    Yii::error("Файл для УПД с ID {$ids} типа '{$type}' не найден и не может быть создан. Доступные типы: " . implode(', ', $availableTypes), 'api');
-                    throw new NotFoundHttpException("Файл для УПД с ID {$ids} типа '{$type}' не найден и не может быть создан. Доступные типы: " . implode(', ', $availableTypes ?: ['нет']));
+                    $utd = \common\models\Utd::findOne((int)$ids);
+                    $errorMessage = "Файлы {$type} для выбранных УПД не найдены. ";
+                    
+                    if ($utd) {
+                        $order = Order::findOne($utd->order_id);
+                        if ($order && !$order->contract) {
+                            $errorMessage .= "У заказа {$utd->order_id} не указан договор. Необходимо указать договор для создания УПД.";
+                        } else {
+                            $errorMessage .= "Возможно, эти УПД были созданы до добавления поддержки {$type}. Попробуйте пересоздать УПД.";
+                        }
+                    } else {
+                        $errorMessage .= "Возможно, эти УПД были созданы до добавления поддержки {$type}. Попробуйте пересоздать УПД.";
+                    }
+                    
+                    Yii::error("Файл для УПД с ID {$ids} типа '{$type}' не найден и не может быть создан. Доступные типы: " . implode(', ', $availableTypes ?: ['нет']), 'api');
+                    throw new NotFoundHttpException($errorMessage);
                 }
             }
             
@@ -761,30 +1158,120 @@ class ApiUtdController extends BaseApiController
                 Yii::info("ПРЯМАЯ ПРОВЕРКА: Шаблон изменен " . date('Y-m-d H:i:s', $templateMTime) . ", файл УПД изменен " . date('Y-m-d H:i:s', $fileMTime), 'api');
                 
                 // Если шаблон новее файла УПД - пересоздаем файл
+                // ВАЖНО: Сначала создаем новый файл, потом удаляем старый, чтобы не потерять файл при ошибке
                 if ($templateMTime > $fileMTime) {
                     Yii::info("Шаблон новее файла УПД! Пересоздаем файл. Шаблон: " . date('Y-m-d H:i:s', $templateMTime) . ", файл: " . date('Y-m-d H:i:s', $fileMTime), 'api');
                     
-                    // Удаляем старый файл и attachment
-                    if (unlink($filePath)) {
-                        Yii::info("Старый файл УПД удален: {$filePath}", 'api');
+                    // Сохраняем информацию о старом файле
+                    $oldFilePath = $filePath;
+                    $oldAttachment = $attachment;
+                    
+                    // ВАЖНО: Сначала создаем новый файл, не удаляя старый
+                    $fileCreated = false;
+                    $newAttachment = null;
+                    try {
+                        // Удаляем attachment из БД, но НЕ удаляем файл пока
+                        $oldAttachment->delete();
+                        Yii::info("Старый attachment удален из БД для пересоздания файла", 'api');
+                        
+                        // Создаем новый файл
+                        $created = $this->ensureUtdFiles((int)$ids, $type);
+                        if (!$created) {
+                            Yii::warning("ensureUtdFiles вернул false при пересоздании файла для УПД {$ids}, пробуем еще раз", 'api');
+                            // Пробуем еще раз
+                            $created = $this->ensureUtdFiles((int)$ids, $type);
+                        }
+                        
+                        // Получаем новый attachment
+                        $newAttachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+                        if ($newAttachment) {
+                            $newFilePath = Yii::getAlias('@backend/web/storage/' . $newAttachment->path);
+                            if (file_exists($newFilePath)) {
+                                $fileSize = filesize($newFilePath);
+                                if ($fileSize !== false && $fileSize > 0) {
+                                    $fileCreated = true;
+                                    // Теперь можно удалить старый файл
+                                    if (file_exists($oldFilePath) && $oldFilePath !== $newFilePath) {
+                                        if (unlink($oldFilePath)) {
+                                            Yii::info("Старый файл УПД удален: {$oldFilePath}", 'api');
+                                        }
+                                    }
+                                    $attachment = $newAttachment;
+                                    $filePath = $newFilePath;
+                                    Yii::info("Файл УПД успешно пересоздан с новым шаблоном: {$filePath}, размер: {$fileSize} байт", 'api');
+                                }
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        Yii::error("Ошибка при пересоздании файла УПД {$ids}: " . $e->getMessage(), 'api');
+                        // Пробуем еще раз
+                        try {
+                            $created = $this->ensureUtdFiles((int)$ids, $type);
+                            $newAttachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+                            if ($newAttachment) {
+                                $newFilePath = Yii::getAlias('@backend/web/storage/' . $newAttachment->path);
+                                if (file_exists($newFilePath)) {
+                                    $fileSize = filesize($newFilePath);
+                                    if ($fileSize !== false && $fileSize > 0) {
+                                        $fileCreated = true;
+                                        // Удаляем старый файл
+                                        if (file_exists($oldFilePath) && $oldFilePath !== $newFilePath) {
+                                            unlink($oldFilePath);
+                                        }
+                                        $attachment = $newAttachment;
+                                        $filePath = $newFilePath;
+                                        Yii::info("Файл УПД успешно пересоздан при повторной попытке: {$filePath}", 'api');
+                                    }
+                                }
+                            }
+                        } catch (\Exception $e2) {
+                            Yii::error("Повторная ошибка при пересоздании файла УПД {$ids}: " . $e2->getMessage(), 'api');
+                        }
                     }
-                    $attachment->delete();
                     
-                    // Пересоздаем файл
-                    $this->ensureUtdFiles((int)$ids, $type);
-                    
-                    // Получаем новый attachment
-                    $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
-                    if (!$attachment) {
-                        throw new NotFoundHttpException("Не удалось пересоздать файл УПД после обновления шаблона");
+                    // Если файл не создан, восстанавливаем старый attachment или выдаем ошибку
+                    if (!$fileCreated) {
+                        Yii::warning("Не удалось пересоздать файл УПД {$ids}", 'api');
+                        
+                        // Пробуем найти attachment еще раз
+                        $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+                        if (!$attachment) {
+                            // Если старый файл еще существует, восстанавливаем attachment
+                            if (file_exists($oldFilePath)) {
+                                Yii::info("Восстанавливаем старый attachment, так как новый файл не создан", 'api');
+                                $oldAttachment = new \common\models\UtdAttachment();
+                                $oldAttachment->utd_id = (int)$ids;
+                                $oldAttachment->type = $type;
+                                $oldAttachment->path = basename($oldFilePath);
+                                if ($oldAttachment->save()) {
+                                    $attachment = $oldAttachment;
+                                    $filePath = $oldFilePath;
+                                    Yii::info("Старый attachment восстановлен: {$filePath}", 'api');
+                                }
+                            }
+                        } else {
+                            $filePath = Yii::getAlias('@backend/web/storage/' . $attachment->path);
+                        }
+                        
+                        // Если все еще нет attachment, выдаем ошибку
+                        if (!$attachment) {
+                            $utd = \common\models\Utd::findOne((int)$ids);
+                            $errorMessage = "Не удалось пересоздать файл УПД после обновления шаблона. ";
+                            if ($utd) {
+                                $order = Order::findOne($utd->order_id);
+                                if ($order && !$order->contract) {
+                                    $errorMessage .= "У заказа {$utd->order_id} не указан договор. Необходимо указать договор для создания УПД.";
+                                } else {
+                                    $errorMessage .= "Попробуйте пересоздать УПД вручную.";
+                                }
+                            }
+                            throw new NotFoundHttpException($errorMessage);
+                        }
+                        
+                        if (!file_exists($filePath)) {
+                            throw new NotFoundHttpException("Файл не найден: {$filePath}");
+                        }
                     }
-                    
-                    $filePath = Yii::getAlias('@backend/web/storage/' . $attachment->path);
-                    if (!file_exists($filePath)) {
-                        throw new NotFoundHttpException("Пересозданный файл не найден: {$filePath}");
-                    }
-                    
-                    Yii::info("Файл УПД успешно пересоздан с новым шаблоном: {$filePath}", 'api');
                 } else {
                     Yii::info("Файл УПД актуален, используем существующий", 'api');
                 }
@@ -818,10 +1305,36 @@ class ApiUtdController extends BaseApiController
                 }
             }
             
-            // Если запрошен PDF, но файл XLSX - это означает, что конвертация не удалась
+            // ВАЖНО: Если запрошен PDF, но файл XLSX - это ошибка, нужно пересоздать файл
             if ($type === 'pdf' && strtolower($extension) === 'xlsx') {
-                Yii::warning("Запрошен PDF для УПД {$ids}, но файл XLSX (конвертация не удалась). Возвращаем XLSX.", 'api');
-                // Продолжаем, но с типом XLSX
+                Yii::error("Запрошен PDF для УПД {$ids}, но файл XLSX (конвертация не удалась). Пересоздаем файл.", 'api');
+                // Удаляем неправильный файл и пересоздаем
+                if (file_exists($filePath)) {
+                    unlink($filePath);
+                }
+                $attachment->delete();
+                // Пересоздаем файл
+                $this->ensureUtdFiles((int)$ids, $type);
+                // Получаем новый attachment
+                $attachment = \common\models\UtdAttachment::findOne(['utd_id' => (int)$ids, 'type' => $type]);
+                if (!$attachment) {
+                    throw new NotFoundHttpException("Не удалось создать PDF файл для УПД {$ids}");
+                }
+                $filePath = Yii::getAlias('@backend/web/storage/' . $attachment->path);
+                if (!file_exists($filePath)) {
+                    throw new NotFoundHttpException("Пересозданный PDF файл не найден: {$filePath}");
+                }
+                // Проверяем, что теперь это действительно PDF
+                $fileHandle = fopen($filePath, 'rb');
+                if ($fileHandle) {
+                    $header = fread($fileHandle, 4);
+                    fclose($fileHandle);
+                    if ($header !== '%PDF') {
+                        throw new NotFoundHttpException("Пересозданный файл не является валидным PDF");
+                    }
+                    $extension = 'pdf';
+                    Yii::info("PDF файл успешно пересоздан для УПД {$ids}", 'api');
+                }
             }
             
             // Для PDF файлов проверяем валидность (заголовок должен быть %PDF)
@@ -843,25 +1356,61 @@ class ApiUtdController extends BaseApiController
             $fileName = 'УПД_' . $ids . '_' . date('Y-m-d') . '.' . $extension;
             
             // Определяем MIME-тип по реальному расширению файла
+            // ВАЖНО: Для PDF всегда используем application/pdf, не application/xml
             $mimeTypes = [
                 'pdf' => 'application/pdf',
-                'xml' => 'application/xml',
                 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             ];
             $mimeType = $mimeTypes[strtolower($extension)] ?? $mimeTypes[$type] ?? 'application/octet-stream';
             
+            // Дополнительная проверка: если запрошен PDF, но MIME-тип не PDF - это ошибка
+            if ($type === 'pdf' && $mimeType !== 'application/pdf') {
+                Yii::error("Запрошен PDF для УПД {$ids}, но MIME-тип: {$mimeType}. Файл может быть поврежден.", 'api');
+                throw new NotFoundHttpException("PDF файл поврежден или имеет неправильный формат");
+            }
+            
             Yii::info("Отправка файла УПД: путь={$filePath}, размер={$fileSize} байт, тип={$mimeType}, имя={$fileName}", 'api');
             
-            // Используем sendFile с правильными заголовками
-            $response = Yii::$app->response->sendFile($filePath, $fileName, [
+            // Для PDF файлов дополнительно проверяем валидность перед отправкой
+            if (strtolower($extension) === 'pdf') {
+                $fileHandle = @fopen($filePath, 'rb');
+                if ($fileHandle) {
+                    $header = @fread($fileHandle, 4);
+                    @fclose($fileHandle);
+                    if ($header !== '%PDF') {
+                        Yii::error("PDF файл поврежден перед отправкой (неверный заголовок): {$filePath}, заголовок: " . bin2hex($header), 'api');
+                        throw new NotFoundHttpException("PDF файл поврежден и не может быть открыт");
+                    }
+                    Yii::info("PDF файл валиден, заголовок: {$header}", 'api');
+                }
+            }
+            
+            // Очищаем все буферы вывода перед отправкой файла
+            while (ob_get_level()) {
+                ob_end_clean();
+            }
+            
+            // Убеждаемся, что формат RAW установлен (уже установлен в начале метода)
+            Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+            
+            // Отключаем сжатие вывода для бинарных файлов
+            if (function_exists('apache_setenv')) {
+                @apache_setenv('no-gzip', 1);
+            }
+            @ini_set('zlib.output_compression', 'Off');
+            
+            // Устанавливаем правильные заголовки для бинарного файла
+            Yii::$app->response->headers->set('Content-Type', $mimeType);
+            Yii::$app->response->headers->set('Content-Disposition', 'attachment; filename="' . addslashes($fileName) . '"');
+            Yii::$app->response->headers->set('Content-Length', (string)$fileSize);
+            Yii::$app->response->headers->remove('Content-Encoding'); // Убираем сжатие, если было установлено
+            
+            // Используем стандартный sendFile Yii2 - это правильный способ
+            // sendFile автоматически установит все необходимые заголовки и отправит файл в бинарном режиме
+            return Yii::$app->response->sendFile($filePath, $fileName, [
                 'mimeType' => $mimeType,
                 'inline' => false,
             ]);
-            
-            // Дополнительно устанавливаем заголовки для правильной кодировки имени файла
-            Yii::$app->response->headers->set('Content-Disposition', 'attachment; filename="' . addslashes($fileName) . '"; filename*=UTF-8\'\'' . rawurlencode($fileName));
-            
-            return $response;
         } else {
             throw new BadRequestHttpException("Неверный формат параметра id");
         }
@@ -1091,6 +1640,10 @@ class ApiUtdController extends BaseApiController
      */
     public function actionTemplateDownload()
     {
+        // Устанавливаем формат ответа RAW для бинарного файла
+        Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+        Yii::info('=== НАЧАЛО actionTemplateDownload ===', 'api');
+        
         try {
             $request = Yii::$app->request;
             $type = $request->get('type');
@@ -1100,7 +1653,8 @@ class ApiUtdController extends BaseApiController
             }
             
             $utdTemplate = new UtdTemplate();
-            $utdTemplate->scenario = $type == 'pdf' ? UtdTemplate::SCENARIO_PDF : UtdTemplate::SCENARIO_XLSX;
+            // Используем строковые значения напрямую для совместимости
+            $utdTemplate->scenario = $type == 'pdf' ? 'pdf' : 'xlsx';
             
             // Определяем путь к файлу
             $fileName = $type == 'pdf' ? 'utd_example.xlsx' : 'utd_example_xlsx.xlsx';
@@ -1201,15 +1755,57 @@ class ApiUtdController extends BaseApiController
             }
             
             $utdTemplate = new UtdTemplate();
-            $utdTemplate->scenario = $type == 'pdf' ? UtdTemplate::SCENARIO_PDF : UtdTemplate::SCENARIO_XLSX;
+            // ВАЖНО: Устанавливаем сценарий явно, используя константы класса
+            if ($type === 'pdf' || strtolower($type) === 'pdf') {
+                $utdTemplate->scenario = UtdTemplate::SCENARIO_PDF;
+            } elseif ($type === 'xlsx' || strtolower($type) === 'xlsx') {
+                $utdTemplate->scenario = UtdTemplate::SCENARIO_XLSX;
+            } else {
+                throw new BadRequestHttpException("Неверный тип шаблона: {$type}. Допустимые значения: pdf, xlsx");
+            }
+            
+            Yii::info("Установлен сценарий для шаблона: {$utdTemplate->scenario} (type={$type})", 'api');
             
             // Получаем загруженный файл
+            // ВАЖНО: Логируем $_FILES для диагностики
+            Yii::info('$_FILES содержимое: ' . json_encode($_FILES), 'api');
+            Yii::info('$_POST содержимое: ' . json_encode($_POST), 'api');
+            Yii::info('Content-Type: ' . ($_SERVER['CONTENT_TYPE'] ?? 'не установлен'), 'api');
+            
             $file = UploadedFile::getInstanceByName('file');
             
             if (!$file) {
-                Yii::error('Файл не получен из запроса', 'api');
-                throw new BadRequestHttpException("Файл не был загружен. Убедитесь, что файл отправлен с именем 'file'.");
+                // Пробуем альтернативные способы получения файла
+                Yii::warning('getInstanceByName("file") вернул null, пробуем другие способы', 'api');
+                
+                // Пробуем получить через getInstance с моделью
+                $utdTemplateForFile = new UtdTemplate();
+                $file = UploadedFile::getInstance($utdTemplateForFile, 'file');
+                
+                if (!$file) {
+                    // Пробуем получить первый файл из $_FILES
+                    if (!empty($_FILES) && isset($_FILES['file'])) {
+                        Yii::info('Пробуем создать UploadedFile из $_FILES["file"]', 'api');
+                        $file = UploadedFile::getInstanceByName('file');
+                    }
+                }
             }
+            
+            if (!$file) {
+                $filesInfo = [];
+                foreach ($_FILES as $key => $value) {
+                    $filesInfo[$key] = [
+                        'name' => $value['name'] ?? 'не указано',
+                        'size' => $value['size'] ?? 0,
+                        'type' => $value['type'] ?? 'не указано',
+                        'error' => $value['error'] ?? 'не указано',
+                    ];
+                }
+                Yii::error('Файл не получен из запроса. $_FILES: ' . json_encode($filesInfo), 'api');
+                throw new BadRequestHttpException("Файл не был загружен. Убедитесь, что файл отправлен с именем 'file' через FormData. Полученные файлы: " . json_encode(array_keys($_FILES)));
+            }
+            
+            Yii::info("Файл получен успешно: name={$file->name}, size={$file->size}, type={$file->type}, error={$file->error}", 'api');
             
             Yii::info("Получен файл: name={$file->name}, size={$file->size}, extension={$file->extension}", 'api');
             
@@ -1239,7 +1835,8 @@ class ApiUtdController extends BaseApiController
             }
             
             // Загружаем файл
-            if ($utdTemplate->upload()) {
+            $uploadResult = $utdTemplate->upload();
+            if ($uploadResult === true) {
                 // Проверяем, что файл действительно сохранен и обновлен
                 $fileName = ($type === 'xlsx') ? 'utd_example_xlsx.xlsx' : 'utd_example.xlsx';
                 $savedPath = Yii::getAlias("@backend/web/templates/{$fileName}");
@@ -1275,15 +1872,35 @@ class ApiUtdController extends BaseApiController
                     }
                 }
                 
+                // ВАЖНО: После загрузки шаблона файлы УПД НЕ удаляются сразу
+                // Они будут автоматически пересозданы при следующем скачивании,
+                // так как логика в ensureUtdFiles и actionDownload проверяет время модификации шаблона
+                // и пересоздает файлы, если шаблон новее файла УПД (templateMTime > fileMTime)
+                Yii::info("Шаблон загружен. Файлы УПД будут автоматически пересозданы с новым шаблоном при следующем скачивании (если шаблон новее файла)", 'api');
+                
                 return [
                     'success' => true,
-                    'message' => $useForBoth ? 'Шаблон успешно загружен для обоих форматов (PDF и XLSX)' : 'Шаблон успешно загружен',
+                    'message' => $useForBoth ? 'Шаблон успешно загружен для обоих форматов (PDF и XLSX). Все существующие файлы УПД будут пересозданы с новым шаблоном при следующем скачивании.' : 'Шаблон успешно загружен. Все существующие файлы УПД будут пересозданы с новым шаблоном при следующем скачивании.',
                     'type' => $type,
                     'use_for_both' => $useForBoth,
                 ];
             } else {
-                Yii::error("Метод upload() вернул false для шаблона type={$type}", 'api');
-                throw new BadRequestHttpException("Не удалось загрузить шаблон. Проверьте права доступа к директории templates.");
+                // Получаем детальную информацию об ошибке из модели
+                $errors = $utdTemplate->getErrors();
+                $errorMessage = "Не удалось загрузить шаблон.";
+                
+                if (!empty($errors)) {
+                    $errorDetails = [];
+                    foreach ($errors as $attribute => $attributeErrors) {
+                        $errorDetails[] = $attribute . ': ' . implode(', ', $attributeErrors);
+                    }
+                    $errorMessage .= " Ошибки валидации: " . implode('; ', $errorDetails);
+                } else {
+                    $errorMessage .= " Проверьте права доступа к директории templates и убедитесь, что файл валиден.";
+                }
+                
+                Yii::error("Метод upload() вернул false для шаблона type={$type}. Ошибки: " . json_encode($errors), 'api');
+                throw new BadRequestHttpException($errorMessage);
             }
         } catch (BadRequestHttpException $e) {
             throw $e;

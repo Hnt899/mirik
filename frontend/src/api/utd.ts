@@ -83,11 +83,15 @@ export const utdApi = {
   },
 
   /**
-   * Скачать файлы УПД (PDF, XLSX или XML)
+   * Скачать файлы УПД (PDF или XLSX)
    * @param ids - массив ID УПД или один ID
-   * @param type - тип файла: 'pdf', 'xlsx' или 'xml'
+   * @param type - тип файла: 'pdf' или 'xlsx' (xml автоматически заменяется на pdf)
    */
   download: async (ids: number | number[], type: 'pdf' | 'xlsx' | 'xml'): Promise<Blob> => {
+    // Если запрошен XML, заменяем на PDF
+    if (type === 'xml') {
+      type = 'pdf'
+    }
     const params = new URLSearchParams()
     
     if (Array.isArray(ids)) {
