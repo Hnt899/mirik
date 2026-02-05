@@ -6,6 +6,8 @@ use Yii;
 use common\models\Certificate;
 use common\models\GlassManufacturerCertificate;
 use yii\web\NotFoundHttpException;
+use yii\web\UploadedFile;
+use yii\web\BadRequestHttpException;
 
 /**
  * REST API контроллер для работы с сертификатами
@@ -270,6 +272,153 @@ class ApiCertificateController extends BaseApiController
                 }
             }
         }
+    }
+
+    /**
+     * POST /api/v1/certificates/upload-file - Загрузить файл сертификата
+     */
+    public function actionUploadFile()
+    {
+        // Устанавливаем формат ответа JSON
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        
+        try {
+            $file = UploadedFile::getInstanceByName('file');
+            
+            if (!$file) {
+                Yii::$app->response->statusCode = 400;
+                return [
+                    'success' => false,
+                    'message' => 'Файл не был загружен',
+                ];
+            }
+            
+            // Проверяем расширение файла
+            $allowedExtensions = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+            $fileExt = strtolower($file->extension);
+            
+            if (!in_array($fileExt, $allowedExtensions)) {
+                Yii::$app->response->statusCode = 400;
+                return [
+                    'success' => false,
+                    'message' => 'Недопустимое расширение файла. Разрешены: ' . implode(', ', $allowedExtensions),
+                ];
+            }
+            
+            // Генерируем уникальное имя файла
+            $randName = md5(rand() . rand() . time() . $file->name) . '.' . $fileExt;
+            
+            // Путь для сохранения (используем общую папку uploads в корне проекта)
+            $uploadDir = $_SERVER['DOCUMENT_ROOT'] . '/uploads';
+            if (!is_dir($uploadDir)) {
+                \yii\helpers\FileHelper::createDirectory($uploadDir, 0775, true);
+            }
+            
+            $filePath = $uploadDir . '/' . $randName;
+            
+            // Сохраняем файл
+            if (!$file->saveAs($filePath)) {
+                Yii::$app->response->statusCode = 500;
+                return [
+                    'success' => false,
+                    'message' => 'Ошибка при сохранении файла',
+                ];
+            }
+            
+            Yii::info("Файл сертификата загружен: {$randName}, оригинальное имя: {$file->name}", 'api');
+            
+            return [
+                'success' => true,
+                'fileName' => $randName,
+                'originalName' => $file->name,
+                'message' => 'Файл успешно загружен',
+            ];
+        } catch (\Exception $e) {
+            Yii::$app->response->statusCode = 500;
+            Yii::error("Ошибка загрузки файла сертификата: " . $e->getMessage(), 'api');
+            return [
+                'success' => false,
+                'message' => 'Ошибка загрузки файла: ' . $e->getMessage(),
+            ];
+        }
+    }
+    
+    /**
+     * GET /api/v1/certificates/download-file/{fileName} - Скачать файл сертификата
+     */
+    public function actionDownloadFile($fileName)
+    {
+        // Безопасность: проверяем, что имя файла не содержит опасных символов
+        if (preg_match('/[^a-zA-Z0-9._-]/', $fileName)) {
+            throw new BadRequestHttpException("Недопустимое имя файла");
+        }
+        
+        $filePath = $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $fileName;
+        
+        if (!file_exists($filePath)) {
+            throw new NotFoundHttpException("Файл не найден: {$fileName}");
+        }
+        
+        // Отключаем contentNegotiator для бинарного файла
+        Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+        
+        // Определяем MIME-тип
+        $mimeTypes = [
+            'pdf' => 'application/pdf',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+        ];
+        
+        $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+        $mimeType = $mimeTypes[$ext] ?? 'application/octet-stream';
+        
+        return Yii::$app->response->sendFile($filePath, $fileName, [
+            'mimeType' => $mimeType,
+            'inline' => false,
+        ]);
+    }
+    
+    /**
+     * Переопределяем behaviors для отключения contentNegotiator при скачивании файлов
+     */
+    public function behaviors()
+    {
+        $behaviors = parent::behaviors();
+        
+        // Отключаем CSRF для загрузки файлов (REST контроллеры обычно не используют CSRF)
+        // Но если он включен где-то, исключаем upload-file
+        if (isset($behaviors['csrf'])) {
+            if (isset($behaviors['csrf']['only']) && is_array($behaviors['csrf']['only'])) {
+                $behaviors['csrf']['only'] = array_diff($behaviors['csrf']['only'], ['upload-file', 'download-file']);
+            }
+        }
+        
+        // Отключаем contentNegotiator для действий с файлами (кроме upload-file, там нужен JSON)
+        $action = Yii::$app->controller->action->id ?? '';
+        $route = Yii::$app->request->getPathInfo() ?? '';
+        
+        if ($action === 'download-file' || strpos($route, 'certificates/download-file') !== false) {
+            unset($behaviors['contentNegotiator']);
+        }
+        
+        return $behaviors;
+    }
+    
+    /**
+     * Переопределяем afterAction для предотвращения добавления данных после отправки файла
+     */
+    public function afterAction($action, $result)
+    {
+        if ($action->id === 'download-file') {
+            // Для скачивания файлов не вызываем parent::afterAction, чтобы не добавлять JSON
+            // sendFile уже отправил файл, просто возвращаем результат
+            return $result;
+        }
+        
+        return parent::afterAction($action, $result);
     }
 
     /**

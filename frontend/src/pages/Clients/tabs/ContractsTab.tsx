@@ -10,9 +10,10 @@ interface ContractsTabProps {
   clientId: number | null
   contracts: Contract[]
   onContractsChange: (contracts: Contract[]) => void
+  onEditContract?: (contractId: number) => void
 }
 
-export default function ContractsTab({ clientId, contracts, onContractsChange }: ContractsTabProps) {
+export default function ContractsTab({ clientId, contracts, onContractsChange, onEditContract }: ContractsTabProps) {
   const navigate = useNavigate()
   const [currentPage, setCurrentPage] = useState(1)
   const [loading, setLoading] = useState(false)
@@ -77,7 +78,16 @@ export default function ContractsTab({ clientId, contracts, onContractsChange }:
       <div className="table-actions">
         <button
           className="action-button edit"
-          onClick={() => navigate(`/contracts/edit/${contract.ID}`)}
+          onClick={() => {
+            if (onEditContract) {
+              onEditContract(contract.ID)
+            } else if (clientId) {
+              // Редирект на страницу клиента - модалка откроется там
+              navigate(`/clients/edit/${clientId}`)
+            } else {
+              alert('Для редактирования договора откройте страницу клиента')
+            }
+          }}
           title="Редактировать"
         >
           <img src="/edit.svg" alt="Редактировать" />

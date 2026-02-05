@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import Tabs from '../../components/Tabs/Tabs'
 import Table from '../../components/Table/Table'
 import Modal from '../../components/Modal/Modal'
@@ -18,6 +18,7 @@ import './CreateClient.css'
 export default function CreateClient() {
   const { id } = useParams<{ id?: string }>()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const isEditMode = !!id
 
   const [topActiveTab, setTopActiveTab] = useState('contracts')
@@ -34,6 +35,8 @@ export default function CreateClient() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
   const [savingContract, setSavingContract] = useState(false)
   const [savingPayment, setSavingPayment] = useState(false)
+  const [editingContractId, setEditingContractId] = useState<number | null>(null)
+  const [editingPaymentId, setEditingPaymentId] = useState<number | null>(null)
 
   // Загружаем территориальные группы
   useEffect(() => {
@@ -74,6 +77,27 @@ export default function CreateClient() {
           setClientData(client)
           setContracts(clientContracts)
           setPayments(clientPayments)
+          
+          // Проверяем, есть ли параметр editContract в URL для автоматического открытия модалки
+          const editContractId = searchParams.get('editContract')
+          if (editContractId) {
+            const contractId = Number(editContractId)
+            const contract = clientContracts.find(c => c.ID === contractId)
+            if (contract) {
+              setEditingContractId(contractId)
+              setContractFormData({
+                Name: contract.Name || '',
+                DateStart: contract.DateStart || '',
+                DateEnd: contract.DateEnd || '',
+                Cash: contract.Cash || 0,
+                SummaryCash: contract.SummaryCash || 0,
+              })
+              setIsContractModalOpen(true)
+              // Убираем параметр из URL
+              searchParams.delete('editContract')
+              setSearchParams(searchParams)
+            }
+          }
         } catch (err: any) {
           console.error('Ошибка загрузки данных клиента:', err)
           const errorMessage = err?.message || err?.toString() || 'Не удалось загрузить данные клиента'
@@ -84,7 +108,7 @@ export default function CreateClient() {
       }
       loadData()
     }
-  }, [isEditMode, id])
+  }, [isEditMode, id, searchParams, setSearchParams])
 
   const topTabs = [
     { id: 'contracts', label: 'Договоры' },
@@ -145,7 +169,17 @@ export default function CreateClient() {
       <div className="table-actions">
         <button
           className="action-button edit"
-          onClick={() => navigate(`/contracts/edit/${contract.ID}`)}
+          onClick={() => {
+            setEditingContractId(contract.ID)
+            setContractFormData({
+              Name: contract.Name || '',
+              DateStart: contract.DateStart || '',
+              DateEnd: contract.DateEnd || '',
+              Cash: contract.Cash || 0,
+              SummaryCash: contract.SummaryCash || 0,
+            })
+            setIsContractModalOpen(true)
+          }}
           title="Редактировать"
         >
           <img src="/edit.svg" alt="Редактировать" />
@@ -173,32 +207,22 @@ export default function CreateClient() {
         <button 
           className="action-button w-button"
           onClick={async () => {
-            if (!id) {
-              alert('Сначала сохраните клиента')
-              return
-            }
-            
-            const fromDate = prompt('Введите начальную дату (YYYY-MM-DD):', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0])
-            if (!fromDate) return
-            
-            const toDate = prompt('Введите конечную дату (YYYY-MM-DD):', new Date().toISOString().split('T')[0])
-            if (!toDate) return
-            
             try {
-              const blob = await clientsApi.exportWord(Number(id), fromDate, toDate)
+              const blob = await contractsApi.exportWord(contract.ID)
               const url = window.URL.createObjectURL(blob)
               const a = document.createElement('a')
               a.href = url
-              a.download = `Заказы_клиента_${id}_${fromDate}_${toDate}.docx`
+              a.download = `Договор_${contract.ID}.docx`
               document.body.appendChild(a)
               a.click()
               document.body.removeChild(a)
               window.URL.revokeObjectURL(url)
             } catch (err: any) {
-              console.error('Ошибка экспорта Word:', err)
-              alert(err?.message || 'Не удалось экспортировать в Word')
+              console.error('Ошибка экспорта договора в Word:', err)
+              alert(err?.message || 'Не удалось экспортировать договор в Word')
             }
           }}
+          title="Экспорт договора в Word"
         >
           W
         </button>
@@ -219,7 +243,19 @@ export default function CreateClient() {
       <div className="table-actions">
         <button
           className="action-button edit"
-          onClick={() => navigate(`/payments/edit/${payment.ID}`)}
+          onClick={() => {
+            setEditingPaymentId(payment.ID)
+            setPaymentFormData({
+              Date: payment.Date || '',
+              Number: payment.Number || '',
+              Sum: payment.Sum || 0,
+              Status: payment.Status || 0,
+              Type: payment.Type || 0,
+              ContractID: payment.ContractID,
+              Comment: payment.Comment || '',
+            })
+            setIsPaymentModalOpen(true)
+          }}
           title="Редактировать"
         >
           <img src="/edit.svg" alt="Редактировать" />
@@ -275,20 +311,39 @@ export default function CreateClient() {
     
     try {
       setSavingContract(true)
-      const result = await contractsApi.create({
-        ClientID: Number(id),
-        Name: contractFormData.Name,
-        DateStart: contractFormData.DateStart,
-        DateEnd: contractFormData.DateEnd,
-        Cash: contractFormData.Cash,
-        SummaryCash: contractFormData.SummaryCash,
-      })
+      
+      if (editingContractId) {
+        // Редактирование существующего договора
+        console.log('🔵 Редактирование договора ID:', editingContractId, 'Данные:', contractFormData)
+        const result = await contractsApi.update(editingContractId, {
+          Name: contractFormData.Name,
+          DateStart: contractFormData.DateStart,
+          DateEnd: contractFormData.DateEnd,
+          Cash: contractFormData.Cash,
+          SummaryCash: contractFormData.SummaryCash,
+        })
+        console.log('🟢 Результат обновления договора:', result)
+        alert('Договор успешно обновлен')
+      } else {
+        // Создание нового договора
+        await contractsApi.create({
+          ClientID: Number(id),
+          Name: contractFormData.Name,
+          DateStart: contractFormData.DateStart,
+          DateEnd: contractFormData.DateEnd,
+          Cash: contractFormData.Cash,
+          SummaryCash: contractFormData.SummaryCash,
+        })
+        alert('Договор успешно создан')
+      }
       
       // Обновляем список договоров
       const updatedContracts = await contractsApi.getByClientId(Number(id))
+      console.log('🟢 Обновленный список договоров:', updatedContracts)
       setContracts(updatedContracts)
       
       setIsContractModalOpen(false)
+      setEditingContractId(null)
       setContractFormData({
         Name: '',
         DateStart: '',
@@ -296,10 +351,9 @@ export default function CreateClient() {
         Cash: 0,
         SummaryCash: 0,
       })
-      alert('Договор успешно создан')
     } catch (err: any) {
-      console.error('Ошибка создания договора:', err)
-      alert(err?.message || 'Не удалось создать договор')
+      console.error('Ошибка сохранения договора:', err)
+      alert(err?.message || 'Не удалось сохранить договор')
     } finally {
       setSavingContract(false)
     }
@@ -310,22 +364,43 @@ export default function CreateClient() {
     
     try {
       setSavingPayment(true)
-      await paymentsApi.create({
-        ClientID: Number(id),
-        Date: paymentFormData.Date,
-        Number: paymentFormData.Number,
-        Sum: paymentFormData.Sum,
-        Status: paymentFormData.Status,
-        Type: paymentFormData.Type,
-        ContractID: paymentFormData.ContractID,
-        Comment: paymentFormData.Comment,
-      })
+      
+      if (editingPaymentId) {
+        // Редактирование существующего платежа
+        console.log('🔵 Редактирование платежа ID:', editingPaymentId, 'Данные:', paymentFormData)
+        const result = await paymentsApi.update(editingPaymentId, {
+          Date: paymentFormData.Date,
+          Number: paymentFormData.Number,
+          Sum: paymentFormData.Sum,
+          Status: paymentFormData.Status,
+          Type: paymentFormData.Type,
+          ContractID: paymentFormData.ContractID,
+          Comment: paymentFormData.Comment,
+        })
+        console.log('🟢 Результат обновления платежа:', result)
+        alert('Платеж успешно обновлен')
+      } else {
+        // Создание нового платежа
+        await paymentsApi.create({
+          ClientID: Number(id),
+          Date: paymentFormData.Date,
+          Number: paymentFormData.Number,
+          Sum: paymentFormData.Sum,
+          Status: paymentFormData.Status,
+          Type: paymentFormData.Type,
+          ContractID: paymentFormData.ContractID,
+          Comment: paymentFormData.Comment,
+        })
+        alert('Платеж успешно создан')
+      }
       
       // Обновляем список платежей
       const updatedPayments = await paymentsApi.getByClientId(Number(id))
+      console.log('🟢 Обновленный список платежей:', updatedPayments)
       setPayments(updatedPayments)
       
       setIsPaymentModalOpen(false)
+      setEditingPaymentId(null)
       setPaymentFormData({
         Date: '',
         Number: '',
@@ -335,7 +410,6 @@ export default function CreateClient() {
         ContractID: undefined,
         Comment: '',
       })
-      alert('Платеж успешно создан')
     } catch (err: any) {
       console.error('Ошибка создания платежа:', err)
       alert(err?.message || 'Не удалось создать платеж')
@@ -372,12 +446,34 @@ export default function CreateClient() {
             <Tabs tabs={topTabs} activeTab={topActiveTab} onTabChange={setTopActiveTab} />
             <div className="top-actions">
               {topActiveTab === 'contracts' && (
-                <button className="add-button-link" onClick={() => setIsContractModalOpen(true)}>
+                <button className="add-button-link" onClick={() => {
+                  setEditingContractId(null)
+                  setContractFormData({
+                    Name: '',
+                    DateStart: '',
+                    DateEnd: '',
+                    Cash: 0,
+                    SummaryCash: 0,
+                  })
+                  setIsContractModalOpen(true)
+                }}>
                   Добавить договор <span className="add-button-plus">+</span>
                 </button>
               )}
               {topActiveTab === 'payments' && (
-                <button className="add-button-link" onClick={() => setIsPaymentModalOpen(true)}>
+                <button className="add-button-link" onClick={() => {
+                  setEditingPaymentId(null)
+                  setPaymentFormData({
+                    Date: '',
+                    Number: '',
+                    Sum: 0,
+                    Status: 0,
+                    Type: 0,
+                    ContractID: undefined,
+                    Comment: '',
+                  })
+                  setIsPaymentModalOpen(true)
+                }}>
                   Добавить платеж <span className="add-button-plus">+</span>
                 </button>
               )}
@@ -511,8 +607,11 @@ export default function CreateClient() {
       {/* Модальное окно для добавления договора */}
       <Modal
         isOpen={isContractModalOpen}
-        onClose={() => setIsContractModalOpen(false)}
-        title="Добавить договор"
+        onClose={() => {
+          setIsContractModalOpen(false)
+          setEditingContractId(null)
+        }}
+        title={editingContractId ? "Редактировать договор" : "Добавить договор"}
       >
         <div className="form-grid-2">
           <div className="form-group">
@@ -576,7 +675,7 @@ export default function CreateClient() {
             onClick={handleAddContract}
             disabled={savingContract}
           >
-            {savingContract ? 'Сохранение...' : 'Добавить'}
+            {savingContract ? 'Сохранение...' : (editingContractId ? 'Сохранить' : 'Добавить')}
           </button>
         </div>
       </Modal>
@@ -584,8 +683,11 @@ export default function CreateClient() {
       {/* Модальное окно для добавления платежа */}
       <Modal
         isOpen={isPaymentModalOpen}
-        onClose={() => setIsPaymentModalOpen(false)}
-        title="Добавить платеж"
+        onClose={() => {
+          setIsPaymentModalOpen(false)
+          setEditingPaymentId(null)
+        }}
+        title={editingPaymentId ? "Редактировать платеж" : "Добавить платеж"}
       >
         <div className="form-grid-2">
           <div className="form-group">
@@ -667,7 +769,10 @@ export default function CreateClient() {
         <div style={{ marginTop: '20px', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
           <button
             className="form-button"
-            onClick={() => setIsPaymentModalOpen(false)}
+            onClick={() => {
+              setIsPaymentModalOpen(false)
+              setEditingPaymentId(null)
+            }}
             style={{ background: '#ccc', color: '#333' }}
           >
             Отмена
@@ -677,7 +782,7 @@ export default function CreateClient() {
             onClick={handleAddPayment}
             disabled={savingPayment || !paymentFormData.Date}
           >
-            {savingPayment ? 'Сохранение...' : 'Добавить'}
+            {savingPayment ? 'Сохранение...' : (editingPaymentId ? 'Сохранить' : 'Добавить')}
           </button>
         </div>
       </Modal>

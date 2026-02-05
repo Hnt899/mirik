@@ -63,7 +63,10 @@ class OrderInfo
         $orderInfo = new static();
 
         $orderInfo->number = $order->id;
-        $orderInfo->status = $order->status;
+        // Преобразуем status в int, если null - используем значение по умолчанию (0)
+        // Используем ?? для безопасного присваивания, чтобы избежать ошибки типизации
+        $orderStatus = $order->status ?? null;
+        $orderInfo->status = $orderStatus !== null ? (int)$orderStatus : 0;
         $orderInfo->title = $order->title;
         $orderInfo->requisite = '321302500005273 от 19.02.2021г.';
 
@@ -75,12 +78,17 @@ class OrderInfo
         $orderInfo->weight->name = 'кг';
         $orderInfo->weight->value = round($order->getTotalWeight(), 2);
 
-        $contract = $order->client->number_attorney;
+        // Проверяем, что client не null
+        if (!$order->client) {
+            throw new \Exception('У заказа отсутствует клиент');
+        }
+        
+        $contract = $order->client->number_attorney ?? null;
 
-        $orderInfo->isLegalBuyer = in_array($order->client->client_type, [Client::TYPE_LLC]);
+        $orderInfo->isLegalBuyer = in_array($order->client->client_type ?? 0, [Client::TYPE_LLC]);
 
         if (!$contract && $order->contract) {
-            $contract = $order->contract->name;
+            $contract = $order->contract->name ?? null;
         }
 
         if (!$contract) {
@@ -96,32 +104,42 @@ class OrderInfo
 
         $orderInfo->price = new Price();
         $orderInfo->price->basePrice = $order->getTotalPriceWithoutTax();
-        $orderInfo->price->tax = $order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds') ? 0 : Yii::$app->tax->getCurrentTax();
+        $orderInfo->price->tax = $order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds') ? 0 : 20;
         $orderInfo->price->taxCost = $order->getTaxCost();
         $orderInfo->price->totalPrice = $order->getTotalPrice();
 
         $orderInfo->buyer = new Person();
-        $orderInfo->buyer->surname = $order->client->surname;
-        $orderInfo->buyer->name = $orderInfo->isLegalBuyer ? $order->client->client : $order->client->name;
-        $orderInfo->buyer->lastname = $order->client->lastname;
-        $orderInfo->buyer->client = $order->client->client;
-        $orderInfo->buyer->inn = $order->client->inn;
-        $orderInfo->buyer->kpp = $order->client->kpp;
-        $orderInfo->buyer->postcode = 0;
-        $orderInfo->buyer->okpo = $order->client->okpo;
-        $orderInfo->buyer->type = $order->client->client_type;
-
+        // Инициализируем обязательные типизированные свойства сразу
+        $orderInfo->buyer->address = new Address();
+        $orderInfo->buyer->contract = new Contract();
         $orderInfo->buyer->bank = new ClientBank();
-        $orderInfo->buyer->bank->name = $order->client->name_bank;
-        $orderInfo->buyer->bank->bik = $order->client->bic;
-        $orderInfo->buyer->bank->kor = $order->client->correspondent_account;
+        
+        $orderInfo->buyer->surname = $order->client->surname ?? '';
+        $orderInfo->buyer->name = $orderInfo->isLegalBuyer ? ($order->client->client ?? '') : ($order->client->name ?? '');
+        $orderInfo->buyer->lastname = $order->client->lastname ?? '';
+        $orderInfo->buyer->client = $order->client->client ?? '';
+        $orderInfo->buyer->inn = $order->client->inn ?? '';
+        $orderInfo->buyer->kpp = $order->client->kpp ?? '';
+        $orderInfo->buyer->postcode = 0;
+        $orderInfo->buyer->okpo = $order->client->okpo ?? '';
+        $orderInfo->buyer->type = $order->client->client_type ?? '';
+
+        $orderInfo->buyer->bank->name = $order->client->name_bank ?? '';
+        $orderInfo->buyer->bank->bik = $order->client->bic ?? '';
+        $orderInfo->buyer->bank->kor = $order->client->correspondent_account ?? '';
 
         /** @var \common\models\Contract $contract */
         $contract = $order->contract;
-        $orderInfo->buyer->contract = new Contract();
-        $orderInfo->buyer->contract->number = $contract->id;
-        $orderInfo->buyer->contract->name = $contract->name;
-        $orderInfo->buyer->contract->date = date('d.m.Y', strtotime($contract->date_start));
+        // Проверяем, что contract не null
+        if ($contract) {
+            $orderInfo->buyer->contract->number = $contract->id ?? 0;
+            $orderInfo->buyer->contract->name = $contract->name ?? '';
+            $orderInfo->buyer->contract->date = $contract->date_start ? date('d.m.Y', strtotime($contract->date_start)) : '';
+        } else {
+            $orderInfo->buyer->contract->number = 0;
+            $orderInfo->buyer->contract->name = '';
+            $orderInfo->buyer->contract->date = '';
+        }
 
         $orderInfo->buyer->legalAddress = new Address();
         $orderInfo->buyer->deliveryAddress = new Address();
@@ -137,19 +155,30 @@ class OrderInfo
             $orderInfo->buyer->legalAddress->house = $addressEntity->housing_number;
             $orderInfo->buyer->legalAddress->apartmentNumber = $addressEntity->apartment_number;
             $orderInfo->buyer->legalAddress->corpus = $addressEntity->corpus;
+            
+            // Копируем данные в address для использования в XML
+            $orderInfo->buyer->address->postcode = $addressEntity->postcode;
+            $orderInfo->buyer->address->code = $addressEntity->region_code;
+            $orderInfo->buyer->address->region = $addressEntity->region;
+            $orderInfo->buyer->address->city = $addressEntity->city;
+            $orderInfo->buyer->address->street = $addressEntity->street;
+            $orderInfo->buyer->address->house = $addressEntity->housing_number;
+            $orderInfo->buyer->address->apartmentNumber = $addressEntity->apartment_number;
+            $orderInfo->buyer->address->corpus = $addressEntity->corpus;
         }
 
         $deliveryAddressEntity = $order->client->deliveryAddressEntity ?? new DeliveryAddress();
 
-        if ($addressEntity) {
-            $orderInfo->buyer->deliveryAddress->postcode = $deliveryAddressEntity->postcode;
-            $orderInfo->buyer->deliveryAddress->code = $deliveryAddressEntity->region_code;
-            $orderInfo->buyer->deliveryAddress->region = $deliveryAddressEntity->region;
-            $orderInfo->buyer->deliveryAddress->city = $deliveryAddressEntity->city;
-            $orderInfo->buyer->deliveryAddress->street = $deliveryAddressEntity->street;
-            $orderInfo->buyer->deliveryAddress->house = $deliveryAddressEntity->housing_number;
-            $orderInfo->buyer->deliveryAddress->apartmentNumber = $deliveryAddressEntity->apartment_number;
-            $orderInfo->buyer->deliveryAddress->corpus = $deliveryAddressEntity->corpus;
+        // Исправлено: используем $deliveryAddressEntity вместо $addressEntity
+        if ($deliveryAddressEntity) {
+            $orderInfo->buyer->deliveryAddress->postcode = $deliveryAddressEntity->postcode ?? 0;
+            $orderInfo->buyer->deliveryAddress->code = $deliveryAddressEntity->region_code ?? 0;
+            $orderInfo->buyer->deliveryAddress->region = $deliveryAddressEntity->region ?? '';
+            $orderInfo->buyer->deliveryAddress->city = $deliveryAddressEntity->city ?? '';
+            $orderInfo->buyer->deliveryAddress->street = $deliveryAddressEntity->street ?? '';
+            $orderInfo->buyer->deliveryAddress->house = $deliveryAddressEntity->housing_number ?? 0;
+            $orderInfo->buyer->deliveryAddress->apartmentNumber = $deliveryAddressEntity->apartment_number ?? 0;
+            $orderInfo->buyer->deliveryAddress->corpus = $deliveryAddressEntity->corpus ?? '';
         }
 
 
@@ -157,38 +186,56 @@ class OrderInfo
         $fioLegal = explode(' ', Yii::$app->info->get('head_name'));
 
         $orderInfo->seller = new LegalPerson();
-        $orderInfo->seller->organization = \Yii::$app->info->get('name_organization');
-        $orderInfo->seller->inn = \Yii::$app->info->get('inn');
-        $orderInfo->seller->kpp = \Yii::$app->info->get('kpp');
-        $orderInfo->seller->surname = $fioLegal[0];
-        $orderInfo->seller->lastname = $fioLegal[2];
-        $orderInfo->seller->name = $fioLegal[1];
+        $orderInfo->seller->organization = \Yii::$app->info->get('name_organization') ?? '';
+        $orderInfo->seller->inn = \Yii::$app->info->get('inn') ?? '';
+        $orderInfo->seller->kpp = \Yii::$app->info->get('kpp') ?? '';
+        $orderInfo->seller->surname = $fioLegal[0] ?? '';
+        $orderInfo->seller->lastname = $fioLegal[2] ?? '';
+        $orderInfo->seller->name = $fioLegal[1] ?? '';
 
         $orderInfo->seller->legalAddress = new LegalAddress();
         $orderInfo->seller->factAddress = new LegalAddress();
 
         /** @var \common\models\Address $legalAddress */
         $legalAddress = \Yii::$app->info->get('legalAddress');
-        $orderInfo->seller->legalAddress->postcode = $legalAddress->postcode;
-        $orderInfo->seller->legalAddress->region_code = $legalAddress->region_code;
-        $orderInfo->seller->legalAddress->region = $legalAddress->region;
-        $orderInfo->seller->legalAddress->city = $legalAddress->city;
-        $orderInfo->seller->legalAddress->street = $legalAddress->street;
-        $orderInfo->seller->legalAddress->home_number = $legalAddress->housing_number;
-        $orderInfo->seller->legalAddress->building = $legalAddress->building;
+        // Проверяем, что $legalAddress не null перед обращением к его свойствам
+        if ($legalAddress) {
+            $orderInfo->seller->legalAddress->postcode = $legalAddress->postcode ?? 0;
+            $orderInfo->seller->legalAddress->region_code = $legalAddress->region_code ?? 0;
+            $orderInfo->seller->legalAddress->region = $legalAddress->region ?? '';
+            $orderInfo->seller->legalAddress->city = $legalAddress->city ?? '';
+            $orderInfo->seller->legalAddress->street = $legalAddress->street ?? '';
+            $orderInfo->seller->legalAddress->home_number = $legalAddress->housing_number ?? 0;
+            $orderInfo->seller->legalAddress->building = $legalAddress->building ?? '';
+        }
 
         $factAddress = \Yii::$app->info->get('factAddress');
-        $orderInfo->seller->factAddress->postcode = $factAddress->postcode;
-        $orderInfo->seller->factAddress->region_code = $factAddress->region_code;
-        $orderInfo->seller->factAddress->region = $factAddress->region;
-        $orderInfo->seller->factAddress->city = $factAddress->city;
-        $orderInfo->seller->factAddress->street = $factAddress->street;
-        $orderInfo->seller->factAddress->home_number = $factAddress->housing_number;
-        $orderInfo->seller->factAddress->building = $factAddress->building;
+        // Проверяем, что $factAddress не null перед обращением к его свойствам
+        if ($factAddress) {
+            $orderInfo->seller->factAddress->postcode = $factAddress->postcode ?? 0;
+            $orderInfo->seller->factAddress->region_code = $factAddress->region_code ?? 0;
+            $orderInfo->seller->factAddress->region = $factAddress->region ?? '';
+            $orderInfo->seller->factAddress->city = $factAddress->city ?? '';
+            $orderInfo->seller->factAddress->street = $factAddress->street ?? '';
+            $orderInfo->seller->factAddress->home_number = $factAddress->housing_number ?? 0;
+            $orderInfo->seller->factAddress->building = $factAddress->building ?? '';
+        }
 
         $orderInfo->currency = ConvertCurrency::convertFromOrder($order);
+        // Если currency не установлена, создаем валюту по умолчанию (рубль)
+        if (!$orderInfo->currency) {
+            $orderInfo->currency = new \backend\entities\common\Currency();
+            $orderInfo->currency->name = 'Рубль';
+            $orderInfo->currency->code = 643;
+        }
 
-        $orderInfo->dateOfShipment = new \DateTimeImmutable($order->date_shipment);
+        // Проверяем, что date_shipment не null перед созданием DateTimeImmutable
+        if ($order->date_shipment) {
+            $orderInfo->dateOfShipment = new \DateTimeImmutable($order->date_shipment);
+        } else {
+            // Используем текущую дату, если date_shipment не установлена
+            $orderInfo->dateOfShipment = new \DateTimeImmutable();
+        }
 
         $orderInfo->orderProducts = new OrderProductList();
 
@@ -198,7 +245,10 @@ class OrderInfo
             $orderProduct->number = $product->product_id;
             $orderProduct->name = $product->product->title;
 
-            $orderProduct->status = $order->status;
+            // Преобразуем status в int, если null - используем значение по умолчанию (0)
+            // Используем ?? для безопасного присваивания, чтобы избежать ошибки типизации
+            $orderStatus = $order->status ?? null;
+            $orderProduct->status = $orderStatus !== null ? (int)$orderStatus : 0;
             $orderProduct->isPieceByPiece = $product->square < 0.2;
 
             $orderProduct->price = new ProductPrice();
@@ -238,10 +288,13 @@ class OrderInfo
             $orderInfo->orderProducts->add($orderProduct);
         }
 
-        if ($order->client->number_attorney && $order->client->date_attorney) {
-            $orderInfo->transferBasis = 'Договор №'. $order->client->number_attorney . ' от ' . date('d.m.Y', strtotime($order->client->date_attorney));
-        } elseif ($order->contract) {
-            $orderInfo->transferBasis = 'Доверенность №' . $order->contract->id . ' от ' . date('d.m.Y', strtotime($order->contract->date_start));
+        // Проверяем наличие данных перед формированием transferBasis
+        if ($order->client && $order->client->number_attorney && $order->client->date_attorney) {
+            $dateAttorney = strtotime($order->client->date_attorney);
+            $orderInfo->transferBasis = 'Договор №'. $order->client->number_attorney . ' от ' . ($dateAttorney ? date('d.m.Y', $dateAttorney) : '');
+        } elseif ($order->contract && $order->contract->date_start) {
+            $dateStart = strtotime($order->contract->date_start);
+            $orderInfo->transferBasis = 'Доверенность №' . ($order->contract->id ?? 0) . ' от ' . ($dateStart ? date('d.m.Y', $dateStart) : '');
         } else {
             $orderInfo->transferBasis = '-';
         }
@@ -255,11 +308,17 @@ class OrderInfo
             ->queryAll();
 
         foreach ($payments as $payment) {
+            // Проверяем, что $payment является массивом
+            if (!is_array($payment)) {
+                continue;
+            }
+            
             $p = new Payment();
-            $p->id = $payment['payment_id'];
-            $p->documentNumber = $payment['comment_order'];
-            $p->cost = $payment['cost'];
-            $p->date = \common\models\Payment::find()->where(['id' => $payment['payment_id']])->one()->date;
+            $p->id = $payment['payment_id'] ?? 0;
+            $p->documentNumber = $payment['comment_order'] ?? '';
+            $p->cost = $payment['cost'] ?? 0;
+            $paymentModel = \common\models\Payment::find()->where(['id' => $p->id])->one();
+            $p->date = $paymentModel ? $paymentModel->date : null;
 
             $orderInfo->payments[] = $p;
         }
@@ -275,6 +334,9 @@ class OrderInfo
         $orderInfo->techInfo->date = date('Ymd');
 
         $orderInfo->techInfo->n1 = static::createGuid();
+
+        // Инициализируем contact чтобы избежать ошибки при обращении к его свойствам
+        $orderInfo->contact = new Contact();
 
         return $orderInfo;
     }

@@ -168,23 +168,84 @@ class ApiPaymentController extends BaseApiController
      */
     public function actionUpdate($id)
     {
+        Yii::info("=== Обновление платежа ID: {$id} ===", 'api');
+        
         $payment = Payment::findOne($id);
         
         if (!$payment) {
+            Yii::error("Платеж с ID {$id} не найден при обновлении", 'api');
             throw new NotFoundHttpException("Счет с ID {$id} не найден");
         }
         
-        $data = Yii::$app->request->getBodyParams();
+        // Получаем данные из разных источников
+        $rawBody = Yii::$app->request->getRawBody();
+        $bodyParams = Yii::$app->request->getBodyParams();
+        
+        Yii::info("Raw body: " . substr($rawBody, 0, 500), 'api');
+        Yii::info("Body params: " . json_encode($bodyParams, JSON_UNESCAPED_UNICODE), 'api');
+        
+        $data = [];
+        
+        // Сначала пробуем распарсить raw body (это правильный способ для JSON)
+        if (!empty($rawBody)) {
+            $decoded = json_decode($rawBody, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $data = $decoded;
+                Yii::info("Данные получены из raw body", 'api');
+            } else {
+                Yii::warning("Ошибка парсинга JSON из raw body: " . json_last_error_msg(), 'api');
+            }
+        }
+        
+        // Если raw body не сработал, пробуем body params
+        if (empty($data) && !empty($bodyParams)) {
+            // Если данные пришли как строка JSON внутри массива, распарсим её
+            if (count($bodyParams) == 1) {
+                $keys = array_keys($bodyParams);
+                $firstKey = !empty($keys) ? $keys[0] : null;
+                if ($firstKey && is_string($firstKey) && (strpos($firstKey, '{') === 0 || strpos($firstKey, '[') === 0)) {
+                    $decoded = json_decode($firstKey, true);
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                        $data = $decoded;
+                        Yii::info("Данные получены из body params (JSON строка)", 'api');
+                    }
+                }
+            }
+            
+            // Если это обычный массив, используем его
+            if (empty($data) && is_array($bodyParams)) {
+                $data = $bodyParams;
+                Yii::info("Данные получены из body params (массив)", 'api');
+            }
+        }
+        
+        if (empty($data)) {
+            Yii::error("Не удалось получить данные для обновления платежа ID {$id}", 'api');
+            throw new BadRequestHttpException("Не получены данные для обновления");
+        }
+        
+        Yii::info("Финальные данные для обновления: " . json_encode($data, JSON_UNESCAPED_UNICODE), 'api');
+        Yii::info("Текущие данные платежа до обновления: " . json_encode($payment->attributes, JSON_UNESCAPED_UNICODE), 'api');
+        
         $this->assignPaymentData($payment, $data);
         
-        if ($payment->save(false)) {
-            return [
-                'success' => true,
-                'message' => "Счет ID {$id} обновлен",
-                'data' => $this->formatPaymentData($payment)
-            ];
-        } else {
-            throw new BadRequestHttpException("Ошибка при обновлении: " . implode(', ', $payment->getFirstErrors()));
+        Yii::info("Данные платежа после assignPaymentData: " . json_encode($payment->attributes, JSON_UNESCAPED_UNICODE), 'api');
+        
+        try {
+            if ($payment->save(false)) {
+                // Получаем обновленный платеж из БД для возврата
+                $updatedPayment = Payment::findOne($id);
+                Yii::info("Платеж ID {$id} успешно обновлен", 'api');
+                return $this->formatPaymentData($updatedPayment);
+            } else {
+                $errors = $payment->getFirstErrors();
+                Yii::error("Ошибка при сохранении платежа ID {$id}: " . json_encode($errors, JSON_UNESCAPED_UNICODE), 'api');
+                throw new BadRequestHttpException("Ошибка при обновлении: " . implode(', ', $errors));
+            }
+        } catch (\Exception $e) {
+            Yii::error('Ошибка при обновлении платежа ID ' . $id . ': ' . $e->getMessage() . ' в файле ' . $e->getFile() . ' на строке ' . $e->getLine(), 'api');
+            Yii::error('Stack trace: ' . $e->getTraceAsString(), 'api');
+            throw new BadRequestHttpException("Внутренняя ошибка сервера при обновлении платежа: " . $e->getMessage());
         }
     }
 

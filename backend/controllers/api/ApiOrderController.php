@@ -2,7 +2,6 @@
 
 namespace backend\controllers\api;
 
-use backend\exceptions\InvalidValueOnVariableCallback;
 use Yii;
 use common\models\Order;
 use common\models\ProductInOrder;
@@ -344,27 +343,161 @@ class ApiOrderController extends BaseApiController
     {
         Yii::info('Creating new order', 'api');
         
+        // Получаем данные из запроса (пробуем и JSON, и form-data)
+        $rawBody = Yii::$app->request->getRawBody();
+        $data = [];
+        
+        if (!empty($rawBody)) {
+            $decoded = json_decode($rawBody, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $data = $decoded;
+            } else {
+                // Если не JSON, пробуем getBodyParams
+                $data = Yii::$app->request->getBodyParams();
+            }
+        } else {
+            $data = Yii::$app->request->getBodyParams();
+        }
+        
+        Yii::info('Data received: ' . json_encode($data), 'api');
+        Yii::info('Raw body: ' . substr($rawBody, 0, 500), 'api');
+        
         // Создаем новый заказ как в версии 1
         $model = new Order();
         $model->active = 0;
         
-        // Автогенерация ID и дат
-        $this->autoGenerateIdOrder($model);
+        // Сначала сохраняем модель для получения ID
+        $model->save(false);
+        $model->upd = $model->id;
         
-        $formattedData = $this->formatOrderData($model);
+        // Заполняем данные заказа из запроса
+        $this->assignOrderData($model, $data);
         
-        Yii::info("Order created with ID: {$model->id}", 'api');
+        // Автогенерация номера заказа только если даты не переданы
+        if (empty($data['DateAdmission']) && empty($data['DateShipment'])) {
+            // Генерируем номер заказа (но не перезаписываем даты, если они уже установлены)
+            $currentYear = date('Y');
+            $yearStart = $currentYear . '-01-01';
+            $yearEnd = $currentYear . '-12-31';
+            
+            $maxOrderNumber = Order::find()
+                ->where(['>=', 'date_admission', $yearStart])
+                ->andWhere(['<=', 'date_admission', $yearEnd])
+                ->andWhere(['IS NOT', 'title', null])
+                ->andWhere(['!=', 'title', ''])
+                ->max('CAST(title AS UNSIGNED)');
+            
+            $nextOrderNumber = ($maxOrderNumber === null) ? 1 : ((int)$maxOrderNumber + 1);
+            $model->title = (string)$nextOrderNumber;
+            $model->account = (string)$nextOrderNumber;
+        } else {
+            // Если даты переданы, но номер не передан, генерируем его
+            // Если передан Account, но не передан Number, используем Account для Number
+            if (isset($data['Account']) && !empty($data['Account']) && (empty($data['Number']) || !isset($data['Number']))) {
+                $model->title = (string)$data['Account'];
+                $model->account = (string)$data['Account'];
+                Yii::info("Using Account '{$data['Account']}' for Number (title)", 'api');
+            } elseif (empty($data['Number']) && empty($data['Account'])) {
+                $currentYear = date('Y');
+                $yearStart = $currentYear . '-01-01';
+                $yearEnd = $currentYear . '-12-31';
+                
+                $maxOrderNumber = Order::find()
+                    ->where(['>=', 'date_admission', $yearStart])
+                    ->andWhere(['<=', 'date_admission', $yearEnd])
+                    ->andWhere(['IS NOT', 'title', null])
+                    ->andWhere(['!=', 'title', ''])
+                    ->max('CAST(title AS UNSIGNED)');
+                
+                $nextOrderNumber = ($maxOrderNumber === null) ? 1 : ((int)$maxOrderNumber + 1);
+                $model->title = (string)$nextOrderNumber;
+                $model->account = (string)$nextOrderNumber;
+            }
+        }
         
-        return [
-            'success' => true,
-            'message' => "Заказ создан",
-            'data' => $formattedData,
-            'id' => $model->id,
-        ];
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            // Принудительно помечаем измененные поля как "грязные", чтобы они сохранились
+            if (isset($data['ClientID']) && $data['ClientID'] !== null && $data['ClientID'] !== '' && $data['ClientID'] !== 0) {
+                $model->markAttributeDirty('client_id');
+            }
+            if (isset($data['ContractID']) && $data['ContractID'] !== null && $data['ContractID'] !== '' && $data['ContractID'] !== 0) {
+                $model->markAttributeDirty('contract_id');
+            }
+            if (isset($data['TerritorialGroupId']) && $data['TerritorialGroupId'] !== null && $data['TerritorialGroupId'] !== '' && $data['TerritorialGroupId'] !== 0) {
+                $model->markAttributeDirty('territorial_group_id');
+            }
+            if (isset($data['Comment'])) {
+                $model->markAttributeDirty('comment');
+            }
+            if (isset($data['Delivery'])) {
+                $model->markAttributeDirty('delivery');
+            }
+            
+            if ($model->save(false)) {
+                Yii::info('Order saved with ID: ' . $model->id . ', client_id: ' . $model->client_id . ', contract_id: ' . $model->contract_id, 'api');
+                
+                // Добавляем товары, если они переданы
+                if (!empty($data['Products']) && is_array($data['Products'])) {
+                    Yii::info('Processing ' . count($data['Products']) . ' products', 'api');
+                    $savedCount = 0;
+                    foreach ($data['Products'] as $index => $productData) {
+                        Yii::info("Product {$index}: " . json_encode($productData), 'api');
+                        
+                        // Проверяем, что ID товара валидный
+                        if (empty($productData['ID']) || !is_numeric($productData['ID'])) {
+                            Yii::warning("Product {$index} has invalid ID: " . json_encode($productData['ID']), 'api');
+                            continue;
+                        }
+                        
+                        $productInOrder = new ProductInOrder();
+                        $productInOrder->order_id = $model->id;
+                        $productInOrder->product_id = (int)$productData['ID'];
+                        $productInOrder->count = (int)($productData['Quantity'] ?? 0);
+                        $productInOrder->width = (int)($productData['Width'] ?? 0);
+                        $productInOrder->heigth = (int)($productData['Height'] ?? 0);
+                        
+                        if ($productInOrder->save(false)) {
+                            $savedCount++;
+                            Yii::info("Product {$index} saved successfully (product_id: {$productInOrder->product_id}, count: {$productInOrder->count})", 'api');
+                        } else {
+                            Yii::error("Product {$index} save failed: " . implode(', ', $productInOrder->getFirstErrors()), 'api');
+                        }
+                    }
+                    Yii::info("Added {$savedCount} products to order (out of " . count($data['Products']) . ")", 'api');
+                } else {
+                    Yii::warning('No products in data or Products is not an array. Products: ' . json_encode($data['Products'] ?? 'NOT SET'), 'api');
+                    Yii::warning('Full data received: ' . json_encode($data), 'api');
+                }
+                
+                $transaction->commit();
+                
+                // Перезагружаем модель из БД, чтобы получить актуальные данные
+                $model->refresh();
+                
+                $formattedData = $this->formatOrderData($model);
+                
+                Yii::info("Order created with ID: {$model->id}", 'api');
+                
+                return [
+                    'success' => true,
+                    'message' => "Заказ создан",
+                    'data' => $formattedData,
+                    'id' => $model->id,
+                ];
+            } else {
+                throw new BadRequestHttpException("Ошибка при создании: " . implode(', ', $model->getFirstErrors()));
+            }
+        } catch (\Exception $e) {
+            $transaction->rollBack();
+            Yii::error('Error creating order: ' . $e->getMessage(), 'api');
+            throw new BadRequestHttpException("Ошибка при создании: " . $e->getMessage());
+        }
     }
 
     /**
      * Автогенерация ID заказа (копия из OrderController)
+     * Нумерация начинается с 1 для каждого нового года
      */
     private function autoGenerateIdOrder(Order $model)
     {
@@ -372,8 +505,25 @@ class ApiOrderController extends BaseApiController
         $model->date_admission = date('Y-m-d');
         $model->save(false);
         $model->upd = $model->id;
-        $model->title = (string)$model->id;
-        $model->account = (string)$model->id;
+        
+        // Генерация номера заказа с учетом года (нумерация начинается с 1 для каждого года)
+        $currentYear = date('Y');
+        $yearStart = $currentYear . '-01-01';
+        $yearEnd = $currentYear . '-12-31';
+        
+        // Находим максимальный номер заказа в текущем году
+        $maxOrderNumber = Order::find()
+            ->where(['>=', 'date_admission', $yearStart])
+            ->andWhere(['<=', 'date_admission', $yearEnd])
+            ->andWhere(['IS NOT', 'title', null])
+            ->andWhere(['!=', 'title', ''])
+            ->max('CAST(title AS UNSIGNED)');
+        
+        // Если заказов в этом году нет, начинаем с 1, иначе +1
+        $nextOrderNumber = ($maxOrderNumber === null) ? 1 : ((int)$maxOrderNumber + 1);
+        
+        $model->title = (string)$nextOrderNumber;
+        $model->account = (string)$nextOrderNumber;
         $model->save(false);
         
         return $model;
@@ -713,11 +863,38 @@ class ApiOrderController extends BaseApiController
         if (isset($data['Date']) || isset($data['DateAdmission'])) {
             $date = $data['Date'] ?? $data['DateAdmission'] ?? null;
             if ($date) {
-                $order->date_admission = date('Y-m-d', strtotime($date));
+                // Поддерживаем формат DD.MM.YYYY и YYYY-MM-DD
+                if (strpos($date, '.') !== false) {
+                    // Формат DD.MM.YYYY
+                    $parts = explode('.', $date);
+                    if (count($parts) === 3) {
+                        $order->date_admission = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                    }
+                } else {
+                    // Формат YYYY-MM-DD или другой
+                    $timestamp = strtotime($date);
+                    if ($timestamp !== false) {
+                        $order->date_admission = date('Y-m-d', $timestamp);
+                    }
+                }
             }
         }
         if (isset($data['DateShipment'])) {
-            $order->date_shipment = date('Y-m-d', strtotime($data['DateShipment']));
+            $date = $data['DateShipment'];
+            // Поддерживаем формат DD.MM.YYYY и YYYY-MM-DD
+            if (strpos($date, '.') !== false) {
+                // Формат DD.MM.YYYY
+                $parts = explode('.', $date);
+                if (count($parts) === 3) {
+                    $order->date_shipment = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                }
+            } else {
+                // Формат YYYY-MM-DD или другой
+                $timestamp = strtotime($date);
+                if ($timestamp !== false) {
+                    $order->date_shipment = date('Y-m-d', $timestamp);
+                }
+            }
         }
         if (isset($data['Account'])) {
             $order->account = $data['Account'];
@@ -740,8 +917,9 @@ class ApiOrderController extends BaseApiController
         if (isset($data['Currency'])) {
             $order->currency = (int)$data['Currency'];
         }
-        if (isset($data['TerritorialGroupId'])) {
+        if (isset($data['TerritorialGroupId']) && $data['TerritorialGroupId'] !== null && $data['TerritorialGroupId'] !== '' && $data['TerritorialGroupId'] !== 0) {
             $order->territorial_group_id = (int)$data['TerritorialGroupId'];
+            Yii::info('Setting territorial_group_id: ' . $order->territorial_group_id, 'api');
         }
         if (isset($data['Upd'])) {
             $order->upd = (int)$data['Upd'];
@@ -751,7 +929,10 @@ class ApiOrderController extends BaseApiController
         }
         if (isset($data['OrderStatus'])) {
             $order->order_status = (int)$data['OrderStatus'];
+            Yii::info('Setting order_status: ' . $order->order_status, 'api');
         }
+        
+        Yii::info('Order data after assignOrderData: client_id=' . $order->client_id . ', contract_id=' . $order->contract_id . ', territorial_group_id=' . $order->territorial_group_id . ', comment=' . ($order->comment ?? 'NULL'), 'api');
     }
 
     /**
@@ -903,8 +1084,6 @@ class ApiOrderController extends BaseApiController
                 'files' => $files,
                 'needsActualization' => $needsActualization,
             ];
-        } catch (InvalidValueOnVariableCallback $e) {
-            throw new BadRequestHttpException("Ошибка при создании УПД: " . $e->getMessage());
         } catch (\TypeError $e) {
             // Ловим TypeError, который может возникнуть при array_key_exists с null
             $errorDetails = [
@@ -1010,6 +1189,20 @@ class ApiOrderController extends BaseApiController
             }
         }
         
+        // Форматируем дату отгрузки
+        $dateShipment = null;
+        if (!empty($order->date_shipment)) {
+            $timestamp = strtotime($order->date_shipment);
+            if ($timestamp !== false) {
+                $dateShipment = date('d.m.Y', $timestamp);
+            }
+        }
+        
+        // Получаем количество товаров, площадь и итого
+        $quantity = $order->getCountProductsInOrder();
+        $square = $order->getTotalSquare();
+        $total = $order->getTotalProductSum() + $order->getTotalApportionSum();
+        
         // Проверяем наличие УПД
         $hasUpd = !empty($order->upd);
         
@@ -1021,9 +1214,11 @@ class ApiOrderController extends BaseApiController
             'Payment' => $isPaid,
             'ClientID' => (int)$order->client_id,
             'ClientName' => $clientName,
-            'Comment' => $order->comment ?? null,
-            'Delivery' => $order->delivery ?? null,
             'DateAdmission' => $dateAdmission,
+            'DateShipment' => $dateShipment,
+            'Quantity' => $quantity,
+            'Square' => round($square, 2),
+            'Total' => round($total, 2),
         ];
     }
 

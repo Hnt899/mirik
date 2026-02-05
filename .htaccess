@@ -31,8 +31,8 @@ RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
     RewriteCond %{REQUEST_URI} ^/admin/js/
     RewriteRule ^admin/js/(.*)$ backend/web/js/$1 [L]
     RewriteCond %{REQUEST_URI} !^/backend/web/(assets|js|css)/
-    RewriteCond %{REQUEST_URI} ^/admin
-    RewriteRule ^.*$ backend/web/index.php [L]
+    RewriteCond %{REQUEST_URI} ^/admin(/.*)?$
+    RewriteRule ^admin(.*)$ backend/web/index.php$1 [L,QSA]
 
 
     RewriteCond %{REQUEST_URI} ^/assets

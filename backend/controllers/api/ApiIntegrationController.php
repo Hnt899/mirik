@@ -490,16 +490,29 @@ class ApiIntegrationController extends BaseApiController
                 throw new BadRequestHttpException($error);
             }
             
-            Yii::info("Получено элементов для обработки: " . (is_array($data) ? count($data) : 1), '1c');
+            Yii::info("Получено данных для обработки. Тип: " . gettype($data), '1c');
+            Yii::info("Сырые данные (первые 500 символов): " . substr($jsonData, 0, 500), '1c');
             
-            // Если передан массив - обрабатываем все элементы
+            // Обрабатываем разные форматы входных данных
             if (!is_array($data)) {
-                throw new BadRequestHttpException("Ожидается массив объектов или один объект");
+                $error = "Ожидается массив объектов или один объект. Получен тип: " . gettype($data);
+                Yii::error($error, '1c');
+                throw new BadRequestHttpException($error);
             }
             
-            // Если это один объект, оборачиваем в массив
-            if (isset($data['id']) && !isset($data[0])) {
+            // Если это один объект (не числовой массив), оборачиваем в массив
+            // Проверяем: если есть ключ 'id' и нет числового ключа 0, значит это один объект
+            if (isset($data['id']) && !isset($data[0]) && !array_key_exists(0, $data)) {
+                Yii::info("Обнаружен один объект с ID: " . ($data['id'] ?? 'не указан') . ", оборачиваем в массив", '1c');
                 $data = [$data];
+            }
+            
+            Yii::info("После обработки: элементов для обработки: " . count($data), '1c');
+            
+            // Логируем структуру первого элемента для отладки
+            if (!empty($data) && isset($data[0])) {
+                Yii::info("Структура первого элемента: " . json_encode(array_keys($data[0])), '1c');
+                Yii::info("Первый элемент (первые 1000 символов): " . substr(json_encode($data[0]), 0, 1000), '1c');
             }
             
             $results = [
@@ -508,18 +521,39 @@ class ApiIntegrationController extends BaseApiController
                 'errors' => []
             ];
             
+            // Массивы для хранения данных созданных и обновленных клиентов
+            $createdClients = [];
+            $updatedClients = [];
+            
             foreach ($data as $index => $item) {
                 try {
-                    if (!isset($item['id'])) {
-                        $results['errors'][] = "Элемент #{$index}: отсутствует поле 'id'";
-                        continue;
+                    // Поддерживаем оба варианта: 'id' и 'ID'
+                    // Если ID не указан или равен 0 - система автоматически присвоит новый ID
+                    $clientId = 0;
+                    $idWasAssigned = false; // Флаг: был ли ID присвоен автоматически
+                    
+                    if (isset($item['id'])) {
+                        $clientId = (int)$item['id'];
+                    } elseif (isset($item['ID'])) {
+                        $clientId = (int)$item['ID'];
                     }
                     
-                    $clientId = (int)$item['id'];
+                    Yii::info("Обработка элемента #{$index}. Переданный ID: " . ($clientId > 0 ? $clientId : 'не указан (0)'), '1c');
+                    
+                    // Если ID не указан или равен 0, генерируем новый ID
+                    if ($clientId === 0) {
+                        $db = Yii::$app->db;
+                        $maxId = (int)$db->createCommand("SELECT MAX(id) FROM clients")->queryScalar();
+                        $clientId = $maxId + 1;
+                        $idWasAssigned = true; // Помечаем, что ID был присвоен автоматически
+                        Yii::info("ID не был указан или равен 0, сгенерирован новый ID: {$clientId}", '1c');
+                    }
                     
                     // Проверяем, существует ли клиент с таким ID
                     $client = \common\models\Client::findOne($clientId);
                     $isUpdate = $client !== null;
+                    
+                    Yii::info("Клиент ID {$clientId}: " . ($isUpdate ? "существует (обновление)" : "не существует (создание)"), '1c');
                     
                     if ($isUpdate) {
                         Yii::info("Клиент с ID {$clientId} уже существует. Будет обновлен.", 'api');
@@ -569,25 +603,139 @@ class ApiIntegrationController extends BaseApiController
                         $client->email = trim($item['email']);
                     }
                     
+                    // Дополнительные поля
+                    if (isset($item['name'])) {
+                        $client->name = trim($item['name']);
+                    }
+                    
+                    if (isset($item['surname'])) {
+                        $client->surname = trim($item['surname']);
+                    }
+                    
+                    if (isset($item['lastname'])) {
+                        $client->lastname = trim($item['lastname']);
+                    }
+                    
+                    if (isset($item['okpo'])) {
+                        $client->okpo = trim($item['okpo']);
+                    }
+                    
+                    if (isset($item['okonth'])) {
+                        $client->okonth = trim($item['okonth']);
+                    }
+                    
+                    if (isset($item['name_mark'])) {
+                        $client->name_mark = trim($item['name_mark']);
+                    }
+                    
+                    if (isset($item['address_mark'])) {
+                        $client->address_mark = trim($item['address_mark']);
+                    }
+                    
+                    if (isset($item['name_cutting'])) {
+                        $client->name_cutting = trim($item['name_cutting']);
+                    }
+                    
+                    if (isset($item['credit'])) {
+                        $client->credit = (float)$item['credit'];
+                    }
+                    
+                    if (isset($item['coefficient'])) {
+                        $client->coefficient = (float)$item['coefficient'];
+                    }
+                    
+                    if (isset($item['birthday'])) {
+                        $birthday = trim($item['birthday']);
+                        if ($birthday && $birthday !== '1970-01-01' && $birthday !== '' && $birthday !== '0000-00-00') {
+                            $client->birthday = $birthday;
+                        }
+                    }
+                    
+                    if (isset($item['territorial_group_id'])) {
+                        $client->territorial_group_id = !empty($item['territorial_group_id']) ? (int)$item['territorial_group_id'] : null;
+                    }
+                    
+                    if (isset($item['main_accountant'])) {
+                        $client->main_accountant = trim($item['main_accountant']);
+                    }
+                    
+                    if (isset($item['manager_fio_im'])) {
+                        $client->manager_fio_im = trim($item['manager_fio_im']);
+                    }
+                    
+                    if (isset($item['manager_position_im'])) {
+                        $client->manager_position_im = trim($item['manager_position_im']);
+                    }
+                    
+                    if (isset($item['manager_fio_ro'])) {
+                        $client->manager_fio_ro = trim($item['manager_fio_ro']);
+                    }
+                    
+                    if (isset($item['manager_position_ro'])) {
+                        $client->manager_position_ro = trim($item['manager_position_ro']);
+                    }
+                    
+                    if (isset($item['manager_document'])) {
+                        $client->manager_document = trim($item['manager_document']);
+                    }
+                    
+                    if (isset($item['contract_number'])) {
+                        $client->contract_number = trim($item['contract_number']);
+                    }
+                    
+                    if (isset($item['contract_date'])) {
+                        $contractDate = trim($item['contract_date']);
+                        if ($contractDate && $contractDate !== '1970-01-01' && $contractDate !== '' && $contractDate !== '0000-00-00') {
+                            $client->contract_date = $contractDate;
+                        } else {
+                            $client->contract_date = null;
+                        }
+                    }
+                    
+                    if (isset($item['contract_coefficeient']) || isset($item['contract_coefficient'])) {
+                        $coeff = isset($item['contract_coefficeient']) ? $item['contract_coefficeient'] : $item['contract_coefficient'];
+                        $client->contract_coefficeient = (float)$coeff;
+                    }
+                    
+                    if (isset($item['remains_type_one'])) {
+                        $client->remains_type_one = trim($item['remains_type_one']);
+                    }
+                    
+                    if (isset($item['remains_type_two'])) {
+                        $client->remains_type_two = trim($item['remains_type_two']);
+                    }
+                    
+                    // Банковские данные
                     if (isset($item['name_bank'])) {
                         $client->name_bank = trim($item['name_bank']);
+                        Yii::info("Установлено name_bank: " . $client->name_bank, '1c');
                     }
                     
                     if (isset($item['payment_account'])) {
                         $client->payment_account = trim($item['payment_account']);
+                        Yii::info("Установлено payment_account: " . $client->payment_account, '1c');
                     }
                     
                     if (isset($item['correspondent_account'])) {
                         $client->correspondent_account = trim($item['correspondent_account']);
+                        Yii::info("Установлено correspondent_account: " . $client->correspondent_account, '1c');
                     }
                     
                     if (isset($item['city_bank'])) {
                         $client->city_bank = trim($item['city_bank']);
+                        Yii::info("Установлено city_bank: " . $client->city_bank, '1c');
                     }
                     
                     if (isset($item['bic'])) {
                         $client->bic = trim($item['bic']);
+                        Yii::info("Установлено bic: " . $client->bic, '1c');
                     }
+                    
+                    // Логируем все банковские данные перед сохранением
+                    Yii::info("Банковские данные перед сохранением: name_bank=" . ($client->name_bank ?? 'null') . 
+                              ", payment_account=" . ($client->payment_account ?? 'null') . 
+                              ", correspondent_account=" . ($client->correspondent_account ?? 'null') . 
+                              ", bic=" . ($client->bic ?? 'null'), '1c');
                     
                     if (isset($item['contract_comment'])) {
                         $client->contract_comment = trim($item['contract_comment']);
@@ -615,12 +763,18 @@ class ApiIntegrationController extends BaseApiController
                         $client->birthday = date('Y-m-d');
                     }
                     
+                    // Обязательное поле phones (должно быть валидным JSON)
+                    if (empty($client->phones) || $client->phones === null) {
+                        $client->phones = '[]';
+                    }
+                    
                     // Сохраняем клиента
                     if ($isUpdate) {
                         // Обновление существующего клиента
+                        // НЕ добавляем в ответ, т.к. 1С хочет получать только новых клиентов
                         if ($client->save(false)) {
                             $results['updated']++;
-                            Yii::info("Клиент ID {$clientId} успешно обновлен", 'api');
+                            Yii::info("Клиент ID {$clientId} успешно обновлен (не добавляем в ответ, т.к. это не новый клиент)", 'api');
                         } else {
                             $errors = implode(', ', $client->getFirstErrors());
                             $results['errors'][] = "Элемент #{$index} (ID: {$clientId}): " . $errors;
@@ -631,11 +785,27 @@ class ApiIntegrationController extends BaseApiController
                         $db = Yii::$app->db;
                         $maxId = (int)$db->createCommand("SELECT MAX(id) FROM clients")->queryScalar();
                         
-                        if ($clientId > $maxId && isset($client->id)) {
+                        // Устанавливаем ID перед сохранением
+                        $client->id = $clientId;
+                        
+                        if ($clientId > $maxId) {
                             // Если ID больше максимального, можно использовать обычный save
                             if ($client->save(false)) {
                                 $results['created']++;
                                 Yii::info("Клиент ID {$clientId} успешно создан", 'api');
+                                
+                                // Добавляем в ответ ТОЛЬКО если ID был присвоен автоматически
+                                if ($idWasAssigned) {
+                                    // Возвращаем те же данные, что были отправлены, но с заполненным ID
+                                    $responseItem = $item;
+                                    // Переименовываем id в ID для удобства 1С (единообразие с договорами)
+                                    $responseItem['ID'] = $clientId;
+                                    unset($responseItem['id']); // Удаляем старое поле id
+                                    // Убираем client_type из ответа (программист 1С не хочет его видеть)
+                                    unset($responseItem['client_type']);
+                                    $createdClients[] = $responseItem;
+                                    Yii::info("Клиент ID {$clientId} добавлен в ответ (ID был присвоен автоматически)", 'api');
+                                }
                             } else {
                                 $errors = implode(', ', $client->getFirstErrors());
                                 $results['errors'][] = "Элемент #{$index} (ID: {$clientId}): " . $errors;
@@ -643,8 +813,8 @@ class ApiIntegrationController extends BaseApiController
                             }
                         } else {
                             // Используем прямой SQL для вставки с указанным ID
-                            $sql = "INSERT INTO clients (id, client, client_type, organization_name, address, delivery_address, kpp, inn, phonenumber, email, name_bank, payment_account, correspondent_account, city_bank, bic, contract_comment, number_attorney, date_attorney, birthday, phones, created_at, updated_at) 
-                                    VALUES (:id, :client, :client_type, :organization_name, :address, :delivery_address, :kpp, :inn, :phonenumber, :email, :name_bank, :payment_account, :correspondent_account, :city_bank, :bic, :contract_comment, :number_attorney, :date_attorney, :birthday, :phones, NOW(), NOW())";
+                            $sql = "INSERT INTO clients (id, client, client_type, organization_name, address, delivery_address, kpp, inn, phonenumber, email, name_bank, payment_account, correspondent_account, city_bank, bic, contract_comment, number_attorney, date_attorney, birthday, phones, name, surname, lastname, okpo, okonth, name_mark, address_mark, name_cutting, credit, coefficient, territorial_group_id, main_accountant, manager_fio_im, manager_position_im, manager_fio_ro, manager_position_ro, manager_document, contract_number, contract_date, contract_coefficeient, remains_type_one, remains_type_two, created_at, updated_at) 
+                                    VALUES (:id, :client, :client_type, :organization_name, :address, :delivery_address, :kpp, :inn, :phonenumber, :email, :name_bank, :payment_account, :correspondent_account, :city_bank, :bic, :contract_comment, :number_attorney, :date_attorney, :birthday, :phones, :name, :surname, :lastname, :okpo, :okonth, :name_mark, :address_mark, :name_cutting, :credit, :coefficient, :territorial_group_id, :main_accountant, :manager_fio_im, :manager_position_im, :manager_fio_ro, :manager_position_ro, :manager_document, :contract_number, :contract_date, :contract_coefficeient, :remains_type_one, :remains_type_two, NOW(), NOW())";
                             
                             $params = [
                                 ':id' => $clientId,
@@ -667,11 +837,46 @@ class ApiIntegrationController extends BaseApiController
                                 ':date_attorney' => $client->date_attorney ?? null,
                                 ':birthday' => $client->birthday ?? date('Y-m-d'),
                                 ':phones' => '[]', // Обязательное поле, должно быть валидным JSON
+                                ':name' => $client->name ?? null,
+                                ':surname' => $client->surname ?? null,
+                                ':lastname' => $client->lastname ?? null,
+                                ':okpo' => $client->okpo ?? null,
+                                ':okonth' => $client->okonth ?? null,
+                                ':name_mark' => $client->name_mark ?? null,
+                                ':address_mark' => $client->address_mark ?? null,
+                                ':name_cutting' => $client->name_cutting ?? null,
+                                ':credit' => $client->credit ?? 0,
+                                ':coefficient' => $client->coefficient ?? null,
+                                ':territorial_group_id' => $client->territorial_group_id ?? null,
+                                ':main_accountant' => $client->main_accountant ?? null,
+                                ':manager_fio_im' => $client->manager_fio_im ?? null,
+                                ':manager_position_im' => $client->manager_position_im ?? null,
+                                ':manager_fio_ro' => $client->manager_fio_ro ?? null,
+                                ':manager_position_ro' => $client->manager_position_ro ?? null,
+                                ':manager_document' => $client->manager_document ?? null,
+                                ':contract_number' => $client->contract_number ?? null,
+                                ':contract_date' => $client->contract_date ?? null,
+                                ':contract_coefficeient' => $client->contract_coefficeient ?? null,
+                                ':remains_type_one' => $client->remains_type_one ?? null,
+                                ':remains_type_two' => $client->remains_type_two ?? null,
                             ];
                             
                             if ($db->createCommand($sql, $params)->execute()) {
                                 $results['created']++;
                                 Yii::info("Клиент ID {$clientId} успешно создан через SQL", 'api');
+                                
+                                // Добавляем в ответ ТОЛЬКО если ID был присвоен автоматически
+                                if ($idWasAssigned) {
+                                    // Возвращаем те же данные, что были отправлены, но с заполненным ID
+                                    $responseItem = $item;
+                                    // Переименовываем id в ID для удобства 1С (единообразие с договорами)
+                                    $responseItem['ID'] = $clientId;
+                                    unset($responseItem['id']); // Удаляем старое поле id
+                                    // Убираем client_type из ответа (программист 1С не хочет его видеть)
+                                    unset($responseItem['client_type']);
+                                    $createdClients[] = $responseItem;
+                                    Yii::info("Клиент ID {$clientId} добавлен в ответ (ID был присвоен автоматически)", 'api');
+                                }
                             } else {
                                 $results['errors'][] = "Элемент #{$index} (ID: {$clientId}): не удалось создать клиента";
                                 Yii::error("Ошибка создания клиента ID {$clientId} через SQL", 'api');
@@ -687,23 +892,12 @@ class ApiIntegrationController extends BaseApiController
             
             $executionTime = round((microtime(true) - $startTime) * 1000, 2);
             
+            // Упрощенный формат ответа - только то, что нужно 1С
             $response = [
                 'success' => true,
                 'message' => "Обработано: создано {$results['created']}, обновлено {$results['updated']}",
-                'timestamp' => date('Y-m-d H:i:s'),
-                'execution_time_ms' => $executionTime,
-                'request_info' => [
-                    'ip' => $clientIp,
-                    'method' => $request->method,
-                    'endpoint' => $request->pathInfo,
-                    'items_received' => is_array($data) ? count($data) : 1,
-                ],
-                'results' => [
-                    'created' => $results['created'],
-                    'updated' => $results['updated'],
-                    'errors_count' => count($results['errors']),
-                    'errors' => $results['errors'],
-                ]
+                // Возвращаем ТОЛЬКО созданных клиентов (тех, кому был присвоен новый ID)
+                'created' => $createdClients
             ];
             
             // Логируем результат
@@ -787,26 +981,54 @@ class ApiIntegrationController extends BaseApiController
                 'errors' => []
             ];
             
+            // Массив для хранения данных созданных договоров
+            $createdContracts = [];
+            
             foreach ($data as $index => $item) {
                 try {
-                    if (!isset($item['ContractID'])) {
-                        $results['errors'][] = "Элемент #{$index}: отсутствует поле 'ContractID'";
-                        continue;
+                    // Логика обработки:
+                    // 1. Если есть оба ID (ContractID и OwnerINN) - обновляем
+                    // 2. Если есть только OwnerINN - создаем с автоматическим ContractID
+                    // 3. Если есть только ContractID но без OwnerINN - игнорируем (пофиг)
+                    // 4. Если нет вообще ID - ничего не делаем
+                    
+                    $contractId = 0;
+                    $idWasAssigned = false; // Флаг: был ли ContractID присвоен автоматически
+                    $ownerInn = null;
+                    
+                    // Получаем ContractID (если указан)
+                    if (isset($item['ContractID'])) {
+                        $contractId = (int)$item['ContractID'];
                     }
                     
-                    if (!isset($item['OwnerINN'])) {
-                        $results['errors'][] = "Элемент #{$index}: отсутствует поле 'OwnerINN'";
-                        continue;
+                    // Получаем OwnerINN (если указан)
+                    if (isset($item['OwnerINN'])) {
+                        $ownerInn = trim($item['OwnerINN']);
                     }
                     
-                    $contractId = (int)$item['ContractID'];
-                    $ownerInn = trim($item['OwnerINN']);
+                    Yii::info("Обработка элемента #{$index}. ContractID: " . ($contractId > 0 ? $contractId : 'не указан (0)') . ", OwnerINN: " . ($ownerInn ?: 'не указан'), '1c');
+                    
+                    // Если нет OwnerINN - пропускаем (пофиг)
+                    if (empty($ownerInn)) {
+                        Yii::info("Элемент #{$index}: пропущен (нет OwnerINN)", '1c');
+                        continue;
+                    }
                     
                     // Ищем клиента по ИНН
                     $client = \common\models\Client::findOne(['inn' => $ownerInn]);
                     if (!$client) {
-                        $results['errors'][] = "Элемент #{$index} (ContractID: {$contractId}): клиент с ИНН '{$ownerInn}' не найден";
+                        $results['errors'][] = "Элемент #{$index}: клиент с ИНН '{$ownerInn}' не найден";
+                        Yii::warning("Элемент #{$index}: клиент с ИНН '{$ownerInn}' не найден", '1c');
                         continue;
+                    }
+                    
+                    // Если ContractID не указан или равен 0, но есть OwnerINN - присваиваем новый ID
+                    if ($contractId === 0) {
+                        $db = Yii::$app->db;
+                        $maxId = (int)$db->createCommand("SELECT MAX(id) FROM contracts")->queryScalar();
+                        $contractId = $maxId + 1;
+                        $idWasAssigned = true; // Помечаем, что ID был присвоен автоматически
+                        Yii::info("ContractID не был указан или равен 0, сгенерирован новый ID: {$contractId}", '1c');
                     }
                     
                     // Проверяем, существует ли договор с таким ID
@@ -858,9 +1080,10 @@ class ApiIntegrationController extends BaseApiController
                     // Сохраняем договор
                     if ($isUpdate) {
                         // Обновление существующего договора
+                        // НЕ добавляем в ответ, т.к. 1С хочет получать только новые договоры
                         if ($contract->save(false)) {
                             $results['updated']++;
-                            Yii::info("Договор ID {$contractId} успешно обновлен", 'api');
+                            Yii::info("Договор ID {$contractId} успешно обновлен (не добавляем в ответ, т.к. это не новый договор)", 'api');
                         } else {
                             $errors = implode(', ', $contract->getFirstErrors());
                             $results['errors'][] = "Элемент #{$index} (ContractID: {$contractId}): " . $errors;
@@ -874,14 +1097,25 @@ class ApiIntegrationController extends BaseApiController
                         // Получаем максимальный ID для проверки
                         $maxId = (int)$db->createCommand("SELECT MAX(id) FROM contracts")->queryScalar();
                         
-                        // Если запрашиваемый ID больше максимального, можно просто установить его
-                        // Иначе нужно использовать прямой SQL INSERT
+                        // Устанавливаем ID перед сохранением
+                        $contract->id = $contractId;
+                        
                         if ($contractId > $maxId) {
-                            // Можно использовать обычный save, но нужно установить ID перед сохранением
-                            $contract->id = $contractId;
+                            // Если ID больше максимального, можно использовать обычный save
                             if ($contract->save(false)) {
                                 $results['created']++;
                                 Yii::info("Договор ID {$contractId} успешно создан", 'api');
+                                
+                                // Добавляем в ответ ТОЛЬКО если ID был присвоен автоматически
+                                if ($idWasAssigned) {
+                                    // Возвращаем те же данные, что были отправлены, но с заполненным ID
+                                    $responseItem = $item;
+                                    // Переименовываем ContractID в ID для удобства 1С
+                                    $responseItem['ID'] = $contractId;
+                                    unset($responseItem['ContractID']); // Удаляем старое поле ContractID
+                                    $createdContracts[] = $responseItem;
+                                    Yii::info("Договор ID {$contractId} добавлен в ответ (ID был присвоен автоматически)", 'api');
+                                }
                             } else {
                                 $errors = implode(', ', $contract->getFirstErrors());
                                 $results['errors'][] = "Элемент #{$index} (ContractID: {$contractId}): " . $errors;
@@ -905,6 +1139,17 @@ class ApiIntegrationController extends BaseApiController
                             if ($db->createCommand($sql, $params)->execute()) {
                                 $results['created']++;
                                 Yii::info("Договор ID {$contractId} успешно создан через SQL", 'api');
+                                
+                                // Добавляем в ответ ТОЛЬКО если ID был присвоен автоматически
+                                if ($idWasAssigned) {
+                                    // Возвращаем те же данные, что были отправлены, но с заполненным ID
+                                    $responseItem = $item;
+                                    // Переименовываем ContractID в ID для удобства 1С
+                                    $responseItem['ID'] = $contractId;
+                                    unset($responseItem['ContractID']); // Удаляем старое поле ContractID
+                                    $createdContracts[] = $responseItem;
+                                    Yii::info("Договор ID {$contractId} добавлен в ответ (ID был присвоен автоматически)", 'api');
+                                }
                             } else {
                                 $results['errors'][] = "Элемент #{$index} (ContractID: {$contractId}): не удалось создать договор";
                                 Yii::error("Ошибка создания договора ID {$contractId} через SQL", 'api');
@@ -918,11 +1163,21 @@ class ApiIntegrationController extends BaseApiController
                 }
             }
             
-            return [
+            $executionTime = round((microtime(true) - $startTime) * 1000, 2);
+            
+            // Упрощенный формат ответа - только то, что нужно 1С
+            $response = [
                 'success' => true,
                 'message' => "Обработано: создано {$results['created']}, обновлено {$results['updated']}",
-                'results' => $results
+                // Возвращаем ТОЛЬКО созданных договоров (тех, кому был присвоен новый ContractID)
+                'created' => $createdContracts
             ];
+            
+            // Логируем результат
+            $this->log1CRequest('uploadContracts', $data, $response);
+            Yii::info("=== 1С: Загрузка договоров завершена. Создано: {$results['created']}, Обновлено: {$results['updated']}, Ошибок: " . count($results['errors']) . ", Время: {$executionTime}мс ===", '1c');
+            
+            return $response;
             
         } catch (\Exception $e) {
             Yii::error('Ошибка загрузки договоров: ' . $e->getMessage(), 'api');
@@ -991,6 +1246,53 @@ class ApiIntegrationController extends BaseApiController
         }
     }
 
+    /**
+     * Форматирование данных клиента для ответа 1С
+     * Возвращает данные в том же формате, что используется в actionClients()
+     */
+    private function formatClientData($client)
+    {
+        $data = [
+            'id' => $client->id,
+            'client_type' => $client->client_type ?? 0,
+            'organization_name' => $client->organization_name ?? null,
+            'address' => $client->address ?? null,
+            'delivery_address' => $client->delivery_address ?? null,
+            'kpp' => $client->kpp ?? null,
+            'inn' => $client->inn ?? null,
+            'phonenumber' => $client->phonenumber ?? null,
+            'email' => $client->email ?? null,
+            'name_bank' => $client->name_bank ?? null,
+            'payment_account' => $client->payment_account ?? null,
+            'correspondent_account' => $client->correspondent_account ?? null,
+            'city_bank' => $client->city_bank ?? null,
+            'bic' => $client->bic ?? null,
+            'contract_comment' => $client->contract_comment ?? null,
+            'number_attorney' => $client->number_attorney ?? null,
+            'date_attorney' => null,
+            'client' => $client->client ?? null,
+        ];
+        
+        // Обработка даты (аналогично actionClients)
+        if (isset($client->date_attorney)) {
+            $dateAttorney = $client->date_attorney;
+            if ($dateAttorney === '1970-01-01' || $dateAttorney === null || $dateAttorney === '') {
+                $data['date_attorney'] = null;
+            } else {
+                $data['date_attorney'] = $dateAttorney;
+            }
+        }
+        
+        // Очистка строковых значений (trim)
+        foreach ($data as $key => $value) {
+            if (is_string($value)) {
+                $data[$key] = trim($value);
+            }
+        }
+        
+        return $data;
+    }
+    
     /**
      * Вспомогательный метод для отправки JSON файла
      */

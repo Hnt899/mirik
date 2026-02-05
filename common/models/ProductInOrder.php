@@ -90,19 +90,50 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
 
     public function beforeSave($insert){
+        Yii::info('=== ProductInOrder::beforeSave() вызван ===', 'api');
+        Yii::info('insert=' . ($insert ? 'true' : 'false') . ', id=' . ($this->id ?? 'null') . ', order_id=' . ($this->order_id ?? 'null'), 'api');
+        
         if (parent::beforeSave($insert)) {
+            Yii::info('parent::beforeSave() вернул true', 'api');
             $square = $this->getSquare();
             $this->square = $square;
+            Yii::info('Square вычислен: ' . $square, 'api');
 
             try {
+                Yii::info('Вызываем getUnitPrice()...', 'api');
                 $this->price_per_unit = $this->getUnitPrice();
+                Yii::info('getUnitPrice() успешно: ' . $this->price_per_unit, 'api');
             } catch (\DivisionByZeroError $e) {
+                Yii::error('DivisionByZeroError в getUnitPrice: ' . $e->getMessage(), 'api');
+                $this->price_per_unit = -1;
+            } catch (\TypeError $e) {
+                // Ловим TypeError, который может возникнуть при array_key_exists с null
+                Yii::error('TypeError в getUnitPrice: ' . $e->getMessage() . ' в файле ' . $e->getFile() . ' на строке ' . $e->getLine(), 'api');
+                Yii::error('Stack trace: ' . $e->getTraceAsString(), 'api');
+                $this->price_per_unit = -1;
+            } catch (\Exception $e) {
+                // Логируем любые другие ошибки, но не прерываем сохранение
+                Yii::error('Exception в getUnitPrice: ' . $e->getMessage() . ' в файле ' . $e->getFile() . ' на строке ' . $e->getLine(), 'api');
+                Yii::error('Stack trace: ' . $e->getTraceAsString(), 'api');
                 $this->price_per_unit = -1;
             }
 
             try {
+                Yii::info('Вызываем getTotalPriceWithoutTax()...', 'api');
                 $this->total_price_without_tax = $this->getTotalPriceWithoutTax();
+                Yii::info('getTotalPriceWithoutTax() успешно: ' . $this->total_price_without_tax, 'api');
             } catch (\DivisionByZeroError $e) {
+                Yii::error('DivisionByZeroError в getTotalPriceWithoutTax: ' . $e->getMessage(), 'api');
+                $this->total_price_without_tax = -1;
+            } catch (\TypeError $e) {
+                // Ловим TypeError, который может возникнуть при array_key_exists с null
+                Yii::error('TypeError в getTotalPriceWithoutTax: ' . $e->getMessage() . ' в файле ' . $e->getFile() . ' на строке ' . $e->getLine(), 'api');
+                Yii::error('Stack trace: ' . $e->getTraceAsString(), 'api');
+                $this->total_price_without_tax = -1;
+            } catch (\Exception $e) {
+                // Логируем любые другие ошибки, но не прерываем сохранение
+                Yii::error('Exception в getTotalPriceWithoutTax: ' . $e->getMessage() . ' в файле ' . $e->getFile() . ' на строке ' . $e->getLine(), 'api');
+                Yii::error('Stack trace: ' . $e->getTraceAsString(), 'api');
                 $this->total_price_without_tax = -1;
             }
 
@@ -111,13 +142,19 @@ class ProductInOrder extends \yii\db\ActiveRecord
                 $this->not_cutted_count = $this->count;
             } else {
                 $lastRecord = ProductInOrder::findOne($this->id);
-                if($lastRecord->getOneSquare() <= 0.2 && $this->getOneSquare() > 0.2 || $lastRecord->getOneSquare() > 0.2 && $this->getOneSquare() <= 0.2){
+                if($lastRecord && ($lastRecord->getOneSquare() <= 0.2 && $this->getOneSquare() > 0.2 || $lastRecord->getOneSquare() > 0.2 && $this->getOneSquare() <= 0.2)){
                     $this->price = $this->getRightPrice();
-                } elseif($this->product_id != $lastRecord->product_id){
+                } elseif($lastRecord && $this->product_id != $lastRecord->product_id){
                     $this->price = $this->getRightPrice();
                 }
                 $ProductInOrderInfo = CuttingProductsInOrder::getProductInOrderInfo($this->id);
-                $this->not_cutted_count = $ProductInOrderInfo['not_cutted_count'];
+                // Проверяем, что $ProductInOrderInfo не null и является массивом перед обращением к ключу
+                if (is_array($ProductInOrderInfo) && isset($ProductInOrderInfo['not_cutted_count'])) {
+                    $this->not_cutted_count = $ProductInOrderInfo['not_cutted_count'];
+                } else {
+                    // Если информация недоступна, используем значение по умолчанию
+                    $this->not_cutted_count = $this->count ?? 0;
+                }
             }
             return true;
         }
@@ -210,16 +247,38 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
     public function getUnitPrice()
     {
+        Yii::info('getUnitPrice() вызван, count=' . ($this->count ?? 'null') . ', id=' . ($this->id ?? 'null'), 'api');
+        
         if ($this->count == 0) {
             return 0;
         }
 
         $isNds = Yii::$app->info->get('is_nds');
-        $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
-        $totalPrice = $info['total_sum'] + $this->getProductSum();
+        Yii::info('isNds=' . ($isNds ? 'true' : 'false'), 'api');
+        
+        // Проверяем, что ID существует (товар уже сохранен в БД)
+        if (!$this->id) {
+            Yii::info('ID не существует, используем только getProductSum()', 'api');
+            // Если товар еще не сохранен, используем только сумму товара без раскладок
+            $totalPrice = $this->getProductSum();
+        } else {
+            Yii::info('ID существует, вызываем getOrderProductTotalInfo(' . $this->id . ')', 'api');
+            $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
+            Yii::info('getOrderProductTotalInfo вернул: ' . (is_array($info) ? json_encode($info) : gettype($info)), 'api');
+            // Проверяем, что $info является массивом
+            if (!is_array($info)) {
+                Yii::warning('getOrderProductTotalInfo вернул не массив, используем значение по умолчанию', 'api');
+                $info = ['total_sum' => 0];
+            }
+            $totalPrice = ($info['total_sum'] ?? 0) + $this->getProductSum();
+        }
         $price = $totalPrice / $this->count;
+        Yii::info('price после деления: ' . $price, 'api');
 
-        if ($this->order->status == Order::STATUS_NULL && $isNds) {
+        // Проверяем, что order загружен перед обращением к его свойствам
+        Yii::info('Проверяем order: ' . ($this->order ? 'загружен, status=' . ($this->order->status ?? 'null') : 'null'), 'api');
+        if ($this->order && $this->order->status == Order::STATUS_NULL && $isNds) {
+            Yii::info('Применяем налог', 'api');
             $price = Yii::$app->tax->getTaxPrice($price)->getPrice();
         }
 
@@ -232,12 +291,23 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
     public function getTotalPriceWithoutTax()
     {
-        $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
-        $totalPrice = $info['total_sum'] + $this->getProductSum();
+        // Проверяем, что ID существует (товар уже сохранен в БД)
+        if (!$this->id) {
+            // Если товар еще не сохранен, используем только сумму товара без раскладок
+            $totalPrice = $this->getProductSum();
+        } else {
+            $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
+            // Проверяем, что $info является массивом
+            if (!is_array($info)) {
+                $info = ['total_sum' => 0];
+            }
+            $totalPrice = ($info['total_sum'] ?? 0) + $this->getProductSum();
+        }
         $isNds = Yii::$app->info->get('is_nds');
 
         /** @var \common\models\ProductInOrder $model */
-        if ($this->order->status == Order::STATUS_NULL && $isNds) {
+        // Проверяем, что order загружен перед обращением к его свойствам
+        if ($this->order && $this->order->status == Order::STATUS_NULL && $isNds) {
             $totalPrice = Yii::$app->tax->getPriceWithApplyingTax($totalPrice)->getBasePrice();
         }
 
@@ -246,18 +316,39 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
     public function getTotalPrice()
     {
-        $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
-        return round($info['total_sum'] + $this->getProductSum(), 2);
+        // Проверяем, что ID существует (товар уже сохранен в БД)
+        if (!$this->id) {
+            // Если товар еще не сохранен, используем только сумму товара без раскладок
+            return round($this->getProductSum(), 2);
+        } else {
+            $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
+            // Проверяем, что $info является массивом
+            if (!is_array($info)) {
+                $info = ['total_sum' => 0];
+            }
+            return round(($info['total_sum'] ?? 0) + $this->getProductSum(), 2);
+        }
     }
 
     public function getTaxCost()
     {
-        if ($this->order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds')) {
+        // Проверяем, что order загружен перед обращением к его свойствам
+        if (!$this->order || $this->order->status == Order::STATUS_NOT_NULL || !Yii::$app->info->get('is_nds')) {
             return 0;
         }
 
-        $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
-        $totalPrice = $info['total_sum'] + $this->getProductSum();
+        // Проверяем, что ID существует (товар уже сохранен в БД)
+        if (!$this->id) {
+            // Если товар еще не сохранен, используем только сумму товара без раскладок
+            $totalPrice = $this->getProductSum();
+        } else {
+            $info = OrderProductsApportions::getOrderProductTotalInfo($this->id);
+            // Проверяем, что $info является массивом
+            if (!is_array($info)) {
+                $info = ['total_sum' => 0];
+            }
+            $totalPrice = ($info['total_sum'] ?? 0) + $this->getProductSum();
+        }
 
         return Yii::$app->tax->getPriceWithApplyingTax($totalPrice)->getTaxCost();
     }
@@ -279,12 +370,13 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
     public function getProductSum(){
         $oneSquare = $this->getOneSquare();
-        $coeff = $this->order->getRightCoefficient();
+        // Проверяем, что order загружен перед вызовом метода
+        $coeff = $this->order ? $this->order->getRightCoefficient() : 1;
         if(is_numeric($this->count)){
             if($oneSquare <= 0.2){
                 return $this->price * $coeff * $this->count;
             } else {
-                return round($oneSquare * $this->count * $this->price * $coeff, 2);
+                return round($oneSquare * $this->count, 2) * $this->price * $coeff;
             }
         } else {
             return 0;
@@ -727,113 +819,280 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
 
     public function getCuttingStickerInfo($cutting_id){
+        Yii::info("getCuttingStickerInfo вызван для product_id={$this->id}, cutting_id={$cutting_id}", 'api');
+        
         $result = [];
         $cutting_product_info = CuttingProductsInOrder::getCuttingProductInOrderInfo($this->id, $cutting_id);
-        if($cutting_product_info && $cutting_product_info['cutted_total_count'] > 0) {
+        
+        Yii::info("cutting_product_info для product_id={$this->id}: " . json_encode($cutting_product_info), 'api');
+        
+        // Используем cutted_count если товар раскроен, иначе используем общее количество товара
+        if($cutting_product_info && isset($cutting_product_info['cutted_total_count']) && $cutting_product_info['cutted_total_count'] > 0) {
             $result['cutted_count'] = $cutting_product_info['cutted_total_count'];
-            $result['order_id'] = $this->order->id;
-            $result['order_upd'] = $this->order->upd;
-            $result['id'] = $this->id;
-            $client = $this->order->client;
-            if ($client) {
-                $result['client_name'] = $client->client;
-            } else {
-                $result['client_name'] = '(НЕТ)';
-            }
-            $glass_product = $this->product;
-            if ($glass_product) {
-                $result['formule'] = $glass_product->title;
-            } else {
-                $result['formule'] = '(НЕТ ФОРМУЛЫ)';
-            }
+            Yii::info("Используется cutted_total_count: {$result['cutted_count']}", 'api');
+        } else {
+            // Если товар не раскроен, используем общее количество товара в заказе
+            $result['cutted_count'] = $this->count ?? 1;
+            Yii::info("Товар не раскроен, используется count: {$result['cutted_count']}", 'api');
+        }
+        
+        // Возвращаем данные товара независимо от того, раскроен он или нет
+        if (!$this->order) {
+            Yii::warning("Нет заказа для product_id={$this->id}, возвращаем null", 'api');
+            Yii::warning("Нет заказа для product_id={$this->id}, возвращаем null", 'sticker');
+            return null; // Если нет заказа, не возвращаем данные
+        }
+        
+        $result['order_id'] = $this->order->id;
+        $result['order_upd'] = $this->order->upd ?? null;
+        $result['id'] = $this->id;
+        
+        $client = $this->order->client;
+        if ($client) {
+            $result['client_name'] = $client->client;
+        } else {
+            $result['client_name'] = '(НЕТ)';
+        }
+        
+        $glass_product = $this->product;
+        if ($glass_product) {
+            $result['formule'] = $glass_product->title;
+        } else {
+            $result['formule'] = '(НЕТ ФОРМУЛЫ)';
+        }
 
-            $result['width'] = $this->width;
+        $result['width'] = $this->width ?? 0;
 
-            $result['height'] = $this->heigth;
+        $result['height'] = $this->heigth ?? 0;
 
-            $result['size'] = $this->width . ' x ' . $this->heigth;
+        $result['size'] = ($this->width ?? 0) . ' x ' . ($this->heigth ?? 0);
 
-            $result['weight'] = round($this->getOneWeight(), 2) . ' кг.';
+        $result['weight'] = round($this->getOneWeight(), 2) . ' кг.';
 
-            $result['date_shipment'] = date('d.m.Y', strtotime($this->order->date_shipment));
+        $result['date_shipment'] = $this->order->date_shipment ? date('d.m.Y', strtotime($this->order->date_shipment)) : '';
 
-            $result['numberInOrder'] = $this->order->getCountProductsInOrder() . '/' . $this->getProductNumberInOrder();
+        $result['numberInOrder'] = $this->order->getCountProductsInOrder() . '/' . $this->getProductNumberInOrder();
 
+        $client = $this->order->client;
 
-            $client = $this->order->client;
-
-            if ($client) {
-                $generatorJPG = new \Picqer\Barcode\BarcodeGeneratorJPG();
-
-                $barcode_file_name = md5(rand() . rand() . time()) . '.jpg';
-                $barcode_file = Yii::getAlias('@backend/runtime/' . $barcode_file_name);
-
-                file_put_contents($barcode_file, $generatorJPG->getBarcode($client->id, $generatorJPG::TYPE_CODABAR));
-
-
-                // Загрузка изображения
-                $source = imagecreatefromjpeg($barcode_file);
-                // изменение размера
-
-                list($width, $height) = getimagesize($barcode_file);
-                $newwidth = 260;
-                $newheight = 10;
-
-                $thumb = imagecreatetruecolor($newwidth, $newheight);
-                imagecopyresized($thumb, $source, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
-                imagejpeg($thumb, $barcode_file);
-                // Поворот
-
-                $source1 = imagecreatefromjpeg($barcode_file);
-                $rotate = imagerotate($source1, 90, 0);
-
-                file_put_contents($barcode_file, $rotate);
-
-                imagejpeg($rotate, $barcode_file);
-
-                $result['client_barcode_file'] = $barcode_file;
-
-
-                $generatorJPG = new \Picqer\Barcode\BarcodeGeneratorJPG();
-
-                $barcode_file_name = md5(rand() . rand() . time()) . '.jpg';
-                $barcode_file = Yii::getAlias('@backend/runtime/' . $barcode_file_name);
-
-                file_put_contents($barcode_file, $generatorJPG->getBarcode($client->id, $generatorJPG::TYPE_CODABAR));
-
-
-                // Загрузка изображения
-                $source = imagecreatefromjpeg($barcode_file);
-                // изменение размера
-
-                list($width, $height) = getimagesize($barcode_file);
-                $newwidth = 150;
-                $newheight = 10;
-
-                $thumb = imagecreatetruecolor($newwidth, $newheight);
-                imagecopyresized($thumb, $source, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
-                imagejpeg($thumb, $barcode_file);
-                // Поворот
-
-                $source1 = imagecreatefromjpeg($barcode_file);
-                $rotate = imagerotate($source1, 90, 0);
-
-                file_put_contents($barcode_file, $rotate);
-
-                imagejpeg($rotate, $barcode_file);
-
-                $result['client_barcode_file_1'] = $barcode_file;
-            } else {
+        if ($client) {
+            // Проверяем наличие необходимых расширений для генерации штрих-кодов
+            $hasGd = function_exists('imagecreate') && function_exists('imagecreatefromjpeg');
+            $hasImagick = extension_loaded('imagick');
+            
+            if (!$hasGd && !$hasImagick) {
+                // Если нет ни GD, ни Imagick, пропускаем генерацию штрих-кодов
+                Yii::warning('Не установлены расширения GD или Imagick. Генерация штрих-кодов пропущена.', 'barcode');
                 $result['client_barcode_file'] = null;
                 $result['client_barcode_file_1'] = null;
+            } else {
+                try {
+                    // Формируем данные для штрих-кода - только цифры с разделителем
+                    // Формат: 534|161|123 (просто числа, без подписей)
+                    $barcodeData = (string)$this->order->id . '|' . (string)$client->id . '|' . (string)($this->id ?? '0');
+                    
+                    $generatorJPG = new \Picqer\Barcode\BarcodeGeneratorJPG();
+
+                    // Первый штрих-код (большой, для вертикального размещения)
+                    $barcode_file_name_1 = md5(rand() . rand() . time() . '_1') . '.jpg';
+                    $barcode_file_1 = Yii::getAlias('@backend/runtime/' . $barcode_file_name_1);
+
+                    // Используем CODE128, который поддерживает символ |
+                    file_put_contents($barcode_file_1, $generatorJPG->getBarcode($barcodeData, $generatorJPG::TYPE_CODE_128));
+
+                    // Загрузка изображения
+                    $source = imagecreatefromjpeg($barcode_file_1);
+                    if ($source === false) {
+                        throw new \Exception('Не удалось загрузить изображение штрих-кода');
+                    }
+
+                    // Бинаризация - делаем изображение строго черно-белым (без серых оттенков)
+                    // Это улучшает контраст и убирает серые линии
+                    $width_orig = imagesx($source);
+                    $height_orig = imagesy($source);
+                    for ($x = 0; $x < $width_orig; $x++) {
+                        for ($y = 0; $y < $height_orig; $y++) {
+                            $rgb = imagecolorat($source, $x, $y);
+                            $r = ($rgb >> 16) & 0xFF;
+                            $g = ($rgb >> 8) & 0xFF;
+                            $b = $rgb & 0xFF;
+                            // Вычисляем яркость
+                            $gray = (int)(0.299 * $r + 0.587 * $g + 0.114 * $b);
+                            // Бинаризация: если яркость меньше 128, делаем черным (0), иначе белым (255)
+                            $newColor = $gray < 128 ? 0 : 255;
+                            $color = imagecolorallocate($source, $newColor, $newColor, $newColor);
+                            imagesetpixel($source, $x, $y, $color);
+                        }
+                    }
+
+                    list($width, $height) = getimagesize($barcode_file_1);
+                    
+                    // Увеличиваем высоту (толщину) для лучшей читаемости после поворота
+                    $newwidth = 260;
+                    $newheight = max(100, (int)($height * $newwidth / $width)); // Минимум 100px высоты для лучшей читаемости
+
+                    $thumb = imagecreatetruecolor($newwidth, $newheight);
+                    // Заполняем белым фоном
+                    $white = imagecolorallocate($thumb, 255, 255, 255);
+                    imagefill($thumb, 0, 0, $white);
+                    
+                    // Используем imagecopyresampled для лучшего качества
+                    imagecopyresampled($thumb, $source, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
+                    
+                    // Бинаризация после изменения размера
+                    $width_thumb = imagesx($thumb);
+                    $height_thumb = imagesy($thumb);
+                    for ($x = 0; $x < $width_thumb; $x++) {
+                        for ($y = 0; $y < $height_thumb; $y++) {
+                            $rgb = imagecolorat($thumb, $x, $y);
+                            $r = ($rgb >> 16) & 0xFF;
+                            $gray = $r; // После бинаризации все каналы одинаковые
+                            $newColor = $gray < 128 ? 0 : 255;
+                            $color = imagecolorallocate($thumb, $newColor, $newColor, $newColor);
+                            imagesetpixel($thumb, $x, $y, $color);
+                        }
+                    }
+                    
+                    imagejpeg($thumb, $barcode_file_1, 100); // Качество 100%
+                    
+                    // Поворот
+                    $source1 = imagecreatefromjpeg($barcode_file_1);
+                    if ($source1 === false) {
+                        throw new \Exception('Не удалось загрузить изображение после изменения размера');
+                    }
+                    
+                    // Поворачиваем на 90 градусов против часовой стрелки (для вертикального размещения)
+                    $rotate = imagerotate($source1, 90, 0);
+                    
+                    // Бинаризация после поворота
+                    $width_rotate = imagesx($rotate);
+                    $height_rotate = imagesy($rotate);
+                    for ($x = 0; $x < $width_rotate; $x++) {
+                        for ($y = 0; $y < $height_rotate; $y++) {
+                            $rgb = imagecolorat($rotate, $x, $y);
+                            $r = ($rgb >> 16) & 0xFF;
+                            $gray = $r;
+                            $newColor = $gray < 128 ? 0 : 255;
+                            $color = imagecolorallocate($rotate, $newColor, $newColor, $newColor);
+                            imagesetpixel($rotate, $x, $y, $color);
+                        }
+                    }
+                    
+                    imagejpeg($rotate, $barcode_file_1, 100); // Качество 100%
+                    
+                    imagedestroy($source);
+                    imagedestroy($source1);
+                    imagedestroy($thumb);
+                    imagedestroy($rotate);
+
+                    $result['client_barcode_file'] = $barcode_file_1;
+
+                    // Второй штрих-код (меньший, для горизонтального размещения)
+                    $barcode_file_name_2 = md5(rand() . rand() . time() . '_2') . '.jpg';
+                    $barcode_file_2 = Yii::getAlias('@backend/runtime/' . $barcode_file_name_2);
+
+                    file_put_contents($barcode_file_2, $generatorJPG->getBarcode($barcodeData, $generatorJPG::TYPE_CODE_128));
+
+                    // Загрузка изображения
+                    $source = imagecreatefromjpeg($barcode_file_2);
+                    if ($source === false) {
+                        throw new \Exception('Не удалось загрузить изображение второго штрих-кода');
+                    }
+
+                    // Бинаризация - делаем изображение строго черно-белым (без серых оттенков)
+                    $width_orig = imagesx($source);
+                    $height_orig = imagesy($source);
+                    for ($x = 0; $x < $width_orig; $x++) {
+                        for ($y = 0; $y < $height_orig; $y++) {
+                            $rgb = imagecolorat($source, $x, $y);
+                            $r = ($rgb >> 16) & 0xFF;
+                            $g = ($rgb >> 8) & 0xFF;
+                            $b = $rgb & 0xFF;
+                            // Вычисляем яркость
+                            $gray = (int)(0.299 * $r + 0.587 * $g + 0.114 * $b);
+                            // Бинаризация: если яркость меньше 128, делаем черным (0), иначе белым (255)
+                            $newColor = $gray < 128 ? 0 : 255;
+                            $color = imagecolorallocate($source, $newColor, $newColor, $newColor);
+                            imagesetpixel($source, $x, $y, $color);
+                        }
+                    }
+
+                    list($width, $height) = getimagesize($barcode_file_2);
+                    
+                    // Увеличиваем высоту (толщину) для лучшей читаемости после поворота
+                    $newwidth = 150;
+                    $newheight = max(100, (int)($height * $newwidth / $width)); // Минимум 100px высоты для лучшей читаемости
+
+                    $thumb = imagecreatetruecolor($newwidth, $newheight);
+                    // Заполняем белым фоном
+                    $white = imagecolorallocate($thumb, 255, 255, 255);
+                    imagefill($thumb, 0, 0, $white);
+                    
+                    // Используем imagecopyresampled для лучшего качества
+                    imagecopyresampled($thumb, $source, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
+                    
+                    // Бинаризация после изменения размера
+                    $width_thumb = imagesx($thumb);
+                    $height_thumb = imagesy($thumb);
+                    for ($x = 0; $x < $width_thumb; $x++) {
+                        for ($y = 0; $y < $height_thumb; $y++) {
+                            $rgb = imagecolorat($thumb, $x, $y);
+                            $r = ($rgb >> 16) & 0xFF;
+                            $gray = $r;
+                            $newColor = $gray < 128 ? 0 : 255;
+                            $color = imagecolorallocate($thumb, $newColor, $newColor, $newColor);
+                            imagesetpixel($thumb, $x, $y, $color);
+                        }
+                    }
+                    
+                    imagejpeg($thumb, $barcode_file_2, 100); // Качество 100%
+                    
+                    // Поворот
+                    $source1 = imagecreatefromjpeg($barcode_file_2);
+                    if ($source1 === false) {
+                        throw new \Exception('Не удалось загрузить изображение второго штрих-кода после изменения размера');
+                    }
+                    
+                    // Поворачиваем на 90 градусов против часовой стрелки (для вертикального размещения)
+                    $rotate = imagerotate($source1, 90, 0);
+                    
+                    // Бинаризация после поворота
+                    $width_rotate = imagesx($rotate);
+                    $height_rotate = imagesy($rotate);
+                    for ($x = 0; $x < $width_rotate; $x++) {
+                        for ($y = 0; $y < $height_rotate; $y++) {
+                            $rgb = imagecolorat($rotate, $x, $y);
+                            $r = ($rgb >> 16) & 0xFF;
+                            $gray = $r;
+                            $newColor = $gray < 128 ? 0 : 255;
+                            $color = imagecolorallocate($rotate, $newColor, $newColor, $newColor);
+                            imagesetpixel($rotate, $x, $y, $color);
+                        }
+                    }
+                    
+                    imagejpeg($rotate, $barcode_file_2, 100); // Качество 100%
+                    
+                    imagedestroy($source);
+                    imagedestroy($source1);
+                    imagedestroy($thumb);
+                    imagedestroy($rotate);
+
+                    $result['client_barcode_file_1'] = $barcode_file_2;
+                } catch (\Exception $e) {
+                    // В случае ошибки при генерации штрих-кодов, логируем и устанавливаем null
+                    Yii::error('Ошибка генерации штрих-кода: ' . $e->getMessage(), 'barcode');
+                    $result['client_barcode_file'] = null;
+                    $result['client_barcode_file_1'] = null;
+                }
             }
-
-            $result['comment'] = $this->comment;
-
-            return $result;
         } else {
-            return null;
+            $result['client_barcode_file'] = null;
+            $result['client_barcode_file_1'] = null;
         }
+
+        $result['comment'] = $this->comment ?? '';
+
+        return $result;
     }
 
 
