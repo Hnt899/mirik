@@ -1,0 +1,49 @@
+<?php
+
+// ВАЖНО: Для production используйте environments/prod/backend/web/index.php
+// Этот файл оставлен для локальной разработки
+// В production: php init --env=Production --overwrite=All
+defined('YII_DEBUG') or define('YII_DEBUG', getenv('YII_DEBUG') === '1' || getenv('YII_DEBUG') === 'true' ?: true);
+defined('YII_ENV') or define('YII_ENV', getenv('YII_ENV') ?: 'dev');
+
+// Ранняя установка CORS заголовков для OPTIONS запросов (preflight)
+// Это нужно ДО загрузки Yii2, чтобы preflight запросы обрабатывались сразу
+if (strpos($_SERVER['REQUEST_URI'] ?? '', '/api/v1/') !== false) {
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
+    
+    // Разрешаем localhost для разработки
+    if ($origin && (
+        strpos($origin, 'http://localhost') === 0 ||
+        strpos($origin, 'http://127.0.0.1') === 0 ||
+        strpos($origin, 'http://glass-admin.local') === 0
+    )) {
+        header("Access-Control-Allow-Origin: $origin");
+        header('Access-Control-Allow-Credentials: true');
+    }
+    
+    header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-API-Key, X-Requested-With, Accept');
+    header('Access-Control-Max-Age: 86400');
+    
+    // Обработка preflight запросов - завершаем ДО загрузки Yii2
+    if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+        http_response_code(200);
+        exit(0);
+    }
+}
+
+require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../vendor/yiisoft/yii2/Yii.php';
+require __DIR__ . '/../../common/config/bootstrap.php';
+require __DIR__ . '/../config/bootstrap.php';
+
+$config = yii\helpers\ArrayHelper::merge(
+    require __DIR__ . '/../../common/config/main.php',
+    require __DIR__ . '/../../common/config/main-local.php',
+    require __DIR__ . '/../config/main.php',
+    require __DIR__ . '/../config/main-local.php'
+);
+
+$app = new yii\web\Application($config);
+
+$app->run();

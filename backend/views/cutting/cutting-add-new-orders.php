@@ -1,0 +1,843 @@
+<?php
+
+use yii\helpers\Url;
+use yii\grid\GridView;
+use common\models\Order;
+use yii\bootstrap4\Html;
+use yii\grid\ActionColumn;
+use kartik\date\DatePicker;
+use kartik\select2\Select2;
+use common\models\Cutting;
+
+/** @var yii\web\View $this */
+/** @var common\models\search\OrderSearch $searchModel */
+/** @var yii\data\ActiveDataProvider $dataProvider */
+
+$this->title = 'Выбор заказов для раскроя №' . $_GET['cutting_id'];
+$this->params['breadcrumbs'][] = ['label' => 'Раскрои', 'url' => 'index'];
+$this->params['breadcrumbs'][] = ['label' => 'Раскрой №' . $_GET['cutting_id'], 'url' => ['update', 'id' => $_GET['cutting_id']]];
+$this->params['breadcrumbs'][] = $this->title;
+?>
+
+<style>
+
+    table.table-striped th, table td{
+        font-size: 0.75vw;
+        max-width: 3.3vw !important;
+        word-break: break-all !important;
+        word-wrap: break-word !important;
+    }
+
+
+    .grid-view th{
+        white-space: break-spaces !important;
+    }
+
+
+    table.table-striped td{
+        font-size: 0.8vw !important;
+    }
+
+
+    table.table-striped tr>td:nth-child(1), table.table-striped tr>td:nth-child(2){
+        max-width: 1vw !important;
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+
+    }
+
+
+
+    table.table-striped th:nth-child(1), table.table-striped th:nth-child(2){
+        max-width: 1vw !important;
+        font-size: 0.85vw !important;
+    }
+
+    table.table-striped tr>td:nth-child(6), table.table-striped tr>td:nth-child(7){
+        max-width: 2.35vw !important;
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+    }
+
+
+
+    table.table-striped th:nth-child(6), table.table-striped th:nth-child(7){
+        max-width: 2.35vw !important;
+        font-size: 0.6vw !important;
+    }
+
+
+
+    table.table-striped tr>td:nth-child(13), table.table-striped tr>td:nth-child(13){
+        max-width: 1.8vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+
+    table.table-striped th:nth-child(13), table.table-striped th:nth-child(13){
+        max-width: 1.8vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+    table.table-striped tr>td:nth-child(14), table.table-striped tr>td:nth-child(14){
+        max-width: 1.8vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+
+    table.table-striped th:nth-child(14), table.table-striped th:nth-child(14){
+        max-width: 1.8vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+    table.table-striped tr>td:nth-child(3), table.table-striped tr>td:nth-child(3){
+        max-width: 6vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        font-size: 0.9vw !important;
+        font-weight: bold;
+    }
+
+
+
+    table.table-striped th:nth-child(3), table.table-striped th:nth-child(3){
+        max-width: 6vw !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+    }
+
+
+    table.table-striped tr>td:nth-child(4), table.table-striped tr>td:nth-child(4){
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        font-size: 0.56vw !important;
+    }
+
+    table.table-striped tr>td:nth-child(5), table.table-striped tr>td:nth-child(5){
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        font-size: 0.56vw !important;
+    }
+
+
+
+    .input-daterange{
+        /*flex-direction: column;*/
+    }
+
+    .input-daterange>input{
+        /*min-width: 40% !important;*/
+        font-size: 0.6vw;
+    }
+
+
+
+    @media(max-width: 1320px){
+        table.table-striped td>a{
+            display: block;
+            max-width: 5.8vw;
+            max-height: 5.8vw;
+        }
+
+        table.table-striped td>a>span{
+            max-width: 5.8vw;
+            max-height: 5.8vw;
+        }
+
+        table.table-striped td, table.table-striped th{
+            padding-left: 2px !important;
+        }
+        /*
+        table input{
+            max-width: 6.5vw !important;
+            min-width: 0 !important;
+        }
+
+         */
+
+        .input-daterange>input{
+            /*min-width: 40% !important;*/
+            font-size: 0.5vw;
+        }
+    }
+
+
+    @media(max-width: 1650px){
+        .input-daterange>input{
+            /*min-width: 40% !important;*/
+            font-size: 0.6vw;
+        }
+    }
+    /*
+    table.table-striped th:nth-child(10), table.table-striped th:nth-child(11){
+        font-size: 0.51vw !important;
+        word-wrap: break-word !important;
+        word-break: break-all !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+     */
+
+    table.table-striped th:nth-child(3){
+        font-size: 1vw !important;
+        word-wrap: break-word !important;
+        word-break: break-all !important;
+
+    }
+
+    table.table-striped th:nth-child(4){
+        font-size: 0.8vw !important;
+        word-wrap: break-word !important;
+        word-break: break-all !important;
+
+    }
+
+    table.table-striped th:nth-child(5){
+        font-size: 0.8vw !important;
+        word-wrap: break-word !important;
+        word-break: break-all !important;
+    }
+
+    .grid-view .filters input, .grid-view .filters select {
+        min-width: 0 !important;
+    }
+
+    table.table-striped td:nth-child(14)>a{
+        width: 0.5vw !important;
+    }
+
+    table.table-striped td:nth-child(14)>a>svg{
+        margin-left: -5px !important;
+    }
+
+    table.table-striped td:nth-child(14)>a>span{
+        width: 0.5vw !important;
+    }
+
+    table.table-striped td:nth-child(14)>a>span>i{
+        margin-left: -5px !important;
+    }
+
+    table.table-striped tr>td{
+        max-height: 20px !important;
+        padding-top:2px !important;
+        padding-bottom: 2px !important;
+    }
+
+    .left-menu-button.closed{
+        position: fixed;
+        left: 0;
+        top: 0vh;
+        border: 1px solid black;
+        color: black;
+        padding: 4px;
+        z-index: 1000000;
+        cursor: pointer;
+    }
+
+    .left-menu-button>.active{
+        display: block;
+    }
+
+    .left-menu-button>*{
+        display: none;
+    }
+
+    .left-menu-button.opened{
+        color:white;
+        border: 1px solid white;
+        position: fixed;
+        left: 0;
+        top: 80vh;
+        padding: 4px;
+        z-index: 1000000;
+        cursor: pointer;
+    }
+
+    .table-striped-fixed table{
+        min-width: 100%!important;
+    }
+
+    .table-striped-fixed{
+        width: 100% !important;
+    }
+
+    .table-striped-fixed table th:nth-child(1){
+        max-width: 3.5vw !important;
+        width: 3.5vw !important;
+    }
+
+    .global-date-admission, .global-date-shipment{
+        width: 40vw;
+    }
+
+    .global-date-admission>div, .global-date-shipment>div{
+        width: 20vw;
+    }
+
+
+    .global-date-admission .input-daterange>input, .global-date-shipment .input-daterange>input{
+        /*min-width: 40% !important;*/
+        font-size: 12px;
+    }
+
+    @media(max-width: 1650px){
+        .global-date-admission>div, .global-date-shipment>div{
+            width: 30vw;
+        }
+    }
+
+    @media(max-width: 800px){
+        .global-date-admission>div, .global-date-shipment>div{
+            width: 40vw;
+        }
+    }
+
+    #ordersearch-from_date_admission-kvdate, #ordersearch-from_date_shipment-kvdate{
+        display: none !important;
+    }
+
+    .global-dates-block>div{
+        display: inline-block;
+    }
+
+
+    table.cutting-orders-table{
+        width: 50%;
+    }
+
+
+</style>
+
+<div class="left-menu-button">
+    <div class="left-menu-to-open active">
+        >>
+    </div>
+    <div class="left-menu-to-close">
+        <<
+    </div>
+</div>
+
+<div class="order-index">
+    <div class="grid-view table-striped-fixed" style="position: fixed;top:0px; z-index: 100000; display: none; background-color: white; width: 85vw;">
+        <table class="table table-striped table-bordered"><thead>
+            <tr>
+                <th>#</th>
+                <th><a href="/admin/order/index?sort=title" data-sort="title">№</a></th>
+                <th>Клиент</th>
+                <th><a href="/admin/order/index?sort=comment" data-sort="comment">Комментарий</a></th>
+                <th><a href="/admin/order/index?sort=delivery" data-sort="delivery">Доставка</a></th>
+                <th><a href="/admin/order/index?sort=date_admission" data-sort="date_admission">Дата Приема</a></th>
+                <th><a href="/admin/order/index?sort=date_shipment" data-sort="date_shipment">Дата Отгрузки</a></th>
+                <th>Кол Во</th>
+                <th>Площадь</th>
+                <th>Сумма Товаров</th>
+                <th>Сумма Раскладки</th>
+                <th>Итого</th>
+                <th><a href="/admin/order/index?sort=status" data-sort="status">Статус</a></th>
+                <th class="action-column">
+                    &nbsp;
+                </th>
+            </tr>
+            <tr class="filters">
+                <td>
+                    &nbsp;
+                </td>
+                <td>
+                    <input type="text" class="form-control upper-fixed-input" name="OrderSearch[title]">
+                </td>
+                <td>
+                    <input type="text" class="form-control upper-fixed-input" name="OrderSearch[client_name]">
+                </td>
+                <td>
+                    <input type="text" class="form-control upper-fixed-input" name="OrderSearch[comment]">
+                </td>
+                <td>
+                    <input type="text" class="form-control upper-fixed-input" name="OrderSearch[delivery]">
+                </td>
+                <td>
+                    <!--
+                    <div id="ordersearch-from_date_admission-kvdate_fixed" class="input-group input-daterange">
+                        <input type="text" id="ordersearch-from_date_admission_fixed" class="form-control krajee-datepicker upper-fixed-input" name="OrderSearch[from_date_admission]" placeholder="Начало" data-datepicker-source="ordersearch-from_date_admission-kvdate" data-datepicker-type="5" data-krajee-kvdatepicker="kvDatepicker_1643d6f1">
+                        <div class="input-group-append">
+                            <span class="input-group-text kv-field-separator">
+                                to
+                            </span>
+                        </div>
+                        <input type="text" id="ordersearch-to_date_admission_fixed" class="form-control upper-fixed-input" name="OrderSearch[to_date_admission]" placeholder="Конец">
+                    </div>
+                    -->
+                </td>
+                <td>
+                    <!--
+                    <div id="ordersearch-from_date_shipment-kvdate" class="input-group input-daterange">
+                        <input type="text" id="ordersearch-from_date_shipment" class="form-control krajee-datepicker upper-fixed-input" name="OrderSearch[from_date_shipment]" placeholder="Начало" data-datepicker-source="ordersearch-from_date_shipment-kvdate" data-datepicker-type="5" data-krajee-kvdatepicker="kvDatepicker_1643d6f1">
+                        <div class="input-group-append">
+                            <span class="input-group-text kv-field-separator">
+                                to
+                            </span>
+                        </div>
+                        <input type="text" id="ordersearch-to_date_shipment" class="form-control upper-fixed-input" name="OrderSearch[to_date_shipment]" placeholder="Конец">
+                    </div>
+                    -->
+                </td>
+                <td>
+                    &nbsp;
+                </td>
+                <td>
+                    &nbsp;
+                </td>
+                <td>
+                    &nbsp;
+                </td>
+                <td>
+                    &nbsp;
+                </td>
+                <td>
+                    &nbsp;
+                </td>
+                <td>
+                    <input type="text" class="form-control upper-fixed-input" name="OrderSearch[status]">
+                </td>
+                <td>
+                    <a class="btn btn-outline-primary" href="/admin/order/update?id=15" title="Редактировать" aria-label="Редактировать" data-pjax="0" style="visibility: hidden;">
+                        <svg aria-hidden="true" style="display:inline-block;font-size:inherit;height:1em;overflow:visible;vertical-align:-.125em;width:1em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                            <path fill="currentColor" d="M498 142l-46 46c-5 5-13 5-17 0L324 77c-5-5-5-12 0-17l46-46c19-19 49-19 68 0l60 60c19 19 19 49 0 68zm-214-42L22 362 0 484c-3 16 12 30 28 28l122-22 262-262c5-5 5-13 0-17L301 100c-4-5-12-5-17 0zM124 340c-5-6-5-14 0-20l154-154c6-5 14-5 20 0s5 14 0 20L144 340c-6 5-14 5-20 0zm-36 84h48v36l-64 12-32-31 12-65h36v48z">
+                            </path>
+                        </svg>
+                    </a>
+                    <a href="/admin/order/delete?id=14" title="Удалить" data-confirm="Вы уверены что хотите удалить ?" data-method="post" data-pjax="0" style="visibility: hidden;">
+                    <span class="btn btn-outline-danger">
+                        <i class="fa fa-times" aria-hidden="true">
+                        </i>
+                    </span>
+                    </a>
+                </td>
+            </tr>
+            </thead>
+        </table>
+    </div>
+
+    <?php
+    $START_URI = $_SERVER['REQUEST_URI'];
+    $EXP_URI = explode('?', $START_URI, 2);
+    if(isset($EXP_URI[1])){
+        if(isset($_GET['id'])){
+            $EXP_URI[1] = str_replace('id=' . $_GET['id'] . '&', '', $EXP_URI[1]);
+            $EXP_URI[1] = str_replace('id=' . $_GET['id'], '', $EXP_URI[1]);
+        }
+        if(isset($_GET['products_in_order_id'])){
+            $EXP_URI[1] = str_replace('products_in_order_id=' . $_GET['products_in_order_id'] . '&', '', $EXP_URI[1]);
+            $EXP_URI[1] = str_replace('products_in_order_id=' . $_GET['products_in_order_id'], '', $EXP_URI[1]);
+        }
+        $GET_PARAMS_PART = '&' . $EXP_URI[1];
+    } else {
+        $GET_PARAMS_PART = '';
+    }
+    ?>
+
+    <!--<h1><?= Html::encode($this->title) ?></h1>-->
+
+    <p>
+        <?php //= Html::a('Добавить заказ', ['create'], ['class' => 'btn btn-success']) ?>
+    </p>
+
+    <?php // echo $this->render('_search', ['model' => $searchModel]);
+    ?>
+
+    <div class="global-dates-block">
+        <div class="global-date-admission">
+            <label>
+                Дата приёма
+            </label>
+            <?php
+            echo DatePicker::widget([
+                'model' => $searchModel,
+                'attribute' => 'from_date_admission',
+                'type' => DatePicker::TYPE_RANGE,
+                'attribute2' => 'to_date_admission',
+                'options' => ['placeholder' => 'Начало', 'id' => 'global-date-admission-start'],
+                'options2' => ['placeholder' => 'Конец', 'id' => 'global-date-admission-end'],
+                'pluginOptions' => [
+                    'autoclose'=>true,
+                    'format' => 'dd.mm.yyyy'
+                ]
+            ]);
+            ?>
+        </div>
+
+        <div class="global-date-shipment">
+            <label>
+                Дата отгрузки
+            </label>
+            <?php
+            echo DatePicker::widget([
+                'model' => $searchModel,
+                'attribute' => 'from_date_shipment',
+                'type' => DatePicker::TYPE_RANGE,
+                'attribute2' => 'to_date_shipment',
+                'options' => ['placeholder' => 'Начало', 'id' => 'global-date-shipment-start'],
+                'options2' => ['placeholder' => 'Конец', 'id' => 'global-date-shipment-end'],
+                'pluginOptions' => [
+                    'autoclose'=>true,
+                    'format' => 'dd.mm.yyyy'
+                ]
+            ]);
+            ?>
+        </div>
+    </div>
+
+    <?= GridView::widget([
+        'dataProvider' => $dataProvider,
+        'filterModel' => $searchModel,
+        'columns' => [
+            ['class' => 'yii\grid\SerialColumn'],
+
+            'title',
+            [
+                'attribute' => 'client_name',
+                'content' => function ($model) {
+                    $clients = $model->getClientsList();
+
+                    if (key_exists($model->client_id, $clients)) {
+
+                        return $clients[$model->client_id];
+                    }
+                }
+            ],
+            'comment',
+
+            'delivery',
+
+            [
+                'attribute' => 'date_admission',
+                'value' => 'date_admission',
+
+                'filter' => DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'from_date_admission',
+                    'type' => DatePicker::TYPE_RANGE,
+                    'attribute2' => 'to_date_admission',
+                    'options' => ['placeholder' => 'Начало'],
+                    'options2' => ['placeholder' => 'Конец'],
+                    'pluginOptions' => [
+                        'autoclose'=>true,
+                        'format' => 'dd.mm.yyyy'
+                    ]
+                ]),
+
+                'format' => 'html',
+                'content' => function ($model) {
+                    if(!empty($model->date_admission)) {
+                        return date('d.m.Y', strtotime($model->date_admission));
+                    } else {
+                        return '(Нет значения)';
+                    }
+                }
+            ],
+
+            [
+                'attribute' => 'date_shipment',
+                'value' => 'date_shipment',
+
+                'filter' => DatePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'from_date_shipment',
+                    'type' => DatePicker::TYPE_RANGE,
+                    'attribute2' => 'to_date_shipment',
+                    'options' => ['placeholder' => 'Начало'],
+                    'options2' => ['placeholder' => 'Конец'],
+                    'pluginOptions' => [
+                        'autoclose'=>true,
+                        'format' => 'dd.mm.yyyy'
+                    ]
+                ]),
+
+                'format' => 'html',
+
+                'content' => function ($model) {
+                    if(!empty($model->date_shipment)) {
+                        return date('d.m.Y', strtotime($model->date_shipment));
+                    } else {
+                        return '(Нет значения)';
+                    }
+                }
+            ],
+
+
+            [
+                'attribute' => 'Кол-во',
+                'content' => function ($model) {
+
+                    return $model->countProductsInOrder;
+                }
+            ],
+
+            [
+                'attribute' => 'Площадь',
+                'content' => function ($model) {
+
+                    return round($model->getTotalSquare(), 2);
+                }
+            ],
+
+            [
+                'attribute' => 'Сумма товаров',
+                'content' => function ($model) {
+
+                    return round($model->getTotalProductSum(), 2);
+                }
+            ],
+
+
+            [
+                'attribute' => 'Сумма раскладки',
+                'content' => function ($model) {
+
+                    return round($model->getTotalApportionSum(), 2);
+                }
+            ],
+
+            [
+                'attribute' => 'Итого',
+                'content' => function ($model) {
+
+                    return round($model->getTotalSum(), 2);
+                }
+            ],
+
+            'status',
+
+            [
+                'class' => 'yii\grid\ActionColumn',
+                'template' => '{select}',
+                'buttons' => [
+                    'select' => function ($url, $model, $key) {
+                        return '<span class="btn select-this-order" model-id="' . $model->id . '">
+                        Выбрать</span>';
+                    },
+                ],
+                'buttonOptions' => ['class' => 'btn btn-outline-primary']
+            ],
+        ],
+    ]); ?>
+
+
+</div>
+
+<div class="cutting-selected-orders">
+    <?php
+        $cutting_model = Cutting::find()->where(['id' => $_GET['cutting_id']])->one();
+        if($cutting_model){
+            $cuttingOrders = $cutting_model->cuttingOrders;
+            echo $this->render('cutting-selected-orders', [
+                'cuttingOrders' => $cuttingOrders
+            ]);
+        } else {
+            echo $this->render('cutting-selected-orders', [
+                'cuttingOrders' => []
+            ]);
+        }
+    ?>
+</div>
+
+<script>
+
+
+    function leftMenuClose(){
+        $('.main-sidebar.sidebar-dark-primary').css('display', 'none');
+        $('.content-wrapper').css('margin-left', 0);
+        $('.left-menu-button').removeClass('opened').addClass('closed');
+    }
+
+    function leftMenuOpen(){
+        $('.main-sidebar.sidebar-dark-primary').css('display', 'block');
+        $('.content-wrapper').css('margin-left', 250);
+        $('.left-menu-button').addClass('opened').removeClass('closed');
+    }
+
+    $(document).on('click', '.left-menu-button', function(){
+        var activeElement = $('.left-menu-button>.active').eq(0);
+        $('.left-menu-button>*').addClass('active');
+        activeElement.removeClass('active');
+
+        if($('.left-menu-button>.active').eq(0).hasClass('left-menu-to-open')){
+            leftMenuClose();
+        } else if($('.left-menu-button>.active').eq(0).hasClass('left-menu-to-close')){
+            leftMenuOpen();
+        }
+
+    });
+
+    $(document).ready(function(){
+        leftMenuClose();
+        var removed = $('.left-menu-button').remove();
+        removed.appendTo($('body'));
+
+    });
+
+    $(window).on('scroll', function(event){
+        var windowScrollTop = $(window).scrollTop();
+        var theadTop = $('.table.table-striped.table-bordered thead').eq(1).offset().top;
+        var theadLeft = $('.table.table-striped.table-bordered thead').eq(1).offset().left;
+        var absoluteTop = theadTop - windowScrollTop;
+
+        if(absoluteTop < 0){
+            $('div.table-striped-fixed').eq(0).css('display', 'block');
+        } else {
+            $('div.table-striped-fixed').eq(0).css('display', 'none');
+        }
+    });
+
+    $(document).on('change', '.table.table-striped.table-bordered .filters input', function(event){
+        if($(this).hasClass('upper-fixed-input')) {
+            event.preventDefault();
+            var input_name = $(this).attr('name');
+            $('.table.table-striped.table-bordered thead').eq(1).find('input[name="' + input_name + '"]').val($(this).val()).eq(0).trigger('change');
+        } else {
+            var input_name = $(this).attr('name');
+            $('.upper-fixed-input[name="' + input_name + '"]').eq(0).val($(this).val());
+        }
+    });
+
+
+    $(document).ready(function(){
+        $('.upper-fixed-input').each(function(){
+            var input_name = $(this).attr('name');
+            $(this).val($('.table.table-striped.table-bordered thead').eq(1).find('input[name="' + input_name + '"]').val());
+        });
+
+        $('.grid-view>table.table-striped>tbody>tr').each(function(){
+            var cell = $(this).find('td').eq(13);
+            var self = this;
+            cell.find('a').each(function(){
+                var href_start = $(this).attr('href');
+                var href_end = href_start + '<?=$GET_PARAMS_PART;?>';
+                $(this).attr('href', href_end);
+            });
+        });
+
+    });
+
+    $(document).on('keyup', 'body', function(event){
+
+        var found = false;
+        $('table.table tr.filters input').each(function(){
+            if($(this).is(':focus')){
+                found = true;
+            }
+        });
+
+        $('div.table-striped-fixed tr.filters input.upper-fixed-input').each(function(){
+            if($(this).is(':focus')){
+                found = true;
+            }
+        });
+
+
+        if( event.code === 'Enter') {
+            event.preventDefault()
+            //$('.frame-index a.btn-success').eq(0).get(0).click();
+        }
+    });
+    /*
+   $(document).on('change', '#global-date-admission-start', function(){
+        $('#ordersearch-from_date_admission').val($(this).val());
+        $('#ordersearch-from_date_admission').trigger('change');
+   });
+
+     */
+
+    $(document).ready(function(){
+        var lastGlobalDateAdmissionStart = $('#global-date-admission-start').val();
+
+        var globalDateAdmissionStartTimer = setInterval(function(){
+            var newGlobalDateAdmissionStart = $('#global-date-admission-start').val();
+            if(newGlobalDateAdmissionStart != lastGlobalDateAdmissionStart){
+                if(newGlobalDateAdmissionStart.length == 10 || newGlobalDateAdmissionStart == '' || newGlobalDateAdmissionStart === null) {
+                    lastGlobalDateAdmissionStart = newGlobalDateAdmissionStart;
+                    $('#ordersearch-from_date_admission').val(newGlobalDateAdmissionStart);
+                    $('#ordersearch-from_date_admission').trigger('change');
+                }
+            }
+        }, 250);
+
+
+        var lastGlobalDateAdmissionEnd = $('#global-date-admission-end').val();
+
+        var globalDateAdmissionEndTimer = setInterval(function(){
+            var newGlobalDateAdmissionEnd = $('#global-date-admission-end').val();
+            if(newGlobalDateAdmissionEnd != lastGlobalDateAdmissionEnd){
+                if(newGlobalDateAdmissionEnd.length == 10 || newGlobalDateAdmissionEnd == '' || newGlobalDateAdmissionEnd === null) {
+                    lastGlobalDateAdmissionEnd = newGlobalDateAdmissionEnd;
+                    $('#ordersearch-to_date_admission').val(newGlobalDateAdmissionEnd);
+                    $('#ordersearch-to_date_admission').trigger('change');
+                }
+            }
+        }, 250);
+
+        var lastGlobalDateShipmentStart = $('#global-date-shipment-start').val();
+
+        var globalDateShipmentStartTimer = setInterval(function(){
+            var newGlobalDateShipmentStart = $('#global-date-shipment-start').val();
+            if(newGlobalDateShipmentStart != lastGlobalDateShipmentStart){
+                if(newGlobalDateShipmentStart.length == 10 || newGlobalDateShipmentStart == '' || newGlobalDateShipmentStart === null) {
+                    lastGlobalDateShipmentStart = newGlobalDateShipmentStart;
+                    $('#ordersearch-from_date_shipment').val(newGlobalDateShipmentStart);
+                    $('#ordersearch-from_date_shipment').trigger('change');
+                }
+            }
+        }, 250);
+
+
+        var lastGlobalDateShipmentEnd = $('#global-date-shipment-end').val();
+
+        var globalDateShipmentEndTimer = setInterval(function(){
+            var newGlobalDateShipmentEnd = $('#global-date-shipment-end').val();
+            if(newGlobalDateShipmentEnd != lastGlobalDateShipmentEnd){
+                if(newGlobalDateShipmentEnd.length == 10 || newGlobalDateShipmentEnd == '' || newGlobalDateShipmentEnd === null) {
+                    lastGlobalDateShipmentEnd = newGlobalDateShipmentEnd;
+                    $('#ordersearch-to_date_shipment').val(newGlobalDateShipmentEnd);
+                    $('#ordersearch-to_date_shipment').trigger('change');
+                }
+            }
+        }, 250);
+
+
+    });
+
+    $(document).on('click', '.select-this-order', function(){
+        var self = this;
+        $.ajax({
+            url: '/admin/cutting/cutting-add-order?cutting_id=<?=$_GET["cutting_id"];?>&order_id=' + $(self).attr('model-id'),
+            method: 'get',
+            dataType: 'html',
+            success: function(data){
+                $('.cutting-selected-orders').html(data);
+            }
+        });
+    });
+
+
+    $(document).on('click', 'td.delete-cutting-order', function(){
+        var self = this;
+        $.ajax({
+            url: '/admin/cutting/delete-cutting-order?cutting_order_id=' + $(self).attr('data-id'),
+            method: 'get',
+            dataType: 'html',
+            success: function(data){
+                $('.cutting-selected-orders').html(data);
+            }
+        });
+    });
+
+</script>
+

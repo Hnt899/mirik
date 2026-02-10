@@ -1,0 +1,132 @@
+[10] Log opened at 2025-12-28 19:03:36.857612
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2025-12-28 19:03:36.861966
+
+[16] Log opened at 2025-12-28 19:03:36.894255
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2025-12-28 19:03:36.897580
+
+[10] Log opened at 2025-12-28 19:06:29.173858
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2025-12-28 19:06:29.178611
+
+[16] Log opened at 2025-12-28 19:06:29.230005
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2025-12-28 19:06:29.234840
+
+[41] Log opened at 2025-12-28 19:08:54.795148
+[41] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[41] Log closed at 2025-12-28 19:08:56.753994
+
+[43] Log opened at 2025-12-28 19:09:00.738192
+[43] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[43] Log closed at 2025-12-28 19:11:48.763151
+
+[10] Log opened at 2025-12-29 09:09:37.305598
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2025-12-29 09:09:37.316451
+
+[16] Log opened at 2025-12-29 09:09:37.384264
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2025-12-29 09:09:37.389470
+
+[10] Log opened at 2025-12-29 15:43:57.105519
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2025-12-29 15:43:57.110725
+
+[16] Log opened at 2025-12-29 15:43:57.173584
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2025-12-29 15:43:57.178235
+
+[50] Log opened at 2025-12-29 17:35:59.478224
+[50] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[50] Log closed at 2025-12-29 17:36:02.622802
+
+[51] Log opened at 2025-12-29 17:38:17.772829
+[51] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[51] Log closed at 2025-12-29 17:38:18.928360
+
+[10] Log opened at 2025-12-30 07:42:27.348255
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2025-12-30 07:42:27.355054
+
+[16] Log opened at 2025-12-30 07:42:27.419627
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2025-12-30 07:42:27.424011
+
+[74] Log opened at 2025-12-30 09:11:07.012646
+[74] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[74] Log closed at 2025-12-30 09:11:11.864953
+
+[76] Log opened at 2025-12-30 09:15:29.316301
+[76] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[76] Log closed at 2025-12-30 09:15:52.345817
+
+[101] Log opened at 2025-12-30 09:22:07.782392
+[101] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[101] Log closed at 2025-12-30 09:22:21.445975
+
+[124] Log opened at 2025-12-30 09:22:43.895390
+[124] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[124] Log closed at 2025-12-30 09:22:44.242306
+
+[133] Log opened at 2025-12-30 09:22:58.728267
+[133] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[133] Log closed at 2025-12-30 09:23:06.249526
+
+[148] Log opened at 2025-12-30 09:23:18.700871
+[148] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[148] Log closed at 2025-12-30 09:23:22.658156
+
+[10] Log opened at 2026-01-13 13:16:28.852577
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2026-01-13 13:16:28.857685
+
+[16] Log opened at 2026-01-13 13:16:28.922620
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2026-01-13 13:16:28.926971
+
+[10] Log opened at 2026-01-16 07:10:50.255925
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2026-01-16 07:10:50.262220
+
+[16] Log opened at 2026-01-16 07:10:50.328746
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2026-01-16 07:10:50.333122
+
+[67] Log opened at 2026-01-16 07:16:41.859318
+[67] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[67] Log closed at 2026-01-16 07:16:43.432663
+
+[68] Log opened at 2026-01-16 07:18:00.565999
+[68] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[68] Log closed at 2026-01-16 07:18:01.958117
+
+[10] Log opened at 2026-01-19 08:24:26.878134
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2026-01-19 08:24:26.888529
+
+[16] Log opened at 2026-01-19 08:24:26.954434
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2026-01-19 08:24:26.959569
+
+[10] Log opened at 2026-01-20 07:16:09.811864
+[10] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[10] Log closed at 2026-01-20 07:16:09.817865
+
+[16] Log opened at 2026-01-20 07:16:09.879399
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2026-01-20 07:16:09.883674
+
+[10] Log opened at 2026-01-27 06:30:54.239785
+[10] [Step Debug] -> <response xmlns="urn:debugger_protocol_v1" xmlns:xdebug="https://xdebug.org/dbgp/xdebug" command="run" transaction_id="21" status="stopping" reason="ok"></response>
+
+[10] [Step Debug] <- detach -i 22
+[10] [Step Debug] -> <response xmlns="urn:debugger_protocol_v1" xmlns:xdebug="https://xdebug.org/dbgp/xdebug" command="detach" transaction_id="22" status="stopping" reason="ok"></response>
+
+[10] Log closed at 2026-01-27 06:31:04.865062
+
+[16] Log opened at 2026-01-27 06:31:04.918996
+[16] [Step Debug] ERR: Could not connect to debugging client. Tried: host.docker.internal:9000 (fallback through xdebug.client_host/xdebug.client_port).
+[16] Log closed at 2026-01-27 06:31:04.922809
+

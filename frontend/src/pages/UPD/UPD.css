@@ -1,0 +1,147 @@
+.upd-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.upd-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.upd-title {
+  font-size: 24px;
+  font-weight: 500;
+  color: #333;
+  margin: 0;
+}
+
+.upd-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.header-button {
+  padding: 10px 20px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.header-button:hover {
+  background-color: #357abd;
+}
+
+.header-button.secondary {
+  background-color: #e8f4fd;
+  color: #4a90e2;
+  border: 1px solid #4a90e2;
+}
+
+.header-button.secondary:hover {
+  background-color: #d0e8fc;
+}
+
+.header-button.primary {
+  font-weight: 500;
+}
+
+.upd-table-wrapper {
+  background: white;
+  padding: 24px;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+}
+
+.view-button {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background-color: transparent;
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+  padding: 0;
+}
+
+.view-button:hover {
+  opacity: 0.8;
+}
+
+.view-button img {
+  width: 42px;
+  height: 44px;
+  display: block;
+}
+
+.delete-button {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+  padding: 0;
+}
+
+.delete-button:hover {
+  opacity: 0.8;
+}
+
+.delete-button img {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.upd-total {
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  text-align: left;
+}
+
+.upd-warning-badge {
+  display: inline-block;
+  margin-left: 8px;
+  color: #ff9800;
+  font-size: 16px;
+  cursor: help;
+  vertical-align: middle;
+}
+
+.upd-warning-banner {
+  background-color: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}.upd-warning-banner-icon {
+  font-size: 20px;
+  color: #ff9800;
+  flex-shrink: 0;
+}
+
+.upd-warning-banner-text {
+  font-size: 14px;
+  color: #856404;
+  flex: 1;
+}

@@ -1,0 +1,21 @@
+<?php
+/**
+ * Локальная конфигурация backend
+ * 
+ * ИНСТРУКЦИЯ:
+ * 1. Скопируйте этот файл в main-local.php: cp main-local.php.example main-local.php
+ * 2. cookieValidationKey будет сгенерирован автоматически при выполнении: php init --env=Production
+ * 
+ * Или установите переменную окружения COOKIE_VALIDATION_KEY на сервере
+ */
+
+return [
+    'components' => [
+        'request' => [
+            // Cookie validation key (из переменной окружения или fallback для локальной разработки)
+            // Установите переменную окружения COOKIE_VALIDATION_KEY на сервере
+            // Для production: установите COOKIE_VALIDATION_KEY через env или используйте php init
+            'cookieValidationKey' => getenv('COOKIE_VALIDATION_KEY') ?: '_BKPz-bnjwSC2Y8QkwaiRVX5FF3V0j9J',
+        ],
+    ],
+];

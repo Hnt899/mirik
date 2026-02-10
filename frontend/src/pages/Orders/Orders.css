@@ -1,0 +1,212 @@
+.orders-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: relative;
+}
+
+/* Контекстное меню */
+.orders-context-menu {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  padding: 4px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.orders-context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  text-align: left;
+  width: 100%;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.orders-context-menu-item:hover {
+  background-color: #f5f5f5;
+}
+
+.orders-context-menu-item-danger {
+  color: #dc3545;
+}
+
+.orders-context-menu-item-danger:hover {
+  background-color: #fee;
+}
+
+.orders-context-menu-item img {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.orders-context-menu-item span {
+  flex: 1;
+}
+
+.orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.orders-title {
+  font-size: 24px;
+  font-weight: 500;
+  color: #333;
+  margin: 0;
+}
+
+.orders-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.orders-actions .header-button {
+  padding: 10px 20px;
+  background-color: #e5f1f8;
+  color: #4a90e2;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.orders-actions .header-button:hover {
+  background-color: #d0e8f8;
+}
+
+.orders-actions .header-button.primary {
+  background-color: #4a90e2;
+  color: white;
+  font-weight: 500;
+}
+
+.orders-actions .header-button.primary:hover {
+  background-color: #357abd;
+}
+
+.orders-filters-card {
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.filters-grid .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filters-grid .form-group:nth-child(3),
+.filters-grid .form-group:nth-child(4) {
+  margin-top: -10px;
+}
+
+.filters-grid .form-checkbox-group {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.form-select {
+  padding: 10px 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #333;
+  background-color: #f5f5f5;
+  transition: all 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23333' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+.form-select:hover {
+  background-color: #e8e8e8;
+  border-color: #b0b0b0;
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: #4a90e2;
+  background-color: white;
+}
+
+.kpi-cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: 8px;
+  min-height: 80px;
+}
+
+.kpi-card-blue {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 1) 0%, rgba(200, 224, 239, 1) 61%, rgba(40, 133, 192, 1) 200%);
+}
+
+.kpi-card-orange {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 1) 0%, rgba(248, 222, 210, 1) 63%, rgba(239, 176, 147, 1) 200%);
+}
+
+.kpi-icon {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.kpi-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.kpi-label {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.orders-table-wrapper {
+  background: white;
+  padding: 24px;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+}
+
