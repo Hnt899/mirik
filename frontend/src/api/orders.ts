@@ -320,9 +320,10 @@ export interface ProductInOrder {
   Comment?: string
   Square: number
   OneSquare: number
-  Price: number
+  Price: number // Базовая цена (без коэффициента)
+  PriceWithCoefficient?: number // Цена с коэффициентом (опционально, для обратной совместимости)
   PricePerUnit: number
-  Sum: number
+  Sum: number // Сумма с коэффициентом
   Coefficient: number
   IsPieceByPiece: boolean
 }
@@ -396,6 +397,75 @@ export const orderProductsApi = {
       ProductIDs: productIdsArray,
       PriceListID: Number(priceListId),
     })
+  },
+}
+
+/**
+ * Типы для раскладов заказа
+ */
+export interface OrderApportion {
+  id: number
+  apportion_id: number
+  apportion_name: string
+  detail_id: number
+  detail_name: string
+  price: number
+  quantity: number
+  sum: number
+  work_sum?: number
+}
+
+export interface OrderApportionSummary {
+  pure_sum: number
+  wast_sum: number
+  work_sum: number
+  total_sum: number
+}
+
+export interface OrderApportionsResponse {
+  success: boolean
+  data: OrderApportion[]
+  summary: OrderApportionSummary
+}
+
+export interface AddOrderApportionData {
+  apportion_id: number
+  details: Array<{
+    detail_id: number
+    quantity: number
+  }>
+}
+
+/**
+ * API для работы с раскладами заказа
+ */
+export const orderApportionsApi = {
+  /**
+   * Получить расклады заказа
+   */
+  getApportions: async (orderId: number): Promise<OrderApportionsResponse> => {
+    return apiClient.get<OrderApportionsResponse>(`/orders/${orderId}/apportions`)
+  },
+
+  /**
+   * Добавить расклад к заказу
+   */
+  addApportion: async (orderId: number, data: AddOrderApportionData): Promise<{ success: boolean; message?: string }> => {
+    return apiClient.post<{ success: boolean; message?: string }>(`/orders/${orderId}/apportions/add`, data)
+  },
+
+  /**
+   * Удалить расклад из заказа
+   */
+  deleteApportion: async (orderId: number, apportionId: number): Promise<{ success: boolean; message?: string }> => {
+    return apiClient.delete<{ success: boolean; message?: string }>(`/orders/${orderId}/apportions/${apportionId}/delete`)
+  },
+
+  /**
+   * Обновить количество расклада в заказе
+   */
+  updateApportionQuantity: async (orderId: number, apportionId: number, quantity: number): Promise<{ success: boolean; message?: string }> => {
+    return apiClient.put<{ success: boolean; message?: string }>(`/orders/${orderId}/apportions/${apportionId}/update`, { quantity })
   },
 }
 

@@ -148,16 +148,39 @@ class ApiIntegrationController extends BaseApiController
         Yii::info("=== 1С: Экспорт счетов ===", '1c');
         Yii::info("IP: {$clientIp}, Method: {$request->method}, Endpoint: {$request->pathInfo}", '1c');
 
+        // Получаем параметры периода отбора
+        $dateFrom = $request->get('date_from') ?? $request->get('from_date');
+        $dateTo = $request->get('date_to') ?? $request->get('to_date');
+        
+        Yii::info("Параметры периода: date_from={$dateFrom}, date_to={$dateTo}", '1c');
+
+        // Формируем SQL с условием фильтрации по дате отгрузки
+        $whereConditions = [];
+        $params = [];
+        
+        if (!empty($dateFrom)) {
+            $whereConditions[] = "o.date_shipment >= :date_from";
+            $params[':date_from'] = $dateFrom;
+        }
+        
+        if (!empty($dateTo)) {
+            $whereConditions[] = "o.date_shipment <= :date_to";
+            $params[':date_to'] = $dateTo;
+        }
+        
+        $whereClause = !empty($whereConditions) ? "WHERE " . implode(" AND ", $whereConditions) : "";
+
         $sql = "
             SELECT
                 o.id AS OrderID,
                 o.title AS OrderTitle,
                 o.date_shipment AS OrderDate,
+                o.date_shipment AS ShipmentDate,
                 o.all_total AS OrderTotalSum,
                 o.client_id AS ClientID,
                 o.contract_id AS ContractID,
                 c.inn AS OwnerINN,
-                o.status AS OrderStatus,
+                COALESCE(o.order_status, 1) AS OrderStatus,
                 pl.title AS Formula,
                 pio.id AS ProductInOrderID,
                 pio.width AS Width,
@@ -172,11 +195,16 @@ class ApiIntegrationController extends BaseApiController
                 products_in_order AS pio ON o.id = pio.order_id
             LEFT JOIN 
                 price_lists AS pl ON pio.product_id = pl.id
+            {$whereClause}
             ORDER BY o.id, pio.id;
         ";
 
         try {
-            $rows = Yii::$app->db->createCommand($sql)->queryAll();
+            $command = Yii::$app->db->createCommand($sql);
+            if (!empty($params)) {
+                $command->bindValues($params);
+            }
+            $rows = $command->queryAll();
             
             // Группировка по OrderID (аналогично Python)
             $invoices = [];
@@ -184,16 +212,23 @@ class ApiIntegrationController extends BaseApiController
                 $orderId = $row['OrderID'];
                 
                 if (!isset($invoices[$orderId])) {
-                    // Обработка даты
+                    // Обработка даты отгрузки
                     $orderDate = $row['OrderDate'];
+                    $shipmentDate = $row['ShipmentDate'] ?? $row['OrderDate'];
+                    
                     if ($orderDate === '1970-01-01' || $orderDate === null) {
                         $orderDate = null;
+                    }
+                    
+                    if ($shipmentDate === '1970-01-01' || $shipmentDate === null) {
+                        $shipmentDate = null;
                     }
 
                     $invoices[$orderId] = [
                         "OrderID" => $orderId,
                         "OrderTitle" => $row['OrderTitle'],
                         "OrderDate" => $orderDate,
+                        "ShipmentDate" => $shipmentDate, // Дата отгрузки
                         "OrderTotalSum" => $row['OrderTotalSum'],
                         "ClientID" => $row['ClientID'] ?? null,
                         "ContractID" => $row['ContractID'] ?? null,
@@ -203,20 +238,79 @@ class ApiIntegrationController extends BaseApiController
                     ];
                 }
 
-                // Получаем информацию о стеклах и рамах для продукта
+                // Получаем информацию о стеклах, рамах и разметке для продукта
                 $glasses = null;
                 $frames = null;
+                $apportions = null;
                 
                 try {
                     $productInOrder = \common\models\ProductInOrder::findOne($row['ProductInOrderID']);
                     if ($productInOrder && $productInOrder->product) {
-                        // Получаем стекла
+                        $square = $productInOrder->getSquare(); // Площадь продукта
+                        $width = is_numeric($productInOrder->width) ? $productInOrder->width : 0;
+                        $height = is_numeric($productInOrder->heigth) ? $productInOrder->heigth : 0;
+                        $count = $productInOrder->count ?? 1;
+                        $perimeter = (2 * $width / 1000 + 2 * $height / 1000) * $count; // Периметр в метрах
+                        
+                        // Получаем стекла как массив объектов с полной информацией
                         $glassList = $productInOrder->getGlass();
                         if (is_array($glassList) && !empty($glassList)) {
                             $glasses = [];
                             foreach ($glassList as $glass) {
                                 if ($glass && isset($glass->name) && !empty($glass->name)) {
-                                    $glasses[] = $glass->name;
+                                    $glassQuantity = $square * ($glass->waste_ratio ?? 1.0);
+                                    
+                                    // Получаем дополнительные материалы для стекла из other_materials
+                                    $otherMaterial = \common\models\OtherMaterial::find()
+                                        ->where(['glass_id' => $glass->id])
+                                        ->one();
+                                    
+                                    $glassData = [
+                                        "ProductInOrderID" => $row['ProductInOrderID'],
+                                        "Name" => $glass->name,
+                                        "Quantity" => round($glassQuantity, 2),
+                                        "Unit" => "кв.м",
+                                        "Price" => null, // Цена стекла не хранится в этой модели
+                                        "Sum" => null,
+                                        "AdditionalMaterials" => []
+                                    ];
+                                    
+                                    // Добавляем дополнительные материалы в массив, если они есть
+                                    // Количество материалов умножаем на количество стекла и на count продукта
+                                    if ($otherMaterial) {
+                                        // Уголки, бутил, пробки - на единицу стекла, умножаем на количество стекла и count
+                                        if (($otherMaterial->corners ?? 0) > 0) {
+                                            $cornersQuantity = ($otherMaterial->corners) * $glassQuantity * $count;
+                                            $glassData["AdditionalMaterials"][] = [
+                                                "Name" => "Уголки",
+                                                "Quantity" => round($cornersQuantity, 2)
+                                            ];
+                                        }
+                                        if (($otherMaterial->butyl ?? 0) > 0) {
+                                            $butylQuantity = ($otherMaterial->butyl) * $glassQuantity * $count;
+                                            $glassData["AdditionalMaterials"][] = [
+                                                "Name" => "Бутил",
+                                                "Quantity" => round($butylQuantity, 2)
+                                            ];
+                                        }
+                                        if (($otherMaterial->stoppers ?? 0) > 0) {
+                                            $stoppersQuantity = ($otherMaterial->stoppers) * $glassQuantity * $count;
+                                            $glassData["AdditionalMaterials"][] = [
+                                                "Name" => "Пробки",
+                                                "Quantity" => round($stoppersQuantity, 2)
+                                            ];
+                                        }
+                                        // percentage_waste - процент, применяется к количеству рамки (если есть рамки)
+                                        // Для стекол этот параметр обычно не используется, но оставляем на случай
+                                        if (($otherMaterial->percentage_waste ?? 0) > 0) {
+                                            $glassData["AdditionalMaterials"][] = [
+                                                "Name" => "% отхода на 1 пм рамки",
+                                                "Quantity" => round($otherMaterial->percentage_waste, 2)
+                                            ];
+                                        }
+                                    }
+                                    
+                                    $glasses[] = $glassData;
                                 }
                             }
                             // Если массив пустой после фильтрации, устанавливаем null
@@ -225,13 +319,93 @@ class ApiIntegrationController extends BaseApiController
                             }
                         }
                         
-                        // Получаем рамы
+                        // Получаем рамы как массив объектов с полной информацией
                         $frameList = $productInOrder->getFrames();
                         if (is_array($frameList) && !empty($frameList)) {
                             $frames = [];
                             foreach ($frameList as $frame) {
                                 if ($frame && isset($frame->name) && !empty($frame->name)) {
-                                    $frames[] = $frame->name;
+                                    $frameQuantity = $perimeter * 1.05; // С учетом отходов
+                                    
+                                    // Получаем дополнительные материалы для рамки из таблицы frames
+                                    $sieve = round($frame->sieve ?? 0, 2);
+                                    $theokol = round($frame->theokol ?? 0, 2);
+                                    $butylFromFrame = round($frame->butyl ?? 0, 2);
+                                    
+                                    // Получаем дополнительные материалы для рамки из other_materials
+                                    $otherMaterial = \common\models\OtherMaterial::find()
+                                        ->where(['frame_id' => $frame->id])
+                                        ->one();
+                                    
+                                    $frameData = [
+                                        "ProductInOrderID" => $row['ProductInOrderID'],
+                                        "Name" => $frame->name,
+                                        "Quantity" => round($frameQuantity, 2),
+                                        "Unit" => "п.м",
+                                        "Price" => null, // Цена рамки не хранится в этой модели
+                                        "Sum" => null,
+                                        "AdditionalMaterials" => []
+                                    ];
+                                    
+                                    // Добавляем дополнительные материалы из таблицы frames
+                                    // Значения из frames - это на 1 п.м рамки, умножаем на количество рамки
+                                    if ($sieve > 0) {
+                                        $sieveQuantity = $sieve * $frameQuantity;
+                                        $frameData["AdditionalMaterials"][] = [
+                                            "Name" => "Сито",
+                                            "Quantity" => round($sieveQuantity, 2)
+                                        ];
+                                    }
+                                    if ($theokol > 0) {
+                                        $theokolQuantity = $theokol * $frameQuantity;
+                                        $frameData["AdditionalMaterials"][] = [
+                                            "Name" => "Теокол",
+                                            "Quantity" => round($theokolQuantity, 2)
+                                        ];
+                                    }
+                                    if ($butylFromFrame > 0) {
+                                        // Бутил из frames: butyl * frameQuantity / 1.05 (как в getMaterials)
+                                        $butylQuantity = $butylFromFrame * $frameQuantity / 1.05;
+                                        $frameData["AdditionalMaterials"][] = [
+                                            "Name" => "Бутил",
+                                            "Quantity" => round($butylQuantity, 2)
+                                        ];
+                                    }
+                                    
+                                    // Добавляем дополнительные материалы из other_materials, если они есть
+                                    // Значения из other_materials - это на единицу, умножаем на количество рамки и count
+                                    if ($otherMaterial) {
+                                        if (($otherMaterial->corners ?? 0) > 0) {
+                                            $cornersQuantity = ($otherMaterial->corners) * $frameQuantity * $count;
+                                            $frameData["AdditionalMaterials"][] = [
+                                                "Name" => "Уголки",
+                                                "Quantity" => round($cornersQuantity, 2)
+                                            ];
+                                        }
+                                        if (($otherMaterial->butyl ?? 0) > 0) {
+                                            $butylOtherQuantity = ($otherMaterial->butyl) * $frameQuantity * $count;
+                                            $frameData["AdditionalMaterials"][] = [
+                                                "Name" => "Бутил (доп.)",
+                                                "Quantity" => round($butylOtherQuantity, 2)
+                                            ];
+                                        }
+                                        if (($otherMaterial->stoppers ?? 0) > 0) {
+                                            $stoppersQuantity = ($otherMaterial->stoppers) * $frameQuantity * $count;
+                                            $frameData["AdditionalMaterials"][] = [
+                                                "Name" => "Пробки",
+                                                "Quantity" => round($stoppersQuantity, 2)
+                                            ];
+                                        }
+                                        // percentage_waste - процент, не умножаем, это коэффициент
+                                        if (($otherMaterial->percentage_waste ?? 0) > 0) {
+                                            $frameData["AdditionalMaterials"][] = [
+                                                "Name" => "% отхода на 1 пм рамки",
+                                                "Quantity" => round($otherMaterial->percentage_waste, 2)
+                                            ];
+                                        }
+                                    }
+                                    
+                                    $frames[] = $frameData;
                                 }
                             }
                             // Если массив пустой после фильтрации, устанавливаем null
@@ -239,20 +413,61 @@ class ApiIntegrationController extends BaseApiController
                                 $frames = null;
                             }
                         }
+                        
+                        // Получаем разметку (apportions) как массив объектов с полной информацией
+                        $apportionList = $productInOrder->getOrderProductApportions()->all();
+                        if (!empty($apportionList)) {
+                            $apportions = [];
+                            foreach ($apportionList as $apportionItem) {
+                                if ($apportionItem && $apportionItem->apportion) {
+                                    $apportion = $apportionItem->apportion;
+                                    $quantity = ($apportionItem->quantity ?? 0) * $count;
+                                    
+                                    // Определяем единицу измерения
+                                    $measureUnit = $apportion->measure_unit ?? 1;
+                                    $unit = 'шт.';
+                                    switch ($measureUnit) {
+                                        case 1: $unit = 'шт.'; break;
+                                        case 2: $unit = 'пар'; break;
+                                        case 3: $unit = 'п.м'; break;
+                                    }
+
+                                    $price = $apportionItem->price ?? 0;
+                                    $sum = $apportionItem->sum ?? ($price * $quantity);
+
+                                    $apportions[] = [
+                                        "ProductInOrderID" => $row['ProductInOrderID'],
+                                        "Name" => $apportion->detail_name ?? 'Разметка',
+                                        "Quantity" => round($quantity, 2),
+                                        "Unit" => $unit,
+                                        "Price" => round($price, 2),
+                                        "Sum" => round($sum, 2)
+                                    ];
+                                }
+                            }
+                            // Если массив пустой после фильтрации, устанавливаем null
+                            if (empty($apportions)) {
+                                $apportions = null;
+                            }
+                        }
                     }
                 } catch (\Exception $e) {
-                    Yii::warning("Ошибка при получении стекол/рам для продукта {$row['ProductInOrderID']}: " . $e->getMessage(), 'api');
+                    Yii::warning("Ошибка при получении стекол/рам/разметки для продукта {$row['ProductInOrderID']}: " . $e->getMessage(), 'api');
                     // Оставляем null в случае ошибки
                 }
 
+                // Добавляем основной продукт с массивами Glasses, Frames и Apportions
                 $invoices[$orderId]['Products'][] = [
+                    "Type" => "product",
+                    "ProductInOrderID" => $row['ProductInOrderID'],
                     "Formula" => $row['Formula'],
                     "Width" => $row['Width'],
                     "Height" => $row['Height'],
                     "Area" => $row['Area'],
                     "Price" => $row['Price'],
-                    "Glasses" => $glasses,
-                    "Frames" => $frames
+                    "Glasses" => $glasses,    // Массив объектов с полной информацией
+                    "Frames" => $frames,       // Массив объектов с полной информацией
+                    "Apportions" => $apportions // Массив объектов с разметкой
                 ];
             }
 
@@ -1293,6 +1508,246 @@ class ApiIntegrationController extends BaseApiController
         return $data;
     }
     
+    /**
+     * Метод для сверки заказов (номер, дата, сумма оплат)
+     * GET /api/v1/integration/orders-reconciliation
+     * Используется 1С для сверки данных по заказам
+     */
+    public function actionOrdersReconciliation()
+    {
+        $request = Yii::$app->request;
+        $startTime = microtime(true);
+        $clientIp = $request->userIP;
+        
+        Yii::info("=== 1С: Сверка заказов ===", '1c');
+        Yii::info("IP: {$clientIp}, Method: {$request->method}, Endpoint: {$request->pathInfo}", '1c');
+
+        // Получаем параметры периода отбора (опционально)
+        $dateFrom = $request->get('date_from') ?? $request->get('from_date');
+        $dateTo = $request->get('date_to') ?? $request->get('to_date');
+        
+        Yii::info("Параметры периода: date_from={$dateFrom}, date_to={$dateTo}", '1c');
+
+        // Формируем SQL запрос для получения данных по заказам
+        $whereConditions = [];
+        $params = [];
+        
+        if (!empty($dateFrom)) {
+            $whereConditions[] = "o.date_admission >= :date_from";
+            $params[':date_from'] = $dateFrom;
+        }
+        
+        if (!empty($dateTo)) {
+            $whereConditions[] = "o.date_admission <= :date_to";
+            $params[':date_to'] = $dateTo;
+        }
+        
+        $whereClause = !empty($whereConditions) ? "WHERE " . implode(" AND ", $whereConditions) : "";
+
+        $sql = "
+            SELECT
+                o.id AS OrderID,
+                o.title AS OrderNumber,
+                o.date_admission AS OrderDate,
+                COALESCE(SUM(pto.cost), 0) AS PaymentsSum
+            FROM
+                orders AS o
+            LEFT JOIN
+                payment_to_order AS pto ON o.id = pto.order_id
+            {$whereClause}
+            GROUP BY
+                o.id, o.title, o.date_admission
+            ORDER BY
+                o.id ASC;
+        ";
+
+        try {
+            $command = Yii::$app->db->createCommand($sql);
+            if (!empty($params)) {
+                $command->bindValues($params);
+            }
+            $rows = $command->queryAll();
+            
+            // Обработка данных
+            $orders = [];
+            foreach ($rows as $row) {
+                // Обработка даты
+                $orderDate = $row['OrderDate'];
+                if ($orderDate === '1970-01-01' || $orderDate === null) {
+                    $orderDate = null;
+                }
+                
+                $orders[] = [
+                    "OrderID" => (int)$row['OrderID'],
+                    "OrderNumber" => $row['OrderNumber'] ?? (string)$row['OrderID'],
+                    "OrderDate" => $orderDate,
+                    "PaymentsSum" => round((float)$row['PaymentsSum'], 2)
+                ];
+            }
+
+            $executionTime = round((microtime(true) - $startTime) * 1000, 2);
+            $count = count($orders);
+            
+            Yii::info("=== 1С: Сверка заказов завершена. Найдено: {$count}, Время: {$executionTime}мс ===", '1c');
+            $this->log1CRequest('ordersReconciliation', null, [
+                'success' => true,
+                'count' => $count,
+                'execution_time_ms' => $executionTime,
+            ]);
+            
+            // Возвращаем JSON
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'success' => true,
+                'timestamp' => date('Y-m-d H:i:s'),
+                'execution_time_ms' => $executionTime,
+                'request_info' => [
+                    'ip' => $clientIp,
+                    'method' => $request->method,
+                    'endpoint' => $request->pathInfo,
+                ],
+                'data' => $orders,
+                'count' => $count,
+            ];
+
+        } catch (\Exception $e) {
+            $executionTime = round((microtime(true) - $startTime) * 1000, 2);
+            Yii::error("=== 1С: Ошибка сверки заказов: {$e->getMessage()}, Время: {$executionTime}мс ===", '1c');
+            $this->log1CRequest('ordersReconciliation', null, [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'execution_time_ms' => $executionTime,
+            ]);
+            throw new BadRequestHttpException("Ошибка сверки: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Обновление статуса заказа из 1С
+     * POST /api/v1/integration/update-order-status
+     * Используется 1С для обновления статуса заказа
+     * 
+     * Параметры (JSON body):
+     * {
+     *   "order_id": 123,
+     *   "order_status": 4  // 1=новый, 2=в производстве, 3=готов, 4=отгружен
+     * }
+     */
+    public function actionUpdateOrderStatus()
+    {
+        $request = Yii::$app->request;
+        $startTime = microtime(true);
+        $clientIp = $request->userIP;
+        
+        Yii::info("=== 1С: Обновление статуса заказа ===", '1c');
+        Yii::info("IP: {$clientIp}, Method: {$request->method}, Endpoint: {$request->pathInfo}", '1c');
+
+        // Проверяем метод запроса
+        if (!$request->isPost) {
+            throw new BadRequestHttpException("Метод должен быть POST");
+        }
+
+        // Получаем данные из тела запроса
+        $body = json_decode($request->rawBody, true);
+        
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new BadRequestHttpException("Неверный формат JSON: " . json_last_error_msg());
+        }
+
+        // Проверяем обязательные поля
+        if (!isset($body['order_id']) || !is_numeric($body['order_id'])) {
+            throw new BadRequestHttpException("Поле 'order_id' обязательно и должно быть числом");
+        }
+
+        if (!isset($body['order_status']) || !is_numeric($body['order_status'])) {
+            throw new BadRequestHttpException("Поле 'order_status' обязательно и должно быть числом");
+        }
+
+        $orderId = (int)$body['order_id'];
+        $orderStatus = (int)$body['order_status'];
+
+        // Проверяем валидность статуса (1-4)
+        $validStatuses = [
+            \common\models\Order::ORDER_STATUS_NEW,           // 1
+            \common\models\Order::ORDER_STATUS_IN_PRODUCTION,  // 2
+            \common\models\Order::ORDER_STATUS_COMPLETE,        // 3
+            \common\models\Order::ORDER_STATUS_SHIPPED          // 4
+        ];
+
+        if (!in_array($orderStatus, $validStatuses)) {
+            throw new BadRequestHttpException("Неверный статус. Допустимые значения: 1 (новый), 2 (в производстве), 3 (готов), 4 (отгружен)");
+        }
+
+        try {
+            // Находим заказ
+            $order = \common\models\Order::findOne($orderId);
+            
+            if (!$order) {
+                throw new BadRequestHttpException("Заказ с ID {$orderId} не найден");
+            }
+
+            // Сохраняем старый статус для лога
+            $oldStatus = $order->order_status;
+
+            // Обновляем статус
+            $order->order_status = $orderStatus;
+            
+            if (!$order->save(false)) {
+                $errors = $order->getFirstErrors();
+                throw new BadRequestHttpException("Ошибка сохранения: " . implode(", ", $errors));
+            }
+
+            $executionTime = round((microtime(true) - $startTime) * 1000, 2);
+            
+            // Получаем название статуса
+            $statusList = \common\models\Order::getOrderStatusList();
+            $statusName = $statusList[$orderStatus] ?? "Неизвестный";
+
+            Yii::info("=== 1С: Статус заказа обновлен. OrderID: {$orderId}, Старый статус: {$oldStatus}, Новый статус: {$orderStatus} ({$statusName}), Время: {$executionTime}мс ===", '1c');
+            
+            $this->log1CRequest('updateOrderStatus', [
+                'order_id' => $orderId,
+                'old_status' => $oldStatus,
+                'new_status' => $orderStatus,
+            ], [
+                'success' => true,
+                'execution_time_ms' => $executionTime,
+            ]);
+
+            // Возвращаем результат
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'success' => true,
+                'timestamp' => date('Y-m-d H:i:s'),
+                'execution_time_ms' => $executionTime,
+                'request_info' => [
+                    'ip' => $clientIp,
+                    'method' => $request->method,
+                    'endpoint' => $request->pathInfo,
+                ],
+                'data' => [
+                    'order_id' => $orderId,
+                    'order_number' => $order->title,
+                    'old_status' => $oldStatus,
+                    'new_status' => $orderStatus,
+                    'status_name' => $statusName,
+                ],
+            ];
+
+        } catch (BadRequestHttpException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            $executionTime = round((microtime(true) - $startTime) * 1000, 2);
+            Yii::error("=== 1С: Ошибка обновления статуса заказа: {$e->getMessage()}, Время: {$executionTime}мс ===", '1c');
+            $this->log1CRequest('updateOrderStatus', $body ?? null, [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'execution_time_ms' => $executionTime,
+            ]);
+            throw new BadRequestHttpException("Ошибка обновления статуса: " . $e->getMessage());
+        }
+    }
+
     /**
      * Вспомогательный метод для отправки JSON файла
      */

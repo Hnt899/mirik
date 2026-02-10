@@ -235,6 +235,7 @@ export default function UPD() {
             className="header-button secondary"
             onClick={() => handleDownload('pdf')}
             disabled={selectedIds.size === 0}
+            style={{ display: 'none' }}
           >
             PDF
           </button>

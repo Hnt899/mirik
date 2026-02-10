@@ -256,6 +256,11 @@ export default function DeliveryReport() {
             })
           )
           setReports(processedReports)
+          
+          // Автоматически скачиваем объединенный файл при множественном выборе
+          if (clientIds.length > 1) {
+            handleDownloadCombined()
+          }
         }
       } catch (err: any) {
         // Глобальная ошибка только если не удалось загрузить вообще ничего
@@ -268,6 +273,108 @@ export default function DeliveryReport() {
 
     loadReports()
   }, [fromDate, toDate, clientIds.join(',')])
+  
+  // Функция для скачивания объединенного отчета
+  const handleDownloadCombined = async () => {
+    if (!fromDate || !toDate || clientIds.length === 0) {
+      console.log('handleDownloadCombined: недостаточно данных', { fromDate, toDate, clientIds })
+      return
+    }
+    
+    try {
+      const formatDateForBackend = (dateStr: string): string => {
+        if (!dateStr) return ''
+        // Если дата уже в формате YYYY-MM-DD, возвращаем как есть
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          return dateStr
+        }
+        // Если дата в формате DD.MM.YYYY, преобразуем
+        if (/^\d{2}\.\d{2}\.\d{4}$/.test(dateStr)) {
+          const parts = dateStr.split('.')
+          return `${parts[2]}-${parts[1]}-${parts[0]}`
+        }
+        // Пробуем распарсить как дату
+        const date = new Date(dateStr)
+        if (!isNaN(date.getTime())) {
+          const year = date.getFullYear()
+          const month = String(date.getMonth() + 1).padStart(2, '0')
+          const day = String(date.getDate()).padStart(2, '0')
+          return `${year}-${month}-${day}`
+        }
+        return dateStr
+      }
+
+      // Используем fetch для скачивания файла
+      const fromDateFormatted = formatDateForBackend(fromDate)
+      const toDateFormatted = formatDateForBackend(toDate)
+      
+      console.log('Скачивание объединенного отчета:', {
+        fromDate,
+        toDate,
+        fromDateFormatted,
+        toDateFormatted,
+        clientIds
+      })
+
+      if (!fromDateFormatted || !toDateFormatted) {
+        console.error('Не удалось преобразовать даты:', { fromDate, toDate, fromDateFormatted, toDateFormatted })
+        return
+      }
+
+      const formData = new FormData()
+      formData.append('delivery_from_date', fromDateFormatted)
+      formData.append('delivery_to_date', toDateFormatted)
+      
+      // Добавляем все выбранные клиенты
+      clientIds.forEach((clientId) => {
+        formData.append('client_ids[]', clientId.toString())
+      })
+
+      // Логируем данные перед отправкой
+      console.log('Отправка данных:', {
+        delivery_from_date: fromDateFormatted,
+        delivery_to_date: toDateFormatted,
+        client_ids: clientIds
+      })
+
+      const response = await fetch('/admin/report/delivery-combined', {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin', // Отправляем cookies для сессии
+      })
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('Ошибка скачивания объединенного отчета:', response.status, errorText)
+        // Не показываем ошибку пользователю, просто логируем
+        return
+      }
+
+      // Проверяем content-type для определения типа ответа
+      const contentType = response.headers.get('content-type') || ''
+      
+      if (contentType.includes('application/json')) {
+        // Если это JSON ошибка, логируем
+        const errorData = await response.json()
+        console.error('Ошибка скачивания объединенного отчета:', errorData)
+        return
+      }
+
+      // Скачиваем файл
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `Доставка_объединенный_${formatDateForBackend(fromDate)}_${formatDateForBackend(toDate)}.xlsx`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      window.URL.revokeObjectURL(url)
+    } catch (error) {
+      console.error('Ошибка скачивания объединенного отчета:', error)
+      // Не показываем ошибку пользователю, просто логируем
+    }
+  }
 
   const loadReportData = async (fromDate: string, toDate: string, clientId: number | null): Promise<DeliveryReportData | null> => {
     // Преобразуем дату из формата DD.MM.YYYY в формат, который ожидает бэкенд

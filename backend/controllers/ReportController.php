@@ -58,6 +58,8 @@ class ReportController extends Controller
         // В Yii2 имена действий преобразуются из CamelCase в kebab-case
         $reportActions = [
             'delivery',
+            'delivery-combined',
+            'delivery-exel',
             'contracts',
             'materials',
             'reconciliation-report',
@@ -310,9 +312,16 @@ class ReportController extends Controller
                 }
             }
             
-            // Если выбрано несколько клиентов, генерируем ZIP архив
-            if (count($selectedClientIds) > 1) {
+            // Если выбрано несколько клиентов и это не веб-версия, генерируем ZIP архив
+            // Для веб-версии (web=true) возвращаем JSON для отображения на странице
+            $isWebVersion = isset($postData['web']) && $postData['web'] === 'true' || isset($postData['web']) && $postData['web'] === true;
+            if (count($selectedClientIds) > 1 && !$isWebVersion) {
                 return $this->generateDeliveryReportsForMultipleClients($start_date, $end_date, $selectedClientIds);
+            }
+            
+            // Для веб-версии с множественным выбором обрабатываем всех клиентов вместе
+            if (count($selectedClientIds) > 1 && $isWebVersion) {
+                $query->andWhere(['orders.client_id' => $selectedClientIds]);
             }
             
             // Если выбран один клиент или не выбран ни один, фильтруем по клиентам
@@ -2277,6 +2286,396 @@ class ReportController extends Controller
     public function actionDeliveryExel()
     {
         return $this->generateDeliveryExcel();
+    }
+
+    /**
+     * Генерация объединенного отчета "Доставка" для нескольких клиентов
+     * Объединяет данные всех клиентов, группируя по территориальным группам
+     */
+    public function actionDeliveryCombined()
+    {
+        $postData = Yii::$app->request->post();
+        if (!$postData) $postData = Yii::$app->request->get();
+
+        if (empty($postData)) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            Yii::$app->response->statusCode = 400;
+            return ['success' => false, 'message' => 'Не указаны параметры'];
+        }
+
+        // Логируем полученные данные для отладки
+        Yii::info("actionDeliveryCombined: получены данные: " . json_encode($postData), 'api');
+
+        // Обрабатываем даты
+        $fromDateStr = $postData['delivery_from_date'] ?? '';
+        $toDateStr = $postData['delivery_to_date'] ?? '';
+        
+        // Преобразуем дату из формата YYYY-MM-DD или DD.MM.YYYY
+        $start_date = null;
+        $end_date = null;
+        
+        if ($fromDateStr) {
+            // Если уже в формате YYYY-MM-DD
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromDateStr)) {
+                $start_date = $fromDateStr;
+            } else {
+                // Пробуем преобразовать из других форматов
+                $timestamp = strtotime($fromDateStr);
+                if ($timestamp !== false) {
+                    $start_date = date('Y-m-d', $timestamp);
+                }
+            }
+        }
+        
+        if ($toDateStr) {
+            // Если уже в формате YYYY-MM-DD
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $toDateStr)) {
+                $end_date = $toDateStr;
+            } else {
+                // Пробуем преобразовать из других форматов
+                $timestamp = strtotime($toDateStr);
+                if ($timestamp !== false) {
+                    $end_date = date('Y-m-d', $timestamp);
+                }
+            }
+        }
+
+        if (!$start_date || !$end_date) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            Yii::$app->response->statusCode = 400;
+            Yii::error("actionDeliveryCombined: неверные даты. fromDateStr: {$fromDateStr}, toDateStr: {$toDateStr}, start_date: {$start_date}, end_date: {$end_date}", 'api');
+            return ['success' => false, 'message' => 'Не указаны даты периода или неверный формат дат'];
+        }
+
+        // Обрабатываем массив клиентов
+        $selectedClientIds = [];
+        if (isset($postData['client_ids'])) {
+            if (is_array($postData['client_ids'])) {
+                $selectedClientIds = array_filter(array_map('intval', $postData['client_ids']));
+            } else {
+                $selectedClientIds = [intval($postData['client_ids'])];
+            }
+        } elseif (isset($postData['client_id_delivery'])) {
+            if (is_array($postData['client_id_delivery'])) {
+                $selectedClientIds = array_filter(array_map('intval', $postData['client_id_delivery']));
+            } else {
+                $selectedClientIds = [intval($postData['client_id_delivery'])];
+            }
+        }
+
+        Yii::info("actionDeliveryCombined: выбрано клиентов: " . count($selectedClientIds) . ", IDs: " . json_encode($selectedClientIds), 'api');
+
+        if (empty($selectedClientIds)) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            Yii::$app->response->statusCode = 400;
+            return ['success' => false, 'message' => 'Не выбраны клиенты'];
+        }
+
+        return $this->generateCombinedDeliveryReport($start_date, $end_date, $selectedClientIds);
+    }
+
+    /**
+     * Генерация объединенного отчета "Доставка" для нескольких клиентов
+     * Объединяет данные всех клиентов, группируя по территориальным группам
+     */
+    protected function generateCombinedDeliveryReport($start_date, $end_date, $clientIds)
+    {
+        // Загружаем данные для всех клиентов одновременно
+        $query = Order::find()->joinWith(['client', 'productInOrder', 'productInOrder.product']);
+        $query->orderBy(['clients.client' => SORT_ASC]);
+        if ($start_date != null && $end_date != null) {
+            $query->andWhere(['between', 'orders.date_shipment', $start_date, $end_date]);
+        }
+        $query->andWhere(['orders.client_id' => $clientIds]);
+        $query->orderBy(['orders.date_shipment' => SORT_ASC]);
+        $allorders = $query->asArray()->all();
+
+        if (empty($allorders)) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            Yii::$app->response->statusCode = 400;
+            return ['success' => false, 'message' => 'Нет данных для отчета. Проверьте выбранный период и наличие заказов.'];
+        }
+
+        // Используем ту же логику обработки, что и в actionDelivery
+        // Но для всех клиентов одновременно, что автоматически объединит их по территориальным группам
+        $data = [];
+        $orders = [];
+        $clients = [];
+        $productsThickness = [];
+        $products = [];
+        $groups_id = [];
+        $sizes = [];
+        $clients2group = [];
+        $total = [];
+        $reises = [];
+        $groups = [];
+        $pyramids = [];
+        
+        $modelsGroups = TerritorialGroups::find()->joinWith(['territorialPyramids'])->all();
+        foreach ($modelsGroups as $modelGroup) {
+            $groups[$modelGroup->id] = $modelGroup;
+            foreach ($modelGroup->territorialPyramids as $pyramid) {
+                $pyramids[$pyramid->id] = $pyramid;
+            }
+        }
+
+        // Обрабатываем все заказы (логика из actionDelivery)
+        foreach ($allorders as &$order) {
+            if (!$order['territorial_group_id']) {
+                if (isset($order['client']) && is_array($order['client']) && !empty($order['client']['territorial_group_id'])) {
+                    $order['territorial_group_id'] = $order['client']['territorial_group_id'];
+                } else {
+                    $order['territorial_group_id'] = 9;
+                }
+            }
+
+            if (!count($groups[$order['territorial_group_id']]->territorialPyramids)) {
+                continue;
+            }
+
+            $groups_id[] = $order['territorial_group_id'];
+
+            unset($order['last_edit_time'], $order['date_admission'], $order['title'], 
+                  $order['created_at'], $order['updated_at'], $order['created_by'], 
+                  $order['updated_by'], $order['total_product_count'], $order['all_total'], 
+                  $order['upd'], $order['account'], $order['not_cutted_product_count']);
+
+            $orders[$order['id']] = ['comment' => $order['comment'], 'client_id' => $order['client_id']];
+
+            if (!isset($order['client']) || !is_array($order['client'])) {
+                continue;
+            }
+
+            $client = $order['client'];
+            $order['client'] = ['id' => $client['id'], 'name' => $client['client'] ?? ''];
+            $clients2group[$order['territorial_group_id']][] = $client['id'];
+
+            $clients[$client['id']] = $client['client'] ?? '';
+
+            foreach ($order['productInOrder'] as $productInOrder) {
+                if (!$productInOrder['count']) continue;
+
+                if (!isset($productsThickness[$productInOrder['product_id']])) {
+                    $price_list = PriceList::find()->where(['id' => $productInOrder['product_id']])->one();
+                    if ($price_list) {
+                        $productsThickness[$productInOrder['product_id']] = round($price_list->getTotalThickness());
+                    } else {
+                        continue;
+                    }
+                }
+
+                $totalThickness = $productsThickness[$productInOrder['product_id']];
+                $product = [
+                    'product_id' => $productInOrder['product_id'],
+                    'count' => $productInOrder['count'],
+                    'is_bilocular' => $productInOrder['product']['is_bilocular'],
+                    'title' => $productInOrder['product']['title'],
+                    'totalThickness' => $totalThickness,
+                    'order_id' => $order['id'],
+                    'client_id' => $client['id'],
+                    'reice_id' => $order['delivery'],
+                    'width' => @$productInOrder['heigth'] > 2000 ? $productInOrder['heigth'] : $productInOrder['width'],
+                    'height' => @$productInOrder['heigth'] > 2000 ? $productInOrder['width'] : $productInOrder['heigth'],
+                    'is_height' => @$productInOrder['heigth'] > 2000 ? true : false,
+                ];
+                $products[$productInOrder['product_id']] = $product;
+
+                $key = '1k';
+                if ($product['is_bilocular']) $key = '2k';
+
+                $dship = $order['date_shipment'];
+                $tg_id = $order['territorial_group_id'];
+                $data[$dship][$tg_id][$client['id']][$key][$totalThickness]['products'][] = $product;
+
+                if (isset($data[$dship][$tg_id][$client['id']]['count'][$totalThickness]))
+                    $data[$dship][$tg_id][$client['id']]['count'][$totalThickness] += $product['count'];
+                else
+                    $data[$dship][$tg_id][$client['id']]['count'][$totalThickness] = $product['count'];
+
+                if (!isset($total[$dship]['itogo'][$totalThickness])) $total[$dship]['itogo'][$totalThickness] = 0;
+                $total[$dship]['itogo'][$totalThickness] += $productInOrder['count'];
+
+                if (!isset($total[$dship]['groups'][$tg_id][$totalThickness])) $total[$dship]['groups'][$tg_id][$totalThickness] = 0;
+                $total[$dship]['groups'][$tg_id][$totalThickness] += $productInOrder['count'];
+
+                if (trim($order['comment'])) $data[$dship][$tg_id][$client['id']]['comments'][$totalThickness][] = trim($order['comment']);
+
+                if (trim($order['delivery'])) $data[$dship][$tg_id][$client['id']]['reice'][$totalThickness][] = $order['delivery'];
+
+                $data[$dship][$tg_id][$client['id']]['orders'][$totalThickness][] = $order['id'];
+
+                $data[$dship][$tg_id][$client['id']]['pyramids'][$totalThickness] = [];
+
+                if (!in_array($totalThickness, $sizes)) $sizes[] = $totalThickness;
+
+                $reise = 'GO';
+
+                if ($reise != 'САМ') {
+                    $width = ($product['is_height'] ? 'h' : ''). $product['width'];
+
+                    if (!isset($reises[$dship][$tg_id][$reise][$totalThickness][$width][$product['client_id']])) $reises[$dship][$tg_id][$reise][$totalThickness][$width][$product['client_id']] = 0;
+                    $reises[$dship][$tg_id][$reise][$totalThickness][$width][$product['client_id']] += $productInOrder['count'];
+                }
+            }
+        }
+
+        sort($sizes);
+
+        // Расчет пирамид (копируем логику из actionDelivery)
+        $pyramid_number = [];
+        foreach ($reises as $day => &$days) {
+            $curr_pyramid = 1;
+
+            foreach ($days as $g => &$rs) {
+                if (!$groups[$g]->territorialPyramids) continue;
+
+                foreach ($rs as &$rc) {
+                    $packages_to_calculate = [];
+
+                    $calc_piramids = [];
+                    $max_width = 0;
+                    foreach ($pyramids as $pyramid) {
+                        if ($max_width < $pyramid->length) $max_width = $pyramid->length;
+                        $calc_piramids[] = [
+                            'id' => $pyramid->id,
+                            'name' => $pyramid->name,
+                            'length' => $pyramid->length,
+                            'thickness' => $pyramid->width,
+                            'quantity' => $pyramid->count,
+                        ];
+                    }
+
+                    usort($calc_piramids, function ($a, $b) {
+                        return ($b['length'] <=> $a['length']);
+                    });
+                    $calc_piramids = array_reverse($calc_piramids);
+
+                    $packages_to_calculate = [];
+                    foreach ($rc as $sz => $sz_data) {
+                        foreach ($sz_data as $allwidth => $data_clients) {
+                            $width = $allwidth;
+                            $is_height = false;
+                            if (substr("$width", 0, 1) == "h") {
+                                $is_height = true;
+                                $width = substr("$width", 1);
+                            }
+                            if (($width + 70) > $max_width) continue;
+                            foreach ($data_clients as $client_id => $client) {
+                                $packages_to_calculate[$sz][] = [
+                                    'quantity' => $client,
+                                    'width' => $width,
+                                    'client_id' => $client_id,
+                                    'is_height' => $is_height
+                                ];
+                            }
+                        }
+                    }
+
+                    foreach ($packages_to_calculate as $size_id => $packages) {
+                        usort($packages_to_calculate[$size_id], function ($a, $b) {
+                            return $b['width'] <=> $a['width'];
+                        });
+                    }
+
+                    $packages = $packages_to_calculate;
+
+                    while (!empty($packages)) {
+                        $cargo = $this->arrangePackages($calc_piramids, $packages);
+                        foreach ($cargo as $pyramid => $package) {
+                            if (!isset($package['packages'])) continue;
+                            if (!@$package['pyramid_name']) {
+                                continue;
+                            }
+
+                            foreach ($package['packages'] as $sz => $sz_data) {
+                                $count = [];
+                                $width = [];
+                                foreach ($sz_data as $k => $d) {
+                                    $count[] = $d['quantity'];
+                                    $width[] = $d['width'];
+                                }
+
+                                $pyramid_number[$day][$curr_pyramid][$sz] = [
+                                    'number' => $curr_pyramid,
+                                    'name' => $package['pyramid_name'],
+                                    'width' => implode(', ', $width),
+                                    'remark' => null,
+                                    'count' => implode(', ', $count),
+                                    'date' => $day,
+                                ];
+
+                                foreach ($package['clients'] as $client_id) {
+                                    $data[$day][$g][$client_id]['pyramids'][$sz][] = count($data) == 1 ? $package['pyramid_name'].'('.$curr_pyramid.')' : $curr_pyramid;
+                                }
+                            }
+                        }
+                        $curr_pyramid++;
+                    }
+                }
+            }
+        }
+
+        $groups_id = array_unique($groups_id);
+        sort($groups_id);
+
+        foreach ($clients2group as &$c) {
+            $c = array_unique($c);
+        }
+
+        ksort($clients2group);
+        ksort($total);
+
+        // Заполняем полностью тотал
+        $full_total = [];
+        foreach ($data as $day => $days) {
+            $full_total[$day] = [
+                'itogo' => [],
+                'groups' => [],
+            ];
+            foreach ($sizes as $size) {
+                $full_total[$day]['itogo'][$size] = null;
+                if (isset($total[$day]['itogo'][$size])) $full_total[$day]['itogo'][$size] = $total[$day]['itogo'][$size];
+            }
+            foreach ($days as $tg_id => $tg_data) {
+                $full_total[$day]['groups'][$tg_id] = [];
+                foreach ($sizes as $size) {
+                    $full_total[$day]['groups'][$tg_id][$size] = null;
+                    if (isset($total[$day]['groups'][$tg_id][$size])) $full_total[$day]['groups'][$tg_id][$size] = $total[$day]['groups'][$tg_id][$size];
+                }
+            }
+        }
+
+        // Проверяем что есть данные
+        if (empty($data) || !is_array($data)) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            Yii::$app->response->statusCode = 400;
+            return ['success' => false, 'message' => 'Нет данных для экспорта. Проверьте выбранный период и наличие заказов.'];
+        }
+
+        // Подготавливаем данные для экспорта
+        $jgroups = [];
+        foreach ($groups as $group) {
+            $jgroups[$group->id]['name'] = $group->name;
+            $jgroups[$group->id]['location'] = $group->location;
+        }
+
+        $packages = [
+            'start_date' => $start_date,
+            'end_date' => $end_date,
+            'orders' => $orders,
+            'clients' => $clients,
+            'clients2group' => $clients2group,
+            'products' => $products,
+            'groups' => $jgroups,
+            'groups_id' => $groups_id,
+            'sizes' => $sizes,
+            'total' => $full_total,
+            'pyramid_number' => $pyramid_number,
+            'data' => $data,
+        ];
+
+        // Генерируем Excel файл
+        return $this->generateDeliveryExcel($packages);
     }
 
     public function actionRegisterInvoicest()

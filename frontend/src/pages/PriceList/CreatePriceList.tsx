@@ -279,7 +279,7 @@ export default function CreatePriceList() {
 
           <div className="form-section">
             <div className="section-header">
-              <h3 className="section-title">Рамы</h3>
+              <h3 className="section-title">Рамка</h3>
             </div>
             {selectedFrames.map((frame) => (
               <div key={frame.tempId} className="repeatable-row">
@@ -305,7 +305,7 @@ export default function CreatePriceList() {
               </div>
             ))}
             <button className="add-link" onClick={addFrame}>
-              Добавить рамы +
+              Добавить рамку +
             </button>
           </div>
 
