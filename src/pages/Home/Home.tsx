@@ -36,10 +36,31 @@ export default function Home() {
     { key: 'upd', label: 'УПД', searchable: true },
     { key: 'payment', label: 'Оплата' },
     { key: 'client', label: 'Клиент', searchable: true },
-    { key: 'comment', label: 'Комментарий', searchable: true },
-    { key: 'delivery', label: 'Доставка', searchable: true },
     { key: 'date', label: 'Дата приёма', searchable: true },
+    { key: 'dateShipment', label: 'Дата отгрузки', searchable: true },
+    { key: 'quantity', label: 'Кол-во', className: 'nowrap-header' },
+    { key: 'square', label: 'Площадь' },
+    { key: 'total', label: 'Итого' },
+    { key: 'actions', label: '' },
   ]
+
+  const handleEdit = (orderId: number) => {
+    navigate(`/orders/edit/${orderId}`)
+  }
+
+  const handleDelete = async (orderId: number) => {
+    if (confirm('Вы уверены, что хотите удалить этот заказ?')) {
+      try {
+        await ordersApi.delete(orderId)
+        // Перезагружаем список заказов
+        const data = await ordersApi.getLatest(12)
+        setOrders(data)
+      } catch (err) {
+        alert('Не удалось удалить заказ')
+        console.error('Ошибка удаления заказа:', err)
+      }
+    }
+  }
 
   const data = orders.map((order) => ({
     number: order.Number,
@@ -47,9 +68,35 @@ export default function Home() {
     payment: order.Payment ? 'Да' : 'Нет',
     paymentStatus: order.Payment ? 'yes' : 'no',
     client: order.ClientName || '',
-    comment: order.Comment || '',
-    delivery: order.Delivery || '',
     date: order.DateAdmission || '',
+    dateShipment: order.DateShipment || '',
+    quantity: order.Quantity || 0,
+    square: order.Square ? order.Square.toFixed(2) : '0.00',
+    total: order.Total ? order.Total.toFixed(2) : '0.00',
+    actions: (
+      <div className="table-actions" style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+        <button
+          className="action-button edit"
+          onClick={(e) => {
+            e.stopPropagation()
+            handleEdit(order.ID)
+          }}
+          title="Редактировать заказ"
+        >
+          <img src="/edit.svg" alt="Редактировать" />
+        </button>
+        <button
+          className="action-button delete"
+          onClick={(e) => {
+            e.stopPropagation()
+            handleDelete(order.ID)
+          }}
+          title="Удалить заказ"
+        >
+          <img src="/delete.svg" alt="Удалить" />
+        </button>
+      </div>
+    ),
   }))
 
   const [selectedReport, setSelectedReport] = useState<ReportConfig | null>(null)
@@ -87,7 +134,6 @@ export default function Home() {
           <div className="home-section-header">
             <h2 className="home-section-title">Последние заказы</h2>
             <div className="home-section-actions">
-              <a href="#" className="home-link" onClick={(e) => { e.preventDefault(); navigate('/orders') }}>Смотреть все</a>
               <a href="#" className="home-link" onClick={(e) => { e.preventDefault(); navigate('/orders/create') }}>Добавить заказ +</a>
             </div>
           </div>

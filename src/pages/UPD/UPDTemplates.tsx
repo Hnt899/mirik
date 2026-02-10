@@ -11,7 +11,6 @@ export default function UPDTemplates() {
   const [message, setMessage] = useState<{ type: 'success' | 'error' | null; text: string }>({ type: null, text: '' })
   const [pdfFile, setPdfFile] = useState<{ name: string; size: string } | null>(null)
   const [xlsxFile, setXlsxFile] = useState<{ name: string; size: string } | null>(null)
-  const [useForBoth, setUseForBoth] = useState<{ pdf: boolean; xlsx: boolean }>({ pdf: false, xlsx: false })
 
   const handleDownloadTemplate = async (type: 'pdf' | 'xlsx') => {
     try {
@@ -60,13 +59,12 @@ export default function UPDTemplates() {
       setUploading(prev => ({ ...prev, [type]: true }))
       setMessage({ type: null, text: '' })
 
-      const useForBothValue = useForBoth[type]
-      const response = await utdApi.uploadTemplate(type, file, useForBothValue)
+      const response = await utdApi.uploadTemplate(type, file, false)
       
       if (response.success) {
         setMessage({ 
           type: 'success', 
-          text: response.message || `Шаблон ${type.toUpperCase()} успешно загружен${useForBothValue ? ' для обоих форматов' : ''}` 
+          text: response.message || `Шаблон ${type.toUpperCase()} успешно загружен` 
         })
         setTimeout(() => setMessage({ type: null, text: '' }), 5000)
       } else {
@@ -116,17 +114,6 @@ export default function UPDTemplates() {
               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               formatsText="Поддерживаемые форматы: xlsx"
             />
-            <div style={{ marginTop: '12px', marginBottom: '12px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: '14px' }}>
-                <input
-                  type="checkbox"
-                  checked={useForBoth.xlsx}
-                  onChange={(e) => setUseForBoth(prev => ({ ...prev, xlsx: e.target.checked }))}
-                  style={{ marginRight: '8px', cursor: 'pointer' }}
-                />
-                <span>Использовать этот шаблон для обоих форматов (PDF и XLSX)</span>
-              </label>
-            </div>
             <div className="template-actions">
               <button 
                 className="template-button secondary"
@@ -157,55 +144,46 @@ export default function UPDTemplates() {
           </div>
         </Card>
 
-        <Card title="Шаблон PDF">
-          <div className="template-content">
-            <FileUpload
-              onFileSelect={(file) => handleFileSelect('pdf', file)}
-              onFileRemove={() => setPdfFile(null)}
-              uploadedFile={pdfFile ? { ...pdfFile, progress: uploading.pdf ? 50 : undefined } : undefined}
-              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              formatsText="Поддерживаемые форматы: xlsx"
-            />
-            <div style={{ marginTop: '12px', marginBottom: '12px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: '14px' }}>
-                <input
-                  type="checkbox"
-                  checked={useForBoth.pdf}
-                  onChange={(e) => setUseForBoth(prev => ({ ...prev, pdf: e.target.checked }))}
-                  style={{ marginRight: '8px', cursor: 'pointer' }}
-                />
-                <span>Использовать этот шаблон для обоих форматов (PDF и XLSX)</span>
-              </label>
-            </div>
-            <div className="template-actions">
-              <button 
-                className="template-button secondary"
-                onClick={() => handleDownloadTemplate('pdf')}
-                disabled={uploading.pdf}
-              >
-                Скачать текущий шаблон
-              </button>
-              <button 
-                className="template-button"
-                onClick={() => {
-                  const input = document.createElement('input')
-                  input.type = 'file'
-                  input.accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                  input.onchange = (e) => {
-                    const file = (e.target as HTMLInputElement).files?.[0]
-                    if (file) {
-                      handleFileSelect('pdf', file)
+        <div style={{ display: 'none' }}>
+          <Card title="Шаблон PDF">
+            <div className="template-content">
+              <FileUpload
+                onFileSelect={(file) => handleFileSelect('pdf', file)}
+                onFileRemove={() => setPdfFile(null)}
+                uploadedFile={pdfFile ? { ...pdfFile, progress: uploading.pdf ? 50 : undefined } : undefined}
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                formatsText="Поддерживаемые форматы: xlsx"
+              />
+              <div className="template-actions">
+                <button 
+                  className="template-button secondary"
+                  onClick={() => handleDownloadTemplate('pdf')}
+                  disabled={uploading.pdf}
+                >
+                  Скачать текущий шаблон
+                </button>
+                <button 
+                  className="template-button"
+                  onClick={() => {
+                    const input = document.createElement('input')
+                    input.type = 'file'
+                    input.accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    input.onchange = (e) => {
+                      const file = (e.target as HTMLInputElement).files?.[0]
+                      if (file) {
+                        handleFileSelect('pdf', file)
+                      }
                     }
-                  }
-                  input.click()
-                }}
-                disabled={uploading.pdf}
-              >
-                {uploading.pdf ? 'Загрузка...' : 'Загрузить новый шаблон'}
-              </button>
+                    input.click()
+                  }}
+                  disabled={uploading.pdf}
+                >
+                  {uploading.pdf ? 'Загрузка...' : 'Загрузить новый шаблон'}
+                </button>
+              </div>
             </div>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </div>
 
       <Card title="Доступные переменные">

@@ -8,9 +8,10 @@ import './OrderProducts.css'
 
 interface OrderProductsProps {
   orderNumber: number
+  coefficient?: number | null // Коэффициент для пересчета в реальном времени
 }
 
-export default function OrderProducts({ orderNumber }: OrderProductsProps) {
+export default function OrderProducts({ orderNumber, coefficient }: OrderProductsProps) {
   const navigate = useNavigate()
   const [products, setProducts] = useState<ProductInOrder[]>([])
   const [loading, setLoading] = useState(true)
@@ -39,6 +40,15 @@ export default function OrderProducts({ orderNumber }: OrderProductsProps) {
     }
     loadData()
   }, [orderNumber])
+
+  // Перезагрузка товаров при изменении коэффициента (если он был сохранен)
+  useEffect(() => {
+    if (coefficient === null && order) {
+      // Коэффициент сброшен (после сохранения), перезагружаем товары из БД
+      reloadProducts()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coefficient])
 
   // Перезагрузка товаров
   const reloadProducts = async () => {
@@ -232,8 +242,38 @@ export default function OrderProducts({ orderNumber }: OrderProductsProps) {
     }
   }
 
-  // Расчет общей суммы
-  const totalSum = products.reduce((sum, product) => sum + product.Sum, 0)
+  // Функция для расчета цены с учетом коэффициента
+  const getPriceWithCoefficient = (product: ProductInOrder): number => {
+    // Если передан коэффициент из поля ввода (еще не сохранен), используем его
+    // Иначе используем коэффициент из товара
+    const effectiveCoefficient = coefficient !== null && coefficient !== undefined 
+      ? coefficient 
+      : (product.Coefficient || 1)
+    
+    // Price теперь базовая цена (без коэффициента) из API
+    const basePrice = product.Price
+    
+    // Возвращаем цену с коэффициентом
+    return basePrice * effectiveCoefficient
+  }
+
+  // Функция для расчета суммы с учетом коэффициента
+  const getSumWithCoefficient = (product: ProductInOrder): number => {
+    const effectiveCoefficient = coefficient !== null && coefficient !== undefined 
+      ? coefficient 
+      : (product.Coefficient || 1)
+    
+    // Вычисляем базовую сумму: Sum уже с коэффициентом из API, делим на старый коэффициент
+    // Если коэффициент не задан или равен 0, используем Sum как есть
+    const oldCoefficient = product.Coefficient && product.Coefficient > 0 ? product.Coefficient : 1
+    const baseSum = product.Sum / oldCoefficient
+    
+    // Возвращаем сумму с новым коэффициентом
+    return baseSum * effectiveCoefficient
+  }
+
+  // Расчет общей суммы с учетом коэффициента
+  const totalSum = products.reduce((sum, product) => sum + getSumWithCoefficient(product), 0)
 
   if (loading) {
     return (
@@ -318,11 +358,15 @@ export default function OrderProducts({ orderNumber }: OrderProductsProps) {
                   </div>
                   <div className="product-field">
                     <span className="field-label">Цена:</span>
-                    <span className="field-value">{product.Price} Р</span>
+                    <span className="field-value">
+                      {getPriceWithCoefficient(product).toFixed(2)} Р
+                    </span>
                   </div>
                   <div className="product-field">
                     <span className="field-label">Сумма:</span>
-                    <span className="field-value">{product.Sum} Р</span>
+                    <span className="field-value">
+                      {getSumWithCoefficient(product).toFixed(2)} Р
+                    </span>
                   </div>
                   <div className="product-field" style={{ gridColumn: '1 / -1' }}>
                     <span className="field-label">Комментарий:</span>

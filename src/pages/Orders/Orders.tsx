@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import DateInput from '../../components/DateInput/DateInput'
+import DateRange from '../../components/DateRange/DateRange'
 import Table from '../../components/Table/Table'
 import Pagination from '../../components/Pagination/Pagination'
-import { ordersApi, OrderFilters, OrderTableData, OrderTotalInfo } from '../../api/orders'
+import { ordersApi, orderProductsApi, OrderFilters, OrderTableData, OrderTotalInfo, Order } from '../../api/orders'
 import { API_CONFIG } from '../../api/config'
 import type { ApiError } from '../../api'
 import '../../components/Form/Form.css'
@@ -32,9 +32,11 @@ export default function Orders() {
     per_page: 20,
   })
   
-  // Состояние для дат (одно поле для каждой даты)
-  const [dateAdmission, setDateAdmission] = useState('')
-  const [dateShipment, setDateShipment] = useState('')
+  // Состояние для дат (диапазоны от и до для каждой даты)
+  const [dateAdmissionFrom, setDateAdmissionFrom] = useState('')
+  const [dateAdmissionTo, setDateAdmissionTo] = useState('')
+  const [dateShipmentFrom, setDateShipmentFrom] = useState('')
+  const [dateShipmentTo, setDateShipmentTo] = useState('')
   
   // Состояние для выбранных заказов
   const [selectedOrderIds, setSelectedOrderIds] = useState<number[]>([])
@@ -80,10 +82,10 @@ export default function Orders() {
       
       const apiFilters: OrderFilters = {
         ...filters,
-        from_date_admission: dateAdmission ? formatDateForApi(dateAdmission) : undefined,
-        to_date_admission: dateAdmission ? formatDateForApi(dateAdmission) : undefined,
-        from_date_shipment: dateShipment ? formatDateForApi(dateShipment) : undefined,
-        to_date_shipment: dateShipment ? formatDateForApi(dateShipment) : undefined,
+        from_date_admission: dateAdmissionFrom ? formatDateForApi(dateAdmissionFrom) : undefined,
+        to_date_admission: dateAdmissionTo ? formatDateForApi(dateAdmissionTo) : undefined,
+        from_date_shipment: dateShipmentFrom ? formatDateForApi(dateShipmentFrom) : undefined,
+        to_date_shipment: dateShipmentTo ? formatDateForApi(dateShipmentTo) : undefined,
       }
       
       // Удаляем пустые значения
@@ -110,7 +112,7 @@ export default function Orders() {
     } finally {
       setLoading(false)
     }
-  }, [filters, dateAdmission, dateShipment])
+  }, [filters, dateAdmissionFrom, dateAdmissionTo, dateShipmentFrom, dateShipmentTo])
 
   // Загружаем данные при изменении фильтров
   useEffect(() => {
@@ -118,13 +120,16 @@ export default function Orders() {
   }, [loadData])
 
   // Обработчики изменения дат
-  const handleDateAdmissionChange = (date: string) => {
-    setDateAdmission(date)
+  // Обработчики для диапазонов дат
+  const handleDateAdmissionRangeChange = (from: string, to: string) => {
+    setDateAdmissionFrom(from)
+    setDateAdmissionTo(to)
     setFilters((prev) => ({ ...prev, page: 1 })) // Сбрасываем на первую страницу
   }
 
-  const handleDateShipmentChange = (date: string) => {
-    setDateShipment(date)
+  const handleDateShipmentRangeChange = (from: string, to: string) => {
+    setDateShipmentFrom(from)
+    setDateShipmentTo(to)
     setFilters((prev) => ({ ...prev, page: 1 }))
   }
 
@@ -215,10 +220,10 @@ export default function Orders() {
         
         const apiFilters: OrderFilters = {
           ...filters,
-          from_date_admission: dateAdmission ? formatDateForApi(dateAdmission) : undefined,
-          to_date_admission: dateAdmission ? formatDateForApi(dateAdmission) : undefined,
-          from_date_shipment: dateShipment ? formatDateForApi(dateShipment) : undefined,
-          to_date_shipment: dateShipment ? formatDateForApi(dateShipment) : undefined,
+          from_date_admission: dateAdmissionFrom ? formatDateForApi(dateAdmissionFrom) : undefined,
+          to_date_admission: dateAdmissionTo ? formatDateForApi(dateAdmissionTo) : undefined,
+          from_date_shipment: dateShipmentFrom ? formatDateForApi(dateShipmentFrom) : undefined,
+          to_date_shipment: dateShipmentTo ? formatDateForApi(dateShipmentTo) : undefined,
         }
         
         // Удаляем пустые значения
@@ -334,6 +339,109 @@ export default function Orders() {
     }
   }
 
+  // Обработчик копирования заказа
+  const handleCopy = async (orderId: number) => {
+    try {
+      // Загружаем заказ и товары отдельно
+      const [order, productsData] = await Promise.all([
+        ordersApi.getById(orderId),
+        orderProductsApi.getProducts(orderId).catch(() => []) // Если ошибка, возвращаем пустой массив
+      ])
+      
+      // Преобразуем товары в нужный формат
+      const products = productsData.map((p: any) => ({
+        ID: p.ProductID || p.ID,
+        Quantity: p.Quantity || 0,
+        Width: p.Width || 0,
+        Height: p.Height || 0,
+      }))
+      
+      console.log('Original order:', order)
+      console.log('Products data from API:', productsData)
+      console.log('Products to copy:', products)
+      
+      // Функция для преобразования даты из формата DD.MM.YYYY в YYYY-MM-DD
+      const convertDate = (dateStr: string | null | undefined): string | undefined => {
+        if (!dateStr) return undefined
+        // Если дата уже в формате YYYY-MM-DD, возвращаем как есть
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          return dateStr
+        }
+        // Если дата в формате DD.MM.YYYY, преобразуем
+        if (/^\d{2}\.\d{2}\.\d{4}$/.test(dateStr)) {
+          const parts = dateStr.split('.')
+          return `${parts[2]}-${parts[1]}-${parts[0]}`
+        }
+        // Пробуем распарсить через Date
+        const date = new Date(dateStr)
+        if (!isNaN(date.getTime())) {
+          return date.toISOString().split('T')[0]
+        }
+        return undefined
+      }
+      
+      const copyData: any = {
+        Date: convertDate(order.Date),
+        DateAdmission: convertDate(order.DateAdmission),
+        DateShipment: convertDate(order.DateShipment),
+        ClientID: order.ClientID && order.ClientID !== 0 ? order.ClientID : undefined,
+        ContractID: order.ContractID && order.ContractID !== 0 ? order.ContractID : undefined,
+        Account: order.Account || undefined,
+        Number: order.Account || undefined, // Устанавливаем Number из Account
+        Comment: order.Comment && order.Comment.trim() ? `${order.Comment.trim()} (копия)` : '(копия)',
+        Delivery: order.Delivery || undefined,
+        Status: order.Status !== undefined && order.Status !== null ? order.Status : undefined,
+        Coefficient: order.Coefficient !== undefined && order.Coefficient !== null ? order.Coefficient : undefined,
+        Currency: order.Currency && order.Currency !== 0 ? order.Currency : undefined,
+        TerritorialGroupId: order.TerritorialGroupId && order.TerritorialGroupId !== 0 ? order.TerritorialGroupId : undefined,
+        OrderStatus: 1, // Новый статус для копии
+        Products: products.length > 0 ? products : undefined, // Отправляем только если есть товары
+      }
+      
+      console.log('Products to copy:', products)
+      console.log('Products in copyData:', copyData.Products)
+      
+      // Если Number undefined, но Account есть, используем Account для Number
+      if (copyData.Number === undefined && copyData.Account) {
+        copyData.Number = copyData.Account
+      }
+      
+      // Удаляем undefined значения, но сохраняем Number и Products
+      Object.keys(copyData).forEach(key => {
+        if (copyData[key] === undefined && key !== 'Products' && key !== 'Number') {
+          delete copyData[key]
+        }
+      })
+      
+      // Всегда отправляем Products, даже если массив пустой (бэкенд ожидает массив)
+      if (!copyData.Products || !Array.isArray(copyData.Products)) {
+        copyData.Products = []
+      }
+      
+      console.log('Copying order:', {
+        originalOrderId: orderId,
+        originalOrder: order,
+        productsCount: products.length,
+        products: products,
+        copyData: copyData
+      })
+      
+      // Создаем новый заказ
+      const response = await ordersApi.create(copyData)
+      
+      if (response.success && response.id) {
+        alert('Заказ успешно скопирован')
+        // Переходим на страницу редактирования нового заказа
+        navigate(`/orders/edit/${response.id}`)
+      } else {
+        throw new Error('Не удалось создать копию заказа')
+      }
+    } catch (error: any) {
+      console.error('Ошибка копирования заказа:', error)
+      alert(error?.message || 'Не удалось скопировать заказ')
+    }
+  }
+
   // Обработчик клика на строку таблицы - показываем контекстное меню
   const handleRowClick = (row: Record<string, any>, event: React.MouseEvent) => {
     // Игнорируем клик на чекбокс
@@ -427,15 +535,17 @@ export default function Orders() {
       {/* Блок 1: Фильтры */}
       <div className="orders-filters-card">
         <div className="filters-grid">
-          <DateInput 
+          <DateRange 
             label="Дата приёма" 
-            value={dateAdmission}
-            onChange={handleDateAdmissionChange}
+            fromDate={dateAdmissionFrom}
+            toDate={dateAdmissionTo}
+            onChange={handleDateAdmissionRangeChange}
           />
-          <DateInput 
+          <DateRange 
             label="Дата отгрузки" 
-            value={dateShipment}
-            onChange={handleDateShipmentChange}
+            fromDate={dateShipmentFrom}
+            toDate={dateShipmentTo}
+            onChange={handleDateShipmentRangeChange}
           />
           <div className="form-group">
             <label className="form-label">Раскроенность заказов</label>
@@ -557,6 +667,26 @@ export default function Orders() {
               >
                 <img src="/edit.svg" alt="Редактировать" />
                 <span>Редактировать</span>
+              </button>
+              <button
+                className="orders-context-menu-item"
+                onClick={() => {
+                  handleCopy(contextMenu.orderId)
+                  setContextMenu(null)
+                }}
+              >
+                <img src="/Action icon.svg" alt="Копировать" />
+                <span>Копировать</span>
+              </button>
+              <button
+                className="orders-context-menu-item"
+                onClick={() => {
+                  navigate(`/orders/${contextMenu.orderId}/layout`)
+                  setContextMenu(null)
+                }}
+              >
+                <img src="/p.svg" alt="Расклад" />
+                <span>Расклад</span>
               </button>
               <button
                 className="orders-context-menu-item orders-context-menu-item-danger"

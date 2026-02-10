@@ -111,7 +111,13 @@ export default function Clients() {
       // Загружаем данные
       const result = await integrationApi.uploadClients(jsonData)
       
-      alert(`Успешно!\n${result.message}\n\nСоздано: ${result.results.created}\nОбновлено: ${result.results.updated}${result.results.errors.length > 0 ? `\n\nОшибки:\n${result.results.errors.join('\n')}` : ''}`)
+      // Безопасный доступ к результатам
+      const results = result.results || {}
+      const created = results.created || 0
+      const updated = results.updated || 0
+      const errors = results.errors || []
+      
+      alert(`Успешно!\n${result.message || 'Данные загружены'}\n\nСоздано: ${created}\nОбновлено: ${updated}${errors.length > 0 ? `\n\nОшибки:\n${errors.join('\n')}` : ''}`)
       
       // Перезагружаем список клиентов
       await loadData()
@@ -160,7 +166,13 @@ export default function Clients() {
       // Загружаем данные
       const result = await integrationApi.uploadContracts(jsonData)
       
-      alert(`Успешно!\n${result.message}\n\nСоздано: ${result.results.created}\nОбновлено: ${result.results.updated}${result.results.errors.length > 0 ? `\n\nОшибки:\n${result.results.errors.join('\n')}` : ''}`)
+      // Безопасный доступ к результатам
+      const results = result.results || {}
+      const created = results.created || 0
+      const updated = results.updated || 0
+      const errors = results.errors || []
+      
+      alert(`Успешно!\n${result.message || 'Данные загружены'}\n\nСоздано: ${created}\nОбновлено: ${updated}${errors.length > 0 ? `\n\nОшибки:\n${errors.join('\n')}` : ''}`)
       
       // Перезагружаем список клиентов (чтобы обновить данные)
       await loadData()
