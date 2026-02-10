@@ -7,9 +7,11 @@ import './OrderDetails.css'
 
 interface OrderDetailsProps {
   orderNumber: number
+  onOrderUpdate?: () => void
+  onCoefficientChange?: (coefficient: number | null) => void
 }
 
-export default function OrderDetails({ orderNumber }: OrderDetailsProps) {
+export default function OrderDetails({ orderNumber, onOrderUpdate, onCoefficientChange }: OrderDetailsProps) {
   const navigate = useNavigate()
   
   // Состояние заказа
@@ -65,6 +67,12 @@ export default function OrderDetails({ orderNumber }: OrderDetailsProps) {
         const orderData = await ordersApi.getById(orderNumber)
         setOrder(orderData)
         
+        // Уведомляем о начальном коэффициенте для пересчета товаров
+        if (onCoefficientChange) {
+          const initialCoefficient = orderData.RightCoefficient || orderData.Coefficient || null
+          onCoefficientChange(initialCoefficient)
+        }
+        
         // Всегда загружаем данные из БД при открытии страницы или смене orderNumber
         const isNewOrder = lastLoadedOrderNumber.current !== orderNumber
         if (isNewOrder) {
@@ -82,7 +90,7 @@ export default function OrderDetails({ orderNumber }: OrderDetailsProps) {
             dateAdmission: formatDateForInput(orderData.DateAdmission),
             dateShipment: formatDateForInput(orderData.DateShipment),
             status: orderData.Status?.toString() || '',
-            coefficient: orderData.Coefficient?.toString() || '',
+            coefficient: orderData.Coefficient?.toString() || orderData.RightCoefficient?.toString() || '',
             currency: (orderData.Currency && orderData.Currency !== 0) ? orderData.Currency.toString() : '',
             allTotal: orderData.AllTotal?.toString() || '',
             orderStatus: (orderData.OrderStatus && orderData.OrderStatus !== 0) ? orderData.OrderStatus.toString() : '',
@@ -122,14 +130,8 @@ export default function OrderDetails({ orderNumber }: OrderDetailsProps) {
           setTerritorialGroups(groupsData.map(g => ({ id: g.ID, name: g.Name })))
         } catch (error) {
           console.error('Ошибка загрузки территориальных групп:', error)
-          // Fallback: используем данные из клиентов
-          const uniqueGroups = new Map<number, string>()
-          clientsData.forEach(client => {
-            if (client.TerritorialGroupId && !uniqueGroups.has(client.TerritorialGroupId)) {
-              uniqueGroups.set(client.TerritorialGroupId, `Группа ${client.TerritorialGroupId}`)
-            }
-          })
-          setTerritorialGroups(Array.from(uniqueGroups.entries()).map(([id, name]) => ({ id, name })))
+          // В случае ошибки устанавливаем пустой массив, чтобы не показывать устаревшие данные
+          setTerritorialGroups([])
         }
         
       } catch (error) {
@@ -234,6 +236,16 @@ export default function OrderDetails({ orderNumber }: OrderDetailsProps) {
       
       // Форма остается с теми же данными, которые были введены (не перезаписываем formData)
       // Это гарантирует, что пользователь видит то, что он ввел, а не то, что вернулось из БД
+      
+      // Вызываем callback для перезагрузки товаров (если коэффициент изменился)
+      if (onOrderUpdate) {
+        onOrderUpdate()
+      }
+      
+      // Сбрасываем коэффициент для пересчета (теперь он сохранен в БД, товары перезагрузятся)
+      if (onCoefficientChange) {
+        onCoefficientChange(null)
+      }
       
       alert('Заказ успешно сохранён!')
       // Не перенаправляем на /orders, остаемся на странице редактирования
@@ -382,7 +394,15 @@ export default function OrderDetails({ orderNumber }: OrderDetailsProps) {
                 className="form-input"
                 placeholder="Введите коэффициент"
                 value={formData.coefficient}
-                onChange={(e) => setFormData(prev => ({ ...prev, coefficient: e.target.value }))}
+                onChange={(e) => {
+                  const value = e.target.value
+                  setFormData(prev => ({ ...prev, coefficient: value }))
+                  // Уведомляем о изменении коэффициента для пересчета товаров в реальном времени
+                  if (onCoefficientChange) {
+                    const numValue = value ? parseFloat(value) : null
+                    onCoefficientChange(numValue)
+                  }
+                }}
               />
             </div>
             <div className="form-group">

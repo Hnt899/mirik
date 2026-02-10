@@ -35,8 +35,10 @@ import CreateGroup from './pages/Groups/CreateGroup'
 import Services from './pages/Services/Services'
 import CreateServiceOther from './pages/Services/CreateService'
 import Reports from './pages/Reports/Reports'
+import DeliveryReport from './pages/Reports/DeliveryReport'
 import Orders from './pages/Orders/Orders'
 import EditOrder from './pages/Orders/EditOrder'
+import OrderLayout from './pages/Orders/OrderLayout'
 import LayoutSelect from './pages/LayoutSelect/LayoutSelect'
 import GlassCalculation from './pages/GlassCalculation/GlassCalculation'
 import UPD from './pages/UPD/UPD'
@@ -387,6 +389,14 @@ function App() {
           }
         />
         <Route
+          path="/reports/delivery"
+          element={
+            <Layout breadcrumbs={['Главная', 'Отчёты', 'Доставка']} title="Отчет по доставке">
+              <DeliveryReport />
+            </Layout>
+          }
+        />
+        <Route
           path="/orders"
           element={
             <Layout breadcrumbs={['Главная', 'Справочники', 'Заказы']}>
@@ -407,6 +417,14 @@ function App() {
           element={
             <Layout breadcrumbs={['Главная', 'Справочники', 'Заказы', 'Редактирование']}>
               <EditOrder />
+            </Layout>
+          }
+        />
+        <Route
+          path="/orders/:orderId/layout"
+          element={
+            <Layout breadcrumbs={['Главная', 'Справочники', 'Заказы', 'Расклад']}>
+              <OrderLayout />
             </Layout>
           }
         />

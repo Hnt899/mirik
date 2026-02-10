@@ -87,7 +87,12 @@ export default function UPD() {
   }
 
   // Обработчик скачивания файлов
+  // ВАЖНО: Поддержка XML убрана, теперь только PDF и XLSX
   const handleDownload = async (type: 'pdf' | 'xlsx' | 'xml') => {
+    // Если запрошен XML, заменяем на PDF
+    if (type === 'xml') {
+      type = 'pdf'
+    }
     if (selectedIds.size === 0) {
       alert('Выберите хотя бы один УПД для скачивания')
       return
@@ -230,6 +235,7 @@ export default function UPD() {
             className="header-button secondary"
             onClick={() => handleDownload('pdf')}
             disabled={selectedIds.size === 0}
+            style={{ display: 'none' }}
           >
             PDF
           </button>

@@ -1,0 +1,192 @@
+.delivery-report-page {
+  padding: 20px;
+  background-color: #ffffff;
+  min-height: 100vh;
+}
+
+.delivery-report-section {
+  background: white;
+  padding: 20px;
+  margin-bottom: 40px;
+}
+
+.delivery-report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.delivery-report-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #000;
+  margin: 0;
+}
+
+.delivery-export-button {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  float: right;
+}
+
+.delivery-export-button:hover {
+  background-color: #218838;
+}
+
+.delivery-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000;
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+  margin-bottom: 20px;
+}
+
+.delivery-report-table th {
+  background-color: #d9e1f2;
+  padding: 6px 8px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 11px;
+  color: #000;
+  border: 1px solid #000;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.delivery-report-table td {
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #000;
+  border: 1px solid #000;
+  text-align: center !important;
+  vertical-align: middle;
+}
+
+/* Первая колонка (№ п/п) - по центру */
+.delivery-report-table td:first-child,
+.delivery-report-table th:first-child {
+  text-align: center !important;
+}
+
+/* Вторая колонка (Заказчики) - по левому краю */
+.delivery-report-table tbody tr:not(.group-header) td:nth-child(2) {
+  text-align: left !important;
+}
+
+/* Все остальные колонки (цифры) - по центру */
+.delivery-report-table tbody tr:not(.group-header) td:nth-child(n+3) {
+  text-align: center !important;
+}
+
+/* Явное центрирование для всех числовых ячеек (переопределяем для всех, кроме второй колонки) */
+.delivery-report-table tbody tr:not(.group-header) td {
+  text-align: center !important;
+}
+
+.delivery-report-table tbody tr:not(.group-header) td:nth-child(2) {
+  text-align: left !important;
+}
+
+/* Центрирование для строк ИТОГО и ВСЕГО */
+.delivery-report-table tbody tr.total-row td,
+.delivery-report-table tbody tr.grand-total-row td {
+  text-align: center !important;
+}
+
+.delivery-report-table tbody tr.total-row td:nth-child(2),
+.delivery-report-table tbody tr.grand-total-row td:nth-child(2) {
+  text-align: center !important;
+}
+
+.delivery-report-table tbody tr.group-header td {
+  text-align: center;
+  font-weight: bold;
+  background-color: #f2f2f2;
+  padding: 6px 8px;
+}
+
+.delivery-report-table tbody tr.total-row td {
+  font-weight: bold;
+  background-color: #f9f9f9;
+}
+
+.delivery-report-table tbody tr.grand-total-row td {
+  font-weight: bold;
+  background-color: #e7e6e6;
+}
+
+/* Стили для секции Примечание */
+.delivery-report-note-section {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #000;
+}
+
+.delivery-report-note-title {
+  font-weight: bold;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.delivery-report-note-tables {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.delivery-report-note-table {
+  border-collapse: collapse;
+  border: 1px solid #000;
+  font-size: 12px;
+  min-width: 300px;
+}
+
+.delivery-report-note-table th {
+  background-color: #d9e1f2;
+  padding: 6px 8px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 12px;
+  color: #000;
+  border: 1px solid #000;
+}
+
+.delivery-report-note-table td {
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #000;
+  border: 1px solid #000;
+  text-align: center !important;
+  vertical-align: middle;
+}
+
+/* Колонка "Примечание" (номер пирамиды) - по центру */
+.delivery-report-note-table td:first-child {
+  text-align: center !important;
+}
+
+/* Колонка с названием пирамиды - по левому краю */
+.delivery-report-note-table td:nth-child(2) {
+  text-align: left !important;
+}
+
+/* Все остальные колонки (цифры) - по центру */
+.delivery-report-note-table td:nth-child(n+3) {
+  text-align: center !important;
+}
+
+.delivery-report-instruction {
+  font-size: 12px;
+  color: #000;
+  margin-top: 15px;
+  font-style: italic;
+}
