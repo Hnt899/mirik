@@ -155,6 +155,10 @@ $config = [
                 'api/v1/orders/<id:\d+>/products/<productId:\d+>' => 'api/api-order/update-product',
                 'api/v1/orders/<id:\d+>/products/<productId:\d+>/delete' => 'api/api-order/delete-product',
                 'api/v1/orders/<id:\d+>/products/change-formula' => 'api/api-order/change-product-formula',
+                'api/v1/orders/<id:\d+>/apportions' => 'api/api-order/get-apportions',
+                'api/v1/orders/<id:\d+>/apportions/add' => 'api/api-order/add-apportion',
+                'api/v1/orders/<id:\d+>/apportions/<apportionId:\d+>/delete' => 'api/api-order/delete-apportion',
+                'api/v1/orders/<id:\d+>/apportions/<apportionId:\d+>/update' => 'api/api-order/update-apportion-quantity',
                 'api/v1/orders/no-cutting' => 'api/api-order/no-cutting',
                 'api/v1/payments' => 'api/api-payment/index',
                 'api/v1/payments/create' => 'api/api-payment/create',
@@ -193,10 +197,12 @@ $config = [
                 'api/v1/integration/contracts' => 'api/api-integration/contracts',
                 'api/v1/integration/invoices' => 'api/api-integration/invoices',
                 'api/v1/integration/clients' => 'api/api-integration/clients',
+                'api/v1/integration/orders-reconciliation' => 'api/api-integration/orders-reconciliation',
                 'api/v1/integration/writeoffs' => 'api/api-integration/writeoffs',
                 'api/v1/integration/upload-clients' => 'api/api-integration/upload-clients',
                 'api/v1/integration/upload-contracts' => 'api/api-integration/upload-contracts',
                 'api/v1/integration/check-ids' => 'api/api-integration/check-ids',
+                'api/v1/integration/update-order-status' => 'api/api-integration/update-order-status',
                 
                 // Documents API routes
                 'api/v1/documents/generate-upd' => 'api/api-document/generate-upd',

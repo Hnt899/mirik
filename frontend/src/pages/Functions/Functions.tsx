@@ -5,12 +5,7 @@ import { useState } from 'react'
 export default function Functions() {
   const [loading, setLoading] = useState<string | null>(null)
 
-  const functions = [
-    'Экспорт данных по счетам-фактурам в DBF',
-    'Экспорт данных по отгрузке в DBF',
-    'Экспорт данных по ВСЕМ заказам + материалы + изделия',
-    'Экспорт СФ за период в xml',
-  ]
+  const functions: string[] = []
 
   const handleDownload = async (type: 'contracts' | 'invoices' | 'clients' | 'writeoffs', filename: string) => {
     try {
@@ -94,16 +89,6 @@ export default function Functions() {
             </span>
           </div>
 
-          <div 
-            className="function-item" 
-            onClick={() => handleDownload('writeoffs', 'writeoffs.json')}
-            style={{ cursor: 'pointer' }}
-          >
-            <span>Списания (Writeoffs)</span>
-            <span className="function-icon">
-              {loading === 'writeoffs' ? '...' : '+'}
-            </span>
-          </div>
 
         </div>
       </div>

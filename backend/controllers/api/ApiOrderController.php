@@ -1798,6 +1798,11 @@ class ApiOrderController extends BaseApiController
         $comment = $productInOrder->comment !== null ? (string)$productInOrder->comment : '';
         Yii::info('formatProductInOrderData для товара ID ' . $productInOrder->id . ': комментарий = "' . $comment . '"', 'api');
 
+        // Возвращаем базовую цену (без коэффициента) для пересчета на фронтенде
+        // И цену с коэффициентом для обратной совместимости
+        $basePrice = round($rightPrice, 2);
+        $priceWithCoefficient = round($rightPrice * $coefficient, 2);
+        
         return [
             'ID' => (int)$productInOrder->id,
             'ProductID' => (int)$productInOrder->product_id,
@@ -1808,11 +1813,276 @@ class ApiOrderController extends BaseApiController
             'Comment' => $comment,
             'Square' => round($square, 2),
             'OneSquare' => round($oneSquare, 2),
-            'Price' => round($rightPrice, 2),
+            'Price' => $basePrice, // Базовая цена (без коэффициента) для пересчета
+            'PriceWithCoefficient' => $priceWithCoefficient, // Цена с коэффициентом (для обратной совместимости)
             'PricePerUnit' => $productInOrder->price_per_unit ?? 0,
-            'Sum' => round($productSum, 2),
+            'Sum' => round($productSum, 2), // Сумма уже с коэффициентом (из getProductSum)
             'Coefficient' => $coefficient,
             'IsPieceByPiece' => $oneSquare <= 0.2,
+        ];
+    }
+
+    /**
+     * GET /api/v1/orders/{id}/apportions - Получить расклады заказа
+     */
+    public function actionGetApportions($id)
+    {
+        $order = Order::findOne($id);
+        
+        if (!$order) {
+            throw new NotFoundHttpException("Заказ с ID {$id} не найден");
+        }
+
+        // Получаем расклады только у первого товара заказа (так как это допы к заказу)
+        $products = ProductInOrder::find()->where(['order_id' => $id])->orderBy(['id' => SORT_ASC])->all();
+        $apportions = [];
+        
+        if (!empty($products)) {
+            $firstProduct = $products[0];
+            $productApportions = \common\models\OrderProductsApportions::find()
+                ->where(['products_in_order_id' => $firstProduct->id])
+                ->with(['apportion'])
+                ->all();
+            
+            foreach ($productApportions as $orderApportion) {
+                $apportionDetail = \common\models\ApportionDetail::findOne($orderApportion->apportion_id);
+                $apportion = $apportionDetail ? $apportionDetail->apportion : null;
+                
+                if ($apportion && $apportionDetail) {
+                    $apportions[] = [
+                        'id' => $orderApportion->id,
+                        'apportion_id' => $apportion->id,
+                        'apportion_name' => $apportion->name,
+                        'detail_id' => $apportionDetail->id,
+                        'detail_name' => $apportionDetail->detail_name,
+                        'price' => (float)$orderApportion->price,
+                        'quantity' => (float)$orderApportion->quantity,
+                        'sum' => (float)$orderApportion->sum,
+                        'work_sum' => isset($orderApportion->work_sum) ? (float)$orderApportion->work_sum : 0,
+                    ];
+                }
+            }
+        }
+
+        // Получаем итоговую информацию
+        $summary = $order->getTotalApportionSum();
+        $totalInfo = \common\models\OrderProductsApportions::getOrderProductTotalInfo(null);
+        
+        // Считаем суммы для всех товаров заказа
+        $pureSum = 0;
+        $wastSum = 0;
+        $workSum = 0;
+        $totalSum = 0;
+
+        foreach ($products as $product) {
+            $productTotalInfo = \common\models\OrderProductsApportions::getOrderProductTotalInfo($product->id, $product);
+            $pureSum += $productTotalInfo['pure_sum'];
+            $wastSum += $productTotalInfo['wast_sum'];
+            $workSum += $productTotalInfo['work_sum'];
+            $totalSum += $productTotalInfo['total_sum'];
+        }
+
+        return [
+            'success' => true,
+            'data' => $apportions,
+            'summary' => [
+                'pure_sum' => round($pureSum, 2),
+                'wast_sum' => round($wastSum, 2),
+                'work_sum' => round($workSum, 2),
+                'total_sum' => round($totalSum, 2),
+            ],
+        ];
+    }
+
+    /**
+     * POST /api/v1/orders/{id}/apportions/add - Добавить расклад к заказу
+     */
+    public function actionAddApportion($id)
+    {
+        $order = Order::findOne($id);
+        
+        if (!$order) {
+            throw new NotFoundHttpException("Заказ с ID {$id} не найден");
+        }
+
+        $request = Yii::$app->request;
+        $rawBody = $request->getRawBody();
+        $data = json_decode($rawBody, true);
+        
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            Yii::$app->response->statusCode = 400;
+            return [
+                'success' => false,
+                'message' => 'Ошибка парсинга JSON',
+            ];
+        }
+
+        $apportionId = $data['apportion_id'] ?? null;
+        $details = $data['details'] ?? [];
+
+        if (!$apportionId) {
+            Yii::$app->response->statusCode = 400;
+            return [
+                'success' => false,
+                'message' => 'Не указан ID расклада',
+            ];
+        }
+
+        // Получаем все товары заказа
+        $products = ProductInOrder::find()->where(['order_id' => $id])->all();
+        
+        if (empty($products)) {
+            Yii::$app->response->statusCode = 400;
+            return [
+                'success' => false,
+                'message' => 'В заказе нет товаров',
+            ];
+        }
+
+        // Добавляем расклад только к первому товару заказа (так как это допы к заказу, а не к каждому товару)
+        if (!empty($products)) {
+            $firstProduct = $products[0];
+            
+            foreach ($details as $detailData) {
+                $detailId = $detailData['detail_id'] ?? null;
+                $quantity = isset($detailData['quantity']) ? (float)$detailData['quantity'] : 1;
+
+                if (!$detailId || $quantity <= 0) {
+                    continue;
+                }
+
+                // Проверяем, существует ли уже такой расклад для этого товара
+                $existing = \common\models\OrderProductsApportions::find()
+                    ->where(['products_in_order_id' => $firstProduct->id, 'apportion_id' => $detailId])
+                    ->one();
+
+                if ($existing) {
+                    // Обновляем количество (заменяем, а не суммируем)
+                    $existing->quantity = $quantity;
+                    $existing->save();
+                } else {
+                    // Создаем новый
+                    $apportionDetail = \common\models\ApportionDetail::findOne($detailId);
+                    if ($apportionDetail) {
+                        $orderApportion = new \common\models\OrderProductsApportions();
+                        $orderApportion->products_in_order_id = $firstProduct->id;
+                        $orderApportion->apportion_id = $detailId;
+                        $orderApportion->price = $apportionDetail->price;
+                        $orderApportion->quantity = $quantity;
+                        $orderApportion->save();
+                    }
+                }
+            }
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Расклад успешно добавлен к заказу',
+        ];
+    }
+
+    /**
+     * DELETE /api/v1/orders/{id}/apportions/{apportionId}/delete - Удалить расклад из заказа
+     * apportionId - это ID записи OrderProductsApportions
+     * Удаляем все записи с такой же комбинацией apportion_id (детали расклада) для всех товаров заказа
+     */
+    public function actionDeleteApportion($id, $apportionId)
+    {
+        $order = Order::findOne($id);
+        
+        if (!$order) {
+            throw new NotFoundHttpException("Заказ с ID {$id} не найден");
+        }
+
+        // Находим запись расклада
+        $orderApportion = \common\models\OrderProductsApportions::findOne($apportionId);
+        
+        if (!$orderApportion) {
+            throw new NotFoundHttpException("Расклад с ID {$apportionId} не найден");
+        }
+
+        // Проверяем, что расклад принадлежит товару из этого заказа
+        $product = ProductInOrder::findOne($orderApportion->products_in_order_id);
+        if (!$product || $product->order_id != $id) {
+            throw new BadRequestHttpException("Расклад не принадлежит этому заказу");
+        }
+
+        // Удаляем запись с таким же apportion_id (деталью расклада) у первого товара заказа
+        $products = ProductInOrder::find()->where(['order_id' => $id])->orderBy(['id' => SORT_ASC])->all();
+        
+        if (!empty($products)) {
+            $firstProduct = $products[0];
+            $apportionsToDelete = \common\models\OrderProductsApportions::find()
+                ->where([
+                    'products_in_order_id' => $firstProduct->id,
+                    'apportion_id' => $orderApportion->apportion_id
+                ])
+                ->all();
+            
+            foreach ($apportionsToDelete as $apportionToDelete) {
+                $apportionToDelete->delete();
+            }
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Расклад успешно удален из заказа',
+        ];
+    }
+
+    /**
+     * PUT /api/v1/orders/{id}/apportions/{apportionId}/update - Обновить количество расклада в заказе
+     * apportionId - это ID записи OrderProductsApportions
+     */
+    public function actionUpdateApportionQuantity($id, $apportionId)
+    {
+        $order = Order::findOne($id);
+        
+        if (!$order) {
+            throw new NotFoundHttpException("Заказ с ID {$id} не найден");
+        }
+
+        $request = Yii::$app->request;
+        $rawBody = $request->getRawBody();
+        $data = json_decode($rawBody, true);
+        
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            Yii::$app->response->statusCode = 400;
+            return [
+                'success' => false,
+                'message' => 'Ошибка парсинга JSON',
+            ];
+        }
+
+        $quantity = isset($data['quantity']) ? (float)$data['quantity'] : 0;
+
+        if ($quantity <= 0) {
+            Yii::$app->response->statusCode = 400;
+            return [
+                'success' => false,
+                'message' => 'Количество должно быть больше 0',
+            ];
+        }
+
+        // Обновляем количество конкретной записи расклада
+        $orderApportion = \common\models\OrderProductsApportions::findOne($apportionId);
+        
+        if (!$orderApportion) {
+            throw new NotFoundHttpException("Расклад с ID {$apportionId} не найден");
+        }
+
+        // Проверяем, что расклад принадлежит товару из этого заказа
+        $product = ProductInOrder::findOne($orderApportion->products_in_order_id);
+        if (!$product || $product->order_id != $id) {
+            throw new BadRequestHttpException("Расклад не принадлежит этому заказу");
+        }
+
+        $orderApportion->quantity = $quantity;
+        $orderApportion->save();
+
+        return [
+            'success' => true,
+            'message' => 'Количество расклада успешно обновлено',
         ];
     }
 }

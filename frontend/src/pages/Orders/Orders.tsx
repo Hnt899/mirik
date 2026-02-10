@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import DateInput from '../../components/DateInput/DateInput'
+import DateRange from '../../components/DateRange/DateRange'
 import Table from '../../components/Table/Table'
 import Pagination from '../../components/Pagination/Pagination'
 import { ordersApi, orderProductsApi, OrderFilters, OrderTableData, OrderTotalInfo, Order } from '../../api/orders'
@@ -32,9 +32,11 @@ export default function Orders() {
     per_page: 20,
   })
   
-  // Состояние для дат (одно поле для каждой даты)
-  const [dateAdmission, setDateAdmission] = useState('')
-  const [dateShipment, setDateShipment] = useState('')
+  // Состояние для дат (диапазоны от и до для каждой даты)
+  const [dateAdmissionFrom, setDateAdmissionFrom] = useState('')
+  const [dateAdmissionTo, setDateAdmissionTo] = useState('')
+  const [dateShipmentFrom, setDateShipmentFrom] = useState('')
+  const [dateShipmentTo, setDateShipmentTo] = useState('')
   
   // Состояние для выбранных заказов
   const [selectedOrderIds, setSelectedOrderIds] = useState<number[]>([])
@@ -80,10 +82,10 @@ export default function Orders() {
       
       const apiFilters: OrderFilters = {
         ...filters,
-        from_date_admission: dateAdmission ? formatDateForApi(dateAdmission) : undefined,
-        to_date_admission: dateAdmission ? formatDateForApi(dateAdmission) : undefined,
-        from_date_shipment: dateShipment ? formatDateForApi(dateShipment) : undefined,
-        to_date_shipment: dateShipment ? formatDateForApi(dateShipment) : undefined,
+        from_date_admission: dateAdmissionFrom ? formatDateForApi(dateAdmissionFrom) : undefined,
+        to_date_admission: dateAdmissionTo ? formatDateForApi(dateAdmissionTo) : undefined,
+        from_date_shipment: dateShipmentFrom ? formatDateForApi(dateShipmentFrom) : undefined,
+        to_date_shipment: dateShipmentTo ? formatDateForApi(dateShipmentTo) : undefined,
       }
       
       // Удаляем пустые значения
@@ -110,7 +112,7 @@ export default function Orders() {
     } finally {
       setLoading(false)
     }
-  }, [filters, dateAdmission, dateShipment])
+  }, [filters, dateAdmissionFrom, dateAdmissionTo, dateShipmentFrom, dateShipmentTo])
 
   // Загружаем данные при изменении фильтров
   useEffect(() => {
@@ -118,13 +120,16 @@ export default function Orders() {
   }, [loadData])
 
   // Обработчики изменения дат
-  const handleDateAdmissionChange = (date: string) => {
-    setDateAdmission(date)
+  // Обработчики для диапазонов дат
+  const handleDateAdmissionRangeChange = (from: string, to: string) => {
+    setDateAdmissionFrom(from)
+    setDateAdmissionTo(to)
     setFilters((prev) => ({ ...prev, page: 1 })) // Сбрасываем на первую страницу
   }
 
-  const handleDateShipmentChange = (date: string) => {
-    setDateShipment(date)
+  const handleDateShipmentRangeChange = (from: string, to: string) => {
+    setDateShipmentFrom(from)
+    setDateShipmentTo(to)
     setFilters((prev) => ({ ...prev, page: 1 }))
   }
 
@@ -215,10 +220,10 @@ export default function Orders() {
         
         const apiFilters: OrderFilters = {
           ...filters,
-          from_date_admission: dateAdmission ? formatDateForApi(dateAdmission) : undefined,
-          to_date_admission: dateAdmission ? formatDateForApi(dateAdmission) : undefined,
-          from_date_shipment: dateShipment ? formatDateForApi(dateShipment) : undefined,
-          to_date_shipment: dateShipment ? formatDateForApi(dateShipment) : undefined,
+          from_date_admission: dateAdmissionFrom ? formatDateForApi(dateAdmissionFrom) : undefined,
+          to_date_admission: dateAdmissionTo ? formatDateForApi(dateAdmissionTo) : undefined,
+          from_date_shipment: dateShipmentFrom ? formatDateForApi(dateShipmentFrom) : undefined,
+          to_date_shipment: dateShipmentTo ? formatDateForApi(dateShipmentTo) : undefined,
         }
         
         // Удаляем пустые значения
@@ -530,15 +535,17 @@ export default function Orders() {
       {/* Блок 1: Фильтры */}
       <div className="orders-filters-card">
         <div className="filters-grid">
-          <DateInput 
+          <DateRange 
             label="Дата приёма" 
-            value={dateAdmission}
-            onChange={handleDateAdmissionChange}
+            fromDate={dateAdmissionFrom}
+            toDate={dateAdmissionTo}
+            onChange={handleDateAdmissionRangeChange}
           />
-          <DateInput 
+          <DateRange 
             label="Дата отгрузки" 
-            value={dateShipment}
-            onChange={handleDateShipmentChange}
+            fromDate={dateShipmentFrom}
+            toDate={dateShipmentTo}
+            onChange={handleDateShipmentRangeChange}
           />
           <div className="form-group">
             <label className="form-label">Раскроенность заказов</label>
@@ -670,6 +677,16 @@ export default function Orders() {
               >
                 <img src="/Action icon.svg" alt="Копировать" />
                 <span>Копировать</span>
+              </button>
+              <button
+                className="orders-context-menu-item"
+                onClick={() => {
+                  navigate(`/orders/${contextMenu.orderId}/layout`)
+                  setContextMenu(null)
+                }}
+              >
+                <img src="/p.svg" alt="Расклад" />
+                <span>Расклад</span>
               </button>
               <button
                 className="orders-context-menu-item orders-context-menu-item-danger"

@@ -38,6 +38,7 @@ import Reports from './pages/Reports/Reports'
 import DeliveryReport from './pages/Reports/DeliveryReport'
 import Orders from './pages/Orders/Orders'
 import EditOrder from './pages/Orders/EditOrder'
+import OrderLayout from './pages/Orders/OrderLayout'
 import LayoutSelect from './pages/LayoutSelect/LayoutSelect'
 import GlassCalculation from './pages/GlassCalculation/GlassCalculation'
 import UPD from './pages/UPD/UPD'
@@ -416,6 +417,14 @@ function App() {
           element={
             <Layout breadcrumbs={['Главная', 'Справочники', 'Заказы', 'Редактирование']}>
               <EditOrder />
+            </Layout>
+          }
+        />
+        <Route
+          path="/orders/:orderId/layout"
+          element={
+            <Layout breadcrumbs={['Главная', 'Справочники', 'Заказы', 'Расклад']}>
+              <OrderLayout />
             </Layout>
           }
         />

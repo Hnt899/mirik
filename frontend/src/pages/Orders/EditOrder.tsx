@@ -15,6 +15,8 @@ export default function EditOrder() {
   const [orderId, setOrderId] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [productsReloadKey, setProductsReloadKey] = useState(0) // Ключ для перезагрузки товаров
+  const [currentCoefficient, setCurrentCoefficient] = useState<number | null>(null) // Текущий коэффициент для пересчета
 
   // Создаем или загружаем заказ
   useEffect(() => {
@@ -29,6 +31,8 @@ export default function EditOrder() {
           const order = await ordersApi.getById(parseInt(id))
           console.log('Заказ загружен:', order)
           setOrderId(order.ID)
+          // Устанавливаем начальный коэффициент
+          setCurrentCoefficient(order.RightCoefficient || order.Coefficient || null)
         } else {
           // Создание нового заказа - сразу создаем в БД как в версии 1
           try {
@@ -124,10 +128,24 @@ export default function EditOrder() {
       </div>
       <div className="edit-order-content">
         <div style={{ display: activeTab === 'details' ? 'block' : 'none' }}>
-          <OrderDetails orderNumber={orderId} />
+          <OrderDetails 
+            orderNumber={orderId} 
+            onOrderUpdate={() => {
+              // При обновлении заказа (например, изменение коэффициента) перезагружаем товары
+              setProductsReloadKey(prev => prev + 1)
+            }}
+            onCoefficientChange={(coeff) => {
+              // При изменении коэффициента в поле ввода обновляем для пересчета
+              setCurrentCoefficient(coeff)
+            }}
+          />
         </div>
         <div style={{ display: activeTab === 'products' ? 'block' : 'none' }}>
-          <OrderProducts orderNumber={orderId} />
+          <OrderProducts 
+            key={productsReloadKey} 
+            orderNumber={orderId} 
+            coefficient={currentCoefficient}
+          />
         </div>
       </div>
       <ImportXlsxModal
