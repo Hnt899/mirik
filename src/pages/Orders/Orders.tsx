@@ -396,6 +396,7 @@ export default function Orders() {
         TerritorialGroupId: order.TerritorialGroupId && order.TerritorialGroupId !== 0 ? order.TerritorialGroupId : undefined,
         OrderStatus: 1, // Новый статус для копии
         Products: products.length > 0 ? products : undefined, // Отправляем только если есть товары
+        OriginalOrderId: orderId, // ID оригинального заказа для копирования раскладов
       }
       
       console.log('Products to copy:', products)
@@ -406,9 +407,9 @@ export default function Orders() {
         copyData.Number = copyData.Account
       }
       
-      // Удаляем undefined значения, но сохраняем Number и Products
+      // Удаляем undefined значения, но сохраняем Number, Products и OriginalOrderId
       Object.keys(copyData).forEach(key => {
-        if (copyData[key] === undefined && key !== 'Products' && key !== 'Number') {
+        if (copyData[key] === undefined && key !== 'Products' && key !== 'Number' && key !== 'OriginalOrderId') {
           delete copyData[key]
         }
       })

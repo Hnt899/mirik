@@ -362,6 +362,16 @@ class ApiOrderController extends BaseApiController
         Yii::info('Data received: ' . json_encode($data), 'api');
         Yii::info('Raw body: ' . substr($rawBody, 0, 500), 'api');
         
+        // КРИТИЧЕСКОЕ ЛОГИРОВАНИЕ: Проверяем OriginalOrderId
+        if (isset($data['OriginalOrderId'])) {
+            Yii::info("=== ОБНАРУЖЕН OriginalOrderId: " . $data['OriginalOrderId'] . " ===", 'copy_order');
+            Yii::info("OriginalOrderId type: " . gettype($data['OriginalOrderId']), 'copy_order');
+            Yii::info("OriginalOrderId is_numeric: " . (is_numeric($data['OriginalOrderId']) ? 'YES' : 'NO'), 'copy_order');
+        } else {
+            Yii::info("=== OriginalOrderId НЕ ОБНАРУЖЕН в данных ===", 'copy_order');
+            Yii::info("Все ключи в data: " . implode(', ', array_keys($data)), 'copy_order');
+        }
+        
         // Создаем новый заказ как в версии 1
         $model = new Order();
         $model->active = 0;
@@ -437,7 +447,45 @@ class ApiOrderController extends BaseApiController
             if ($model->save(false)) {
                 Yii::info('Order saved with ID: ' . $model->id . ', client_id: ' . $model->client_id . ', contract_id: ' . $model->contract_id, 'api');
                 
+                // КОПИРОВАНИЕ РАСКЛАДОВ: Подготовка данных для копирования (до создания товаров)
+                $originalOrderId = null;
+                $originalProducts = [];
+                if (!empty($data['OriginalOrderId']) && is_numeric($data['OriginalOrderId'])) {
+                    $originalOrderId = (int)$data['OriginalOrderId'];
+                    Yii::info("=== ПОДГОТОВКА К КОПИРОВАНИЮ РАСКЛАДОВ: OriginalOrderId={$originalOrderId}, NewOrderId={$model->id}", 'copy_order');
+                    
+                    try {
+                        $originalOrder = Order::findOne($originalOrderId);
+                        if ($originalOrder) {
+                            // Получаем товары старого заказа ПО ПОРЯДКУ (как они были созданы)
+                            $originalProducts = ProductInOrder::find()
+                                ->where(['order_id' => $originalOrderId])
+                                ->orderBy(['id' => SORT_ASC])
+                                ->all();
+                            
+                            Yii::info("Найдено товаров в старом заказе: " . count($originalProducts), 'copy_order');
+                            
+                            // Логируем расклады первого товара
+                            if (!empty($originalProducts)) {
+                                $firstOriginalProduct = $originalProducts[0];
+                                $firstOriginalApportions = \common\models\OrderProductsApportions::find()
+                                    ->where(['products_in_order_id' => $firstOriginalProduct->id])
+                                    ->all();
+                                Yii::info("Найдено раскладов в первом товаре старого заказа (ID={$firstOriginalProduct->id}): " . count($firstOriginalApportions), 'copy_order');
+                                foreach($firstOriginalApportions as $app) {
+                                    Yii::info("  Расклад: id={$app->id}, apportion_id={$app->apportion_id}, price={$app->price}, quantity={$app->quantity}, sum={$app->sum}", 'copy_order');
+                                }
+                            }
+                        } else {
+                            Yii::warning("Оригинальный заказ не найден: ID={$originalOrderId}", 'copy_order');
+                        }
+                    } catch (\Exception $e) {
+                        Yii::error("Ошибка подготовки к копированию раскладов: " . $e->getMessage(), 'copy_order');
+                    }
+                }
+                
                 // Добавляем товары, если они переданы
+                $newProductIds = []; // Сохраняем ID новых товаров в порядке создания
                 if (!empty($data['Products']) && is_array($data['Products'])) {
                     Yii::info('Processing ' . count($data['Products']) . ' products', 'api');
                     $savedCount = 0;
@@ -459,18 +507,78 @@ class ApiOrderController extends BaseApiController
                         
                         if ($productInOrder->save(false)) {
                             $savedCount++;
-                            Yii::info("Product {$index} saved successfully (product_id: {$productInOrder->product_id}, count: {$productInOrder->count})", 'api');
+                            $newProductIds[] = $productInOrder->id; // Сохраняем ID в порядке создания
+                            Yii::info("Product {$index} saved successfully (product_id: {$productInOrder->product_id}, count: {$productInOrder->count}, new_id: {$productInOrder->id})", 'api');
                         } else {
                             Yii::error("Product {$index} save failed: " . implode(', ', $productInOrder->getFirstErrors()), 'api');
                         }
                     }
                     Yii::info("Added {$savedCount} products to order (out of " . count($data['Products']) . ")", 'api');
+                    Yii::info("Новые ID товаров в порядке создания: " . json_encode($newProductIds), 'copy_order');
                 } else {
                     Yii::warning('No products in data or Products is not an array. Products: ' . json_encode($data['Products'] ?? 'NOT SET'), 'api');
                     Yii::warning('Full data received: ' . json_encode($data), 'api');
                 }
                 
                 $transaction->commit();
+                
+                // КОПИРОВАНИЕ РАСКЛАДОВ: После commit транзакции копируем расклады
+                if ($originalOrderId && !empty($originalProducts) && !empty($newProductIds)) {
+                    Yii::info("=== КОПИРОВАНИЕ РАСКЛАДОВ ПОСЛЕ COMMIT: OriginalOrderId={$originalOrderId}, NewOrderId={$model->id}", 'copy_order');
+                    Yii::info("Количество товаров в старом заказе: " . count($originalProducts), 'copy_order');
+                    Yii::info("Количество товаров в новом заказе: " . count($newProductIds), 'copy_order');
+                    
+                    try {
+                        $totalCopiedCount = 0;
+                        
+                        // Копируем расклады для каждого товара по порядку
+                        $minCount = min(count($originalProducts), count($newProductIds));
+                        Yii::info("Будет скопировано раскладов для {$minCount} товаров", 'copy_order');
+                        
+                        for ($i = 0; $i < $minCount; $i++) {
+                            $originalProduct = $originalProducts[$i];
+                            $newProductId = $newProductIds[$i];
+                            
+                            Yii::info("=== Копирование раскладов для товара #{$i}: старый ID={$originalProduct->id}, новый ID={$newProductId} ===", 'copy_order');
+                            
+                            $originalApportions = \common\models\OrderProductsApportions::find()
+                                ->where(['products_in_order_id' => $originalProduct->id])
+                                ->all();
+                            
+                            Yii::info("Найдено раскладов в старом товаре ID={$originalProduct->id}: " . count($originalApportions), 'copy_order');
+                            
+                            $copiedCount = 0;
+                            foreach ($originalApportions as $originalApportion) {
+                                Yii::info("Копирование расклада: старый ID={$originalApportion->id}, apportion_id={$originalApportion->apportion_id}, price={$originalApportion->price}, quantity={$originalApportion->quantity}", 'copy_order');
+                                $newApportionId = $originalApportion->copyModelAsNew($newProductId);
+                                if ($newApportionId) {
+                                    $copiedCount++;
+                                    $totalCopiedCount++;
+                                    Yii::info("Расклад скопирован успешно: новый ID={$newApportionId}", 'copy_order');
+                                } else {
+                                    Yii::error("ОШИБКА: Расклад НЕ скопирован! Старый ID={$originalApportion->id}", 'copy_order');
+                                }
+                            }
+                            
+                            Yii::info("Скопировано раскладов для товара #{$i}: {$copiedCount} из " . count($originalApportions), 'copy_order');
+                            
+                            // Проверка - сколько раскладов в новом товаре
+                            $finalApportions = \common\models\OrderProductsApportions::find()
+                                ->where(['products_in_order_id' => $newProductId])
+                                ->all();
+                            Yii::info("Проверка: В новом товаре ID={$newProductId} найдено раскладов: " . count($finalApportions), 'copy_order');
+                        }
+                        
+                        Yii::info("ИТОГО скопировано раскладов: {$totalCopiedCount}", 'copy_order');
+                        
+                    } catch (\Exception $e) {
+                        Yii::error("Ошибка копирования раскладов: " . $e->getMessage() . "\n" . $e->getTraceAsString(), 'copy_order');
+                    }
+                } else {
+                    if ($originalOrderId) {
+                        Yii::warning("Не удалось скопировать расклады: originalProducts=" . count($originalProducts) . ", newProductIds=" . count($newProductIds), 'copy_order');
+                    }
+                }
                 
                 // Перезагружаем модель из БД, чтобы получить актуальные данные
                 $model->refresh();
@@ -1824,8 +1932,9 @@ class ApiOrderController extends BaseApiController
 
     /**
      * GET /api/v1/orders/{id}/apportions - Получить расклады заказа
+     * GET /api/v1/orders/{id}/products/{productId}/apportions - Получить расклады конкретного товара
      */
-    public function actionGetApportions($id)
+    public function actionGetApportions($id, $productId = null)
     {
         $order = Order::findOne($id);
         
@@ -1833,16 +1942,35 @@ class ApiOrderController extends BaseApiController
             throw new NotFoundHttpException("Заказ с ID {$id} не найден");
         }
 
-        // Получаем расклады только у первого товара заказа (так как это допы к заказу)
-        $products = ProductInOrder::find()->where(['order_id' => $id])->orderBy(['id' => SORT_ASC])->all();
         $apportions = [];
         
-        if (!empty($products)) {
-            $firstProduct = $products[0];
+        // Если указан productId, получаем расклады конкретного товара
+        if ($productId) {
+            $product = ProductInOrder::findOne($productId);
+            if (!$product || $product->order_id != $id) {
+                throw new NotFoundHttpException("Товар с ID {$productId} не найден в заказе {$id}");
+            }
+            
             $productApportions = \common\models\OrderProductsApportions::find()
-                ->where(['products_in_order_id' => $firstProduct->id])
+                ->where(['products_in_order_id' => $productId])
                 ->with(['apportion'])
                 ->all();
+        } else {
+            // Иначе получаем расклады только у первого товара заказа (для обратной совместимости)
+            $products = ProductInOrder::find()->where(['order_id' => $id])->orderBy(['id' => SORT_ASC])->all();
+            
+            if (!empty($products)) {
+                $firstProduct = $products[0];
+                $productApportions = \common\models\OrderProductsApportions::find()
+                    ->where(['products_in_order_id' => $firstProduct->id])
+                    ->with(['apportion'])
+                    ->all();
+            } else {
+                $productApportions = [];
+            }
+        }
+        
+        if (!empty($productApportions)) {
             
             foreach ($productApportions as $orderApportion) {
                 $apportionDetail = \common\models\ApportionDetail::findOne($orderApportion->apportion_id);
@@ -1865,21 +1993,29 @@ class ApiOrderController extends BaseApiController
         }
 
         // Получаем итоговую информацию
-        $summary = $order->getTotalApportionSum();
-        $totalInfo = \common\models\OrderProductsApportions::getOrderProductTotalInfo(null);
-        
-        // Считаем суммы для всех товаров заказа
-        $pureSum = 0;
-        $wastSum = 0;
-        $workSum = 0;
-        $totalSum = 0;
+        // Если указан productId, считаем только для этого товара, иначе для всего заказа
+        if ($productId) {
+            $product = ProductInOrder::findOne($productId);
+            $productTotalInfo = \common\models\OrderProductsApportions::getOrderProductTotalInfo($productId, $product);
+            $pureSum = $productTotalInfo['pure_sum'];
+            $wastSum = $productTotalInfo['wast_sum'];
+            $workSum = $productTotalInfo['work_sum'];
+            $totalSum = $productTotalInfo['total_sum'];
+        } else {
+            // Считаем суммы для всех товаров заказа
+            $products = ProductInOrder::find()->where(['order_id' => $id])->all();
+            $pureSum = 0;
+            $wastSum = 0;
+            $workSum = 0;
+            $totalSum = 0;
 
-        foreach ($products as $product) {
-            $productTotalInfo = \common\models\OrderProductsApportions::getOrderProductTotalInfo($product->id, $product);
-            $pureSum += $productTotalInfo['pure_sum'];
-            $wastSum += $productTotalInfo['wast_sum'];
-            $workSum += $productTotalInfo['work_sum'];
-            $totalSum += $productTotalInfo['total_sum'];
+            foreach ($products as $product) {
+                $productTotalInfo = \common\models\OrderProductsApportions::getOrderProductTotalInfo($product->id, $product);
+                $pureSum += $productTotalInfo['pure_sum'];
+                $wastSum += $productTotalInfo['wast_sum'];
+                $workSum += $productTotalInfo['work_sum'];
+                $totalSum += $productTotalInfo['total_sum'];
+            }
         }
 
         return [
@@ -1895,9 +2031,10 @@ class ApiOrderController extends BaseApiController
     }
 
     /**
-     * POST /api/v1/orders/{id}/apportions/add - Добавить расклад к заказу
+     * POST /api/v1/orders/{id}/apportions/add - Добавить расклад к заказу (к первому товару)
+     * POST /api/v1/orders/{id}/products/{productId}/apportions/add - Добавить расклад к конкретному товару
      */
-    public function actionAddApportion($id)
+    public function actionAddApportion($id, $productId = null)
     {
         $order = Order::findOne($id);
         
@@ -1928,50 +2065,96 @@ class ApiOrderController extends BaseApiController
             ];
         }
 
-        // Получаем все товары заказа
-        $products = ProductInOrder::find()->where(['order_id' => $id])->all();
-        
-        if (empty($products)) {
-            Yii::$app->response->statusCode = 400;
-            return [
-                'success' => false,
-                'message' => 'В заказе нет товаров',
-            ];
+        // Если productId не указан в URL, используем первый товар заказа (для обратной совместимости)
+        if (!$productId) {
+            $products = ProductInOrder::find()->where(['order_id' => $id])->orderBy(['id' => SORT_ASC])->all();
+            
+            if (empty($products)) {
+                Yii::$app->response->statusCode = 400;
+                return [
+                    'success' => false,
+                    'message' => 'В заказе нет товаров',
+                ];
+            }
+            
+            $firstProduct = $products[0];
+            $productId = $firstProduct->id;
+        } else {
+            // Проверяем, что товар принадлежит заказу
+            $product = ProductInOrder::findOne($productId);
+            if (!$product || $product->order_id != $id) {
+                Yii::$app->response->statusCode = 400;
+                return [
+                    'success' => false,
+                    'message' => "Товар с ID {$productId} не найден в заказе {$id}",
+                ];
+            }
+            $firstProduct = $product;
         }
 
-        // Добавляем расклад только к первому товару заказа (так как это допы к заказу, а не к каждому товару)
-        if (!empty($products)) {
-            $firstProduct = $products[0];
+        // Добавляем расклад к указанному товару
+        if ($firstProduct) {
             
-            foreach ($details as $detailData) {
-                $detailId = $detailData['detail_id'] ?? null;
-                $quantity = isset($detailData['quantity']) ? (float)$detailData['quantity'] : 1;
+            // Используем транзакцию для предотвращения race condition
+            $transaction = Yii::$app->db->beginTransaction();
+            try {
+                foreach ($details as $detailData) {
+                    $detailId = $detailData['detail_id'] ?? null;
+                    $quantity = isset($detailData['quantity']) ? (float)$detailData['quantity'] : 1;
 
-                if (!$detailId || $quantity <= 0) {
-                    continue;
-                }
+                    if (!$detailId || $quantity <= 0) {
+                        continue;
+                    }
 
-                // Проверяем, существует ли уже такой расклад для этого товара
-                $existing = \common\models\OrderProductsApportions::find()
-                    ->where(['products_in_order_id' => $firstProduct->id, 'apportion_id' => $detailId])
-                    ->one();
+                    // Проверяем, существует ли уже такой расклад для этого товара
+                    $existing = \common\models\OrderProductsApportions::find()
+                        ->where(['products_in_order_id' => $firstProduct->id, 'apportion_id' => $detailId])
+                        ->one();
 
-                if ($existing) {
-                    // Обновляем количество (заменяем, а не суммируем)
-                    $existing->quantity = $quantity;
-                    $existing->save();
-                } else {
-                    // Создаем новый
-                    $apportionDetail = \common\models\ApportionDetail::findOne($detailId);
-                    if ($apportionDetail) {
-                        $orderApportion = new \common\models\OrderProductsApportions();
-                        $orderApportion->products_in_order_id = $firstProduct->id;
-                        $orderApportion->apportion_id = $detailId;
-                        $orderApportion->price = $apportionDetail->price;
-                        $orderApportion->quantity = $quantity;
-                        $orderApportion->save();
+                    if ($existing) {
+                        // Обновляем количество (заменяем, а не суммируем)
+                        $existing->quantity = $quantity;
+                        if (!$existing->save()) {
+                            throw new \Exception('Ошибка обновления расклада: ' . json_encode($existing->errors));
+                        }
+                    } else {
+                        // Создаем новый
+                        $apportionDetail = \common\models\ApportionDetail::findOne($detailId);
+                        if ($apportionDetail) {
+                            // Дополнительная проверка на существование перед созданием (защита от race condition)
+                            $duplicateCheck = \common\models\OrderProductsApportions::find()
+                                ->where(['products_in_order_id' => $firstProduct->id, 'apportion_id' => $detailId])
+                                ->one();
+                            
+                            if (!$duplicateCheck) {
+                                $orderApportion = new \common\models\OrderProductsApportions();
+                                $orderApportion->products_in_order_id = $productId;
+                                $orderApportion->apportion_id = $detailId;
+                                $orderApportion->price = $apportionDetail->price;
+                                $orderApportion->quantity = $quantity;
+                                if (!$orderApportion->save()) {
+                                    throw new \Exception('Ошибка сохранения расклада: ' . json_encode($orderApportion->errors));
+                                }
+                            } else {
+                                // Если запись появилась между проверками, обновляем её
+                                $duplicateCheck->quantity = $quantity;
+                                if (!$duplicateCheck->save()) {
+                                    throw new \Exception('Ошибка обновления расклада: ' . json_encode($duplicateCheck->errors));
+                                }
+                            }
+                        }
                     }
                 }
+                
+                $transaction->commit();
+            } catch (\Exception $e) {
+                $transaction->rollBack();
+                Yii::error('Ошибка добавления расклада: ' . $e->getMessage(), 'api');
+                Yii::$app->response->statusCode = 500;
+                return [
+                    'success' => false,
+                    'message' => 'Ошибка добавления расклада: ' . $e->getMessage(),
+                ];
             }
         }
 
