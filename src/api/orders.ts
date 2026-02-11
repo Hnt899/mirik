@@ -443,15 +443,21 @@ export const orderApportionsApi = {
   /**
    * Получить расклады заказа
    */
-  getApportions: async (orderId: number): Promise<OrderApportionsResponse> => {
-    return apiClient.get<OrderApportionsResponse>(`/orders/${orderId}/apportions`)
+  getApportions: async (orderId: number, productId?: number): Promise<OrderApportionsResponse> => {
+    const url = productId 
+      ? `/orders/${orderId}/products/${productId}/apportions`
+      : `/orders/${orderId}/apportions`
+    return apiClient.get<OrderApportionsResponse>(url)
   },
 
   /**
-   * Добавить расклад к заказу
+   * Добавить расклад к заказу или товару
    */
-  addApportion: async (orderId: number, data: AddOrderApportionData): Promise<{ success: boolean; message?: string }> => {
-    return apiClient.post<{ success: boolean; message?: string }>(`/orders/${orderId}/apportions/add`, data)
+  addApportion: async (orderId: number, data: AddOrderApportionData, productId?: number): Promise<{ success: boolean; message?: string }> => {
+    const url = productId
+      ? `/orders/${orderId}/products/${productId}/apportions/add`
+      : `/orders/${orderId}/apportions/add`
+    return apiClient.post<{ success: boolean; message?: string }>(url, data)
   },
 
   /**

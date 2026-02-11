@@ -206,15 +206,78 @@ class OrderProductsApportions extends \yii\db\ActiveRecord
 
     public function copyModelAsNew($products_in_order_id = null){
         $old =  $this;
-        $model = new OrderProductsApportions;
-        $model->setAttributes($old->getAttributes(), false);
-        $model->id = null;
-        if($products_in_order_id) {
-            $model->products_in_order_id = $products_in_order_id;
+        
+        Yii::info("    [OrderProductsApportions] Начало копирования расклада: старый ID={$old->id}", 'copy_order');
+        Yii::info("    [OrderProductsApportions] Старые данные: products_in_order_id={$old->products_in_order_id}, apportion_id={$old->apportion_id}, price={$old->price}, quantity={$old->quantity}, sum={$old->sum}, work_sum={$old->work_sum}", 'copy_order');
+        
+        // Получаем значения из старой записи
+        $price = $old->price ?? 0;
+        $quantity = $old->quantity ?? 1;
+        $apportion_id = $old->apportion_id;
+        $work_sum = $old->work_sum ?? self::getWorkSum();
+        
+        // Вычисляем sum
+        $sum = $price * $quantity;
+        
+        $newProductsInOrderId = $products_in_order_id ?: $old->products_in_order_id;
+        Yii::info("    [OrderProductsApportions] Новый products_in_order_id={$newProductsInOrderId}, вычисленный sum={$sum}", 'copy_order');
+        
+        // ВАЖНО: Используем прямое SQL-вставку, чтобы обойти beforeSave
+        // beforeSave может вернуть false если sum <= 0, что блокирует сохранение
+        try {
+            $insertData = [
+                'products_in_order_id' => $newProductsInOrderId,
+                'apportion_id' => $apportion_id,
+                'price' => $price,
+                'quantity' => $quantity,
+                'sum' => $sum,
+                'work_sum' => $work_sum,
+            ];
+            
+            Yii::info("    [OrderProductsApportions] Попытка SQL-вставки с данными: " . json_encode($insertData), 'copy_order');
+            
+            Yii::$app->db->createCommand()->insert('order_products_apportions', $insertData)->execute();
+            
+            $newId = Yii::$app->db->getLastInsertID();
+            Yii::info("    [OrderProductsApportions] УСПЕХ: Расклад скопирован через SQL! Старый ID={$old->id}, Новый ID={$newId}", 'copy_order');
+            
+            // Проверяем, что запись действительно создана
+            $checkRecord = self::findOne($newId);
+            if ($checkRecord) {
+                Yii::info("    [OrderProductsApportions] Проверка: запись найдена в БД, products_in_order_id={$checkRecord->products_in_order_id}", 'copy_order');
+            } else {
+                Yii::error("    [OrderProductsApportions] ОШИБКА: Запись не найдена в БД после вставки! ID={$newId}", 'copy_order');
+            }
+            
+            return $newId;
+        } catch (\Exception $e) {
+            Yii::error("    [OrderProductsApportions] ОШИБКА SQL-вставки: " . $e->getMessage() . ", данные: " . json_encode($insertData ?? []), 'copy_order');
+            Yii::error("    [OrderProductsApportions] Trace: " . $e->getTraceAsString(), 'copy_order');
+            
+            // Fallback: пробуем через модель, но с save(false)
+            try {
+                Yii::info("    [OrderProductsApportions] Попытка через модель (fallback)...", 'copy_order');
+                $model = new OrderProductsApportions;
+                $model->products_in_order_id = $newProductsInOrderId;
+                $model->apportion_id = $apportion_id;
+                $model->price = $price;
+                $model->quantity = $quantity;
+                $model->sum = $sum;
+                $model->work_sum = $work_sum;
+                
+                // Пробуем сохранить, обходя валидацию
+                if ($model->save(false)) {
+                    Yii::info("    [OrderProductsApportions] УСПЕХ через модель: новый ID={$model->id}", 'copy_order');
+                    return $model->id;
+                } else {
+                    Yii::error("    [OrderProductsApportions] ОШИБКА: save(false) вернул false, errors: " . json_encode($model->errors), 'copy_order');
+                }
+            } catch (\Exception $e2) {
+                Yii::error("    [OrderProductsApportions] ОШИБКА через модель: " . $e2->getMessage(), 'copy_order');
+            }
+            
+            return null;
         }
-        $model->save();
-
-        return $model->id;
     }
 
 }

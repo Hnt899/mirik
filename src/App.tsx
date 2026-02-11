@@ -429,6 +429,14 @@ function App() {
           }
         />
         <Route
+          path="/orders/:orderId/products/:productId/layout"
+          element={
+            <Layout breadcrumbs={['Главная', 'Справочники', 'Заказы', 'Расклад']}>
+              <OrderLayout />
+            </Layout>
+          }
+        />
+        <Route
           path="/layout/select"
           element={
             <Layout breadcrumbs={['Главная', 'Справочники', 'Заказы', 'Редактирование', 'Расклад']} title="Расклад">

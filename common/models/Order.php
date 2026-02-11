@@ -4117,6 +4117,10 @@ class Order extends \yii\db\ActiveRecord
 
     public function copyModelAsNew(){
         $old =  $this;
+        
+        Yii::info("=== НАЧАЛО КОПИРОВАНИЯ ЗАКАЗА ===", 'copy_order');
+        Yii::info("Старый заказ ID: {$old->id}", 'copy_order');
+        
         $model = new Order;
         $model->setAttributes($old->getAttributes(), false);
         $model->id = null;
@@ -4128,11 +4132,41 @@ class Order extends \yii\db\ActiveRecord
         $model->save(false);
 
         $new_model_id = $model->id;
+        Yii::info("Создан новый заказ ID: {$new_model_id}", 'copy_order');
+        
         $products_in_order = $old->productInOrder;
+        Yii::info("Найдено товаров в старом заказе: " . count($products_in_order), 'copy_order');
+        
+        // Копируем товары заказа (расклады копируются автоматически в ProductInOrder::copyModelAsNew())
+        $productIndex = 0;
         foreach($products_in_order as $product_in_order){
-            $product_in_order->copyModelAsNew($new_model_id);
+            $productIndex++;
+            $oldProductId = $product_in_order->id;
+            Yii::info("Копирование товара #{$productIndex}: старый ID={$oldProductId}", 'copy_order');
+            
+            // Проверяем расклады старого товара
+            $oldApportions = \common\models\OrderProductsApportions::find()
+                ->where(['products_in_order_id' => $oldProductId])
+                ->all();
+            Yii::info("  У старого товара найдено раскладов: " . count($oldApportions), 'copy_order');
+            foreach($oldApportions as $oldApp) {
+                Yii::info("    Расклад: id={$oldApp->id}, apportion_id={$oldApp->apportion_id}, price={$oldApp->price}, quantity={$oldApp->quantity}, sum={$oldApp->sum}", 'copy_order');
+            }
+            
+            $new_product_id = $product_in_order->copyModelAsNew($new_model_id);
+            Yii::info("  Создан новый товар ID: {$new_product_id}", 'copy_order');
+            
+            // Проверяем расклады нового товара
+            $newApportions = \common\models\OrderProductsApportions::find()
+                ->where(['products_in_order_id' => $new_product_id])
+                ->all();
+            Yii::info("  У нового товара найдено раскладов: " . count($newApportions), 'copy_order');
+            foreach($newApportions as $newApp) {
+                Yii::info("    Расклад: id={$newApp->id}, apportion_id={$newApp->apportion_id}, price={$newApp->price}, quantity={$newApp->quantity}, sum={$newApp->sum}", 'copy_order');
+            }
         }
-
+        
+        Yii::info("=== ЗАВЕРШЕНО КОПИРОВАНИЕ ЗАКАЗА ===", 'copy_order');
         return $new_model_id;
     }
 

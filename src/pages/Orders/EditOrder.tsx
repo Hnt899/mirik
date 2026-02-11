@@ -140,7 +140,7 @@ export default function EditOrder() {
             }}
           />
         </div>
-        <div style={{ display: activeTab === 'products' ? 'block' : 'none' }}>
+        <div style={{ display: activeTab === 'products' ? 'block' : 'none', width: '100%', alignSelf: 'flex-start' }}>
           <OrderProducts 
             key={productsReloadKey} 
             orderNumber={orderId} 

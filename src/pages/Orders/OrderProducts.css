@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  align-items: flex-start;
+  width: 100%;
 }
 
 .products-header {
@@ -21,6 +23,7 @@
   display: flex;
   gap: 16px;
   align-items: center;
+  margin-left: auto;
 }
 
 .action-link {
@@ -109,6 +112,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
 }
 
 .product-item {
@@ -117,6 +121,12 @@
   padding: 16px;
   background: white;
   transition: box-shadow 0.2s;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  align-self: flex-start;
 }
 
 .product-item:hover {
@@ -130,6 +140,13 @@
   margin-bottom: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid #f0f0f0;
+  box-sizing: border-box;
+  min-width: 0;
+  flex-shrink: 0;
+  flex-grow: 0;
+  height: auto;
+  max-height: 60px;
+  overflow: hidden;
 }
 
 .product-checkbox {
@@ -155,16 +172,21 @@
   font-weight: 500;
   color: #333;
   font-size: 16px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .product-actions {
   display: flex;
   gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .action-button {
-  width: auto;
-  height: auto;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 0;
   cursor: pointer;
@@ -174,6 +196,7 @@
   transition: opacity 0.2s;
   padding: 0;
   background: transparent;
+  flex-shrink: 0;
 }
 
 .action-button:hover {
@@ -206,7 +229,10 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
-}.product-field {
+  align-content: start;
+}
+
+.product-field {
   display: flex;
   flex-direction: column;
   gap: 4px;

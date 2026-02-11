@@ -1648,11 +1648,17 @@ class ApiIntegrationController extends BaseApiController
         }
 
         // Получаем данные из тела запроса
-        $body = json_decode($request->rawBody, true);
+        $rawBody = $request->rawBody;
+        Yii::info("=== 1С: Raw body: " . substr($rawBody, 0, 500), '1c');
+        
+        $body = json_decode($rawBody, true);
         
         if (json_last_error() !== JSON_ERROR_NONE) {
+            Yii::error("=== 1С: JSON decode error: " . json_last_error_msg() . ", Body: " . substr($rawBody, 0, 500), '1c');
             throw new BadRequestHttpException("Неверный формат JSON: " . json_last_error_msg());
         }
+        
+        Yii::info("=== 1С: Parsed body: " . json_encode($body, JSON_UNESCAPED_UNICODE), '1c');
 
         // Проверяем обязательные поля
         if (!isset($body['order_id']) || !is_numeric($body['order_id'])) {

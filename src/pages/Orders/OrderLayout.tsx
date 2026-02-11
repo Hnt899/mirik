@@ -10,8 +10,9 @@ import './OrderLayout.css'
 
 export default function OrderLayout() {
   const navigate = useNavigate()
-  const { orderId } = useParams<{ orderId: string }>()
+  const { orderId, productId } = useParams<{ orderId: string; productId?: string }>()
   const orderIdNum = orderId ? parseInt(orderId, 10) : 0
+  const productIdNum = productId ? parseInt(productId, 10) : null
 
   const [currentPage, setCurrentPage] = useState(1)
   const [apportions, setApportions] = useState<Apportion[]>([])
@@ -30,6 +31,8 @@ export default function OrderLayout() {
   })
   const [orderNumber, setOrderNumber] = useState<string>('')
   const [loadingOrderApportions, setLoadingOrderApportions] = useState(false)
+  const [isSelectingApportion, setIsSelectingApportion] = useState(false)
+  const [isAddingApportion, setIsAddingApportion] = useState(false)
 
   const pageSize = 16
 
@@ -49,13 +52,16 @@ export default function OrderLayout() {
     }
   }, [currentPage, search])
 
-  // Загрузка раскладов заказа
+  // Загрузка раскладов заказа или товара
   const loadOrderApportions = useCallback(async () => {
     if (!orderIdNum) return
 
     try {
       setLoadingOrderApportions(true)
-      const response = await orderApportionsApi.getApportions(orderIdNum)
+      // Если указан productId, загружаем расклады конкретного товара, иначе - всего заказа
+      const response = productIdNum 
+        ? await orderApportionsApi.getApportions(orderIdNum, productIdNum)
+        : await orderApportionsApi.getApportions(orderIdNum)
       setOrderApportions(response.data)
       setSummary(response.summary)
     } catch (err) {
@@ -71,7 +77,7 @@ export default function OrderLayout() {
     } finally {
       setLoadingOrderApportions(false)
     }
-  }, [orderIdNum])
+  }, [orderIdNum, productIdNum])
 
   // Загрузка информации о заказе
   const loadOrderInfo = useCallback(async () => {
@@ -96,7 +102,18 @@ export default function OrderLayout() {
   }, [loadOrderApportions, loadOrderInfo])
 
   const handleSelectApportion = async (apportion: Apportion) => {
+    // Защита от двойного клика
+    if (isSelectingApportion) {
+      return
+    }
+
+    // Если уже выбран тот же расклад, ничего не делаем
+    if (selectedApportion && selectedApportion.id === apportion.id) {
+      return
+    }
+
     try {
+      setIsSelectingApportion(true)
       // Загружаем полную информацию о раскладе с деталями
       const fullApportion = await apportionApi.get(apportion.id)
       setSelectedApportion(fullApportion.data)
@@ -112,6 +129,8 @@ export default function OrderLayout() {
     } catch (err) {
       console.error('Ошибка загрузки расклада:', err)
       alert('Не удалось загрузить детали расклада')
+    } finally {
+      setIsSelectingApportion(false)
     }
   }
 
@@ -125,7 +144,13 @@ export default function OrderLayout() {
   const handleAddApportionToOrder = async () => {
     if (!selectedApportion || !orderIdNum) return
 
+    // Защита от двойного клика
+    if (isAddingApportion) {
+      return
+    }
+
     try {
+      setIsAddingApportion(true)
       // Подготавливаем данные для добавления с учетом введенных количеств
       const details = selectedApportion.details?.map(detail => ({
         detail_id: detail.id || 0,
@@ -140,7 +165,7 @@ export default function OrderLayout() {
       await orderApportionsApi.addApportion(orderIdNum, {
         apportion_id: selectedApportion.id,
         details: details,
-      })
+      }, productIdNum || undefined)
 
       // Перезагружаем расклады заказа
       await loadOrderApportions()
@@ -153,6 +178,8 @@ export default function OrderLayout() {
     } catch (err: any) {
       console.error('Ошибка добавления расклада:', err)
       alert(`Ошибка добавления расклада: ${err?.message || 'Неизвестная ошибка'}`)
+    } finally {
+      setIsAddingApportion(false)
     }
   }
 
@@ -193,8 +220,9 @@ export default function OrderLayout() {
       <button
         className="select-button"
         onClick={() => handleSelectApportion(apportion)}
+        disabled={isSelectingApportion}
       >
-        Выбрать
+        {isSelectingApportion ? 'Загрузка...' : 'Выбрать'}
       </button>
     ),
   }))
@@ -202,10 +230,19 @@ export default function OrderLayout() {
   return (
     <div className="order-layout-page">
       <div className="order-layout-header">
-        <h1 className="order-layout-title">Расклад</h1>
+        <div>
+          <h1 className="order-layout-title">
+            Расклад {productIdNum ? `(Товар #${productIdNum})` : `(Заказ ${orderNumber})`}
+          </h1>
+          {productIdNum && (
+            <p style={{ margin: '8px 0 0 0', color: '#666', fontSize: '14px' }}>
+              Расклады привязаны к конкретному товару в заказе
+            </p>
+          )}
+        </div>
         <button 
           className="back-button"
-          onClick={() => navigate('/orders')}
+          onClick={() => navigate(`/orders/edit/${orderIdNum}`)}
         >
           Вернуться в заказ
         </button>
@@ -286,9 +323,9 @@ export default function OrderLayout() {
                   <button 
                     className="add-apportion-button"
                     onClick={handleAddApportionToOrder}
-                    disabled={!selectedApportion.details || selectedApportion.details.length === 0}
+                    disabled={!selectedApportion.details || selectedApportion.details.length === 0 || isAddingApportion}
                   >
-                    Добавить к заказу
+                    {isAddingApportion ? 'Добавление...' : 'Добавить к заказу'}
                   </button>
                 </div>
               </div>

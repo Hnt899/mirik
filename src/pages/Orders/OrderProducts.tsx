@@ -306,7 +306,7 @@ export default function OrderProducts({ orderNumber, coefficient }: OrderProduct
           <div className="empty-text">Здесь будут отображаться товары в заказе</div>
         </div>
       ) : (
-        <>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', alignSelf: 'flex-start' }}>
           <div className="products-list">
             {products.map((product, index) => (
               <div key={product.ID} className={`product-item ${selectedProducts.has(product.ID) ? 'selected' : ''}`}>
@@ -320,6 +320,15 @@ export default function OrderProducts({ orderNumber, coefficient }: OrderProduct
                   <span className="product-number">#{index + 1}</span>
                   <span className="product-formula">{product.ProductName}</span>
                   <div className="product-actions">
+                    <button
+                      className="action-button layout"
+                      title="Расклад"
+                      onClick={() => {
+                        navigate(`/orders/${orderNumber}/products/${product.ID}/layout`)
+                      }}
+                    >
+                      <img src="/p.svg" alt="Расклад" />
+                    </button>
                     <button
                       className="action-button edit"
                       title="Редактировать"
@@ -382,7 +391,7 @@ export default function OrderProducts({ orderNumber, coefficient }: OrderProduct
           <div className="products-total">
             <span>ВСЕГО: {totalSum.toFixed(2)} Р</span>
           </div>
-        </>
+        </div>
       )}
 
       <button className="form-button save-button" onClick={() => navigate('/orders')}>

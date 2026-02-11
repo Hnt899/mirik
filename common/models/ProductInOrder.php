@@ -1098,6 +1098,9 @@ class ProductInOrder extends \yii\db\ActiveRecord
 
     public function copyModelAsNew($order_id = null){
         $old =  $this;
+        
+        Yii::info("  [ProductInOrder] Начало копирования товара: старый ID={$old->id}, новый order_id={$order_id}", 'copy_order');
+        
         $model = new ProductInOrder;
         $model->setAttributes($old->getAttributes(), false);
         $model->id = null;
@@ -1107,12 +1110,28 @@ class ProductInOrder extends \yii\db\ActiveRecord
         $model->save();
 
         $new_products_in_order_id = $model->id;
+        Yii::info("  [ProductInOrder] Создан новый товар ID: {$new_products_in_order_id}", 'copy_order');
 
-        $order_products_apportions = OrderProductsApportions::find()->where(['products_in_order_id' => $old->id])->orderBy(['id' => SORT_ASC])->all();
+        $order_products_apportions = OrderProductsApportions::find()
+            ->where(['products_in_order_id' => $old->id])
+            ->orderBy(['id' => SORT_ASC])
+            ->all();
+            
+        Yii::info("  [ProductInOrder] Найдено раскладов для копирования: " . count($order_products_apportions), 'copy_order');
+        
+        $copiedCount = 0;
         foreach($order_products_apportions as $order_products_apportion){
-            $order_products_apportion->copyModelAsNew($new_products_in_order_id);
+            Yii::info("  [ProductInOrder] Копирование расклада: старый ID={$order_products_apportion->id}, apportion_id={$order_products_apportion->apportion_id}", 'copy_order');
+            $newApportionId = $order_products_apportion->copyModelAsNew($new_products_in_order_id);
+            if ($newApportionId) {
+                $copiedCount++;
+                Yii::info("  [ProductInOrder] Расклад скопирован успешно: новый ID={$newApportionId}", 'copy_order');
+            } else {
+                Yii::error("  [ProductInOrder] ОШИБКА: Расклад НЕ скопирован! Старый ID={$order_products_apportion->id}", 'copy_order');
+            }
         }
-
+        
+        Yii::info("  [ProductInOrder] Скопировано раскладов: {$copiedCount} из " . count($order_products_apportions), 'copy_order');
         return $model->id;
     }
 
