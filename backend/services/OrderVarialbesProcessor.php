@@ -65,7 +65,7 @@ class OrderVarialbesProcessor
             'НАЗВАНИЕ_ВАЛЮТЫ' => $this->orderInfo->currency->name,
             'КОД_ВАЛЮТЫ' => $this->orderInfo->currency->code,
             'МАССА_И_ПЛОЩАДЬ' => $this->getMassAndSquareText(),
-            'ОТВЕТСТВЕННЫЙ' => $this->getResponsibleUser(),
+            'ОТВЕТСТВЕННЫЙ' => $this->getAuthorizedPersonName(), // Берется из реквизитов (Уполномоченное лицо)
             'ДАТА_УПД' => $this->orderInfo->dateOfShipment->format('d.m.Y'),
             'ОСНОВАНИЕ_ПЕРЕДАЧИ' => $this->orderInfo->transferBasis,
             'ИНН_РЕКВИЗИТ' => Yii::$app->info->get('inn'),

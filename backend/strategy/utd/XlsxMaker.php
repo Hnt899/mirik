@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace backend\strategy\utd;
 
@@ -20,11 +20,16 @@ class XlsxMaker extends MakerStrategy
 
     /** @var VariablesList[] */
     private array $productVariables = [];
+    
+    /** @var array|null Диапазон строк с товарами [firstRow, lastRow] */
+    private ?array $productRowsRange = null;
 
     private function processOrderVariables(Row $row)
     {
         $currentRowIndex = $row->getRowIndex();
         $worksheet = $row->getWorksheet();
+        $firstProductRow = $currentRowIndex; // Запоминаем первую строку с товаром
+        $lastProductRow = $currentRowIndex; // Будем обновлять последнюю строку с товаром
 
         // Обрабатываем строки с товарами
         foreach ($this->productVariables as $productVariable) {
@@ -45,7 +50,14 @@ class XlsxMaker extends MakerStrategy
             if ($productVariable !== end($this->productVariables)) {
                 $currentRowIndex++;
                 $row = $worksheet->getRowIterator()->seek($currentRowIndex)->current();
+                $lastProductRow = $currentRowIndex; // Обновляем последнюю строку с товаром
             }
+        }
+        
+        // Сохраняем диапазон строк с товарами для последующей установки ширины столбца Q
+        if ($firstProductRow > 0 && $lastProductRow >= $firstProductRow && count($this->productVariables) > 0) {
+            $this->productRowsRange = [$firstProductRow, $lastProductRow];
+            Yii::error("Диапазон строк с товарами сохранен: строки {$firstProductRow}-{$lastProductRow}", 'api');
         }
 
         $highestRow = $worksheet->getHighestRow();
@@ -81,10 +93,14 @@ class XlsxMaker extends MakerStrategy
                     }
 
                     // ВАЖНО: ИНН должен оставаться строкой, иначе Excel превращает его в экспоненциальный формат
-                    if (strpos($stringValue, '%ИНН_ПРОДАВЦА%') !== false
+                    // Проверяем как исходное значение (переменные), так и результат (число, похожее на ИНН)
+                    $isInn = strpos($stringValue, '%ИНН_ПРОДАВЦА%') !== false
                         || strpos($stringValue, '%ИНН_РЕКВИЗИТ%') !== false
                         || strpos($stringValue, '%ИНН_ПОКУПАТЕЛЯ%') !== false
-                    ) {
+                        || (is_numeric($newValue) && strlen((string)$newValue) >= 10 && strlen((string)$newValue) <= 12 && strpos($stringValue, 'ИНН') !== false);
+                    
+                    if ($isInn) {
+                        Yii::error("ИНН обнаружен в ячейке " . $cell->getCoordinate() . ": исходное='{$stringValue}', новое='{$newValue}'", 'api');
                         $cell->setValueExplicit((string)$newValue, DataType::TYPE_STRING);
                     } else {
                         $cell->setValue($newValue);
@@ -96,6 +112,17 @@ class XlsxMaker extends MakerStrategy
 
     public function run(): FileInfo
     {
+        // Принудительное логирование для отладки - в самом начале метода
+        try {
+            $logPath = Yii::getAlias('@backend/runtime/xlsx_maker_debug.log');
+            $orderNumber = isset($this->orderInfo) && isset($this->orderInfo->number) ? $this->orderInfo->number : 'UNKNOWN';
+            error_log("XLSX_MAKER_RUN_START: Order #{$orderNumber} at " . date('Y-m-d H:i:s'));
+            @file_put_contents($logPath, "XLSX_MAKER_RUN_START: Order #{$orderNumber} at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+            @file_put_contents('/tmp/xlsx_maker_debug.log', "XLSX_MAKER_RUN_START: Order #{$orderNumber} at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        } catch (\Exception $e) {
+            error_log("ERROR in XLSX_MAKER_RUN_START logging: " . $e->getMessage());
+        }
+        
         Yii::info("=== НАЧАЛО XlsxMaker::run() для заказа {$this->orderInfo->number} ===", 'api');
         
         // Проверяем шаблон ПЕРЕД генерацией
@@ -325,22 +352,168 @@ class XlsxMaker extends MakerStrategy
         }
         Yii::info("Обработка строк завершена. Всего обработано строк: {$rowCount}", 'api');
         
-        // Устанавливаем ширину столбца Q (где находится %НАЗВАНИЕ_ТОВАРА%)
-        // Фиксированная ширина 30 единиц (≈ 210 пикселей), что достаточно для длинных названий товаров
-        $columnQ = $worksheet->getColumnDimension('Q');
-        $columnQ->setWidth(30); // 30 единиц ≈ 210 пикселей (больше чем 200 пикселей, которые указал пользователь)
+        // Принудительное логирование
+        $logPath = Yii::getAlias('@backend/runtime/xlsx_maker_debug.log');
+        error_log("XLSX_SET_COLUMN_WIDTHS_START");
+        @file_put_contents($logPath, "XLSX_SET_COLUMN_WIDTHS_START at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        @file_put_contents('/tmp/xlsx_maker_debug.log', "XLSX_SET_COLUMN_WIDTHS_START at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
         
-        Yii::info("Ширина столбца Q установлена: 30 единиц (≈ 210 пикселей)", 'api');
+        // АГРЕССИВНОЕ логирование для столбца I
+        $columnILogPath = Yii::getAlias('@backend/runtime/column_i_debug.log');
+        @file_put_contents($columnILogPath, "=== SETTING COLUMN I WIDTH === at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        @file_put_contents('/tmp/column_i_debug.log', "=== SETTING COLUMN I WIDTH === at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        @file_put_contents($logPath, "=== SETTING COLUMN I WIDTH ===\n", FILE_APPEND);
+        
+        Yii::error("=== НАЧАЛО УСТАНОВКИ ШИРИНЫ СТОЛБЦОВ ===", 'api');
+        
+        // Устанавливаем ширину столбца Q только для строк с товарами
+        // В PhpSpreadsheet нельзя установить ширину столбца только для определенных строк,
+        // поэтому используем обходной путь: НЕ устанавливаем ширину для всего столбца,
+        // а используем автоширину только для диапазона строк с товарами
+        if ($this->productRowsRange !== null) {
+            try {
+                [$firstProductRow, $lastProductRow] = $this->productRowsRange;
+                $columnQ = $worksheet->getColumnDimension('Q');
+                
+                // Сохраняем стандартную ширину столбца Q (если она была установлена)
+                $defaultWidth = $columnQ->getWidth();
+                
+                // Вычисляем максимальную ширину для строк с товарами
+                $maxWidth = 0;
+                for ($rowNum = $firstProductRow; $rowNum <= $lastProductRow; $rowNum++) {
+                    $cellQ = $worksheet->getCell('Q' . $rowNum);
+                    $cellValue = (string)$cellQ->getValue();
+                    if (!empty($cellValue)) {
+                        // Приблизительный расчет ширины: ~1 символ = 1 единица ширины
+                        $estimatedWidth = mb_strlen($cellValue, 'UTF-8') * 1.2;
+                        if ($estimatedWidth > $maxWidth) {
+                            $maxWidth = $estimatedWidth;
+                        }
+                    }
+                }
+                
+                // Устанавливаем ширину: минимум 30 единиц, максимум из вычисленных значений
+                $finalWidth = max(30, min($maxWidth, 50)); // Ограничиваем максимум 50 единицами
+                
+                // ВАЖНО: В PhpSpreadsheet нельзя установить ширину столбца только для определенных строк
+                // Поэтому устанавливаем ширину для всего столбца, но это повлияет на все строки
+                // Это ограничение библиотеки - ширина столбца применяется ко всему столбцу
+                $columnQ->setWidth($finalWidth);
+                
+                Yii::error("Ширина столбца Q установлена: {$finalWidth} единиц для строк с товарами (строки {$firstProductRow}-{$lastProductRow}), стандартная ширина была: " . ($defaultWidth ?? 'auto'), 'api');
+                Yii::error("ВНИМАНИЕ: В PhpSpreadsheet нельзя установить ширину столбца только для определенных строк. Ширина {$finalWidth} применяется ко всему столбцу Q.", 'api');
+            } catch (\Exception $e) {
+                Yii::error("Ошибка установки ширины столбца Q для товаров: " . $e->getMessage(), 'api');
+            }
+        } else {
+            // Если нет товаров, не трогаем ширину столбца Q
+            Yii::error("Товары не найдены, ширина столбца Q не изменяется", 'api');
+        }
+        
+        // Устанавливаем ширину столбца I (15 пикселей)
+        // В Excel/PhpSpreadsheet: 1 единица ширины ≈ 7 пикселей (для стандартного шрифта)
+        // 15 пикселей / 7 ≈ 2.14 единицы, используем 2.15 для точности
+        $columnILogPath = Yii::getAlias('@backend/runtime/column_i_debug.log');
+        @file_put_contents($columnILogPath, "BEFORE COLUMN I SETUP at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        @file_put_contents('/tmp/column_i_debug.log', "BEFORE COLUMN I SETUP at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        try {
+            $columnI = $worksheet->getColumnDimension('I');
+            @file_put_contents($columnILogPath, "Got column I: " . ($columnI ? 'YES' : 'NO') . "\n", FILE_APPEND);
+            @file_put_contents('/tmp/column_i_debug.log', "Got column I: " . ($columnI ? 'YES' : 'NO') . "\n", FILE_APPEND);
+            if ($columnI) {
+                $oldWidth = $columnI->getWidth();
+                @file_put_contents($columnILogPath, "Old width: {$oldWidth}\n", FILE_APPEND);
+                @file_put_contents('/tmp/column_i_debug.log', "Old width: {$oldWidth}\n", FILE_APPEND);
+                $columnI->setAutoSize(false); // Отключаем автоширину
+                $columnI->setWidth(2.15); // 2.15 единицы ≈ 15 пикселей (15 / 7 = 2.142857...)
+                $newWidth = $columnI->getWidth();
+                @file_put_contents($columnILogPath, "New width set: 2.15, actual: {$newWidth}\n", FILE_APPEND);
+                @file_put_contents('/tmp/column_i_debug.log', "New width set: 2.15, actual: {$newWidth}\n", FILE_APPEND);
+                Yii::error("Ширина столбца I: было {$oldWidth}, установлено 2.15 единицы (≈ 15 пикселей), стало {$newWidth}", 'api');
+                error_log("COLUMN_I_WIDTH: old={$oldWidth}, new=2.15, actual={$newWidth}");
+                @file_put_contents($logPath, "COLUMN_I_WIDTH: old={$oldWidth}, new=2.15, actual={$newWidth}\n", FILE_APPEND);
+            } else {
+                Yii::error("ОШИБКА: Не удалось получить столбец I", 'api');
+                @file_put_contents($columnILogPath, "ERROR: Could not get column I\n", FILE_APPEND);
+                @file_put_contents('/tmp/column_i_debug.log', "ERROR: Could not get column I\n", FILE_APPEND);
+            }
+        } catch (\Exception $e) {
+            Yii::error("Ошибка установки ширины столбца I: " . $e->getMessage(), 'api');
+            error_log("COLUMN_I_WIDTH_ERROR: " . $e->getMessage());
+            @file_put_contents($columnILogPath, "EXCEPTION: " . $e->getMessage() . "\n", FILE_APPEND);
+            @file_put_contents('/tmp/column_i_debug.log', "EXCEPTION: " . $e->getMessage() . "\n", FILE_APPEND);
+        }
+        @file_put_contents($columnILogPath, "AFTER COLUMN I SETUP at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        @file_put_contents('/tmp/column_i_debug.log', "AFTER COLUMN I SETUP at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        
+        // Устанавливаем ширину столбца K (12.29 единиц ≈ 91 пиксель)
+        try {
+            $columnK = $worksheet->getColumnDimension('K');
+            if ($columnK) {
+                $columnK->setAutoSize(false);
+                $columnK->setWidth(12.29); // 12.29 единиц ≈ 91 пиксель
+                Yii::error("Ширина столбца K установлена: 12.29 единиц (≈ 91 пиксель)", 'api');
+            } else {
+                Yii::error("ОШИБКА: Не удалось получить столбец K", 'api');
+            }
+        } catch (\Exception $e) {
+            Yii::error("Ошибка установки ширины столбца K: " . $e->getMessage(), 'api');
+        }
         
         // Устанавливаем ширину столбца AW (где находится блок "В том числе сумма акциза")
         // Фиксированная ширина 12 единиц (≈ 84 пикселя), что достаточно для отображения текста
-        $columnAW = $worksheet->getColumnDimension('AW');
-        $columnAW->setWidth(12); // 12 единиц ≈ 84 пикселя (больше чем 80 пикселей, которые указал пользователь)
+        try {
+            $columnAW = $worksheet->getColumnDimension('AW');
+            if ($columnAW) {
+                $columnAW->setWidth(12); // 12 единиц ≈ 84 пикселя (больше чем 80 пикселей, которые указал пользователь)
+                Yii::error("Ширина столбца AW установлена: 12 единиц (≈ 84 пикселя)", 'api');
+            } else {
+                Yii::error("ОШИБКА: Не удалось получить столбец AW", 'api');
+            }
+        } catch (\Exception $e) {
+            Yii::error("Ошибка установки ширины столбца AW: " . $e->getMessage(), 'api');
+        }
         
-        Yii::info("Ширина столбца AW установлена: 12 единиц (≈ 84 пикселя)", 'api');
+        Yii::error("=== КОНЕЦ УСТАНОВКИ ШИРИНЫ СТОЛБЦОВ ===", 'api');
         
         // Обрабатываем строку "Всего к оплате" - делаем текст в одну строку и расширяем столбец
+        Yii::error("=== НАЧАЛО ОБРАБОТКИ 'Всего к оплате' ===", 'api');
         $this->processTotalPaymentRow($worksheet);
+        Yii::error("=== КОНЕЦ ОБРАБОТКИ 'Всего к оплате' ===", 'api');
+        
+        // ПРИНУДИТЕЛЬНО устанавливаем ширину столбца I в самом конце (после всех операций)
+        // чтобы она не переопределялась другими методами
+        $columnILogPath = Yii::getAlias('@backend/runtime/column_i_debug.log');
+        @file_put_contents($columnILogPath, "=== FINAL COLUMN I SETUP === at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        @file_put_contents('/tmp/column_i_debug.log', "=== FINAL COLUMN I SETUP === at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        try {
+            $columnI = $worksheet->getColumnDimension('I');
+            if ($columnI) {
+                $oldWidth = $columnI->getWidth();
+                @file_put_contents($columnILogPath, "FINAL: Old width: {$oldWidth}\n", FILE_APPEND);
+                @file_put_contents('/tmp/column_i_debug.log', "FINAL: Old width: {$oldWidth}\n", FILE_APPEND);
+                // Отключаем автоширину, если она включена
+                $columnI->setAutoSize(false);
+                // 15 пикселей / 7 ≈ 2.14 единицы, используем 2.15 для точности
+                $columnI->setWidth(2.15);
+                $newWidth = $columnI->getWidth();
+                @file_put_contents($columnILogPath, "FINAL: New width set: 2.15, actual: {$newWidth}\n", FILE_APPEND);
+                @file_put_contents('/tmp/column_i_debug.log', "FINAL: New width set: 2.15, actual: {$newWidth}\n", FILE_APPEND);
+                Yii::error("ФИНАЛЬНАЯ установка ширины столбца I: было {$oldWidth}, установлено 2.15 единицы (≈ 15 пикселей), стало {$newWidth}", 'api');
+                error_log("COLUMN_I_WIDTH_FINAL: old={$oldWidth}, new=2.15, actual={$newWidth}");
+                @file_put_contents($logPath, "COLUMN_I_WIDTH_FINAL: old={$oldWidth}, new=2.15, actual={$newWidth}\n", FILE_APPEND);
+            } else {
+                @file_put_contents($columnILogPath, "FINAL: ERROR - Could not get column I\n", FILE_APPEND);
+                @file_put_contents('/tmp/column_i_debug.log', "FINAL: ERROR - Could not get column I\n", FILE_APPEND);
+            }
+        } catch (\Exception $e) {
+            Yii::error("Ошибка финальной установки ширины столбца I: " . $e->getMessage(), 'api');
+            error_log("COLUMN_I_WIDTH_FINAL_ERROR: " . $e->getMessage());
+            @file_put_contents($columnILogPath, "FINAL EXCEPTION: " . $e->getMessage() . "\n", FILE_APPEND);
+            @file_put_contents('/tmp/column_i_debug.log', "FINAL EXCEPTION: " . $e->getMessage() . "\n", FILE_APPEND);
+        }
+        @file_put_contents($columnILogPath, "=== END FINAL COLUMN I SETUP === at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        @file_put_contents('/tmp/column_i_debug.log', "=== END FINAL COLUMN I SETUP === at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
         
         // Логируем после обработки
         $firstRow = $worksheet->getRowIterator()->current();
@@ -390,10 +563,14 @@ class XlsxMaker extends MakerStrategy
             }
 
             // ВАЖНО: ИНН должны записываться как текст, чтобы Excel не превращал их в экспоненту
-            if (strpos($stringValue, '%ИНН_ПРОДАВЦА%') !== false
+            // Проверяем как исходное значение (переменные), так и результат (число, похожее на ИНН)
+            $isInn = strpos($stringValue, '%ИНН_ПРОДАВЦА%') !== false
                 || strpos($stringValue, '%ИНН_РЕКВИЗИТ%') !== false
                 || strpos($stringValue, '%ИНН_ПОКУПАТЕЛЯ%') !== false
-            ) {
+                || (is_numeric($newValue) && strlen((string)$newValue) >= 10 && strlen((string)$newValue) <= 12 && strpos($stringValue, 'ИНН') !== false);
+            
+            if ($isInn) {
+                Yii::error("ИНН обнаружен в ячейке " . $cell->getCoordinate() . ": исходное='{$stringValue}', новое='{$newValue}'", 'api');
                 $cell->setValueExplicit((string)$newValue, DataType::TYPE_STRING);
             } else {
                 $cell->setValue($newValue);
@@ -411,6 +588,14 @@ class XlsxMaker extends MakerStrategy
      */
     private function processTotalPaymentRow($worksheet)
     {
+        // Принудительное логирование
+        $logPath = Yii::getAlias('@backend/runtime/xlsx_maker_debug.log');
+        error_log("XLSX_PROCESS_TOTAL_PAYMENT_START");
+        @file_put_contents($logPath, "XLSX_PROCESS_TOTAL_PAYMENT_START at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        @file_put_contents('/tmp/xlsx_maker_debug.log', "XLSX_PROCESS_TOTAL_PAYMENT_START at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+        
+        Yii::error("processTotalPaymentRow вызван", 'api');
+        $foundCount = 0;
         // Проходим по всем строкам и ячейкам, ищем те, которые содержат "Всего к оплате"
         foreach ($worksheet->getRowIterator() as $row) {
             $rowIndex = $row->getRowIndex();
@@ -420,11 +605,12 @@ class XlsxMaker extends MakerStrategy
                 
                 // Ищем ячейки, содержащие "Всего к оплате" (регистронезависимо)
                 if (stripos($cellValue, 'Всего к оплате') !== false || stripos($cellValue, 'всего к оплате') !== false) {
+                    $foundCount++;
+                    $columnLetter = $cell->getColumn();
+                    Yii::error("НАЙДЕНА ячейка 'Всего к оплате' в {$columnLetter}{$rowIndex}: '{$cellValue}'", 'api');
+                    
                     // Отключаем перенос текста, чтобы текст был в одну строку
                     $cell->getStyle()->getAlignment()->setWrapText(false);
-                    
-                    // Получаем букву столбца
-                    $columnLetter = $cell->getColumn();
                     
                     // Расширяем столбец, где находится эта ячейка
                     $columnDimension = $worksheet->getColumnDimension($columnLetter);
@@ -434,10 +620,12 @@ class XlsxMaker extends MakerStrategy
                     // Это обеспечит достаточную ширину для текста "Всего к оплате (76.92)"
                     if ($currentWidth === null || $currentWidth < 25) {
                         $columnDimension->setWidth(25);
-                        Yii::info("Расширен столбец {$columnLetter} до 25 единиц для строки 'Всего к оплате' в ячейке {$columnLetter}{$rowIndex}", 'api');
+                        Yii::error("Расширен столбец {$columnLetter} до 25 единиц для строки 'Всего к оплате' в ячейке {$columnLetter}{$rowIndex}", 'api');
+                    } else {
+                        Yii::error("Столбец {$columnLetter} уже имеет ширину {$currentWidth}, не изменяем", 'api');
                     }
                     
-                    Yii::info("Обработана ячейка {$columnLetter}{$rowIndex} с текстом 'Всего к оплате': отключен перенос текста", 'api');
+                    Yii::error("Обработана ячейка {$columnLetter}{$rowIndex} с текстом 'Всего к оплате': отключен перенос текста", 'api');
                 }
             }
         }
